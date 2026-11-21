@@ -15,7 +15,7 @@ class DailyNotificationManager(private val context: Context) {
 
     companion object {
         const val CHANNEL_ID = "ved_calendar_daily_alerts"
-        const val ACTION_DAILY_ALERT = "com.example.marathicalendar.ACTION_DAILY_ALERT"
+        const val ACTION_DAILY_ALERT = "com.marathi.vedcalendar.ACTION_DAILY_ALERT"
         const val EXTRA_SLOT = "extra_notification_slot"
 
         const val SLOT_5AM = 1 // ०५:०० AM - पंचांग व सण

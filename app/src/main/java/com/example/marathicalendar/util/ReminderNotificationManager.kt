@@ -18,7 +18,7 @@ class ReminderNotificationManager(private val context: Context) {
 
     companion object {
         const val CHANNEL_ID = "ved_calendar_reminders"
-        const val ACTION_REMINDER = "com.example.marathicalendar.ACTION_REMINDER"
+        const val ACTION_REMINDER = "com.marathi.vedcalendar.ACTION_REMINDER"
         const val EXTRA_ID = "extra_note_id"
         const val EXTRA_TITLE = "extra_note_title"
         const val EXTRA_DESC = "extra_note_desc"
