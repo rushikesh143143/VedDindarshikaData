@@ -29,6 +29,7 @@
     <!-- Bottom Navigation Tabs -->
     <string name="tab_home">होम</string>
     <string name="tab_back_page">अधिक</string>
+    <string name="tab_notes">नोंदी</string>
     <string name="tab_notifications">नोटिफिकेशन</string>
     <string name="tab_settings">सेटिंग्ज</string>
 
@@ -226,6 +227,21 @@
     <string name="col_day">वार</string>
     <string name="col_time">वेळ</string>
     <string name="col_holiday">सुट्टी / सण</string>
+
+    <!-- My Notes & Reminders Screen -->
+    <string name="notes_title">माझ्या नोंदी व आठवणी</string>
+    <string name="notes_subtitle">सर्व तारखांवरील महत्त्वाच्या नोंदी व रिमाइंडर्स एकाच ठिकाणी</string>
+    <string name="notes_empty_title">कोणतीही नोंद उपलब्ध नाही</string>
+    <string name="notes_empty_desc">कॅलेंडरमधील कोणत्याही तारखेवर जाऊन किंवा खालील बटणावर क्लिक करून वाढदिवस, सण, पूजा अथवा महत्त्वाची आठवण नोंदवा.</string>
+    <string name="notes_add_btn">+ नवीन नोंद जोडा</string>
+    <string name="notes_tip_text">नोंद जोडताना वेळ दिल्यास, योग्य वेळी तुम्हाला अलार्म व सूचना (Notification) द्वारे आठवण करून दिली जाईल.</string>
+    <string name="notes_tip_label">टीप:</string>
+    <string name="notes_count_format">%s नोंदी</string>
+    <string name="notes_delete_confirm_title">नोंद हटवायची का?</string>
+    <string name="notes_delete_confirm_msg">तुम्हाला ही नोंद कायमची हटवायची आहे का?</string>
+    <string name="notes_btn_delete">हटवा</string>
+    <string name="notes_btn_cancel">रद्द करा</string>
+    <string name="notes_view_detail_hint">तपशील पाहण्यासाठी टॅप करा →</string>
 
     <!-- Notifications Screen -->
     <string name="notifications_title">नोटिफिकेशन्स व आठवणी</string>

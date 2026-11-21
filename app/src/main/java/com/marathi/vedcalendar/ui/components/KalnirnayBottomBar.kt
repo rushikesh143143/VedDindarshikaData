@@ -1,9 +1,9 @@
 package com.marathi.vedcalendar.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.EventNote
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -23,8 +23,8 @@ import com.marathi.vedcalendar.ui.theme.*
 
 enum class CalendarTab(val icon: ImageVector) {
     HOME(Icons.Default.CalendarMonth),
-    BACK_PAGE(Icons.Default.MenuBook),
-    NOTIFICATIONS(Icons.Default.Notifications),
+    BACK_PAGE(Icons.AutoMirrored.Filled.MenuBook),
+    NOTES(Icons.AutoMirrored.Filled.EventNote),
     SETTINGS(Icons.Default.Settings);
 
     @Composable
@@ -32,7 +32,7 @@ enum class CalendarTab(val icon: ImageVector) {
         return when (this) {
             HOME -> stringResource(R.string.tab_home)
             BACK_PAGE -> stringResource(R.string.tab_back_page)
-            NOTIFICATIONS -> stringResource(R.string.tab_notifications)
+            NOTES -> stringResource(R.string.tab_notes)
             SETTINGS -> stringResource(R.string.tab_settings)
         }
     }

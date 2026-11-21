@@ -65,8 +65,12 @@ fun CalendarNavGraph(
 
             CalendarScreen(
                 viewModel = calendarViewModel,
+                userNotesUseCase = container.userNotesUseCase,
                 onDayClick = { day ->
                     navController.navigate(Screen.DayDetail.createRoute(day.date))
+                },
+                onNavigateToDate = { dateStr ->
+                    navController.navigate(Screen.DayDetail.createRoute(dateStr))
                 }
             )
         }

@@ -11,6 +11,10 @@ class UserNotesUseCase(
         return repository.getUserNotes(dateStr)
     }
 
+    fun getAllNotes(): Flow<List<UserNote>> {
+        return repository.getAllUserNotes()
+    }
+
     suspend fun addNote(note: UserNote) {
         repository.saveUserNote(note)
     }

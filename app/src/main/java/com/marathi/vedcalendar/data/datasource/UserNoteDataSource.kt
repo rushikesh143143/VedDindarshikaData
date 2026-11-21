@@ -33,6 +33,8 @@ class UserNoteDataSource(private val context: Context) {
 
     fun getAllNotes(): List<UserNote> = _notesFlow.value
 
+    fun getAllNotesFlow(): Flow<List<UserNote>> = _notesFlow
+
     fun getNotesForDate(dateStr: String): Flow<List<UserNote>> {
         return _notesFlow.map { list -> list.filter { it.date == dateStr } }
     }

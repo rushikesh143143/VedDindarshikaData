@@ -49,6 +49,10 @@ class CalendarRepositoryImpl(
         return userNoteDataSource.getNotesForDate(dateStr)
     }
 
+    override fun getAllUserNotes(): Flow<List<UserNote>> {
+        return userNoteDataSource.getAllNotesFlow()
+    }
+
     override suspend fun saveUserNote(note: UserNote) = withContext(Dispatchers.IO) {
         userNoteDataSource.saveNote(note)
     }

@@ -30,7 +30,9 @@ import com.marathi.vedcalendar.ui.theme.*
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel,
+    userNotesUseCase: com.marathi.vedcalendar.domain.usecase.UserNotesUseCase? = null,
     onDayClick: (CalendarDay) -> Unit,
+    onNavigateToDate: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -178,8 +180,13 @@ fun CalendarScreen(
                     )
                 }
 
-                CalendarTab.NOTIFICATIONS -> {
-                    com.marathi.vedcalendar.ui.notifications.NotificationsScreen()
+                CalendarTab.NOTES -> {
+                    com.marathi.vedcalendar.ui.notes.NotesScreen(
+                        userNotesUseCase = userNotesUseCase,
+                        onDayClick = { dateStr ->
+                            onNavigateToDate(dateStr)
+                        }
+                    )
                 }
 
                 CalendarTab.SETTINGS -> {
