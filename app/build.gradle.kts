@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.marathicalendar"
+    namespace = "com.marathi.vedcalendar"
     compileSdk = 37
 
     defaultConfig {

@@ -1,0 +1,134 @@
+package com.marathi.vedcalendar.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.marathi.vedcalendar.R
+import com.marathi.vedcalendar.domain.model.toMarathiDigits
+import com.marathi.vedcalendar.ui.theme.*
+
+/**
+ * महिना हेडर पट्टा
+ * (क्लिक केल्यावर वर्ष / महिना निवड डायलॉग उघडतो)
+ */
+@Composable
+fun MonthHeaderBanner(
+    monthNumber: Int,
+    year: Int,
+    monthNameMarathi: String,
+    shakaSamvat: String,
+    onHeaderClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = Color.White,
+        shadowElevation = 2.dp,
+        border = BorderStroke(width = 1.dp, color = Color(0xFFE2E8F0))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // १. डावीकडे: खालील 'वार रिबन'शी (४६.dp) तंतोतंत मध्यभागी (Middle) अलाईन केलेला महिना क्रमांक बॅज
+            Box(
+                modifier = Modifier
+                    .width(46.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onHeaderClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                // ओव्हल / कॅप्सूल आकाराचा महिना क्रमांक बॅज (रॉयल नेव्ही + सोनेरी बॉर्डर व आकडा)
+                Box(
+                    modifier = Modifier
+                        .height(30.dp)
+                        .width(38.dp)
+                        .background(
+                            color = KalnirnayPrimaryBlue,
+                            shape = RoundedCornerShape(50)
+                        )
+                        .border(
+                            width = 1.5.dp,
+                            color = KalnirnayAccentGold,
+                            shape = RoundedCornerShape(50)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = monthNumber.toMarathiDigits(),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = KalnirnayAccentGold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(6.dp))
+
+            // २. महिना व वर्ष नाव (क्लिक केल्यावर डायलॉग उघडेल)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onHeaderClick() }
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "$monthNameMarathi ${year.toMarathiDigits()}",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = KalnirnayDarkBlue,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.width(2.dp))
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = stringResource(R.string.select_month_year_dialog_title),
+                    tint = KalnirnayPrimaryBlue,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            // ३. उजवीकडे: हिंदू चांद्रमास / शके संवत तपशील (स्टायलिश सौम्य बॅजमध्ये)
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color(0xFFFEF2F2),
+                border = BorderStroke(0.8.dp, Color(0xFFFECACA)),
+                modifier = Modifier.padding(end = 12.dp)
+            ) {
+                Text(
+                    text = shakaSamvat,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = KalnirnayCrimsonRed,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
