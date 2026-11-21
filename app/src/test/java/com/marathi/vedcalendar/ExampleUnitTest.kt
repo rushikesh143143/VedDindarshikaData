@@ -120,10 +120,18 @@ class ExampleUnitTest {
         assertEquals("माघ कृ. ९", day1.tithi)
         assertEquals("श्री रामदास नवमी", day1.festival1)
 
-        // Day 4 Vijaya Ekadashi
+        // Day 3 (tithi is माघ कृ. ११ but NOT Ekadashi day, flag/icon must be FALSE)
+        val day3 = marchDays[2]
+        assertEquals("2027-03-03", day3.date)
+        assertEquals("माघ कृ. ११", day3.tithi)
+        assertFalse(day3.isEkadashi)
+        assertFalse(day3.hasEkadashi)
+
+        // Day 4 Vijaya Ekadashi (authentic fasting day with flag)
         val day4 = marchDays[3]
         assertEquals("2027-03-04", day4.date)
         assertTrue(day4.isEkadashi)
+        assertTrue(day4.hasEkadashi)
         assertTrue(day4.isShubhDiwas)
 
         // Day 6 Mahashivratri

@@ -123,46 +123,28 @@ data class CalendarDay(
         get() = dayOfWeekIndex == 1
 
     /**
-     * संकष्टी चतुर्थी डिटेक्शन (फक्त संकष्टीसाठी)
+     * संकष्टी चतुर्थी डिटेक्शन (केवळ JSON फ्लॅगवर आधारित)
      */
     val hasChaturthi: Boolean
-        get() = isSankashti ||
-            (festival1?.contains("संकष्ट") == true) ||
-            (festival2?.contains("संकष्ट") == true)
+        get() = isSankashti
 
     /**
-     * एकादशी डिटेक्शन (JSON फ्लॅग किंवा तिथी/सण)
+     * एकादशी डिटेक्शन (केवळ JSON फ्लॅगवर आधारित)
      */
     val hasEkadashi: Boolean
-        get() = isEkadashi ||
-            (tithi?.contains(" ११") == true) ||
-            (tithi?.contains("एकादशी") == true) ||
-            (festival1?.contains("एकादशी") == true) ||
-            (festival2?.contains("एकादशी") == true)
+        get() = isEkadashi
 
     /**
-     * पौर्णिमा / पूर्णिमा डिटेक्शन (JSON फ्लॅग किंवा तिथी/सण)
+     * पौर्णिमा / पूर्णिमा डिटेक्शन (केवळ JSON फ्लॅगवर आधारित)
      */
     val hasPurnima: Boolean
-        get() = isPurnima || isPournima ||
-            (tithi?.contains("पौर्णिमा") == true) ||
-            (tithi?.contains("पूर्णिमा") == true) ||
-            (festival1?.contains("पौर्णिमा") == true) ||
-            (festival1?.contains("पूर्णिमा") == true) ||
-            (festival2?.contains("पौर्णिमा") == true) ||
-            (festival2?.contains("पूर्णिमा") == true)
+        get() = isPurnima || isPournima
 
     /**
-     * अमावस्या / अमावास्या डिटेक्शन (JSON फ्लॅग किंवा तिथी/सण)
+     * अमावस्या / अमावास्या डिटेक्शन (केवळ JSON फ्लॅगवर आधारित)
      */
     val hasAmavasya: Boolean
-        get() = isAmavasya ||
-            (tithi?.contains("अमावास्या") == true) ||
-            (tithi?.contains("अमावस्या") == true) ||
-            (festival1?.contains("अमावास्या") == true) ||
-            (festival1?.contains("अमावस्या") == true) ||
-            (festival2?.contains("अमावास्या") == true) ||
-            (festival2?.contains("अमावस्या") == true)
+        get() = isAmavasya
 
     /**
      * सर्व उपलब्ध सण व उत्सवांची यादी (festival 1 ते festival 8 पैकी जे रिक्त नाहीत ते)
