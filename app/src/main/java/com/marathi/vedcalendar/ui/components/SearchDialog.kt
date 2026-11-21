@@ -61,19 +61,21 @@ fun SearchDialog(
         }
     }
 
-    val filteredDays = remember(searchQuery, allDays) {
-        if (searchQuery.isBlank()) {
-            allDays.filter { it.safeFestivals.isNotEmpty() || it.isHoliday }
-        } else {
-            val q = searchQuery.trim().lowercase()
-            allDays.filter { day ->
-                day.safeFestivals.any { it.lowercase().contains(q) } ||
-                day.day.toString().contains(q) ||
-                day.dayMarathi.contains(q) ||
-                (day.marathiMonth?.lowercase()?.contains(q) == true) ||
-                (day.tithi?.lowercase()?.contains(q) == true)
-            }
+    val todayDateStr = remember {
+        try {
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                .format(java.util.Calendar.getInstance().time)
+        } catch (_: Exception) {
+            ""
         }
+    }
+
+    val filteredDays = remember(searchQuery, allDays) {
+        com.marathi.vedcalendar.util.FestivalSearchEngine.searchDays(
+            rawQuery = searchQuery,
+            allDays = allDays,
+            todayDateStr = todayDateStr
+        )
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -216,9 +218,10 @@ fun SearchDialog(
                             .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(filteredDays) { day ->
+                        items(filteredDays, key = { it.date }) { day ->
                             SearchResultItem(
                                 day = day,
+                                todayDateStr = todayDateStr,
                                 onClick = {
                                     onDaySelect(day)
                                     onDismiss()
@@ -232,15 +235,26 @@ fun SearchDialog(
     }
 }
 
+private val gregorianMarathiMonths = listOf(
+    "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
+    "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
+)
+
 @Composable
 private fun SearchResultItem(
     day: CalendarDay,
+    todayDateStr: String = "",
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val monthName = gregorianMarathiMonths.getOrElse(day.month - 1) { "" }
+    val isToday = day.date == todayDateStr
+    val isUpcoming = day.date >= todayDateStr && todayDateStr.isNotBlank()
+
     Card(
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = modifier
             .fillMaxWidth()
             .clickable { onClick() }
@@ -271,14 +285,45 @@ private fun SearchResultItem(
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${day.dayOfWeek}, ${day.day} ${day.marathiMonth} ${day.year.toMarathiDigits()}",
+                        text = "${day.dayOfWeek}, ${day.day.toMarathiDigits()} $monthName ${day.year.toMarathiDigits()}",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         color = if (day.isHoliday || day.isSunday) VedDateSundayRed else VedPrimaryMaroon
                     )
+
+                    if (isToday) {
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = VedAccentGold.copy(alpha = 0.2f),
+                            border = BorderStroke(0.5.dp, VedAccentGold)
+                        ) {
+                            Text(
+                                text = "आज",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF92400E),
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else if (isUpcoming) {
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = Color(0xFFEFF6FF),
+                            border = BorderStroke(0.5.dp, Color(0xFF93C5FD))
+                        ) {
+                            Text(
+                                text = "आगामी",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = KalnirnayPrimaryBlue,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
 
                 val notes = day.safeFestivals.joinToString(", ")
@@ -288,6 +333,13 @@ private fun SearchResultItem(
                         fontSize = 12.sp,
                         color = Color(0xFF334155),
                         fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                } else if (!day.tithi.isNullOrBlank()) {
+                    Text(
+                        text = "तिथी: ${day.tithi}",
+                        fontSize = 12.sp,
+                        color = Color(0xFF64748B),
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }

@@ -207,8 +207,9 @@ fun CalendarScreen(
             }
 
             if (uiState.showSearchDialog && monthData != null) {
+                val daysToSearch = uiState.allYearDays.ifEmpty { monthData.allDays }
                 SearchDialog(
-                    allDays = monthData.allDays,
+                    allDays = daysToSearch,
                     onDismiss = { viewModel.closeSearch() },
                     onDaySelect = { day ->
                         viewModel.selectDay(day)

@@ -6,8 +6,11 @@ import com.marathi.vedcalendar.domain.repository.CalendarRepository
 class SearchCalendarUseCase(
     private val repository: CalendarRepository
 ) {
-    suspend operator fun invoke(query: String): List<CalendarDay> {
-        if (query.isBlank()) return emptyList()
+    suspend operator fun invoke(query: String = ""): List<CalendarDay> {
         return repository.searchCalendar(query.trim())
+    }
+
+    suspend fun getAllDays(): List<CalendarDay> {
+        return repository.getAllDays()
     }
 }

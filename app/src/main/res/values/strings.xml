@@ -91,9 +91,9 @@
 
     <!-- Search Dialog -->
     <string name="search_dialog_title">सण, उत्सव व सुट्ट्या शोधा</string>
-    <string name="search_hint">सण, तिथी किंवा तारीख शोधा (उदा. दिवाळी, एकादशी, १५)...</string>
-    <string name="search_input_placeholder">शोधा किंवा बोला (उदा. दिवाळी, एकादशी)...</string>
-    <string name="search_voice_prompt">मराठीत बोला (उदा. दिवाळी, एकादशी)...</string>
+    <string name="search_hint">सण, तिथी किंवा तारीख शोधा (उदा. दिवाळी, diwali, एकादशी)...</string>
+    <string name="search_input_placeholder">शोधा किंवा बोला (उदा. दिवाळी, diwali, एकादशी)...</string>
+    <string name="search_voice_prompt">सणाचे नाव किंवा प्रश्न बोला (उदा. दिवाळी कधी आहे)...</string>
     <string name="search_voice_unavailable">व्हॉइस सर्च उपलब्ध नाही</string>
     <string name="search_voice_desc">मराठी व्हॉइस सर्च</string>
     <string name="search_no_results">कोणताही सण किंवा दिवस सापडला नाही.</string>

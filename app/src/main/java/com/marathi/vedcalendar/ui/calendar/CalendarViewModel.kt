@@ -90,7 +90,12 @@ class CalendarViewModel(
     }
 
     fun selectDay(day: CalendarDay) {
-        _uiState.value = _uiState.value.copy(selectedDay = day)
+        val state = _uiState.value
+        if (state.currentYear != day.year || state.currentMonth != day.month) {
+            loadMonth(day.year, day.month, selectDay = day.day)
+        } else {
+            _uiState.value = _uiState.value.copy(selectedDay = day)
+        }
     }
 
     fun nextMonth() {

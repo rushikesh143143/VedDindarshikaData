@@ -32,17 +32,24 @@ class CalendarRepositoryImpl(
             localDataSource.getAllDays().filter { it.year == year }
         }
 
+    override suspend fun getAllDays(): List<CalendarDay> =
+        withContext(Dispatchers.IO) {
+            localDataSource.getAllDays()
+        }
+
     override suspend fun searchCalendar(query: String): List<CalendarDay> =
         withContext(Dispatchers.IO) {
-            val q = query.trim().lowercase()
-            localDataSource.getAllDays().filter { day ->
-                day.safeFestivals.any { it.contains(q, ignoreCase = true) } ||
-                (!day.tithi.isNullOrBlank() && day.tithi.contains(q, ignoreCase = true)) ||
-                (!day.marathiMonth.isNullOrBlank() && day.marathiMonth.contains(q, ignoreCase = true)) ||
-                day.date.contains(q, ignoreCase = true) ||
-                day.day.toString() == q ||
-                day.dayMarathi == q
+            val todayStr = try {
+                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                    .format(java.util.Calendar.getInstance().time)
+            } catch (_: Exception) {
+                ""
             }
+            com.marathi.vedcalendar.util.FestivalSearchEngine.searchDays(
+                rawQuery = query,
+                allDays = localDataSource.getAllDays(),
+                todayDateStr = todayStr
+            )
         }
 
     override fun getUserNotes(dateStr: String): Flow<List<UserNote>> {

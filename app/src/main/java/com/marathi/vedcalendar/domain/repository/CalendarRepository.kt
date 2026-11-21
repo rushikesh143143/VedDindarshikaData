@@ -10,6 +10,7 @@ interface CalendarRepository {
     suspend fun getMonthCalendar(year: Int, month: Int): MonthCalendarData
     suspend fun getDayByDate(dateStr: String): CalendarDay?
     suspend fun getAllDaysForYear(year: Int): List<CalendarDay>
+    suspend fun getAllDays(): List<CalendarDay>
     suspend fun searchCalendar(query: String): List<CalendarDay>
     fun getUserNotes(dateStr: String): Flow<List<UserNote>>
     fun getAllUserNotes(): Flow<List<UserNote>>
