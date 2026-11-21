@@ -7,7 +7,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,12 +23,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
-import com.marathi.vedcalendar.ui.theme.*
-
 import com.marathi.vedcalendar.ui.components.AppRatingDialog
+import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
+import com.marathi.vedcalendar.ui.theme.VedScreenBg
 
 /**
  * सेटिंग्ज स्क्रीन (Settings Screen)
+ * अनावश्यक भाषा व शहर पर्याय काढून उपयुक्त ॲप पर्याय, डेमो व माहिती समाविष्ट केली आहे.
  */
 @Composable
 fun SettingsScreen(
@@ -32,21 +37,7 @@ fun SettingsScreen(
     onReplaySpotlight: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val defaultCity = stringResource(R.string.city_mumbai)
-    var selectedCity by remember { mutableStateOf(defaultCity) }
-    var showCityDialog by remember { mutableStateOf(false) }
     var showRatingDialog by remember { mutableStateOf(false) }
-
-    val cities = listOf(
-        stringResource(R.string.city_mumbai),
-        stringResource(R.string.city_pune),
-        stringResource(R.string.city_nashik),
-        stringResource(R.string.city_nagpur),
-        stringResource(R.string.city_chhatrapati_sambhajinagar),
-        stringResource(R.string.city_kolhapur),
-        stringResource(R.string.city_solapur),
-        stringResource(R.string.city_amravati)
-    )
 
     Column(
         modifier = modifier
@@ -63,38 +54,15 @@ fun SettingsScreen(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        // सामान्य सेटिंग्ज
-        SettingsSectionHeader(title = stringResource(R.string.settings_general_section))
-        Card(
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
-        ) {
-            Column {
-                SettingsClickableItem(
-                    icon = Icons.Default.LocationOn,
-                    title = stringResource(R.string.settings_panchang_city),
-                    subtitle = selectedCity,
-                    onClick = { showCityDialog = true }
-                )
-                HorizontalDivider(color = Color(0xFFF1F5F9))
-                SettingsClickableItem(
-                    icon = Icons.Default.Language,
-                    title = stringResource(R.string.settings_language),
-                    subtitle = stringResource(R.string.settings_language_val),
-                    onClick = {}
-                )
-            }
-        }
-
-        // ॲप बद्दल व इतर
+        // ॲप पर्याय व उपयुक्तता
         SettingsSectionHeader(title = stringResource(R.string.settings_app_info_section))
         Card(
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
         ) {
             Column {
                 SettingsClickableItem(
@@ -122,12 +90,13 @@ fun SettingsScreen(
                     icon = Icons.Default.Info,
                     title = stringResource(R.string.settings_app_version),
                     subtitle = stringResource(R.string.settings_version_val),
+                    showChevron = false,
                     onClick = {}
                 )
             }
         }
 
-        // माहिती कार्ड
+        // माहिती कार्ड (About Card)
         Card(
             shape = RoundedCornerShape(12.dp),
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
@@ -141,54 +110,15 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold,
                     color = VedPrimaryMaroon
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.settings_about_desc),
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 19.sp,
                     color = Color(0xFF475569)
                 )
             }
         }
-    }
-
-    if (showCityDialog) {
-        AlertDialog(
-            onDismissRequest = { showCityDialog = false },
-            title = { Text(stringResource(R.string.settings_select_city_dialog), fontWeight = FontWeight.Bold, color = VedPrimaryMaroon) },
-            text = {
-                Column {
-                    cities.forEach { city ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    selectedCity = city
-                                    showCityDialog = false
-                                }
-                                .padding(vertical = 10.dp)
-                        ) {
-                            RadioButton(
-                                selected = selectedCity == city,
-                                onClick = {
-                                    selectedCity = city
-                                    showCityDialog = false
-                                },
-                                colors = RadioButtonDefaults.colors(selectedColor = VedPrimaryMaroon)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = city, fontSize = 14.sp)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showCityDialog = false }) {
-                    Text(stringResource(R.string.btn_close), color = VedPrimaryMaroon)
-                }
-            }
-        )
     }
 
     if (showRatingDialog) {
@@ -212,12 +142,13 @@ private fun SettingsClickableItem(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    showChevron: Boolean = true,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .clickable(onClick = onClick)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -232,11 +163,13 @@ private fun SettingsClickableItem(
             Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color(0xFF0F172A))
             Text(text = subtitle, fontSize = 12.sp, color = Color(0xFF64748B))
         }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = Color(0xFFCBD5E1),
-            modifier = Modifier.size(20.dp)
-        )
+        if (showChevron) {
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = Color(0xFFCBD5E1),
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }
