@@ -1,0 +1,363 @@
+package com.example.marathicalendar.ui.splash
+
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.marathicalendar.R
+import com.example.marathicalendar.ui.theme.*
+import com.example.marathicalendar.util.InAppUpdateManager
+import kotlinx.coroutines.delay
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * वेद दिनदर्शिका - भव्य आणि पारंपरिक ॲनिमेटेड स्प्लॅश स्क्रीन
+ */
+@Composable
+fun SplashScreen(
+    isUpdateBlocked: Boolean = false,
+    onStartUpdateFlow: () -> Unit = {},
+    onSplashFinished: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "splash_infinite")
+
+    val rayRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 20000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ray_rotation"
+    )
+
+    val sunPulse by infiniteTransition.animateFloat(
+        initialValue = 0.95f,
+        targetValue = 1.05f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "sun_pulse"
+    )
+
+    val initialAlpha = remember { Animatable(0f) }
+    val initialScale = remember { Animatable(0.7f) }
+
+    val strLoading1 = stringResource(R.string.splash_loading_initial)
+    val strLoading2 = stringResource(R.string.splash_loading_data)
+    val strLoading3 = stringResource(R.string.splash_loading_festivals)
+    val strLoading4 = stringResource(R.string.splash_loading_ready)
+
+    var loaderProgress by remember { mutableFloatStateOf(0f) }
+    var loadingStatusText by remember { mutableStateOf(strLoading1) }
+
+    LaunchedEffect(Unit) {
+        initialAlpha.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 800, easing = FastOutSlowInEasing)
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        initialScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
+    LaunchedEffect(isUpdateBlocked) {
+        if (!isUpdateBlocked) {
+            delay(150)
+            loaderProgress = 0.25f
+            loadingStatusText = strLoading2
+            delay(200)
+            loaderProgress = 0.65f
+            loadingStatusText = strLoading3
+            delay(250)
+            loaderProgress = 0.95f
+            loadingStatusText = strLoading4
+            delay(200)
+            loaderProgress = 1f
+            delay(100)
+            onSplashFinished()
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        KalnirnayDarkBlue,
+                        KalnirnayPrimaryBlue,
+                        Color(0xFF1976D2)
+                    )
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height * 0.42f)
+            val outerRadius = size.width * 0.85f
+
+            drawCircle(
+                color = VedAccentGold.copy(alpha = 0.04f),
+                radius = outerRadius,
+                center = center
+            )
+            drawCircle(
+                color = VedAccentGold.copy(alpha = 0.07f),
+                radius = outerRadius * 0.7f,
+                center = center
+            )
+            drawCircle(
+                color = VedAccentGold.copy(alpha = 0.1f),
+                radius = outerRadius * 0.45f,
+                center = center
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Spacer(modifier = Modifier.height(30.dp))
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .scale(initialScale.value)
+                    .alpha(initialAlpha.value)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(170.dp)
+                        .scale(sunPulse),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .rotate(rayRotation)
+                    ) {
+                        val center = Offset(size.width / 2f, size.height / 2f)
+                        val numRays = 16
+                        val rayInnerRadius = size.width * 0.28f
+                        val rayOuterRadius = size.width * 0.48f
+
+                        for (i in 0 until numRays) {
+                            val angleRad = Math.toRadians((i * (360.0 / numRays)))
+                            val startX = center.x + (rayInnerRadius * cos(angleRad)).toFloat()
+                            val startY = center.y + (rayInnerRadius * sin(angleRad)).toFloat()
+                            val endX = center.x + (rayOuterRadius * cos(angleRad)).toFloat()
+                            val endY = center.y + (rayOuterRadius * sin(angleRad)).toFloat()
+
+                            drawLine(
+                                brush = Brush.linearGradient(
+                                    colors = listOf(
+                                        Color(0xFFFFEA79),
+                                        Color(0xFFEAB308),
+                                        Color(0xFFCA8A04)
+                                    )
+                                ),
+                                start = Offset(startX, startY),
+                                end = Offset(endX, endY),
+                                strokeWidth = if (i % 2 == 0) 5.dp.toPx() else 3.dp.toPx(),
+                                cap = StrokeCap.Round
+                            )
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(86.dp)
+                            .clip(CircleShape)
+                            .background(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        Color(0xFFFFFBEB),
+                                        Color(0xFFFDE047),
+                                        Color(0xFFD97706),
+                                        Color(0xFFB45309)
+                                    )
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.om_symbol),
+                            fontSize = 38.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = VedPrimaryMaroon
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Text(
+                    text = stringResource(R.string.app_name),
+                    fontSize = 42.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFFFFFBEB),
+                    letterSpacing = 2.sp,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = stringResource(R.string.app_tagline),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = VedGoldYellow,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = stringResource(R.string.app_sub_tagline),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White.copy(alpha = 0.9f),
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 44.dp)
+                    .alpha(initialAlpha.value),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.75f)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(Color.White.copy(alpha = 0.2f))
+                ) {
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = loaderProgress,
+                        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+                        label = "progress_bar"
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(animatedProgress)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = listOf(
+                                        Color(0xFFFDE047),
+                                        Color(0xFFF59E0B),
+                                        Color(0xFFEF4444)
+                                    )
+                                )
+                            )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = loadingStatusText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = VedGoldYellow,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = stringResource(R.string.copyright_text),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color.White.copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        // Play Store Force Update Dialog - वापरकर्त्याला ॲप अपडेट करणे सक्तीचे
+        if (isUpdateBlocked) {
+            val context = LocalContext.current
+            AlertDialog(
+                onDismissRequest = { /* सक्तीचे अपडेट असल्याने बाहेर क्लिक करून बंद करता येणार नाही */ },
+                containerColor = Color.White,
+                shape = RoundedCornerShape(16.dp),
+                title = {
+                    Text(
+                        text = stringResource(R.string.update_required_title),
+                        fontWeight = FontWeight.Bold,
+                        color = VedPrimaryMaroon,
+                        fontSize = 18.sp
+                    )
+                },
+                text = {
+                    Text(
+                        text = stringResource(R.string.update_required_desc),
+                        fontSize = 14.sp,
+                        color = Color(0xFF334155),
+                        lineHeight = 20.sp
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            onStartUpdateFlow()
+                            InAppUpdateManager.openPlayStoreFallback(context)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = VedPrimaryMaroon),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.btn_update_now),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            )
+        }
+    }
+}
