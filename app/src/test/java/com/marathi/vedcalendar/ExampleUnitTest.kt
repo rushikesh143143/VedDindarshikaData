@@ -193,6 +193,137 @@ class ExampleUnitTest {
     }
 
     @Test
+    fun testCalendarData2027_AprilToDecemberAuthentic() {
+        val file = File("src/main/assets/calendar_data_2027.json")
+        val type = object : TypeToken<List<CalendarDay>>() {}.type
+        val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
+
+        assertEquals(365, days.size)
+        val dateSet = days.map { it.date }.toSet()
+        assertEquals(365, dateSet.size)
+
+        val byDate = days.associateBy { it.date }
+
+        // April
+        val apr2 = byDate["2027-04-02"]!!
+        assertTrue("Apr 2 must be Papamochani Ekadashi", apr2.isEkadashi && apr2.hasEkadashi)
+        val apr6 = byDate["2027-04-06"]!!
+        assertTrue("Apr 6 must be Darsha Amavasya", apr6.isAmavasya)
+        val apr7 = byDate["2027-04-07"]!!
+        assertTrue("Apr 7 must be Gudi Padwa holiday", apr7.isHoliday)
+        val apr10 = byDate["2027-04-10"]!!
+        assertFalse("Apr 10 Vinayak Chaturthi is NOT Sankashti", apr10.isSankashti || apr10.hasChaturthi)
+        val apr14 = byDate["2027-04-14"]!!
+        assertTrue("Apr 14 Ambedkar Jayanti holiday", apr14.isHoliday)
+        val apr17 = byDate["2027-04-17"]!!
+        assertTrue("Apr 17 Kamada Ekadashi", apr17.isEkadashi && apr17.hasEkadashi)
+        val apr20 = byDate["2027-04-20"]!!
+        assertTrue("Apr 20 Hanuman Jayanti Pournima", apr20.hasPurnima)
+        val apr24 = byDate["2027-04-24"]!!
+        assertTrue("Apr 24 Sankashti Chaturthi", apr24.isSankashti && apr24.hasChaturthi)
+
+        // May
+        val may1 = byDate["2027-05-01"]!!
+        assertTrue("May 1 Maharashtra Din holiday", may1.isHoliday)
+        val may2 = byDate["2027-05-02"]!!
+        assertTrue("May 2 Varuthini Ekadashi", may2.isEkadashi && may2.hasEkadashi)
+        val may6 = byDate["2027-05-06"]!!
+        assertTrue("May 6 Amavasya", may6.isAmavasya)
+        val may9 = byDate["2027-05-09"]!!
+        assertTrue("May 9 Akshaya Tritiya Shubh Diwas", may9.isShubhDiwas)
+        val may16 = byDate["2027-05-16"]!!
+        assertTrue("May 16 Mohini Ekadashi", may16.isEkadashi && may16.hasEkadashi)
+        val may20 = byDate["2027-05-20"]!!
+        assertTrue("May 20 Buddha Pournima", may20.isHoliday && may20.hasPurnima)
+        val may23 = byDate["2027-05-23"]!!
+        assertTrue("May 23 Sankashti Chaturthi", may23.isSankashti && may23.hasChaturthi)
+
+        // June
+        val jun1 = byDate["2027-06-01"]!!
+        assertTrue("Jun 1 Apara Ekadashi", jun1.isEkadashi && jun1.hasEkadashi)
+        val jun4 = byDate["2027-06-04"]!!
+        assertTrue("Jun 4 Amavasya", jun4.isAmavasya)
+        val jun14 = byDate["2027-06-14"]!!
+        assertTrue("Jun 14 Nirjala Ekadashi", jun14.isEkadashi && jun14.hasEkadashi)
+        val jun18 = byDate["2027-06-18"]!!
+        assertTrue("Jun 18 Vat Pournima", jun18.hasPurnima)
+        val jun22 = byDate["2027-06-22"]!!
+        assertTrue("Jun 22 Angarki Sankashti Chaturthi", jun22.isSankashti && jun22.hasChaturthi)
+        val jun30 = byDate["2027-06-30"]!!
+        assertTrue("Jun 30 Yogini Ekadashi", jun30.isEkadashi && jun30.hasEkadashi)
+
+        // July
+        val jul14 = byDate["2027-07-14"]!!
+        assertTrue("Jul 14 Ashadhi Devshayani Ekadashi", jul14.isEkadashi && jul14.hasEkadashi)
+        val jul18 = byDate["2027-07-18"]!!
+        assertTrue("Jul 18 Guru Pournima", jul18.hasPurnima)
+        val jul22 = byDate["2027-07-22"]!!
+        assertTrue("Jul 22 Sankashti Chaturthi", jul22.isSankashti && jul22.hasChaturthi)
+
+        // August
+        val aug15 = byDate["2027-08-15"]!!
+        assertTrue("Aug 15 Swatantrya Din holiday", aug15.isHoliday)
+        val aug17 = byDate["2027-08-17"]!!
+        assertTrue("Aug 17 Narali Pournima / Raksha Bandhan", aug17.hasPurnima)
+        val aug20 = byDate["2027-08-20"]!!
+        assertTrue("Aug 20 Sankashti Chaturthi", aug20.isSankashti && aug20.hasChaturthi)
+
+        // September
+        val sep4 = byDate["2027-09-04"]!!
+        assertTrue("Sep 4 Ganesh Chaturthi holiday", sep4.isHoliday)
+        assertFalse("Sep 4 Ganesh Chaturthi is NOT Sankashti", sep4.isSankashti || sep4.hasChaturthi)
+        val sep11 = byDate["2027-09-11"]!!
+        assertTrue("Sep 11 Parivartini Ekadashi", sep11.isEkadashi && sep11.hasEkadashi)
+        val sep14 = byDate["2027-09-14"]!!
+        assertEquals("अनंत चतुर्दशी", sep14.festival1)
+        assertTrue(sep14.isShubhDiwas)
+        val sep15 = byDate["2027-09-15"]!!
+        assertTrue("Sep 15 Bhadrapada Pournima", sep15.hasPurnima)
+        val sep19 = byDate["2027-09-19"]!!
+        assertTrue("Sep 19 Sankashti Chaturthi", sep19.isSankashti && sep19.hasChaturthi)
+        val sep29 = byDate["2027-09-29"]!!
+        assertTrue("Sep 29 Sarvapitri Amavasya", sep29.isAmavasya)
+        val sep30 = byDate["2027-09-30"]!!
+        assertTrue("Sep 30 Ghatasthapana holiday", sep30.isHoliday)
+
+        // October
+        val oct2 = byDate["2027-10-02"]!!
+        assertTrue("Oct 2 Gandhi Jayanti holiday", oct2.isHoliday)
+        val oct9 = byDate["2027-10-09"]!!
+        assertTrue("Oct 9 Dasara holiday", oct9.isHoliday)
+        val oct15 = byDate["2027-10-15"]!!
+        assertTrue("Oct 15 Kojagiri Pournima", oct15.hasPurnima)
+        val oct18 = byDate["2027-10-18"]!!
+        assertTrue("Oct 18 Sankashti Chaturthi", oct18.isSankashti && oct18.hasChaturthi)
+        val oct29 = byDate["2027-10-29"]!!
+        assertTrue("Oct 29 Lakshmi Pujan / Amavasya holiday", oct29.isHoliday && oct29.isAmavasya)
+        val oct30 = byDate["2027-10-30"]!!
+        assertTrue("Oct 30 Diwali Padwa holiday", oct30.isHoliday)
+        val oct31 = byDate["2027-10-31"]!!
+        assertTrue("Oct 31 Bhaubeej holiday", oct31.isHoliday)
+
+        // November
+        val nov10 = byDate["2027-11-10"]!!
+        assertTrue("Nov 10 Prabodhini Ekadashi", nov10.isEkadashi && nov10.hasEkadashi)
+        val nov14 = byDate["2027-11-14"]!!
+        assertTrue("Nov 14 Guru Nanak Jayanti / Tripurari Pournima holiday", nov14.isHoliday && nov14.hasPurnima)
+        val nov17 = byDate["2027-11-17"]!!
+        assertTrue("Nov 17 Sankashti Chaturthi", nov17.isSankashti && nov17.hasChaturthi)
+
+        // December
+        val dec9 = byDate["2027-12-09"]!!
+        assertTrue("Dec 9 Mokshada Ekadashi", dec9.isEkadashi && dec9.hasEkadashi)
+        val dec13 = byDate["2027-12-13"]!!
+        assertTrue("Dec 13 Datta Jayanti Pournima", dec13.hasPurnima)
+        val dec16 = byDate["2027-12-16"]!!
+        assertTrue("Dec 16 Sankashti Chaturthi", dec16.isSankashti && dec16.hasChaturthi)
+        val dec25 = byDate["2027-12-25"]!!
+        assertTrue("Dec 25 Christmas holiday", dec25.isHoliday)
+        val dec27 = byDate["2027-12-27"]!!
+        assertTrue("Dec 27 Darsha Somvati Amavasya", dec27.isAmavasya)
+    }
+
+    @Test
     fun testCalendarData2026_ParsesWithoutError() {
         val file = File("src/main/assets/calendar_data_2026.json")
         assertTrue("calendar_data_2026.json should exist", file.exists())
