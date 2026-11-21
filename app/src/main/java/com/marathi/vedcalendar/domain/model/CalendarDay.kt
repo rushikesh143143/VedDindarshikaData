@@ -123,14 +123,12 @@ data class CalendarDay(
         get() = dayOfWeekIndex == 1
 
     /**
-     * चतुर्थी / संकष्टी डिटेक्शन (JSON फ्लॅग्स किंवा तिथी/सण)
+     * संकष्टी चतुर्थी डिटेक्शन (फक्त संकष्टीसाठी)
      */
     val hasChaturthi: Boolean
-        get() = isSankashti || isChaturthi ||
-            (tithi?.contains(" ४") == true) ||
-            (tithi?.contains("चतुर्थी") == true) ||
-            (festival1?.contains("चतुर्थी") == true) ||
-            (festival2?.contains("चतुर्थी") == true)
+        get() = isSankashti ||
+            (festival1?.contains("संकष्ट") == true) ||
+            (festival2?.contains("संकष्ट") == true)
 
     /**
      * एकादशी डिटेक्शन (JSON फ्लॅग किंवा तिथी/सण)
