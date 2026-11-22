@@ -309,10 +309,11 @@ private fun MainDateDisplayCard(
     val dayBadgeColor = if (isRed) VedDateSundayRed else DetailHeaderBadge
 
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = modifier.border(width = 0.5.dp, color = Color(0xFFE2E8F0), shape = RoundedCornerShape(12.dp))
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        modifier = modifier
     ) {
         Column(
             modifier = Modifier
@@ -517,10 +518,11 @@ private fun PanchangDetailsTableCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = modifier.border(width = 0.5.dp, color = Color(0xFFE2E8F0), shape = RoundedCornerShape(12.dp))
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        modifier = modifier
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
@@ -632,10 +634,11 @@ private fun UserNotesCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = modifier.border(width = 0.5.dp, color = Color(0xFFE2E8F0), shape = RoundedCornerShape(12.dp))
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        modifier = modifier
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Row(
@@ -771,9 +774,10 @@ private fun ShubhMuhuratCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -899,9 +903,10 @@ private fun SuvicharAndDinvisheshCard(
 ) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // सुविचार

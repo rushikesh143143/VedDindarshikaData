@@ -40,6 +40,7 @@ import com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource
 import com.marathi.vedcalendar.data.datasource.RashiDetail
 import com.marathi.vedcalendar.data.datasource.SankashtiTimingItem
 import com.marathi.vedcalendar.data.datasource.VivahMuhurtaItem
+import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -74,6 +75,7 @@ fun BackPageScreen(
     val sections = remember { BackPageSection.entries }
     val pagerState = rememberPagerState(initialPage = 0) { sections.size }
     val coroutineScope = rememberCoroutineScope()
+    var selectedYear by remember(currentYear) { mutableIntStateOf(currentYear) }
 
     Column(
         modifier = modifier
@@ -116,6 +118,43 @@ fun BackPageScreen(
             }
         }
 
+        // वर्ष निवड बार (२०२६ / २०२७ स्विच पर्याय)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "वर्ष निवडा:",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF64748B)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(2026, 2027).forEach { yr ->
+                    val isSelected = selectedYear == yr
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9),
+                        border = BorderStroke(1.dp, if (isSelected) VedPrimaryMaroon else Color(0xFFCBD5E1)),
+                        modifier = Modifier.clickable { selectedYear = yr }
+                    ) {
+                        Text(
+                            text = yr.toMarathiDigits(),
+                            fontSize = 12.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) Color.White else Color(0xFF334155),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+        HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 0.8.dp)
+
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
@@ -123,11 +162,11 @@ fun BackPageScreen(
                 .padding(12.dp)
         ) { page ->
             when (sections[page]) {
-                BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(monthName = currentMonthName, year = currentYear)
-                BackPageSection.VIVAH_MUHURTA -> VivahMuhurtaSection(year = currentYear)
-                BackPageSection.CHATURTHI -> ChaturthiTimingsSection(year = currentYear)
-                BackPageSection.EKADASHI -> EkadashiSection(year = currentYear)
-                BackPageSection.GOVT_HOLIDAYS -> GovtHolidaysSection(year = currentYear)
+                BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(monthName = currentMonthName, year = selectedYear)
+                BackPageSection.VIVAH_MUHURTA -> VivahMuhurtaSection(year = selectedYear)
+                BackPageSection.CHATURTHI -> ChaturthiTimingsSection(year = selectedYear)
+                BackPageSection.EKADASHI -> EkadashiSection(year = selectedYear)
+                BackPageSection.GOVT_HOLIDAYS -> GovtHolidaysSection(year = selectedYear)
             }
         }
     }
@@ -163,43 +202,45 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
     }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = stringResource(R.string.backpage_rashi_header, year.toString()),
+                            text = stringResource(R.string.backpage_rashi_header, year.toMarathiDigits()),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
                         )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = VedMonthYellow
+                            color = VedMonthYellow,
+                            border = BorderStroke(0.8.dp, VedAccentGold)
                         ) {
                             Text(
-                                text = "$selectedMonth $year",
+                                text = "$selectedMonth ${year.toMarathiDigits()}",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryDark,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -214,6 +255,11 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(bg)
+                                    .border(
+                                        width = 0.8.dp,
+                                        color = if (isSelected) VedPrimaryMaroon else Color(0xFFCBD5E1),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
                                     .clickable { selectedMonth = mName }
                                     .padding(horizontal = 12.dp, vertical = 6.dp),
                                 contentAlignment = Alignment.Center
@@ -241,12 +287,13 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
 private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int) {
     val context = LocalContext.current
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -255,7 +302,7 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
+                            .size(46.dp)
                             .background(
                                 brush = Brush.linearGradient(
                                     colors = listOf(KalnirnayPrimaryBlue, VedPrimaryDark)
@@ -267,31 +314,32 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                     ) {
                         Text(
                             text = rashi.symbol,
-                            fontSize = 20.sp
+                            fontSize = 22.sp
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = "${rashi.nameMarathi} (${rashi.nameEnglish})",
-                                fontSize = 16.sp,
+                                fontSize = 16.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryMaroon
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = Color(0xFFEFF6FF)
+                                shape = RoundedCornerShape(6.dp),
+                                color = Color(0xFFEFF6FF),
+                                border = BorderStroke(0.6.dp, Color(0xFFBFDBFE))
                             ) {
                                 Text(
                                     text = rashi.rashiSymbolName,
-                                    fontSize = 10.sp,
+                                    fontSize = 10.5.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = KalnirnayVibrantBlue,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
                         }
@@ -305,71 +353,88 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
 
                 val shareChooserTitle = stringResource(R.string.backpage_rashi_share_title)
                 val shareTemplate = stringResource(R.string.backpage_share_rashi_template)
-                IconButton(
-                    onClick = {
-                        val shareText = String.format(
-                            shareTemplate,
-                            selectedMonth,
-                            year.toString(),
-                            rashi.nameMarathi,
-                            rashi.symbol,
-                            rashi.rashiSymbolName,
-                            rashi.swami,
-                            rashi.tatva,
-                            rashi.shubhAnk,
-                            rashi.shubhRang,
-                            rashi.prediction
-                        )
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(intent, shareChooserTitle))
-                    },
-                    modifier = Modifier.size(32.dp)
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFF8FAFC),
+                    border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                    modifier = Modifier.size(34.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = stringResource(R.string.top_bar_share_desc),
-                        tint = VedPrimaryMaroon,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    IconButton(
+                        onClick = {
+                            val shareText = String.format(
+                                shareTemplate,
+                                selectedMonth,
+                                year.toMarathiDigits(),
+                                rashi.nameMarathi,
+                                rashi.symbol,
+                                rashi.rashiSymbolName,
+                                rashi.swami,
+                                rashi.tatva,
+                                rashi.shubhAnk,
+                                rashi.shubhRang,
+                                rashi.prediction
+                            )
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(intent, shareChooserTitle))
+                        },
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(R.string.top_bar_share_desc),
+                            tint = VedPrimaryMaroon,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            Text(
-                text = rashi.prediction,
-                fontSize = 13.5.sp,
-                lineHeight = 20.sp,
-                color = Color(0xFF1E293B)
-            )
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xFFF8FAFC),
+                border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = rashi.prediction,
+                    fontSize = 13.5.sp,
+                    lineHeight = 21.sp,
+                    color = Color(0xFF1E293B),
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = Color(0xFFFEF3C7),
+                    border = BorderStroke(0.8.dp, Color(0xFFFDE68A)),
                     modifier = Modifier.weight(1f)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(R.string.backpage_shubh_ank),
-                            fontSize = 11.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFB45309)
                         )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = rashi.shubhAnk,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF92400E)
                         )
@@ -377,23 +442,25 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = Color(0xFFF1F5F9),
+                    border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
                     modifier = Modifier.weight(1f)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(R.string.backpage_shubh_rang),
-                            fontSize = 11.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF475569)
                         )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = rashi.shubhRang,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF1E293B)
                         )
@@ -410,23 +477,24 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFFED7AA)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
+                            .size(46.dp)
                             .background(
                                 brush = Brush.linearGradient(
                                     colors = listOf(KalnirnayPrimaryBlue, VedPrimaryDark)
@@ -436,15 +504,15 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
                             .border(1.5.dp, VedAccentGold, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "💍", fontSize = 18.sp)
+                        Text(text = "💍", fontSize = 20.sp)
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.backpage_muhurta_header, year.toString()),
-                            fontSize = 16.sp,
+                            text = stringResource(R.string.backpage_muhurta_header, year.toMarathiDigits()),
+                            fontSize = 16.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
                         )
@@ -457,14 +525,15 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFFFEDD5)
+                        color = Color(0xFFFFEDD5),
+                        border = BorderStroke(0.8.dp, Color(0xFFFDBA74))
                     ) {
                         Text(
                             text = stringResource(R.string.backpage_muhurta_months_count, extras.vivahMuhurtas.size),
-                            fontSize = 11.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFC2410C),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -473,12 +542,13 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
 
         items(extras.vivahMuhurtas) { muhurta ->
             Card(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(13.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -486,55 +556,63 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
                     ) {
                         Text(
                             text = muhurta.month,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
                         )
                         val muhurtaShareTitle = stringResource(R.string.backpage_muhurta_share_title)
                         val muhurtaTemplate = stringResource(R.string.backpage_share_muhurta_template)
-                        IconButton(
-                            onClick = {
-                                val text = String.format(
-                                    muhurtaTemplate,
-                                    muhurta.month,
-                                    muhurta.datesDisplay,
-                                    muhurta.shubhTime,
-                                    muhurta.nakshatras,
-                                    muhurta.hinduMonth,
-                                    year.toString()
-                                )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, text)
-                                }
-                                context.startActivity(Intent.createChooser(intent, muhurtaShareTitle))
-                            },
-                            modifier = Modifier.size(28.dp)
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFFF8FAFC),
+                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                            modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = stringResource(R.string.top_bar_share_desc),
-                                tint = VedPrimaryMaroon,
-                                modifier = Modifier.size(16.dp)
-                            )
+                            IconButton(
+                                onClick = {
+                                    val text = String.format(
+                                        muhurtaTemplate,
+                                        muhurta.month,
+                                        muhurta.datesDisplay,
+                                        muhurta.shubhTime,
+                                        muhurta.nakshatras,
+                                        muhurta.hinduMonth,
+                                        year.toMarathiDigits()
+                                    )
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, text)
+                                    }
+                                    context.startActivity(Intent.createChooser(intent, muhurtaShareTitle))
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = stringResource(R.string.top_bar_share_desc),
+                                    tint = VedPrimaryMaroon,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
                     }
 
                     Text(
                         text = muhurta.hinduMonth,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         color = Color(0xFF64748B)
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = Color(0xFFFEF3C7),
+                        border = BorderStroke(0.8.dp, Color(0xFFFDE68A)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -543,20 +621,21 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFB45309)
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = muhurta.datesDisplay,
-                                fontSize = 13.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = VedPrimaryRed
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = stringResource(R.string.backpage_muhurta_time_label, muhurta.shubhTime),
-                        fontSize = 12.sp,
+                        fontSize = 12.5.sp,
                         color = Color(0xFF334155)
                     )
                     Text(
@@ -571,26 +650,27 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
         extras.chaturmasNotice?.let { notice ->
             item {
                 Card(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                    border = BorderStroke(1.dp, Color(0xFFFECACA)),
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = "⚠️", fontSize = 15.sp)
+                            Text(text = "⚠️", fontSize = 16.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = notice.title,
-                                fontSize = 13.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFDC2626)
                             )
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = notice.period,
-                            fontSize = 12.sp,
+                            fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF991B1B)
                         )
@@ -640,13 +720,14 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFEFF6FF)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -666,8 +747,8 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.backpage_chaturthi_header, year.toString()),
-                            fontSize = 16.sp,
+                            text = stringResource(R.string.backpage_chaturthi_header, year.toMarathiDigits()),
+                            fontSize = 16.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
                         )
@@ -678,17 +759,18 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                         )
                     }
 
-                    // संकष्टी संख्येचा फिक्स बॅज (फक्त संकष्टी काउंट: उदा. १३ संकष्टी)
+                    // संकष्टी संख्येचा फिक्स बॅज
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFDBEAFE)
+                        color = Color(0xFFDBEAFE),
+                        border = BorderStroke(0.8.dp, Color(0xFF93C5FD))
                     ) {
                         Text(
                             text = stringResource(R.string.backpage_sankashti_count_badge, sankashtiCount),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF1E40AF),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -743,17 +825,18 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
             }
 
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (isAngarki) Color(0xFFFFFBEB) else Color.White
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, if (isAngarki) Color(0xFFFDE68A) else Color(0xFFE2E8F0)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(13.dp)
+                        .padding(15.dp)
                 ) {
                     // १. वरचा भाग: डावीकडे गणपती चिन्ह + चतुर्थी प्रकार आणि उजवीकडे बॅज व शेअर बटण
                     Row(
@@ -768,7 +851,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                             // गणपती चिन्ह (Ganesha Icon Badge)
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
+                                    .size(42.dp)
                                     .background(
                                         color = if (isAngarki) Color(0xFFFEF3C7) else if (isVinayak) Color(0xFFFFF7ED) else Color(0xFFEFF6FF),
                                         shape = CircleShape
@@ -794,7 +877,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                                 ) {
                                     Text(
                                         text = item.type,
-                                        fontSize = 14.5.sp,
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isAngarki) VedPrimaryRed else if (isVinayak) Color(0xFFC2410C) else KalnirnayDarkBlue,
                                         maxLines = 1,
@@ -843,36 +926,43 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                         }
 
                         // शेअर बटण
-                        IconButton(
-                            onClick = {
-                                val shareText = String.format(
-                                    chaturthiTemplate,
-                                    item.type,
-                                    item.date,
-                                    item.day,
-                                    item.hinduMonth,
-                                    timeLabel,
-                                    item.moonriseTime,
-                                    year.toString()
-                                )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(intent, chaturthiShareTitle))
-                            },
-                            modifier = Modifier.size(28.dp)
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFFF8FAFC),
+                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                            modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = stringResource(R.string.top_bar_share_desc),
-                                tint = if (isAngarki) Color(0xFFDC2626) else if (isVinayak) Color(0xFFEA580C) else KalnirnayPrimaryBlue,
-                                modifier = Modifier.size(17.dp)
-                            )
+                            IconButton(
+                                onClick = {
+                                    val shareText = String.format(
+                                        chaturthiTemplate,
+                                        item.type,
+                                        item.date,
+                                        item.day,
+                                        item.hinduMonth,
+                                        timeLabel,
+                                        item.moonriseTime,
+                                        year.toMarathiDigits()
+                                    )
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, shareText)
+                                    }
+                                    context.startActivity(Intent.createChooser(intent, chaturthiShareTitle))
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = stringResource(R.string.top_bar_share_desc),
+                                    tint = if (isAngarki) Color(0xFFDC2626) else if (isVinayak) Color(0xFFEA580C) else KalnirnayPrimaryBlue,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     // २. खालचा भाग: चंद्रोदय किंवा पूजा वेळ स्पष्ट व सुटसुटीत पट्टी (Timing Pill)
                     Surface(
@@ -940,23 +1030,24 @@ private fun EkadashiSection(year: Int = 2026) {
     }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFFDE68A)),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(46.dp)
                             .background(
                                 brush = Brush.linearGradient(
                                     colors = listOf(Color(0xFFEA580C), Color(0xFFC2410C))
@@ -966,15 +1057,15 @@ private fun EkadashiSection(year: Int = 2026) {
                             .border(1.5.dp, VedAccentGold, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "🚩", fontSize = 18.sp)
+                        Text(text = "🚩", fontSize = 20.sp)
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.backpage_ekadashi_header, year.toString()),
-                            fontSize = 16.sp,
+                            text = stringResource(R.string.backpage_ekadashi_header, year.toMarathiDigits()),
+                            fontSize = 16.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF9A3412)
                         )
@@ -987,14 +1078,15 @@ private fun EkadashiSection(year: Int = 2026) {
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFFEF3C7)
+                        color = Color(0xFFFEF3C7),
+                        border = BorderStroke(0.8.dp, Color(0xFFFDE68A))
                     ) {
                         Text(
                             text = stringResource(R.string.backpage_ekadashi_count_badge, ekadashis.size),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFB45309),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -1041,14 +1133,15 @@ private fun EkadashiSection(year: Int = 2026) {
         items(filteredList) { item ->
             val isMaha = item.isMahaEkadashi
             Card(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (isMaha) Color(0xFFFFF7ED) else Color.White
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, if (isMaha) Color(0xFFFED7AA) else Color(0xFFE2E8F0)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(13.dp)) {
+                Column(modifier = Modifier.padding(15.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1060,7 +1153,7 @@ private fun EkadashiSection(year: Int = 2026) {
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(38.dp)
                                     .background(
                                         color = if (isMaha) Color(0xFFFFEDD5) else Color(0xFFFFFBEB),
                                         shape = CircleShape
@@ -1074,7 +1167,7 @@ private fun EkadashiSection(year: Int = 2026) {
                             ) {
                                 Text(
                                     text = if (isMaha) "🚩" else "🪔",
-                                    fontSize = 15.sp
+                                    fontSize = 16.sp
                                 )
                             }
 
@@ -1084,7 +1177,7 @@ private fun EkadashiSection(year: Int = 2026) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = item.name,
-                                        fontSize = 14.5.sp,
+                                        fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isMaha) Color(0xFFC2410C) else KalnirnayDarkBlue
                                     )
@@ -1106,7 +1199,7 @@ private fun EkadashiSection(year: Int = 2026) {
                                 }
                                 Text(
                                     text = "${item.date} (${item.day}) • ${item.hinduMonth}",
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     color = Color(0xFF64748B)
                                 )
                             }
@@ -1114,47 +1207,55 @@ private fun EkadashiSection(year: Int = 2026) {
 
                         val ekadashiShareTitle = stringResource(R.string.backpage_ekadashi_share_title)
                         val ekadashiTemplate = stringResource(R.string.backpage_share_ekadashi_template)
-                        IconButton(
-                            onClick = {
-                                val shareText = String.format(
-                                    ekadashiTemplate,
-                                    item.name,
-                                    item.date,
-                                    item.day,
-                                    item.hinduMonth,
-                                    item.significance,
-                                    year.toString()
-                                )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(intent, ekadashiShareTitle))
-                            },
-                            modifier = Modifier.size(28.dp)
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFFF8FAFC),
+                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                            modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = stringResource(R.string.top_bar_share_desc),
-                                tint = if (isMaha) Color(0xFFEA580C) else Color(0xFF64748B),
-                                modifier = Modifier.size(16.dp)
-                            )
+                            IconButton(
+                                onClick = {
+                                    val shareText = String.format(
+                                        ekadashiTemplate,
+                                        item.name,
+                                        item.date,
+                                        item.day,
+                                        item.hinduMonth,
+                                        item.significance,
+                                        year.toMarathiDigits()
+                                    )
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, shareText)
+                                    }
+                                    context.startActivity(Intent.createChooser(intent, ekadashiShareTitle))
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = stringResource(R.string.top_bar_share_desc),
+                                    tint = if (isMaha) Color(0xFFEA580C) else Color(0xFF64748B),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
                     }
 
                     if (item.significance.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(8.dp),
                             color = if (isMaha) Color(0xFFFFEDD5) else Color(0xFFF8FAFC),
+                            border = BorderStroke(0.8.dp, if (isMaha) Color(0xFFFED7AA) else Color(0xFFE2E8F0)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = item.significance,
-                                fontSize = 11.5.sp,
-                                lineHeight = 16.sp,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
                                 color = if (isMaha) Color(0xFF9A3412) else Color(0xFF475569),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -1170,23 +1271,24 @@ private fun GovtHolidaysSection(year: Int = 2026) {
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFBBF7D0)),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(42.dp)
+                            .size(46.dp)
                             .background(
                                 brush = Brush.linearGradient(
                                     colors = listOf(KalnirnayPrimaryBlue, VedPrimaryDark)
@@ -1196,15 +1298,15 @@ private fun GovtHolidaysSection(year: Int = 2026) {
                             .border(1.5.dp, VedAccentGold, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "🇮🇳", fontSize = 18.sp)
+                        Text(text = "🇮🇳", fontSize = 20.sp)
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.backpage_holidays_header, year.toString()),
-                            fontSize = 16.sp,
+                            text = stringResource(R.string.backpage_holidays_header, year.toMarathiDigits()),
+                            fontSize = 16.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
                         )
@@ -1217,14 +1319,15 @@ private fun GovtHolidaysSection(year: Int = 2026) {
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFDCFCE7)
+                        color = Color(0xFFDCFCE7),
+                        border = BorderStroke(0.8.dp, Color(0xFF86EFAC))
                     ) {
                         Text(
                             text = stringResource(R.string.backpage_holidays_count_badge, extras.govtHolidays.size),
-                            fontSize = 11.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF15803D),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -1235,23 +1338,25 @@ private fun GovtHolidaysSection(year: Int = 2026) {
             val nationalLabel = stringResource(R.string.backpage_holiday_national)
             val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel
             Card(
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(13.dp),
+                    modifier = Modifier.fillMaxWidth().padding(15.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = item.name,
-                            fontSize = 14.5.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isNational) Color(0xFF15803D) else VedDateSundayRed
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "${item.date} (${item.day})",
                             fontSize = 12.sp,
@@ -1261,11 +1366,12 @@ private fun GovtHolidaysSection(year: Int = 2026) {
 
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = if (isNational) Color(0xFFDCFCE7) else VedPrimaryRed.copy(alpha = 0.1f)
+                        color = if (isNational) Color(0xFFDCFCE7) else VedPrimaryRed.copy(alpha = 0.1f),
+                        border = BorderStroke(0.6.dp, if (isNational) Color(0xFF86EFAC) else VedPrimaryRed.copy(alpha = 0.25f))
                     ) {
                         Text(
                             text = item.type,
-                            fontSize = 10.5.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isNational) Color(0xFF15803D) else VedDateSundayRed,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1276,3 +1382,4 @@ private fun GovtHolidaysSection(year: Int = 2026) {
         }
     }
 }
+

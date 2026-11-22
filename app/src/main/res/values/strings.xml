@@ -171,7 +171,7 @@
     <string name="backpage_tab_holidays">शासकीय सुट्ट्या</string>
     <string name="backpage_rashi_title">%s - मासिक राशीभविष्य</string>
     <string name="backpage_rashi_lord">स्वामी</string>
-    <string name="backpage_rashi_header">मासिक राशीभविष्य • %s</string>
+    <string name="backpage_rashi_header">मासिक राशीभविष्य %s</string>
     <string name="backpage_rashi_swami_tatva">स्वामी: %1$s • तत्व: %2$s</string>
     <string name="backpage_rashi_share_title">राशीभविष्य शेअर करा</string>
     <string name="backpage_shubh_ank">शुभ अंक: </string>
