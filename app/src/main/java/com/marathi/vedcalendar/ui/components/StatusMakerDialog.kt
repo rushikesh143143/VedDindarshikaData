@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
@@ -45,23 +47,23 @@ fun StatusMakerDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("ved_status_prefs", Context.MODE_PRIVATE) }
-
-    var senderName by remember {
-        mutableStateOf(prefs.getString("saved_sender_name", "") ?: "")
-    }
-
+    val prefs = remember { context.getSharedPreferences("status_maker_prefs", Context.MODE_PRIVATE) }
+    var senderName by remember { mutableStateOf(prefs.getString("saved_sender_name", "") ?: "") }
     val hasFestivals = day.safeFestivals.isNotEmpty()
+
     var selectedType by remember {
         mutableStateOf(initialType)
     }
 
+    val defaultFestivalName = stringResource(R.string.status_default_festival_name)
+    val defaultWish = stringResource(R.string.status_default_greeting_message)
+
     var selectedFestival by remember {
-        mutableStateOf(initialFestival ?: day.safeFestivals.firstOrNull() ?: "शुभ दिन")
+        mutableStateOf(initialFestival ?: day.safeFestivals.firstOrNull() ?: defaultFestivalName)
     }
 
     var customGreeting by remember {
-        mutableStateOf("या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!")
+        mutableStateOf(defaultWish)
     }
 
     fun saveSenderName() {
@@ -107,7 +109,7 @@ fun StatusMakerDialog(
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "सण शुभेच्छा व स्टेटस मेकर",
+                            text = stringResource(R.string.status_maker_dialog_title),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
@@ -120,7 +122,7 @@ fun StatusMakerDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "बंद करा",
+                            contentDescription = stringResource(R.string.btn_close),
                             tint = Color(0xFF64748B)
                         )
                     }
@@ -147,7 +149,7 @@ fun StatusMakerDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "पंचांग व सुविचार",
+                            text = stringResource(R.string.status_tab_panchang_suvichar),
                             fontSize = 13.sp,
                             fontWeight = if (selectedType == StatusShareType.DAILY_PANCHANG) FontWeight.Bold else FontWeight.Medium,
                             color = if (selectedType == StatusShareType.DAILY_PANCHANG) Color.White else Color(0xFF475569)
@@ -155,7 +157,11 @@ fun StatusMakerDialog(
                     }
 
                     // २. सण शुभेच्छा टॅब
-                    val festivalTabLabel = if (hasFestivals) "सण शुभेच्छा (${day.safeFestivals.size})" else "सण शुभेच्छा"
+                    val festivalTabLabel = if (hasFestivals) {
+                        stringResource(R.string.status_tab_festivals_count, day.safeFestivals.size)
+                    } else {
+                        stringResource(R.string.status_tab_festivals)
+                    }
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -179,7 +185,7 @@ fun StatusMakerDialog(
                 // ३. मोडनुसार माहिती
                 if (selectedType == StatusShareType.FESTIVAL_BANNER) {
                     Text(
-                        text = "सण आणि उत्सव निवडा:",
+                        text = stringResource(R.string.status_select_festival_label),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = VedPrimaryMaroon
@@ -237,7 +243,7 @@ fun StatusMakerDialog(
                         OutlinedTextField(
                             value = selectedFestival,
                             onValueChange = { selectedFestival = it },
-                            label = { Text("सणाचे / उत्सवाचे नाव") },
+                            label = { Text(stringResource(R.string.status_festival_name_field)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -246,7 +252,7 @@ fun StatusMakerDialog(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
-                        text = "शुभेच्छा संदेश (ऐच्छिक):",
+                        text = stringResource(R.string.status_custom_wish_label),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF334155)
@@ -285,14 +291,14 @@ fun StatusMakerDialog(
                                     color = Color(0xFF1E293B)
                                 )
                                 Text(
-                                    text = "तिथी: ${day.tithi ?: ""} • सूर्योदय: ${day.safeSunrise}",
+                                    text = stringResource(R.string.detail_tithi) + ": " + (day.tithi ?: "") + " • " + stringResource(R.string.detail_sunrise) + ": " + day.safeSunrise,
                                     fontSize = 12.sp,
                                     color = Color(0xFF64748B)
                                 )
                                 if (hasFestivals) {
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
-                                        text = "सण: ${day.safeFestivals.joinToString(", ")}",
+                                        text = stringResource(R.string.status_festival_line, day.safeFestivals.joinToString(", ")),
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = Color(0xFFB45309),
@@ -308,7 +314,7 @@ fun StatusMakerDialog(
 
                 // ४. शुभेच्छुक (आपले नाव / कुटुंब)
                 Text(
-                    text = "आपले नाव / कुटुंब (बॅनरवर दिसेल):",
+                    text = stringResource(R.string.status_sender_name_title),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF334155)
@@ -317,7 +323,7 @@ fun StatusMakerDialog(
                 OutlinedTextField(
                     value = senderName,
                     onValueChange = { senderName = it },
-                    placeholder = { Text("उदा. श्री. रमेश शिंदे व परिवार") },
+                    placeholder = { Text(stringResource(R.string.status_sender_name_hint)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Person,
@@ -372,7 +378,7 @@ fun StatusMakerDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "व्हॉट्सॲपवर शेअर करा",
+                        text = stringResource(R.string.status_btn_share_whatsapp_label),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -413,7 +419,7 @@ fun StatusMakerDialog(
                         .height(46.dp)
                 ) {
                     Text(
-                        text = "इतर ॲप्सवर पाठवा",
+                        text = stringResource(R.string.status_btn_share_other_label),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF334155)

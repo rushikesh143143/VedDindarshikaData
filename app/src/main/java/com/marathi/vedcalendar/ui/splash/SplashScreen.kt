@@ -50,10 +50,15 @@ fun SplashScreen(
     val syncManager = remember { com.marathi.vedcalendar.data.remote.CalendarSyncManager(context) }
     val scope = rememberCoroutineScope()
 
+    val strStatusChecking = stringResource(R.string.splash_status_checking_data)
+    val strStatusFetching = stringResource(R.string.splash_status_fetching_server)
+    val strErrorNoInternet = stringResource(R.string.splash_error_no_internet)
+    val strErrorDefault = stringResource(R.string.error_no_internet_message)
+
     var showPermissionDialog by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
-    var downloadStatusText by remember { mutableStateOf("डेटा तपासत आहे...") }
+    var downloadStatusText by remember { mutableStateOf(strStatusChecking) }
     var downloadError by remember { mutableStateOf<String?>(null) }
 
     val infiniteTransition = rememberInfiniteTransition(label = "splash_infinite")
@@ -93,7 +98,7 @@ fun SplashScreen(
         downloadError = null
         isDownloading = true
         downloadProgress = 0.05f
-        downloadStatusText = "सर्व्हरवरून पंचांग माहिती आणत आहे..."
+        downloadStatusText = strStatusFetching
 
         scope.launch {
             val result = syncManager.syncData(forceDownload = true) { prog, status ->
@@ -110,9 +115,9 @@ fun SplashScreen(
                 isDownloading = false
                 val ex = result.exceptionOrNull()
                 downloadError = if (ex is java.io.IOException || ex?.message?.contains("इंटरनेट") == true) {
-                    "इंटरनेट कनेक्शन उपलब्ध नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करा."
+                    strErrorNoInternet
                 } else {
-                    ex?.localizedMessage ?: "इंटरनेट कनेक्शन उपलब्ध नाही. कृपया इंटरनेट तपासा आणि पुन्हा प्रयत्न करा."
+                    ex?.localizedMessage ?: strErrorDefault
                 }
             }
         }

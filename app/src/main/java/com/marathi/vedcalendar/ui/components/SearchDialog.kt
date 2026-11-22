@@ -302,7 +302,7 @@ private fun SearchResultItem(
                             border = BorderStroke(0.5.dp, VedAccentGold)
                         ) {
                             Text(
-                                text = "आज",
+                                text = stringResource(R.string.search_chip_today),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF92400E),
@@ -316,7 +316,7 @@ private fun SearchResultItem(
                             border = BorderStroke(0.5.dp, Color(0xFF93C5FD))
                         ) {
                             Text(
-                                text = "आगामी",
+                                text = stringResource(R.string.search_chip_upcoming),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = KalnirnayPrimaryBlue,
@@ -337,7 +337,7 @@ private fun SearchResultItem(
                     )
                 } else if (!day.tithi.isNullOrBlank()) {
                     Text(
-                        text = "तिथी: ${day.tithi}",
+                        text = stringResource(R.string.search_tithi_format, day.tithi),
                         fontSize = 12.sp,
                         color = Color(0xFF64748B),
                         modifier = Modifier.padding(top = 2.dp)

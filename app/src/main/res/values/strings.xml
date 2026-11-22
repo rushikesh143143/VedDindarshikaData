@@ -344,4 +344,44 @@
     <string name="icon_ganesha_desc">श्री गणेश</string>
     <string name="backpage_chaturthi_share_title">चतुर्थी निर्णय व वेळ शेअर करा</string>
     <string name="backpage_share_chaturthi_template">🌺 %1$s 🌺\n\n📅 तारीख: %2$s (%3$s)\n🌙 मास व तिथी: %4$s\n⏰ %5$s: %6$s\n\nसौजन्य: वेद दिनदर्शिका %7$s</string>
+
+    <!-- Status Maker Dialog -->
+    <string name="status_maker_dialog_title">सण शुभेच्छा व स्टेटस मेकर</string>
+    <string name="status_tab_panchang_suvichar">पंचांग व सुविचार</string>
+    <string name="status_tab_festivals">सण शुभेच्छा</string>
+    <string name="status_tab_festivals_count">सण शुभेच्छा (%d)</string>
+    <string name="status_select_festival_label">सण आणि उत्सव निवडा:</string>
+    <string name="status_festival_name_field">सणाचे / उत्सवाचे नाव</string>
+    <string name="status_custom_wish_label">शुभेच्छा संदेश (ऐच्छिक):</string>
+    <string name="status_default_greeting_message">या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!</string>
+    <string name="status_default_festival_name">शुभ दिन</string>
+    <string name="status_sender_name_title">आपले नाव / कुटुंब (बॅनरवर दिसेल):</string>
+    <string name="status_sender_name_hint">उदा. श्री. रमेश शिंदे व परिवार</string>
+    <string name="status_btn_share_whatsapp_label">व्हॉट्सॲपवर शेअर करा</string>
+    <string name="status_btn_share_other_label">इतर ॲप्सवर पाठवा</string>
+
+    <!-- Search Dialog Items -->
+    <string name="search_chip_today">आज</string>
+    <string name="search_chip_upcoming">आगामी</string>
+    <string name="search_tithi_format">तिथी: %s</string>
+
+    <!-- Download & Sync Error Screen -->
+    <string name="error_no_internet_title">इंटरनेट कनेक्शन उपलब्ध नाही</string>
+    <string name="error_no_internet_message">पंचांग व दिनदर्शिका डेटा डाऊनलोड करण्यासाठी इंटरनेट आवश्यक आहे. कृपया आपले इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="error_details_format">तपशील: %s</string>
+    <string name="btn_try_again">पुन्हा प्रयत्न करा</string>
+    <string name="error_icon_desc">इंटरनेट त्रुटी</string>
+
+    <!-- Sync Dialogs -->
+    <string name="download_progress_title">पंचांग डेटा डाऊनलोड होत आहे</string>
+    <string name="permission_notif_icon_desc">सूचना परवानगी</string>
+    <string name="permission_notif_dialog_title">दैनिक सूचना परवानगी</string>
+    <string name="permission_notif_dialog_desc">दररोज सकाळी तिथी, वार, सण आणि संकष्टी/एकादशीची आठवण करून देण्यासाठी सूचना (Notifications) चालू करा.</string>
+    <string name="permission_notif_btn_allow">परवानगी द्या (Allow)</string>
+    <string name="permission_notif_btn_later">नको, नंतर चालू करेन</string>
+
+    <!-- Splash Screen Status -->
+    <string name="splash_status_checking_data">डेटा तपासत आहे...</string>
+    <string name="splash_status_fetching_server">सर्व्हरवरून पंचांग माहिती आणत आहे...</string>
+    <string name="splash_error_no_internet">इंटरनेट कनेक्शन उपलब्ध नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करा.</string>
 </resources>

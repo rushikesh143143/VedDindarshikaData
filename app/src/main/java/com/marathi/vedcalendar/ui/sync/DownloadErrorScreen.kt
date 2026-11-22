@@ -15,10 +15,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
 
@@ -48,7 +50,7 @@ fun DownloadErrorScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.WifiOff,
-                    contentDescription = "इंटरनेट त्रुटी",
+                    contentDescription = stringResource(R.string.error_icon_desc),
                     tint = Color(0xFFD32F2F),
                     modifier = Modifier.size(48.dp)
                 )
@@ -57,7 +59,7 @@ fun DownloadErrorScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "इंटरनेट कनेक्शन उपलब्ध नाही",
+                text = stringResource(R.string.error_no_internet_title),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = KalnirnayPrimaryBlue,
@@ -67,7 +69,7 @@ fun DownloadErrorScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "पंचांग व दिनदर्शिका डेटा डाऊनलोड करण्यासाठी इंटरनेट आवश्यक आहे. कृपया आपले इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.",
+                text = stringResource(R.string.error_no_internet_message),
                 fontSize = 14.sp,
                 color = Color.DarkGray,
                 textAlign = TextAlign.Center,
@@ -77,7 +79,7 @@ fun DownloadErrorScreen(
             if (errorMessage.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "तपशील: $errorMessage",
+                    text = stringResource(R.string.error_details_format, errorMessage),
                     fontSize = 12.sp,
                     color = Color.Gray,
                     textAlign = TextAlign.Center
@@ -99,7 +101,7 @@ fun DownloadErrorScreen(
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
             ) {
                 Text(
-                    text = "पुन्हा प्रयत्न करा",
+                    text = stringResource(R.string.btn_try_again),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )

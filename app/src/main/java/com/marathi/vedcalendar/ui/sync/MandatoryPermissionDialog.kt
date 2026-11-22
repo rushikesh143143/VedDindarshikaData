@@ -12,12 +12,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
 
@@ -30,22 +32,19 @@ fun MandatoryPermissionDialog(
         onDismissRequest = { /* Non-dismissible */ },
         properties = DialogProperties(
             dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false
+            dismissOnClickOutside = false
         )
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .padding(16.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = Color.White,
+            tonalElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(24.dp)
+                    .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
@@ -57,7 +56,7 @@ fun MandatoryPermissionDialog(
                 ) {
                     Icon(
                         imageVector = Icons.Default.NotificationsActive,
-                        contentDescription = "सूचना परवानगी",
+                        contentDescription = stringResource(R.string.permission_notif_icon_desc),
                         tint = KalnirnayPrimaryBlue,
                         modifier = Modifier.size(36.dp)
                     )
@@ -66,7 +65,7 @@ fun MandatoryPermissionDialog(
                 Spacer(modifier = Modifier.height(18.dp))
 
                 Text(
-                    text = "दैनिक सूचना परवानगी",
+                    text = stringResource(R.string.permission_notif_dialog_title),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = KalnirnayPrimaryBlue,
@@ -76,7 +75,7 @@ fun MandatoryPermissionDialog(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "दररोज सकाळी तिथी, वार, सण आणि संकष्टी/एकादशीची आठवण करून देण्यासाठी सूचना (Notifications) चालू ठेवण्याची परवानगी द्या.",
+                    text = stringResource(R.string.permission_notif_dialog_desc),
                     fontSize = 14.sp,
                     color = Color.DarkGray,
                     textAlign = TextAlign.Center,
@@ -97,7 +96,7 @@ fun MandatoryPermissionDialog(
                     )
                 ) {
                     Text(
-                        text = "परवानगी द्या (Allow)",
+                        text = stringResource(R.string.permission_notif_btn_allow),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -110,7 +109,7 @@ fun MandatoryPermissionDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "नको, नंतर चालू करेन",
+                        text = stringResource(R.string.permission_notif_btn_later),
                         fontSize = 14.sp,
                         color = Color.Gray
                     )
