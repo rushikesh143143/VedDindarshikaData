@@ -217,13 +217,13 @@ class CalendarDataGeneratorTest {
 
         println("Generated ${daysList.size} days for year 2026.")
 
-        // Write to app/src/main/assets/calendar_data_2026.json
-        val assetsDir = File("src/main/assets")
-        if (!assetsDir.exists()) {
-            assetsDir.mkdirs()
+        // Write to build/tmp for testing without polluting assets
+        val outDir = File("build/tmp")
+        if (!outDir.exists()) {
+            outDir.mkdirs()
         }
 
-        val jsonFile = File(assetsDir, "calendar_data_2026.json")
+        val jsonFile = File(outDir, "calendar_data_2026.json")
         val gson = GsonBuilder().setPrettyPrinting().create()
         jsonFile.writeText(gson.toJson(daysList))
 

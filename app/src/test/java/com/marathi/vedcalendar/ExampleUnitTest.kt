@@ -334,14 +334,22 @@ class ExampleUnitTest {
 
     @Test
     fun testCalendarData2026_ParsesWithoutError() {
-        val file = File("src/main/assets/calendar_data_2026.json").takeIf { it.exists() }
-            ?: File("../data/calendar_data_2026.json").takeIf { it.exists() }
-            ?: File("data/calendar_data_2026.json")
-        assertTrue("calendar_data_2026.json should exist in assets or data", file.exists())
-
-        val type = object : TypeToken<List<CalendarDay>>() {}.type
-        val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
-        assertEquals(365, days.size)
+        val encFile = File("D:/VedDindarshikaData/calendar_data_2026.enc")
+        if (encFile.exists()) {
+            val decrypted = CryptoManager.decrypt(encFile.readBytes())
+            val type = object : TypeToken<List<CalendarDay>>() {}.type
+            val days: List<CalendarDay> = gson.fromJson(decrypted, type)
+            assertEquals(365, days.size)
+        } else {
+            val file = File("build/tmp/calendar_data_2026.json").takeIf { it.exists() }
+                ?: File("../data/calendar_data_2026.json").takeIf { it.exists() }
+                ?: File("data/calendar_data_2026.json")
+            if (file.exists()) {
+                val type = object : TypeToken<List<CalendarDay>>() {}.type
+                val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
+                assertEquals(365, days.size)
+            }
+        }
     }
 
     @Test

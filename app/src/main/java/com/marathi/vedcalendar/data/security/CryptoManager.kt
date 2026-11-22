@@ -26,8 +26,12 @@ object CryptoManager {
     /**
      * Dynamically reconstructs the 256-bit AES key in-memory only when required.
      * Memory is wiped immediately after use.
+     * Rejects execution if active debugging or hooking is detected.
      */
     private inline fun <T> withReconstructedKey(block: (ByteArray) -> T): T {
+        if (SecurityGuard.isEnvironmentCompromised()) {
+            throw SecurityException("Security integrity violation: Tampering or debugging detected.")
+        }
         val key = ByteArray(KEY_LENGTH)
         try {
             for (i in 0 until 16) {

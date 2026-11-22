@@ -10,6 +10,7 @@ class MarathiCalendarApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.marathi.vedcalendar.data.security.SecurityGuard.enforceIntegrityOrTerminate(this)
         container = DefaultAppContainer(this)
     }
 }
