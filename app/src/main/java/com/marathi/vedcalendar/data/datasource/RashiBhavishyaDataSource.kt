@@ -1,8 +1,11 @@
 package com.marathi.vedcalendar.data.datasource
 
 import android.content.Context
+import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import com.marathi.vedcalendar.data.local.database.AppDatabase
+import kotlinx.coroutines.runBlocking
 import java.io.InputStreamReader
 import java.util.concurrent.ConcurrentHashMap
 
@@ -48,9 +51,8 @@ object RashiBhavishyaDataSource {
     private val cacheByYear = ConcurrentHashMap<Int, RashiBhavishyaFile>()
 
     /**
-     * Loads Rashi Bhavishya for the given month and year from JSON in assets.
-     * Example file: assets/rashi_bhavishya_2026.json
-     * Automatically handles caching and fallback.
+     * Loads Rashi Bhavishya for the given month and year.
+     * Tries Room Database first (populated from encrypted CDN), fallback to assets if available.
      */
     fun getRashiBhavishya(context: Context, monthName: String, year: Int = 2026): List<RashiDetail> {
         val cleanMonth = allMonths.firstOrNull { monthName.contains(it) } ?: "नोव्हेंबर"
@@ -75,6 +77,20 @@ object RashiBhavishyaDataSource {
     }
 
     fun getAvailableYears(context: Context): List<Int> {
+        // Try Room DB
+        try {
+            val db = AppDatabase.getInstance(context)
+            val yearsFromDb = runBlocking {
+                val list = mutableListOf<Int>()
+                if (!db.calendarDao().getRashiBhavishyaJson(2026).isNullOrBlank()) list.add(2026)
+                if (!db.calendarDao().getRashiBhavishyaJson(2027).isNullOrBlank()) list.add(2027)
+                if (!db.calendarDao().getRashiBhavishyaJson(2028).isNullOrBlank()) list.add(2028)
+                list
+            }
+            if (yearsFromDb.isNotEmpty()) return yearsFromDb
+        } catch (_: Exception) {}
+
+        // Fallback to assets
         return try {
             val files = context.assets.list("") ?: emptyArray()
             val years = files.mapNotNull { name ->
@@ -90,6 +106,24 @@ object RashiBhavishyaDataSource {
     private fun loadYearData(context: Context, year: Int): RashiBhavishyaFile {
         cacheByYear[year]?.let { return it }
 
+        // 1. Try Room Database first
+        try {
+            val db = AppDatabase.getInstance(context)
+            val json = runBlocking {
+                db.calendarDao().getRashiBhavishyaJson(year)
+            }
+            if (!json.isNullOrBlank()) {
+                val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
+                if (file != null) {
+                    cacheByYear[year] = file
+                    return file
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("RashiBhavishyaDS", "Error reading Rashi Bhavishya from Room DB", e)
+        }
+
+        // 2. Fallback to assets if file exists
         val fileName = "rashi_bhavishya_$year.json"
         try {
             context.assets.open(fileName).use { inputStream ->
@@ -101,13 +135,8 @@ object RashiBhavishyaDataSource {
                     }
                 }
             }
-        } catch (e: Exception) {
-            val available = getAvailableYears(context)
-            val fallbackYear = available.firstOrNull { it != year }
-            if (fallbackYear != null && fallbackYear != year && !cacheByYear.containsKey(fallbackYear)) {
-                return loadYearData(context, fallbackYear)
-            }
-        }
+        } catch (_: Exception) {}
+
         return RashiBhavishyaFile(year, emptyList())
     }
 }

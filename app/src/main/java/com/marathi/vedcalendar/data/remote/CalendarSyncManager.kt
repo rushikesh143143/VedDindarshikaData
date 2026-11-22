@@ -11,6 +11,7 @@ import com.marathi.vedcalendar.data.local.dao.CalendarDao
 import com.marathi.vedcalendar.data.local.database.AppDatabase
 import com.marathi.vedcalendar.data.local.entity.CalendarDayEntity
 import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
+import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
 import com.marathi.vedcalendar.data.security.CryptoManager
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,8 @@ data class VersionResponse(
 data class YearFilesConfig(
     @SerializedName("version") val version: Int = 1,
     @SerializedName("calendar_file") val calendarFile: String = "",
-    @SerializedName("extras_file") val extrasFile: String = ""
+    @SerializedName("extras_file") val extrasFile: String = "",
+    @SerializedName("rashi_file") val rashiFile: String = ""
 )
 
 sealed class SyncResult {
@@ -62,7 +64,9 @@ class CalendarSyncManager(private val context: Context) {
     suspend fun isDatabaseEmpty(): Boolean = withContext(Dispatchers.IO) {
         val count2026 = calendarDao.getDayCountForYear(2026)
         val count2027 = calendarDao.getDayCountForYear(2027)
-        count2026 == 0 || count2027 == 0
+        val rashi2026 = calendarDao.getRashiBhavishyaJson(2026)
+        val rashi2027 = calendarDao.getRashiBhavishyaJson(2027)
+        count2026 == 0 || count2027 == 0 || rashi2026.isNullOrBlank() || rashi2027.isNullOrBlank()
     }
 
     suspend fun syncData(
@@ -89,7 +93,7 @@ class CalendarSyncManager(private val context: Context) {
             }
 
             val activeYears = versionResponse.activeYears
-            val totalSteps = activeYears.size * 2
+            val totalSteps = activeYears.size * 3
             var currentStep = 0
 
             // 1. Download and save data for each active year
@@ -102,7 +106,7 @@ class CalendarSyncManager(private val context: Context) {
                     val calFileName = config.calendarFile
                     val calFileUrl = "$BASE_CDN_URL$calFileName"
                     onProgress(
-                        0.1f + (currentStep.toFloat() / totalSteps) * 0.8f,
+                        0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                         "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
                     )
 
@@ -124,7 +128,7 @@ class CalendarSyncManager(private val context: Context) {
                     val extrasFileName = config.extrasFile
                     val extrasFileUrl = "$BASE_CDN_URL$extrasFileName"
                     onProgress(
-                        0.1f + (currentStep.toFloat() / totalSteps) * 0.8f,
+                        0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                         "$year सण व मुहूर्त डाऊनलोड होत आहे..."
                     )
 
@@ -137,17 +141,38 @@ class CalendarSyncManager(private val context: Context) {
 
                     calendarDao.insertPanchangExtras(PanchangExtrasEntity(year = year, jsonContent = extrasJson))
                     currentStep++
+
+                    // Rashi Bhavishya
+                    val rashiFileName = config.rashiFile
+                    if (rashiFileName.isNotBlank()) {
+                        val rashiFileUrl = "$BASE_CDN_URL$rashiFileName"
+                        onProgress(
+                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            "$year राशी भविष्य डाऊनलोड होत आहे..."
+                        )
+
+                        val rashiJson = if (rashiFileName.endsWith(".enc")) {
+                            val encryptedBytes = downloadBytes(rashiFileUrl)
+                            CryptoManager.decrypt(encryptedBytes)
+                        } else {
+                            downloadText(rashiFileUrl)
+                        }
+
+                        calendarDao.insertRashiBhavishya(RashiBhavishyaEntity(year = year, jsonContent = rashiJson))
+                        currentStep++
+                    }
                 }
             }
 
             // 2. Old year cleanup
             calendarDao.deleteDaysNotInYears(activeYears)
             calendarDao.deletePanchangExtrasNotInYears(activeYears)
+            calendarDao.deleteRashiBhavishyaNotInYears(activeYears)
 
             // 3. Save local version
             prefs.edit().putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version).apply()
 
-            onProgress(1.0f, "पंचांग डेटा यशस्वीरीत्या लोड झाला!")
+            onProgress(1.0f, "पंचांग व राशी भविष्य डेटा यशस्वीरीत्या लोड झाला!")
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "Sync failed: ${e.message}", e)
@@ -159,6 +184,7 @@ class CalendarSyncManager(private val context: Context) {
         try {
             calendarDao.clearAllCalendarDays()
             calendarDao.clearAllPanchangExtras()
+            calendarDao.clearAllRashiBhavishya()
         } catch (e: Exception) {
             Log.e(TAG, "Clear incomplete data failed: ${e.message}", e)
         }

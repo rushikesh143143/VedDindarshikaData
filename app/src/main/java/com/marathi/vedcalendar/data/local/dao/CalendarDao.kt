@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.marathi.vedcalendar.data.local.entity.CalendarDayEntity
 import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
+import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -53,4 +54,20 @@ interface CalendarDao {
 
     @Query("DELETE FROM panchang_extras")
     suspend fun clearAllPanchangExtras()
+
+    // Rashi Bhavishya
+    @Query("SELECT jsonContent FROM rashi_bhavishya WHERE year = :year LIMIT 1")
+    suspend fun getRashiBhavishyaJson(year: Int): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertRashiBhavishya(rashi: RashiBhavishyaEntity)
+
+    @Query("DELETE FROM rashi_bhavishya WHERE year = :year")
+    suspend fun deleteRashiBhavishyaForYear(year: Int)
+
+    @Query("DELETE FROM rashi_bhavishya WHERE year NOT IN (:activeYears)")
+    suspend fun deleteRashiBhavishyaNotInYears(activeYears: List<Int>)
+
+    @Query("DELETE FROM rashi_bhavishya")
+    suspend fun clearAllRashiBhavishya()
 }

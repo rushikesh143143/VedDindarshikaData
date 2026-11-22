@@ -372,4 +372,16 @@ class ExampleUnitTest {
             assertTrue(decryptedJson.contains("2026-01-01"))
         }
     }
+
+    @Test
+    fun testRashiBhavishyaDecryption() {
+        for (year in listOf(2026, 2027)) {
+            val encFile = File("D:/VedDindarshikaData/rashi_bhavishya_$year.enc")
+            if (encFile.exists()) {
+                val decrypted = CryptoManager.decrypt(encFile.readBytes())
+                assertTrue("Rashi Bhavishya for $year must contain mesh", decrypted.contains("mesh"))
+                assertTrue("Rashi Bhavishya for $year must contain मेष", decrypted.contains("मेष"))
+            }
+        }
+    }
 }

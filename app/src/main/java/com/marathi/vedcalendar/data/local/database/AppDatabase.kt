@@ -7,13 +7,15 @@ import androidx.room.RoomDatabase
 import com.marathi.vedcalendar.data.local.dao.CalendarDao
 import com.marathi.vedcalendar.data.local.entity.CalendarDayEntity
 import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
+import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
 
 @Database(
     entities = [
         CalendarDayEntity::class,
-        PanchangExtrasEntity::class
+        PanchangExtrasEntity::class,
+        RashiBhavishyaEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
