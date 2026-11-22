@@ -105,29 +105,39 @@ object StatusImageGenerator {
         val tithiText = "${day.dayOfWeek}  •  ${day.tithi ?: ""}"
         canvas.drawText(tithiText, width / 2f, 505f, dayTithiPaint)
 
-        // ५. सण व उत्सव (Festivals)
+        // ५. सण व उत्सव (Festivals - Multi-event Safe Layout)
         var currentY = 620f
         if (day.safeFestivals.isNotEmpty()) {
             val festHeaderPaint = Paint().apply {
                 color = Color.parseColor("#F59E0B")
-                textSize = 36f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                textAlign = Paint.Align.CENTER
-                isAntiAlias = true
-            }
-            canvas.drawText(context.getString(R.string.status_festivals_header), width / 2f, currentY, festHeaderPaint)
-            currentY += 50f
-
-            val festItemPaint = Paint().apply {
-                color = Color.parseColor("#FEF08A")
                 textSize = 34f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
                 isAntiAlias = true
             }
-            val festStr = day.safeFestivals.take(3).joinToString("  |  ")
-            canvas.drawText(festStr, width / 2f, currentY, festItemPaint)
-            currentY += 70f
+            canvas.drawText(context.getString(R.string.status_festivals_header), width / 2f, currentY, festHeaderPaint)
+            currentY += 40f
+
+            val festItemPaint = TextPaint().apply {
+                color = Color.parseColor("#FEF08A")
+                textSize = 31f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                isAntiAlias = true
+            }
+            val festStr = day.safeFestivals.take(3).joinToString("  •  ")
+            val festLayout = StaticLayout.Builder.obtain(
+                festStr,
+                0,
+                festStr.length,
+                festItemPaint,
+                width - 160
+            ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+
+            canvas.save()
+            canvas.translate(80f, currentY)
+            festLayout.draw(canvas)
+            canvas.restore()
+            currentY += festLayout.height + 25f
         }
 
         // ६. पंचांग व शुभ मुहूर्त कार्ड
@@ -305,11 +315,31 @@ object StatusImageGenerator {
         }
         canvas.drawText("॥ श्री गणेशाय नमः ॥", width / 2f, 115f, shubhPaint)
 
-        // ४. मध्यवर्ती सण बॅनर कार्ड (Auspicious Glowing Card)
-        val bannerCard = RectF(70f, 170f, width - 70f, 650f)
+        // ४ & ५. सणाचे नाव व बॅनर (Dynamic Height with Multi-line Safe Layout)
+        val festNamePaint = TextPaint().apply {
+            color = Color.parseColor("#FEF08A")
+            textSize = if (festivalTitle.length > 32) 42f else if (festivalTitle.length > 20) 48f else 56f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            isAntiAlias = true
+        }
+        val festTitleLayout = StaticLayout.Builder.obtain(
+            festivalTitle,
+            0,
+            festivalTitle.length,
+            festNamePaint,
+            width - 200
+        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+
+        val titleY = 220f
+        val wishY = titleY + festTitleLayout.height + 30f
+        val dateBadgeTop = wishY + 45f
+        val bannerBottom = dateBadgeTop + 140f
+
+        // मध्यवर्ती सण बॅनर कार्ड (Auspicious Glowing Card)
+        val bannerCard = RectF(70f, 170f, width - 70f, bannerBottom)
         val bannerBgPaint = Paint().apply {
             shader = LinearGradient(
-                70f, 170f, width - 70f, 650f,
+                70f, 170f, width - 70f, bannerBottom,
                 Color.parseColor("#991B1B"),
                 Color.parseColor("#7F1D1D"),
                 Shader.TileMode.CLAMP
@@ -326,27 +356,23 @@ object StatusImageGenerator {
         }
         canvas.drawRoundRect(bannerCard, 24f, 24f, bannerBorder)
 
-        // ५. सणाचे नाव (Festival Title in Grand Gold Font)
-        val festNamePaint = TextPaint().apply {
-            color = Color.parseColor("#FEF08A")
-            textSize = 58f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            isAntiAlias = true
-        }
-        canvas.drawText(festivalTitle, width / 2f, 310f, festNamePaint)
+        // सणाचे नाव (StaticLayout ने मध्यभागी अचूक रेखाटणे)
+        canvas.save()
+        canvas.translate(100f, titleY)
+        festTitleLayout.draw(canvas)
+        canvas.restore()
 
         val wishTextPaint = Paint().apply {
             color = Color.WHITE
-            textSize = 46f
+            textSize = 42f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("च्या हार्दिक मनःपूर्वक शुभेच्छा!", width / 2f, 395f, wishTextPaint)
+        canvas.drawText("च्या हार्दिक मनःपूर्वक शुभेच्छा!", width / 2f, wishY, wishTextPaint)
 
         // दिनांक व तिथी बॅज
-        val dateBadge = RectF(120f, 460f, width - 120f, 570f)
+        val dateBadge = RectF(120f, dateBadgeTop, width - 120f, dateBadgeTop + 105f)
         val dateBgPaint = Paint().apply {
             color = Color.parseColor("#B91C1C")
             isAntiAlias = true
@@ -360,7 +386,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("${day.dayMarathi} $monthName ${day.yearMarathi} • ${day.dayOfWeek}", width / 2f, 515f, dateTextPaint)
+        canvas.drawText("${day.dayMarathi} $monthName ${day.yearMarathi} • ${day.dayOfWeek}", width / 2f, dateBadgeTop + 45f, dateTextPaint)
 
         val tithiBadgePaint = Paint().apply {
             color = Color.WHITE
@@ -368,10 +394,12 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(day.tithi ?: "", width / 2f, 555f, tithiBadgePaint)
+        canvas.drawText(day.tithi ?: "", width / 2f, dateBadgeTop + 85f, tithiBadgePaint)
 
         // ६. शुभेच्छा संदेश (Blessing Message / Shayari Card)
-        val greetingCard = RectF(70f, 700f, width - 70f, 1070f)
+        val greetingCardTop = bannerBottom + 35f
+        val greetingCardHeight = 310f
+        val greetingCard = RectF(70f, greetingCardTop, width - 70f, greetingCardTop + greetingCardHeight)
         val greetingBgPaint = Paint().apply {
             color = Color.parseColor("#260808")
             isAntiAlias = true
@@ -380,18 +408,18 @@ object StatusImageGenerator {
 
         val diyaIconPaint = Paint().apply {
             color = Color.parseColor("#F59E0B")
-            textSize = 38f
+            textSize = 36f
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("🪔  शुभं भवतु  🪔", width / 2f, 765f, diyaIconPaint)
+        canvas.drawText("🪔  शुभं भवतु  🪔", width / 2f, greetingCardTop + 55f, diyaIconPaint)
 
         val finalGreeting = customGreeting?.takeIf { it.isNotBlank() }
             ?: "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!"
 
         val msgPaint = TextPaint().apply {
             color = Color.parseColor("#F8FAFC")
-            textSize = 36f
+            textSize = 34f
             isAntiAlias = true
         }
         val msgLayout = StaticLayout.Builder.obtain(
@@ -403,12 +431,12 @@ object StatusImageGenerator {
         ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
 
         canvas.save()
-        canvas.translate(110f, 820f)
+        canvas.translate(110f, greetingCardTop + 95f)
         msgLayout.draw(canvas)
         canvas.restore()
 
         // ७. शुभेच्छुक पट्टी (Prominent Gold-Orange Sender Banner)
-        var currentY = 1130f
+        var currentY = greetingCardTop + greetingCardHeight + 35f
         if (!senderName.isNullOrBlank()) {
             val senderCard = RectF(70f, currentY, width - 70f, currentY + 140f)
             val senderBgPaint = Paint().apply {

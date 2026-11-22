@@ -31,8 +31,8 @@ import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 import com.marathi.vedcalendar.util.StatusImageGenerator
 
 enum class StatusShareType {
-    FESTIVAL_BANNER,
-    DAILY_PANCHANG
+    DAILY_PANCHANG,
+    FESTIVAL_BANNER
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +40,8 @@ enum class StatusShareType {
 fun StatusMakerDialog(
     day: CalendarDay,
     monthName: String,
+    initialType: StatusShareType = StatusShareType.DAILY_PANCHANG,
+    initialFestival: String? = null,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -51,11 +53,11 @@ fun StatusMakerDialog(
 
     val hasFestivals = day.safeFestivals.isNotEmpty()
     var selectedType by remember {
-        mutableStateOf(if (hasFestivals) StatusShareType.FESTIVAL_BANNER else StatusShareType.DAILY_PANCHANG)
+        mutableStateOf(initialType)
     }
 
     var selectedFestival by remember {
-        mutableStateOf(day.safeFestivals.firstOrNull() ?: "शुभ दिन")
+        mutableStateOf(initialFestival ?: day.safeFestivals.firstOrNull() ?: "शुभ दिन")
     }
 
     var customGreeting by remember {
@@ -126,7 +128,7 @@ fun StatusMakerDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // २. स्टेटस टाईप निवड (Tabs / Chips)
+                // २. स्टेटस टाईप निवड (Tabs / Chips) - सुसंगत व एकसारखा क्रम
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -134,25 +136,7 @@ fun StatusMakerDialog(
                         .background(Color(0xFFF1F5F9))
                         .padding(4.dp)
                 ) {
-                    // सण शुभेच्छा टॅब
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (selectedType == StatusShareType.FESTIVAL_BANNER) VedPrimaryMaroon else Color.Transparent)
-                            .clickable { selectedType = StatusShareType.FESTIVAL_BANNER }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "सण शुभेच्छा बॅनर",
-                            fontSize = 13.sp,
-                            fontWeight = if (selectedType == StatusShareType.FESTIVAL_BANNER) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selectedType == StatusShareType.FESTIVAL_BANNER) Color.White else Color(0xFF475569)
-                        )
-                    }
-
-                    // पंचांग व सुविचार टॅब
+                    // १. पंचांग व सुविचार टॅब
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -169,6 +153,25 @@ fun StatusMakerDialog(
                             color = if (selectedType == StatusShareType.DAILY_PANCHANG) Color.White else Color(0xFF475569)
                         )
                     }
+
+                    // २. सण शुभेच्छा टॅब
+                    val festivalTabLabel = if (hasFestivals) "सण शुभेच्छा (${day.safeFestivals.size})" else "सण शुभेच्छा"
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (selectedType == StatusShareType.FESTIVAL_BANNER) VedPrimaryMaroon else Color.Transparent)
+                            .clickable { selectedType = StatusShareType.FESTIVAL_BANNER }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = festivalTabLabel,
+                            fontSize = 13.sp,
+                            fontWeight = if (selectedType == StatusShareType.FESTIVAL_BANNER) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selectedType == StatusShareType.FESTIVAL_BANNER) Color.White else Color(0xFF475569)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -176,36 +179,57 @@ fun StatusMakerDialog(
                 // ३. मोडनुसार माहिती
                 if (selectedType == StatusShareType.FESTIVAL_BANNER) {
                     Text(
-                        text = "सण / उत्सव निवडा:",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF334155)
+                        text = "सण आणि उत्सव निवडा:",
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = VedPrimaryMaroon
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     if (hasFestivals) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        // सण आणि उत्सव एका खाली एक (Vertical List)
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             day.safeFestivals.forEach { fest ->
                                 val isSelected = fest == selectedFestival
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (isSelected) Color(0xFFFDE047) else Color(0xFFF8FAFC),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isSelected) Color(0xFFFEF9C3) else Color(0xFFF8FAFC),
                                     border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (isSelected) Color(0xFFCA8A04) else Color(0xFFE2E8F0)
+                                        width = if (isSelected) 1.5.dp else 1.dp,
+                                        color = if (isSelected) Color(0xFFCA8A04) else Color(0xFFE2E8F0)
                                     ),
-                                    modifier = Modifier.clickable { selectedFestival = fest }
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { selectedFestival = fest }
                                 ) {
-                                    Text(
-                                        text = fest,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (isSelected) Color(0xFF78350F) else Color(0xFF334155),
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = isSelected,
+                                            onClick = { selectedFestival = fest },
+                                            colors = RadioButtonDefaults.colors(
+                                                selectedColor = Color(0xFFCA8A04),
+                                                unselectedColor = Color(0xFF94A3B8)
+                                            ),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(
+                                            text = fest,
+                                            fontSize = 13.5.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isSelected) Color(0xFF78350F) else Color(0xFF1E293B),
+                                            lineHeight = 19.sp,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -219,7 +243,7 @@ fun StatusMakerDialog(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
                         text = "शुभेच्छा संदेश (ऐच्छिक):",
@@ -256,15 +280,25 @@ fun StatusMakerDialog(
                             Column {
                                 Text(
                                     text = "${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})",
-                                    fontSize = 13.sp,
+                                    fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF1E293B)
                                 )
                                 Text(
                                     text = "तिथी: ${day.tithi ?: ""} • सूर्योदय: ${day.safeSunrise}",
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     color = Color(0xFF64748B)
                                 )
+                                if (hasFestivals) {
+                                    Spacer(modifier = Modifier.height(3.dp))
+                                    Text(
+                                        text = "सण: ${day.safeFestivals.joinToString(", ")}",
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFB45309),
+                                        lineHeight = 16.sp
+                                    )
+                                }
                             }
                         }
                     }
