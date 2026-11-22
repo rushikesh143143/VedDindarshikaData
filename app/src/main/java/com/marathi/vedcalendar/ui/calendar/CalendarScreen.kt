@@ -91,15 +91,11 @@ fun CalendarScreen(
             KalnirnayTopBar(
                 currentTab = currentTab,
                 onShareClick = {
-                    if (todayOrFirstDay != null) {
-                        showStatusMakerDialog = true
-                    } else {
-                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, shareText)
                     }
+                    context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
                 },
                 onSearchClick = { viewModel.openSearch() },
                 onTodayClick = { viewModel.selectToday() },
