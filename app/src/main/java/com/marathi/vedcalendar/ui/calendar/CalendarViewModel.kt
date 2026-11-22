@@ -52,8 +52,8 @@ class CalendarViewModel(
         val cal = Calendar.getInstance()
         val curYear = cal.get(Calendar.YEAR)
         val curMonth = cal.get(Calendar.MONTH) + 1
-        val initialYear = if (curYear in availableYears) curYear else minYear
-        val initialMonth = if (curYear in availableYears) curMonth else 11
+        val initialYear = if (curYear in availableYears) curYear else if (curYear > maxYear) maxYear else minYear
+        val initialMonth = if (curYear in availableYears) curMonth else 1
         // डीफॉल्ट कोणत्याही तारखेला निवडलेली बॉर्डर (selection border) दाखवू नये
         loadMonth(initialYear, initialMonth, selectDay = null)
         loadAllDays()

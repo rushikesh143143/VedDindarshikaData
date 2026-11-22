@@ -72,10 +72,15 @@ fun BackPageScreen(
     currentYear: Int = 2026,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val availableYears = remember { RashiBhavishyaDataSource.getAvailableYears(context) }
     val sections = remember { BackPageSection.entries }
     val pagerState = rememberPagerState(initialPage = 0) { sections.size }
     val coroutineScope = rememberCoroutineScope()
-    var selectedYear by remember(currentYear) { mutableIntStateOf(currentYear) }
+    var selectedYear by remember(currentYear, availableYears) {
+        val initial = if (currentYear in availableYears) currentYear else (availableYears.lastOrNull() ?: 2026)
+        mutableIntStateOf(initial)
+    }
 
     Column(
         modifier = modifier
@@ -118,7 +123,7 @@ fun BackPageScreen(
             }
         }
 
-        // वर्ष निवड बार (२०२६ / २०२७ स्विच पर्याय)
+        // वर्ष निवड बार (उपलब्ध सर्व वर्षांचे डायनॅमिक स्विच पर्याय उदा. २०२६ / २०२७ / २०२८)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -134,7 +139,7 @@ fun BackPageScreen(
                 color = Color(0xFF64748B)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(2026, 2027).forEach { yr ->
+                availableYears.forEach { yr ->
                     val isSelected = selectedYear == yr
                     Surface(
                         shape = RoundedCornerShape(20.dp),

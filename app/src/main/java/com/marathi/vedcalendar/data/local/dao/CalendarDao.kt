@@ -27,6 +27,9 @@ interface CalendarDao {
     @Query("SELECT DISTINCT year FROM calendar_days ORDER BY year ASC")
     fun getAvailableYears(): Flow<List<Int>>
 
+    @Query("SELECT DISTINCT year FROM calendar_days ORDER BY year ASC")
+    suspend fun getAvailableYearsDirect(): List<Int>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCalendarDays(days: List<CalendarDayEntity>)
 

@@ -101,11 +101,7 @@ class CalendarLocalDataSource(private val context: Context) {
         try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
             val yearsFromDb = kotlinx.coroutines.runBlocking {
-                val list = mutableListOf<Int>()
-                if (db.calendarDao().getDayCountForYear(2026) > 0) list.add(2026)
-                if (db.calendarDao().getDayCountForYear(2027) > 0) list.add(2027)
-                if (db.calendarDao().getDayCountForYear(2028) > 0) list.add(2028)
-                list
+                db.calendarDao().getAvailableYearsDirect()
             }
             if (yearsFromDb.isNotEmpty()) {
                 cachedAvailableYears = yearsFromDb
