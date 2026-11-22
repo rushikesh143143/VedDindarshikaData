@@ -26,7 +26,49 @@ object StatusImageGenerator {
     ) {
         val hasSender = !senderName.isNullOrBlank()
         val width = 1080
-        val height = if (hasSender) 1620 else 1500
+
+        // ५. सण व उत्सव (Festivals - Multi-event Safe Dynamic Layout: Handles 1 to 8+ festivals)
+        val hasFestivals = day.safeFestivals.isNotEmpty()
+        val festItemPaint = TextPaint().apply {
+            color = Color.parseColor("#FEF08A")
+            // ८ सण असतील तरी अतिशय सुंदर व स्पष्ट दिसण्यासाठी डायनॅमिक फॉन्ट
+            textSize = if (day.safeFestivals.size > 5) 26f else if (day.safeFestivals.size > 3) 29f else 32f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            isAntiAlias = true
+        }
+        val festStr = day.safeFestivals.joinToString("  •  ")
+        val festLayout = if (hasFestivals) {
+            StaticLayout.Builder.obtain(
+                festStr,
+                0,
+                festStr.length,
+                festItemPaint,
+                width - 160
+            ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+        } else null
+
+        val festSectionHeight = if (festLayout != null) (festLayout.height + 70f) else 0f
+
+        // ७. आजचा सुविचार Layout (Pre-calculate for dynamic height)
+        val quoteTextPaint = TextPaint().apply {
+            color = Color.WHITE
+            textSize = 32f
+            isAntiAlias = true
+        }
+        val quoteLayout = StaticLayout.Builder.obtain(
+            "\"${day.suvichar}\"",
+            0,
+            "\"${day.suvichar}\"".length,
+            quoteTextPaint,
+            width - 200
+        ).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
+
+        val quoteCardHeight = 90f + quoteLayout.height + 40f
+
+        // सर्व घटक (८ सण, सुविचार, मुहूर्त, शुभेच्छुक) सामावून घेणारी डायनॅमिक अचूक उंची
+        val totalNeededHeight = 620f + festSectionHeight + 210f + quoteCardHeight + (if (hasSender) 140f else 0f) + 160f
+        val height = maxOf(if (hasSender) 1620 else 1500, totalNeededHeight.toInt())
+
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -105,9 +147,9 @@ object StatusImageGenerator {
         val tithiText = "${day.dayOfWeek}  •  ${day.tithi ?: ""}"
         canvas.drawText(tithiText, width / 2f, 505f, dayTithiPaint)
 
-        // ५. सण व उत्सव (Festivals - Multi-event Safe Layout)
+        // ५. सण व उत्सव रेखाटणे (Dynamic StaticLayout for up to 8 festivals)
         var currentY = 620f
-        if (day.safeFestivals.isNotEmpty()) {
+        if (festLayout != null) {
             val festHeaderPaint = Paint().apply {
                 color = Color.parseColor("#F59E0B")
                 textSize = 34f
@@ -117,21 +159,6 @@ object StatusImageGenerator {
             }
             canvas.drawText(context.getString(R.string.status_festivals_header), width / 2f, currentY, festHeaderPaint)
             currentY += 40f
-
-            val festItemPaint = TextPaint().apply {
-                color = Color.parseColor("#FEF08A")
-                textSize = 31f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                isAntiAlias = true
-            }
-            val festStr = day.safeFestivals.take(3).joinToString("  •  ")
-            val festLayout = StaticLayout.Builder.obtain(
-                festStr,
-                0,
-                festStr.length,
-                festItemPaint,
-                width - 160
-            ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
 
             canvas.save()
             canvas.translate(80f, currentY)
@@ -163,7 +190,7 @@ object StatusImageGenerator {
         currentY += 210f
 
         // ७. आजचा सुविचार
-        val quoteBg = RectF(60f, currentY, width - 60f, currentY + 230f)
+        val quoteBg = RectF(60f, currentY, width - 60f, currentY + quoteCardHeight)
         val quoteBgPaint = Paint().apply {
             color = Color.parseColor("#1E3A8A")
             isAntiAlias = true
@@ -178,25 +205,12 @@ object StatusImageGenerator {
         }
         canvas.drawText(context.getString(R.string.status_suvichar_header), 90f, currentY + 55f, quoteHeaderPaint)
 
-        val quoteTextPaint = TextPaint().apply {
-            color = Color.WHITE
-            textSize = 32f
-            isAntiAlias = true
-        }
-        val quoteLayout = StaticLayout.Builder.obtain(
-            "\"${day.suvichar}\"",
-            0,
-            "\"${day.suvichar}\"".length,
-            quoteTextPaint,
-            width - 200
-        ).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
-
         canvas.save()
         canvas.translate(90f, currentY + 80f)
         quoteLayout.draw(canvas)
         canvas.restore()
 
-        currentY += 265f
+        currentY += quoteCardHeight + 35f
 
         // ८. शुभेच्छुक बॅनर (Personalized Sender Name Badge)
         if (hasSender) {
@@ -223,7 +237,7 @@ object StatusImageGenerator {
             currentY += 120f
         }
 
-        // ९. फुटर संदेश
+        // ९. फुटर संदेश (Anchored at Bottom)
         val footerPaint = Paint().apply {
             color = Color.parseColor("#38BDF8")
             textSize = 34f
@@ -231,7 +245,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_footer_greeting), width / 2f, currentY + 35f, footerPaint)
+        canvas.drawText(context.getString(R.string.status_footer_greeting), width / 2f, height - 85f, footerPaint)
 
         val wmPaint = Paint().apply {
             color = Color.parseColor("#94A3B8")
@@ -239,7 +253,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_footer_app_name), width / 2f, currentY + 75f, wmPaint)
+        canvas.drawText(context.getString(R.string.status_footer_app_name), width / 2f, height - 45f, wmPaint)
 
         // फाईल सेव्ह करून शेअर करणे
         dispatchShare(
@@ -273,7 +287,51 @@ object StatusImageGenerator {
         isWhatsAppOnly: Boolean = false
     ) {
         val width = 1080
-        val height = 1500
+
+        // ४ & ५. सणाचे नाव Layout (Pre-calculate for dynamic height)
+        val festNamePaint = TextPaint().apply {
+            color = Color.parseColor("#FEF08A")
+            textSize = if (festivalTitle.length > 32) 42f else if (festivalTitle.length > 20) 48f else 56f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            isAntiAlias = true
+        }
+        val festTitleLayout = StaticLayout.Builder.obtain(
+            festivalTitle,
+            0,
+            festivalTitle.length,
+            festNamePaint,
+            width - 200
+        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+
+        val finalGreeting = customGreeting?.takeIf { it.isNotBlank() }
+            ?: "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!"
+
+        val msgPaint = TextPaint().apply {
+            color = Color.parseColor("#F8FAFC")
+            textSize = 34f
+            isAntiAlias = true
+        }
+        val msgLayout = StaticLayout.Builder.obtain(
+            finalGreeting,
+            0,
+            finalGreeting.length,
+            msgPaint,
+            width - 220
+        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+
+        val titleY = 220f
+        val wishY = titleY + festTitleLayout.height + 30f
+        val dateBadgeTop = wishY + 45f
+        val bannerBottom = dateBadgeTop + 140f
+
+        val greetingCardTop = bannerBottom + 35f
+        val greetingCardHeight = 95f + msgLayout.height + 45f
+        val greetingCardBottom = greetingCardTop + greetingCardHeight
+        val senderCardTop = greetingCardBottom + 35f
+        val senderSectionHeight = if (!senderName.isNullOrBlank()) 175f else 50f
+        val calculatedHeight = senderCardTop + senderSectionHeight + 110f
+        val height = maxOf(1500, calculatedHeight.toInt())
+
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -314,26 +372,6 @@ object StatusImageGenerator {
             isAntiAlias = true
         }
         canvas.drawText("॥ श्री गणेशाय नमः ॥", width / 2f, 115f, shubhPaint)
-
-        // ४ & ५. सणाचे नाव व बॅनर (Dynamic Height with Multi-line Safe Layout)
-        val festNamePaint = TextPaint().apply {
-            color = Color.parseColor("#FEF08A")
-            textSize = if (festivalTitle.length > 32) 42f else if (festivalTitle.length > 20) 48f else 56f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            isAntiAlias = true
-        }
-        val festTitleLayout = StaticLayout.Builder.obtain(
-            festivalTitle,
-            0,
-            festivalTitle.length,
-            festNamePaint,
-            width - 200
-        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
-
-        val titleY = 220f
-        val wishY = titleY + festTitleLayout.height + 30f
-        val dateBadgeTop = wishY + 45f
-        val bannerBottom = dateBadgeTop + 140f
 
         // मध्यवर्ती सण बॅनर कार्ड (Auspicious Glowing Card)
         val bannerCard = RectF(70f, 170f, width - 70f, bannerBottom)
@@ -397,9 +435,7 @@ object StatusImageGenerator {
         canvas.drawText(day.tithi ?: "", width / 2f, dateBadgeTop + 85f, tithiBadgePaint)
 
         // ६. शुभेच्छा संदेश (Blessing Message / Shayari Card)
-        val greetingCardTop = bannerBottom + 35f
-        val greetingCardHeight = 310f
-        val greetingCard = RectF(70f, greetingCardTop, width - 70f, greetingCardTop + greetingCardHeight)
+        val greetingCard = RectF(70f, greetingCardTop, width - 70f, greetingCardBottom)
         val greetingBgPaint = Paint().apply {
             color = Color.parseColor("#260808")
             isAntiAlias = true
@@ -414,29 +450,13 @@ object StatusImageGenerator {
         }
         canvas.drawText("🪔  शुभं भवतु  🪔", width / 2f, greetingCardTop + 55f, diyaIconPaint)
 
-        val finalGreeting = customGreeting?.takeIf { it.isNotBlank() }
-            ?: "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!"
-
-        val msgPaint = TextPaint().apply {
-            color = Color.parseColor("#F8FAFC")
-            textSize = 34f
-            isAntiAlias = true
-        }
-        val msgLayout = StaticLayout.Builder.obtain(
-            finalGreeting,
-            0,
-            finalGreeting.length,
-            msgPaint,
-            width - 220
-        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
-
         canvas.save()
         canvas.translate(110f, greetingCardTop + 95f)
         msgLayout.draw(canvas)
         canvas.restore()
 
         // ७. शुभेच्छुक पट्टी (Prominent Gold-Orange Sender Banner)
-        var currentY = greetingCardTop + greetingCardHeight + 35f
+        var currentY = senderCardTop
         if (!senderName.isNullOrBlank()) {
             val senderCard = RectF(70f, currentY, width - 70f, currentY + 140f)
             val senderBgPaint = Paint().apply {

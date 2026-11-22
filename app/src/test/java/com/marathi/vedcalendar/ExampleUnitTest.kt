@@ -392,4 +392,40 @@ class ExampleUnitTest {
             }
         }
     }
+
+    @Test
+    fun test8FestivalsHandling() {
+        val dayWith8Festivals = CalendarDay(
+            date = "2027-10-31",
+            day = 31,
+            month = 10,
+            year = 2027,
+            dayOfWeek = "रविवार",
+            dayOfWeekIndex = 1,
+            isHoliday = true,
+            marathiMonth = "कार्तिक",
+            tithi = "कार्तिक शु. १",
+            festival1 = "बलिप्रतिपदा (दिवाळी पाडवा)",
+            festival2 = "गोवर्धन पूजा",
+            festival3 = "अन्नकूट उत्सव",
+            festival4 = "महावीर निर्वाण संवत २५५४ प्रारंभ",
+            festival5 = "नेपाळ संवत ११४८ प्रारंभ",
+            festival6 = "विक्रम संवत २०८४ प्रारंभ",
+            festival7 = "इंद्र पूजा",
+            festival8 = "गोक्रीडा उत्सव"
+        )
+
+        assertEquals(8, dayWith8Festivals.safeFestivals.size)
+        assertEquals("बलिप्रतिपदा (दिवाळी पाडवा)", dayWith8Festivals.safeFestivals[0])
+        assertEquals("गोक्रीडा उत्सव", dayWith8Festivals.safeFestivals[7])
+
+        // Verify grid festivals (only first 2 for calendar grid cell)
+        assertEquals(2, dayWith8Festivals.gridFestivals.size)
+
+        // Verify all 8 are joined without drop
+        val allJoined = dayWith8Festivals.safeFestivals.joinToString(" • ")
+        for (fest in dayWith8Festivals.safeFestivals) {
+            assertTrue("All 8 festivals must be present in joined string", allJoined.contains(fest))
+        }
+    }
 }
