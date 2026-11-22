@@ -2,6 +2,7 @@ package com.marathi.vedcalendar
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.marathi.vedcalendar.data.security.CryptoManager
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import org.junit.Assert.*
 import org.junit.Test
@@ -341,5 +342,34 @@ class ExampleUnitTest {
         val type = object : TypeToken<List<CalendarDay>>() {}.type
         val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
         assertEquals(365, days.size)
+    }
+
+    @Test
+    fun testObfuscatedKeyCalculation() {
+        val target = "VedDindarshikaPanchangSecret2027"
+        val bytes = target.toByteArray(Charsets.UTF_8)
+        assertEquals(32, bytes.size)
+
+        val payload = intArrayOf(
+            97, 173, 137, 194, 50, 18, 117, 75,
+            189, 147, 237, 55, 24, 117, 121, 163,
+            137, 219, 53, 23, 101, 75, 146, 255,
+            220, 34, 16, 122, 17, 244, 171, 133
+        )
+
+        // Verify reconstruction
+        val reconstructed = ByteArray(32) { i ->
+            val mask = ((i * 37 + 109) xor 0x5A) and 0xFF
+            (payload[i] xor mask).toByte()
+        }
+        val resultStr = String(reconstructed, Charsets.UTF_8)
+        assertEquals(target, resultStr)
+
+        // Verify with actual .enc file if present
+        val encFile = File("D:/VedDindarshikaData/calendar_data_2026.enc")
+        if (encFile.exists()) {
+            val decryptedJson = CryptoManager.decrypt(encFile.readBytes())
+            assertTrue(decryptedJson.contains("2026-01-01"))
+        }
     }
 }
