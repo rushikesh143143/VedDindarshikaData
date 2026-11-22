@@ -52,8 +52,6 @@ fun DayDetailScreen(
     val day = uiState.currentDay
     var totalDragX by remember { mutableFloatStateOf(0f) }
     var showStatusDialog by remember { mutableStateOf(false) }
-    var dialogInitialType by remember { mutableStateOf(StatusShareType.DAILY_PANCHANG) }
-    var selectedFestivalForDialog by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -111,11 +109,6 @@ fun DayDetailScreen(
                     MainDateDisplayCard(
                         day = day,
                         onAddReminderClick = { viewModel.openAddNoteDialog() },
-                        onFestivalClick = { clickedFest ->
-                            selectedFestivalForDialog = clickedFest
-                            dialogInitialType = StatusShareType.FESTIVAL_BANNER
-                            showStatusDialog = true
-                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -130,8 +123,6 @@ fun DayDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                dialogInitialType = StatusShareType.DAILY_PANCHANG
-                                selectedFestivalForDialog = null
                                 showStatusDialog = true
                             }
                     ) {
@@ -215,8 +206,6 @@ fun DayDetailScreen(
                 StatusMakerDialog(
                     day = day,
                     monthName = monthName,
-                    initialType = dialogInitialType,
-                    initialFestival = selectedFestivalForDialog,
                     onDismiss = { showStatusDialog = false }
                 )
             }
@@ -312,7 +301,6 @@ private fun DayDetailTopBar(
 private fun MainDateDisplayCard(
     day: CalendarDay,
     onAddReminderClick: () -> Unit,
-    onFestivalClick: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val isSunday = day.dayOfWeekIndex == 1
@@ -378,7 +366,7 @@ private fun MainDateDisplayCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // सण व उत्सव एका खाली एक (सर्व सणांसाठी कालनिर्णय थीमचा एकच फिकट बॅकग्राउंड आणि शुभेच्छा बटण)
+            // सण व उत्सव एका खाली एक (सर्व सणांसाठी कालनिर्णय थीमचा एकच फिकट बॅकग्राउंड)
             if (day.safeFestivals.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -386,53 +374,17 @@ private fun MainDateDisplayCard(
                 ) {
                     day.safeFestivals.forEach { fest ->
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(6.dp),
                             color = Color(0xFFF0F4FA),
-                            border = BorderStroke(0.8.dp, Color(0xFFD6E2F0)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onFestivalClick?.invoke(fest) }
+                            border = BorderStroke(0.8.dp, Color(0xFFD6E2F0))
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = fest,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = KalnirnayPrimaryBlue,
-                                    lineHeight = 18.sp,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = VedAccentGold.copy(alpha = 0.25f)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Celebration,
-                                            contentDescription = null,
-                                            tint = VedPrimaryMaroon,
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(3.dp))
-                                        Text(
-                                            text = "शुभेच्छा",
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = VedPrimaryMaroon
-                                        )
-                                    }
-                                }
-                            }
+                            Text(
+                                text = fest,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = KalnirnayPrimaryBlue,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
                         }
                     }
                 }
