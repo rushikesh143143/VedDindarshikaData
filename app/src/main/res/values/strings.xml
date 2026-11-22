@@ -3,7 +3,7 @@
     <string name="app_name">वेद दिनदर्शिका</string>
     <string name="app_tagline">मराठी पंचांग व दिनदर्शिका २०२६</string>
     <string name="app_sub_tagline">शुभ दिवस • सण • वार • तिथी • विवाह मुहूर्त</string>
-    <string name="app_share_text">वेद दिनदर्शिका २०२६ मराठी कॅलेंडर व पंचांग ॲप - सण, वार, तिथी व शुभ दिवस एकाच ठिकाणी!</string>
+    <string name="app_share_text">🚩 वेद दिनदर्शिका २०२६ - २०२७ 🚩\nअस्सल पारंपरिक मराठी कॅलेंडर व पंचांग ॲप - सण, वार, तिथी, शुभ मुहूर्त आणि विवाह मुहूर्त एकाच ठिकाणी!\n\n📲 मोफत डाऊनलोड करण्यासाठी खालील लिंकवर क्लिक करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="app_share_chooser_title">वेद दिनदर्शिका शेअर करा</string>
     <string name="copyright_text">सर्व अधिकार सुरक्षित • वेद दिनदर्शिका</string>
     <string name="month_november_default">नोव्हेंबर</string>
@@ -207,10 +207,10 @@
     <string name="backpage_filter_maha_ekadashi_count">महाएकादशी (२)</string>
     <string name="backpage_badge_maha_ekadashi">महाएकादशी</string>
     <string name="backpage_ekadashi_share_title">एकादशी शेअर करा</string>
-    <string name="backpage_share_rashi_template">🌟 वेद दिनदर्शिका - मासिक राशीभविष्य (%1$s %2$s)\n\n✨ राशी: %3$s (%4$s %5$s)\n🪐 स्वामी: %6$s | तत्व: %7$s\n🔢 शुभ अंक: %8$s | 🎨 शुभ रंग: %9$s\n\n🔮 भविष्य:\n%10$s\n\nवेब व ॲप: वेद दिनदर्शिका %2$s</string>
-    <string name="backpage_share_muhurta_template">💍 शुभ विवाह मुहूर्त (%1$s)\n\n📅 शुभ तारखा: %2$s\n⏰ शुभ वेळ: %3$s\n🌟 नक्षत्र: %4$s\n🌙 हिंदू मास: %5$s\n\nसौजन्य: वेद दिनदर्शिका %6$s</string>
-    <string name="backpage_share_ekadashi_template">🚩 %1$s (%2$s)\n\n📅 तारीख: %2$s (%3$s)\n🌙 पक्ष: %4$s\n✨ महात्म्य: %5$s\n\nसौजन्य: वेद दिनदर्शिका %6$s</string>
-    <string name="status_share_template">🚩 वेद दिनदर्शिका 🚩\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथी: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n🙏 शुभ प्रभात!</string>
+    <string name="backpage_share_rashi_template">🌟 वेद दिनदर्शिका - मासिक राशीभविष्य (%1$s %2$s)\n\n✨ राशी: %3$s (%4$s %5$s)\n🪐 स्वामी: %6$s | तत्व: %7$s\n🔢 शुभ अंक: %8$s | 🎨 शुभ रंग: %9$s\n\n🔮 भविष्य:\n%10$s\n\n📲 मोफत ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_share_muhurta_template">💍 शुभ विवाह मुहूर्त (%1$s)\n\n📅 शुभ तारखा: %2$s\n⏰ शुभ वेळ: %3$s\n🌟 नक्षत्र: %4$s\n🌙 हिंदू मास: %5$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_share_ekadashi_template">🚩 %1$s (%2$s)\n\n📅 तारीख: %2$s (%3$s)\n🌙 पक्ष: %4$s\n✨ महात्म्य: %5$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_share_template">🚩 वेद दिनदर्शिका 🚩\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथी: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n🙏 शुभ प्रभात!\n\n📲 मोफत ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="status_festival_line">🎉 सण: %s</string>
     <string name="backpage_holidays_header">शासकीय व सार्वजनिक सुट्ट्या • %s</string>
     <string name="backpage_holidays_subtitle">केंद्र व महाराष्ट्र शासन अधिकृत सुट्ट्यांची यादी</string>
@@ -343,7 +343,7 @@
     <string name="btn_exit_no">नाही</string>
     <string name="icon_ganesha_desc">श्री गणेश</string>
     <string name="backpage_chaturthi_share_title">चतुर्थी निर्णय व वेळ शेअर करा</string>
-    <string name="backpage_share_chaturthi_template">🌺 %1$s 🌺\n\n📅 तारीख: %2$s (%3$s)\n🌙 मास व तिथी: %4$s\n⏰ %5$s: %6$s\n\nसौजन्य: वेद दिनदर्शिका %7$s</string>
+    <string name="backpage_share_chaturthi_template">🌺 %1$s 🌺\n\n📅 तारीख: %2$s (%3$s)\n🌙 मास व तिथी: %4$s\n⏰ %5$s: %6$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
 
     <!-- Status Maker Dialog -->
     <string name="status_maker_dialog_title">सण शुभेच्छा व स्टेटस मेकर</string>
