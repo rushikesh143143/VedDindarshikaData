@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.marathi.vedcalendar.data.local.dao.CalendarDao
 import com.marathi.vedcalendar.data.local.entity.CalendarDayEntity
 import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
@@ -26,6 +28,93 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `rashi_bhavishya` (
+                        `year` INTEGER NOT NULL,
+                        `jsonContent` TEXT NOT NULL,
+                        PRIMARY KEY(`year`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 1. Create new table matching exact Room schema
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `calendar_days_new` (
+                        `date` TEXT NOT NULL,
+                        `day` INTEGER NOT NULL,
+                        `month` INTEGER NOT NULL,
+                        `year` INTEGER NOT NULL,
+                        `dayOfWeek` TEXT NOT NULL,
+                        `dayOfWeekIndex` INTEGER NOT NULL,
+                        `isHoliday` INTEGER NOT NULL,
+                        `isShubhDiwas` INTEGER NOT NULL,
+                        `marathiMonth` TEXT,
+                        `tithi` TEXT,
+                        `nakshatra` TEXT,
+                        `yoga` TEXT,
+                        `karana` TEXT,
+                        `festival1` TEXT,
+                        `festival2` TEXT,
+                        `festival3` TEXT,
+                        `festival4` TEXT,
+                        `festival5` TEXT,
+                        `festival6` TEXT,
+                        `festival7` TEXT,
+                        `festival8` TEXT,
+                        `sunrise` TEXT,
+                        `sunset` TEXT,
+                        `moonrise` TEXT,
+                        `isSankashti` INTEGER NOT NULL,
+                        `isEkadashi` INTEGER NOT NULL,
+                        `isPurnima` INTEGER NOT NULL,
+                        `isPournima` INTEGER NOT NULL,
+                        `isAmavasya` INTEGER NOT NULL,
+                        PRIMARY KEY(`date`)
+                    )
+                    """.trimIndent()
+                )
+
+                // 2. Copy existing data
+                db.execSQL(
+                    """
+                    INSERT INTO `calendar_days_new` (
+                        `date`, `day`, `month`, `year`, `dayOfWeek`, `dayOfWeekIndex`,
+                        `isHoliday`, `isShubhDiwas`, `marathiMonth`, `tithi`, `nakshatra`,
+                        `yoga`, `karana`, `festival1`, `festival2`, `festival3`, `festival4`,
+                        `festival5`, `festival6`, `festival7`, `festival8`, `sunrise`, `sunset`,
+                        `moonrise`, `isSankashti`, `isEkadashi`, `isPurnima`, `isPournima`, `isAmavasya`
+                    )
+                    SELECT 
+                        `date`, `day`, `month`, `year`, `dayOfWeek`, `dayOfWeekIndex`,
+                        `isHoliday`, `isShubhDiwas`, `marathiMonth`, `tithi`, `nakshatra`,
+                        `yoga`, `karana`, `festival1`, `festival2`, `festival3`, `festival4`,
+                        `festival5`, `festival6`, `festival7`, `festival8`, `sunrise`, `sunset`,
+                        `moonrise`, `isSankashti`, `isEkadashi`, `isPurnima`, `isPournima`, `isAmavasya`
+                    FROM `calendar_days`
+                    """.trimIndent()
+                )
+
+                // 3. Drop old table and rename new table
+                db.execSQL("DROP TABLE `calendar_days`")
+                db.execSQL("ALTER TABLE `calendar_days_new` RENAME TO `calendar_days`")
+            }
+        }
+
+        val MIGRATION_1_3 = object : Migration(1, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MIGRATION_1_2.migrate(db)
+                MIGRATION_2_3.migrate(db)
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -33,6 +122,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "ved_calendar_database"
                 )
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
