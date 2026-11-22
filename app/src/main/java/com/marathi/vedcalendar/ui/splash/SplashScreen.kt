@@ -169,8 +169,8 @@ fun SplashScreen(
                 delay(100)
                 onSplashFinished()
 
-                // Background sync check
-                scope.launch {
+                // Background sync check (non-cancellable by Splash Composable exit)
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                     syncManager.syncData { _, _ -> }
                 }
             }

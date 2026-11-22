@@ -50,7 +50,7 @@ class CalendarSyncManager(private val context: Context) {
     companion object {
         private const val TAG = "CalendarSyncManager"
         private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
-        private const val VERSION_URL = "${BASE_CDN_URL}version.json"
+        private const val VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
     }
 
