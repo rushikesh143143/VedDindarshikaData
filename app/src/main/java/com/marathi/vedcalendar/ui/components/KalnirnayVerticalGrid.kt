@@ -185,12 +185,12 @@ private fun CalendarDayCell(
     val isRedNumber = isSunday || day.isHoliday
     val dateColor = if (isRedNumber) VedDateSundayRed else VedDateWeekday
 
-    val isChaturthi = day.hasChaturthi
+    val isSankashti = day.hasChaturthi
     val isEkadashi = day.hasEkadashi
 
     val cellBackgroundColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = 0.08f + (0.16f * blinkAlpha))
-        isChaturthi -> KalnirnaySankashtiCellBg
+        isSankashti -> KalnirnaySankashtiCellBg
         isEkadashi -> KalnirnayEkadashiCellBg
         else -> VedCellBg
     }
@@ -247,7 +247,7 @@ private fun CalendarDayCell(
                     if (isEkadashi) {
                         BhagwaEkadashiFlag(modifier = Modifier.size(width = 11.dp, height = 9.dp))
                     }
-                    if (isChaturthi) {
+                    if (isSankashti) {
                         RedModakIcon(modifier = Modifier.size(10.dp))
                     }
                     if (day.hasPurnima) {

@@ -98,9 +98,6 @@ data class CalendarDay(
     @SerializedName("isSankashti")
     val isSankashti: Boolean = false,
 
-    @SerializedName("isChaturthi")
-    val isChaturthi: Boolean = false,
-
     @SerializedName("isEkadashi")
     val isEkadashi: Boolean = false,
 

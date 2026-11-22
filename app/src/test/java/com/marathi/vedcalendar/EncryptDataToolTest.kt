@@ -19,7 +19,12 @@ class EncryptDataToolTest {
             for (year in years) {
                 val jsonFile = File(dataDir, "${prefix}_$year.json")
                 if (jsonFile.exists()) {
-                    val jsonText = jsonFile.readText()
+                    var jsonText = jsonFile.readText()
+                    if (jsonText.contains("\"isChaturthi\"")) {
+                        jsonText = jsonText.lines().filter { !it.contains("\"isChaturthi\"") }.joinToString("\n")
+                        jsonFile.writeText(jsonText)
+                        println("Stripped isChaturthi from ${jsonFile.name}")
+                    }
                     val encryptedBytes = CryptoManager.encrypt(jsonText)
                     val encFile = File(dataDir, "${prefix}_$year.enc")
                     encFile.writeBytes(encryptedBytes)
