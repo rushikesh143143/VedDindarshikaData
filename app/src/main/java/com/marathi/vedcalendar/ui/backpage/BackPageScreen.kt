@@ -162,6 +162,7 @@ fun BackPageScreen(
 
         HorizontalPager(
             state = pagerState,
+            verticalAlignment = Alignment.Top,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(12.dp)
@@ -207,6 +208,7 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
     }
 
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
@@ -482,6 +484,7 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
@@ -501,15 +504,18 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
                         modifier = Modifier
                             .size(46.dp)
                             .background(
-                                brush = Brush.linearGradient(
-                                    colors = listOf(KalnirnayPrimaryBlue, VedPrimaryDark)
-                                ),
+                                color = Color(0xFFFEF3C7),
                                 shape = CircleShape
                             )
-                            .border(1.5.dp, VedAccentGold, CircleShape),
+                            .border(1.5.dp, Color(0xFFF59E0B), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "💍", fontSize = 20.sp)
+                        Icon(
+                            painter = painterResource(R.drawable.ic_vivah_kalash),
+                            contentDescription = stringResource(R.string.backpage_tab_muhurta),
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(28.dp)
+                        )
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -559,12 +565,21 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = muhurta.month,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = VedPrimaryMaroon
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_vivah_kalash),
+                                contentDescription = null,
+                                tint = Color.Unspecified,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = muhurta.month,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VedPrimaryMaroon
+                            )
+                        }
                         val muhurtaShareTitle = stringResource(R.string.backpage_muhurta_share_title)
                         val muhurtaTemplate = stringResource(R.string.backpage_share_muhurta_template)
                         Surface(
@@ -720,6 +735,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
     }
 
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
@@ -1035,6 +1051,7 @@ private fun EkadashiSection(year: Int = 2026) {
     }
 
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
@@ -1100,16 +1117,18 @@ private fun EkadashiSection(year: Int = 2026) {
 
         // फिल्टर चिप्स (सर्व, शुक्ल पक्ष, कृष्ण पक्ष, महाएकादशी)
         item {
-            Row(
+            val filterOptions = listOf(
+                EkadashiFilter.ALL to stringResource(R.string.backpage_filter_all_count, ekadashis.size),
+                EkadashiFilter.SHUKLA to stringResource(R.string.backpage_filter_shukla_paksha),
+                EkadashiFilter.KRISHNA to stringResource(R.string.backpage_filter_krishna_paksha),
+                EkadashiFilter.MAHA to stringResource(R.string.backpage_filter_maha_ekadashi_count)
+            )
+            LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
             ) {
-                listOf(
-                    EkadashiFilter.ALL to stringResource(R.string.backpage_filter_all_count, ekadashis.size),
-                    EkadashiFilter.SHUKLA to stringResource(R.string.backpage_filter_shukla_paksha),
-                    EkadashiFilter.KRISHNA to stringResource(R.string.backpage_filter_krishna_paksha),
-                    EkadashiFilter.MAHA to stringResource(R.string.backpage_filter_maha_ekadashi_count)
-                ).forEach { (key, label) ->
+                items(filterOptions) { (key, label) ->
                     val isSelected = selectedFilter == key
                     val bg = if (isSelected) Color(0xFFEA580C) else Color.White
                     val txtColor = if (isSelected) Color.White else Color(0xFF475569)
@@ -1121,12 +1140,12 @@ private fun EkadashiSection(year: Int = 2026) {
                             .background(bg)
                             .border(1.dp, borderColor, RoundedCornerShape(8.dp))
                             .clickable { selectedFilter = key }
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = label,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             color = txtColor
                         )
@@ -1171,7 +1190,7 @@ private fun EkadashiSection(year: Int = 2026) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isMaha) "🚩" else "🪔",
+                                    text = "🚩",
                                     fontSize = 16.sp
                                 )
                             }
@@ -1267,6 +1286,41 @@ private fun EkadashiSection(year: Int = 2026) {
                 }
             }
         }
+
+        if (selectedFilter == EkadashiFilter.MAHA) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.5.dp),
+                    border = BorderStroke(1.dp, Color(0xFFFED7AA)),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text(text = "🚩", fontSize = 22.sp)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.backpage_maha_ekadashi_info_title),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF9A3412)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(R.string.backpage_maha_ekadashi_info_desc),
+                                fontSize = 12.sp,
+                                lineHeight = 18.sp,
+                                color = Color(0xFF78350F)
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -1276,6 +1330,7 @@ private fun GovtHolidaysSection(year: Int = 2026) {
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {

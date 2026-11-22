@@ -1,0 +1,98 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- १. आंब्याची पाने (Mango Leaves / Aamrapanna - 5 Auspicious Leaves behind Coconut) -->
+    <!-- डावीकडील बाह्य पान -->
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M24,20 C18,18 10,14 8,8 C14,8 20,13 24,20 Z" />
+    <!-- डावीकडील मधले पान -->
+    <path
+        android:fillColor="#388E3C"
+        android:pathData="M24,19 C20,15 15,10 16,3 C20,6 23,12 24,19 Z" />
+    <!-- मध्यवर्ती पान (शीर्ष) -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M24,18 C22,12 22,5 24,1 C26,5 26,12 24,18 Z" />
+    <!-- उजवीकडील मधले पान -->
+    <path
+        android:fillColor="#388E3C"
+        android:pathData="M24,19 C28,15 33,10 32,3 C28,6 25,12 24,19 Z" />
+    <!-- उजवीकडील बाह्य पान -->
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M24,20 C30,18 38,14 40,8 C34,8 28,13 24,20 Z" />
+
+    <!-- २. श्रीफळ / नारळ (Sacred Coconut / Shrifal) -->
+    <path
+        android:fillColor="#8D6E63"
+        android:pathData="M24,6 C19.5,6 17.5,12 17.5,17 C17.5,20 20,21 24,21 C28,21 30.5,20 30.5,17 C30.5,12 28.5,6 24,6 Z" />
+    <!-- नारळाची शेंडी / केस (Coconut Tuft / Husk) -->
+    <path
+        android:fillColor="#6D4C41"
+        android:pathData="M24,3 C22.5,4 23,6 24,7 C25,6 25.5,4 24,3 Z" />
+    <!-- नारळाची पोत (Husk lines) -->
+    <path
+        android:strokeColor="#5D4037"
+        android:strokeWidth="0.8"
+        android:pathData="M21,10 C20,13 20.5,16 21.5,19 M24,7 L24,20 M27,10 C28,13 27.5,16 26.5,19" />
+
+    <!-- ३. कलशाची मान व कलावा (Kalash Neck & Red-Gold Sacred Thread) -->
+    <!-- कलशाची वरची कड (Kalash Rim) -->
+    <path
+        android:fillColor="#FFA000"
+        android:pathData="M16,20 C16,19 32,19 32,20 C33,21.5 31,23 30,23 L18,23 C17,23 15,21.5 16,20 Z" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M17.5,20.5 L30.5,20.5 C31,21.2 30,22 29,22 L19,22 C18,22 17,21.2 17.5,20.5 Z" />
+
+    <!-- कलावा / लाल धागा (Sacred Red Thread / Mauli) -->
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M17.5,23 L30.5,23 L31,25.5 L17,25.5 Z" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M22,23 L23,25.5 L24,25.5 L23,23 Z M26,23 L27,25.5 L28,25.5 L27,23 Z" />
+
+    <!-- ४. मंगल कलश भांडे (Golden-Copper Kalash Body) -->
+    <path
+        android:fillColor="#FF8F00"
+        android:pathData="M17,25.5 C13,28 11,33 12,38 C13,42 16,45 24,45 C32,45 35,42 36,38 C37,33 35,28 31,25.5 Z" />
+    <!-- कलश हायलाइट (Lustrous Highlight) -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M19,26 C15.5,29 13.5,33 14,37.5 C15,41 18,43.5 24,43.5 C26,43.5 22,41 20,37 C18,33 19,28 19,26 Z" />
+
+    <!-- ५. कलशाचा पाया (Kalash Base) -->
+    <path
+        android:fillColor="#FFA000"
+        android:pathData="M18,44 L30,44 L31,46.5 C31,47 30,47 24,47 C18,47 17,47 17,46.5 Z" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M19.5,45 L28.5,45 L29,46 C27.5,46.5 24,46.5 24,46.5 C24,46.5 20.5,46.5 19,46 Z" />
+
+    <!-- ६. शुभ स्वस्तिक (Auspicious Red Swastik on Kalash) -->
+    <path
+        android:strokeColor="#C62828"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="square"
+        android:pathData="M24,29 L24,39 M19,34 L29,34 M24,29 L28,29 M24,39 L20,39 M19,34 L19,30 M29,34 L29,38" />
+
+    <!-- स्वस्तिकाचे चार शुभ बिंदू (Auspicious 4 Dots) -->
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M21,31 A0.7,0.7 0 1,0 21,32.4 A0.7,0.7 0 1,0 21,31 Z" />
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M26.5,31 A0.7,0.7 0 1,0 26.5,32.4 A0.7,0.7 0 1,0 26.5,31 Z" />
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M21,36 A0.7,0.7 0 1,0 21,37.4 A0.7,0.7 0 1,0 21,36 Z" />
+    <path
+        android:fillColor="#C62828"
+        android:pathData="M26.5,36 A0.7,0.7 0 1,0 26.5,37.4 A0.7,0.7 0 1,0 26.5,36 Z" />
+
+</vector>
