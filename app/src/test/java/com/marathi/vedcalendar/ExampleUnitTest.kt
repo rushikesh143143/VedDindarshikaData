@@ -12,8 +12,10 @@ class ExampleUnitTest {
 
     @Test
     fun testCalendarData2027_JanuaryAuthentic() {
-        val file = File("src/main/assets/calendar_data_2027.json")
-        assertTrue("calendar_data_2027.json should exist", file.exists())
+        val file = File("src/main/assets/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("../data/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("data/calendar_data_2027.json")
+        assertTrue("calendar_data_2027.json should exist in assets or data", file.exists())
 
         val type = object : TypeToken<List<CalendarDay>>() {}.type
         val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
@@ -64,7 +66,9 @@ class ExampleUnitTest {
 
     @Test
     fun testCalendarData2027_FebruaryAuthentic() {
-        val file = File("src/main/assets/calendar_data_2027.json")
+        val file = File("src/main/assets/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("../data/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("data/calendar_data_2027.json")
         val type = object : TypeToken<List<CalendarDay>>() {}.type
         val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
 
@@ -106,7 +110,9 @@ class ExampleUnitTest {
 
     @Test
     fun testCalendarData2027_MarchAuthentic() {
-        val file = File("src/main/assets/calendar_data_2027.json")
+        val file = File("src/main/assets/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("../data/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("data/calendar_data_2027.json")
         val type = object : TypeToken<List<CalendarDay>>() {}.type
         val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
 
@@ -194,7 +200,9 @@ class ExampleUnitTest {
 
     @Test
     fun testCalendarData2027_AprilToDecemberAuthentic() {
-        val file = File("src/main/assets/calendar_data_2027.json")
+        val file = File("src/main/assets/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("../data/calendar_data_2027.json").takeIf { it.exists() }
+            ?: File("data/calendar_data_2027.json")
         val type = object : TypeToken<List<CalendarDay>>() {}.type
         val days: List<CalendarDay> = gson.fromJson(file.readText(), type)
 
@@ -325,8 +333,10 @@ class ExampleUnitTest {
 
     @Test
     fun testCalendarData2026_ParsesWithoutError() {
-        val file = File("src/main/assets/calendar_data_2026.json")
-        assertTrue("calendar_data_2026.json should exist", file.exists())
+        val file = File("src/main/assets/calendar_data_2026.json").takeIf { it.exists() }
+            ?: File("../data/calendar_data_2026.json").takeIf { it.exists() }
+            ?: File("data/calendar_data_2026.json")
+        assertTrue("calendar_data_2026.json should exist in assets or data", file.exists())
 
         val type = object : TypeToken<List<CalendarDay>>() {}.type
         val days: List<CalendarDay> = gson.fromJson(file.readText(), type)

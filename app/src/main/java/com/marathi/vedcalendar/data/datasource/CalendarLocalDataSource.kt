@@ -182,29 +182,8 @@ class CalendarLocalDataSource(private val context: Context) {
             Log.e("CalendarLocalDS", "Room read failed, falling back to assets", e)
         }
 
-        // 2. Fallback to assets
-        val fileName = "calendar_data_$year.json"
-
-        return try {
-            context.assets.open(fileName).use { inputStream ->
-                InputStreamReader(inputStream, "UTF-8").use { reader ->
-                    val type = object : TypeToken<List<CalendarDay>>() {}.type
-                    val list: List<CalendarDay> = gson.fromJson(reader, type)
-                    val enriched = list.map { enrichDayData(it) }
-                    daysCacheByYear[year] = enriched
-                    enriched
-                }
-            }
-        } catch (e: Exception) {
-            Log.e("CalendarLocalDS", "Error reading $fileName, trying fallback", e)
-            val available = getAvailableYears()
-            val fallbackYear = available.firstOrNull { it != year } ?: return emptyList()
-            if (fallbackYear != year && !daysCacheByYear.containsKey(fallbackYear)) {
-                getDaysForYear(fallbackYear)
-            } else {
-                daysCacheByYear[fallbackYear] ?: emptyList()
-            }
-        }
+        // 2. Fallback empty if not in assets
+        return emptyList()
     }
 
     fun getAllDays(): List<CalendarDay> {

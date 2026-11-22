@@ -89,25 +89,6 @@ object PanchangExtrasDataSource {
             }
         } catch (_: Exception) {}
 
-        val fileName = "panchang_extras_$year.json"
-        try {
-            context.assets.open(fileName).use { inputStream ->
-                InputStreamReader(inputStream, "UTF-8").use { reader ->
-                    val file = gson.fromJson(reader, PanchangExtrasFile::class.java)
-                    if (file != null) {
-                        cache[year] = file
-                        return file
-                    }
-                }
-            }
-        } catch (_: Exception) {
-            val available = getAvailableYears(context)
-            val fallbackYear = available.firstOrNull { it != year }
-            if (fallbackYear != null && fallbackYear != year && !cache.containsKey(fallbackYear)) {
-                return getExtrasForYear(context, fallbackYear)
-            }
-        }
-
         return PanchangExtrasFile(
             year = year,
             vivahMuhurtas = emptyList(),
