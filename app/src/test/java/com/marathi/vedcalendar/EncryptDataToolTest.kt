@@ -30,11 +30,10 @@ class EncryptDataToolTest {
                     assert(decrypted.length == jsonText.length)
                     println("Verified decryption for ${prefix}_$year!")
 
-                    // Copy to VedDindarshikaData repo
+                    // Copy only encrypted file to VedDindarshikaData repo (keep raw json private)
                     if (vedRepoDir.exists()) {
-                        File(vedRepoDir, jsonFile.name).writeText(jsonText)
                         File(vedRepoDir, encFile.name).writeBytes(encryptedBytes)
-                        println("Copied ${jsonFile.name} and ${encFile.name} to VedDindarshikaData")
+                        println("Copied secure ${encFile.name} to VedDindarshikaData")
                     }
                 }
             }
