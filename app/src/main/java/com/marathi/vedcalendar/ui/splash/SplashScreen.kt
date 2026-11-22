@@ -96,7 +96,7 @@ fun SplashScreen(
         downloadStatusText = "सर्व्हरवरून पंचांग माहिती आणत आहे..."
 
         scope.launch {
-            val result = syncManager.syncData { prog, status ->
+            val result = syncManager.syncData(forceDownload = true) { prog, status ->
                 downloadProgress = prog
                 downloadStatusText = status
             }
@@ -108,7 +108,12 @@ fun SplashScreen(
             } else {
                 syncManager.clearIncompleteData()
                 isDownloading = false
-                downloadError = result.exceptionOrNull()?.localizedMessage ?: "इंटरनेट कनेक्शन उपलब्ध नाही"
+                val ex = result.exceptionOrNull()
+                downloadError = if (ex is java.io.IOException || ex?.message?.contains("इंटरनेट") == true) {
+                    "इंटरनेट कनेक्शन उपलब्ध नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करा."
+                } else {
+                    ex?.localizedMessage ?: "इंटरनेट कनेक्शन उपलब्ध नाही. कृपया इंटरनेट तपासा आणि पुन्हा प्रयत्न करा."
+                }
             }
         }
     }

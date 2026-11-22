@@ -1,6 +1,8 @@
 package com.marathi.vedcalendar.data.remote
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
@@ -13,7 +15,7 @@ import com.marathi.vedcalendar.data.security.CryptoManager
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.InputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -50,6 +52,13 @@ class CalendarSyncManager(private val context: Context) {
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
     }
 
+    fun isNetworkAvailable(): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val network = cm.activeNetwork ?: return false
+        val capabilities = cm.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
     suspend fun isDatabaseEmpty(): Boolean = withContext(Dispatchers.IO) {
         val count2026 = calendarDao.getDayCountForYear(2026)
         val count2027 = calendarDao.getDayCountForYear(2027)
@@ -57,12 +66,27 @@ class CalendarSyncManager(private val context: Context) {
     }
 
     suspend fun syncData(
+        forceDownload: Boolean = false,
         onProgress: (Float, String) -> Unit
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            if (!isNetworkAvailable()) {
+                throw IOException("इंटरनेट कनेक्शन उपलब्ध नाही. कृपया इंटरनेट चालू करा.")
+            }
+
             onProgress(0.05f, "सर्व्हरवरून आवृत्ती तपासत आहे...")
             val versionJsonString = downloadText(VERSION_URL)
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+
+            val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
+            val isDbEmpty = isDatabaseEmpty()
+
+            // If DB is populated and local version is already up-to-date, skip downloading
+            if (!forceDownload && !isDbEmpty && localVersion >= versionResponse.version) {
+                Log.d(TAG, "Database is already up to date (version $localVersion). Skipping download.")
+                onProgress(1.0f, "डेटा आधीपासून अद्ययावत आहे.")
+                return@withContext Result.success(Unit)
+            }
 
             val activeYears = versionResponse.activeYears
             val totalSteps = activeYears.size * 2
