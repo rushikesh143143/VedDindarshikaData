@@ -14,13 +14,19 @@ import java.io.FileOutputStream
 
 object StatusImageGenerator {
 
+    /**
+     * १. पंचांग, सुविचार व सण स्टेटस इमेज जनरेटर (Personalized Daily Panchang Status)
+     */
     fun generateAndShareStatus(
         context: Context,
         day: CalendarDay,
-        monthName: String
+        monthName: String,
+        senderName: String? = null,
+        isWhatsAppOnly: Boolean = false
     ) {
+        val hasSender = !senderName.isNullOrBlank()
         val width = 1080
-        val height = 1500
+        val height = if (hasSender) 1620 else 1500
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -180,9 +186,34 @@ object StatusImageGenerator {
         quoteLayout.draw(canvas)
         canvas.restore()
 
-        currentY += 270f
+        currentY += 265f
 
-        // ८. फुटर संदेश
+        // ८. शुभेच्छुक बॅनर (Personalized Sender Name Badge)
+        if (hasSender) {
+            val senderBg = RectF(60f, currentY, width - 60f, currentY + 95f)
+            val senderBgPaint = Paint().apply {
+                shader = LinearGradient(
+                    60f, currentY, width - 60f, currentY + 95f,
+                    Color.parseColor("#B45309"),
+                    Color.parseColor("#F59E0B"),
+                    Shader.TileMode.CLAMP
+                )
+                isAntiAlias = true
+            }
+            canvas.drawRoundRect(senderBg, 16f, 16f, senderBgPaint)
+
+            val senderPaint = Paint().apply {
+                color = Color.WHITE
+                textSize = 34f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+                isAntiAlias = true
+            }
+            canvas.drawText("शुभेच्छुक: $senderName", width / 2f, currentY + 60f, senderPaint)
+            currentY += 120f
+        }
+
+        // ९. फुटर संदेश
         val footerPaint = Paint().apply {
             color = Color.parseColor("#38BDF8")
             textSize = 34f
@@ -190,7 +221,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_footer_greeting), width / 2f, currentY + 40f, footerPaint)
+        canvas.drawText(context.getString(R.string.status_footer_greeting), width / 2f, currentY + 35f, footerPaint)
 
         val wmPaint = Paint().apply {
             color = Color.parseColor("#94A3B8")
@@ -198,12 +229,262 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_footer_app_name), width / 2f, currentY + 85f, wmPaint)
+        canvas.drawText(context.getString(R.string.status_footer_app_name), width / 2f, currentY + 75f, wmPaint)
 
         // फाईल सेव्ह करून शेअर करणे
+        dispatchShare(
+            context = context,
+            bitmap = bitmap,
+            fileName = "panchang_status.png",
+            shareText = String.format(
+                context.getString(R.string.status_share_template),
+                day.dayMarathi,
+                monthName,
+                day.yearMarathi,
+                day.dayOfWeek,
+                day.tithi ?: "",
+                if (day.safeFestivals.isNotEmpty()) context.getString(R.string.status_festival_line, day.safeFestivals.joinToString(", ")) else "",
+                day.suvichar
+            ) + (if (hasSender) "\n\nशुभेच्छुक: $senderName" else ""),
+            isWhatsAppOnly = isWhatsAppOnly
+        )
+    }
+
+    /**
+     * २. सण / उत्सव विशेष शुभेच्छा बॅनर (Personalized Festival Greetings Banner)
+     */
+    fun generateAndShareFestivalBanner(
+        context: Context,
+        day: CalendarDay,
+        monthName: String,
+        festivalTitle: String,
+        customGreeting: String? = null,
+        senderName: String? = null,
+        isWhatsAppOnly: Boolean = false
+    ) {
+        val width = 1080
+        val height = 1500
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        // १. भव्य पारंपरिक भगवा व मरून पार्श्वभूमी (Deep Saffron & Crimson Maroon Gradient)
+        val bgPaint = Paint().apply {
+            shader = LinearGradient(
+                0f, 0f, 0f, height.toFloat(),
+                Color.parseColor("#800000"), // Deep Crimson Maroon
+                Color.parseColor("#4A0000"), // Dark Maroon
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
+
+        // २. सुवर्ण दुहेरी पारंपरिक बॉर्डर (Double Golden Ornamental Border)
+        val outerBorderPaint = Paint().apply {
+            color = Color.parseColor("#FFD54F")
+            style = Paint.Style.STROKE
+            strokeWidth = 8f
+            isAntiAlias = true
+        }
+        canvas.drawRoundRect(RectF(28f, 28f, width - 28f, height - 28f), 28f, 28f, outerBorderPaint)
+
+        val innerBorderPaint = Paint().apply {
+            color = Color.parseColor("#F59E0B")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.5f
+            isAntiAlias = true
+        }
+        canvas.drawRoundRect(RectF(44f, 44f, width - 44f, height - 44f), 20f, 20f, innerBorderPaint)
+
+        // ३. शुभ प्रतीक व मंगलाचरण (॥ श्री गणेशाय नमः ॥)
+        val shubhPaint = Paint().apply {
+            color = Color.parseColor("#FFD54F")
+            textSize = 38f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText("॥ श्री गणेशाय नमः ॥", width / 2f, 115f, shubhPaint)
+
+        // ४. मध्यवर्ती सण बॅनर कार्ड (Auspicious Glowing Card)
+        val bannerCard = RectF(70f, 170f, width - 70f, 650f)
+        val bannerBgPaint = Paint().apply {
+            shader = LinearGradient(
+                70f, 170f, width - 70f, 650f,
+                Color.parseColor("#991B1B"),
+                Color.parseColor("#7F1D1D"),
+                Shader.TileMode.CLAMP
+            )
+            isAntiAlias = true
+        }
+        canvas.drawRoundRect(bannerCard, 24f, 24f, bannerBgPaint)
+
+        val bannerBorder = Paint().apply {
+            color = Color.parseColor("#FDE047")
+            style = Paint.Style.STROKE
+            strokeWidth = 3f
+            isAntiAlias = true
+        }
+        canvas.drawRoundRect(bannerCard, 24f, 24f, bannerBorder)
+
+        // ५. सणाचे नाव (Festival Title in Grand Gold Font)
+        val festNamePaint = TextPaint().apply {
+            color = Color.parseColor("#FEF08A")
+            textSize = 58f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText(festivalTitle, width / 2f, 310f, festNamePaint)
+
+        val wishTextPaint = Paint().apply {
+            color = Color.WHITE
+            textSize = 46f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText("च्या हार्दिक मनःपूर्वक शुभेच्छा!", width / 2f, 395f, wishTextPaint)
+
+        // दिनांक व तिथी बॅज
+        val dateBadge = RectF(120f, 460f, width - 120f, 570f)
+        val dateBgPaint = Paint().apply {
+            color = Color.parseColor("#B91C1C")
+            isAntiAlias = true
+        }
+        canvas.drawRoundRect(dateBadge, 14f, 14f, dateBgPaint)
+
+        val dateTextPaint = Paint().apply {
+            color = Color.parseColor("#FFD54F")
+            textSize = 34f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText("${day.dayMarathi} $monthName ${day.yearMarathi} • ${day.dayOfWeek}", width / 2f, 515f, dateTextPaint)
+
+        val tithiBadgePaint = Paint().apply {
+            color = Color.WHITE
+            textSize = 28f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText(day.tithi ?: "", width / 2f, 555f, tithiBadgePaint)
+
+        // ६. शुभेच्छा संदेश (Blessing Message / Shayari Card)
+        val greetingCard = RectF(70f, 700f, width - 70f, 1070f)
+        val greetingBgPaint = Paint().apply {
+            color = Color.parseColor("#260808")
+            isAntiAlias = true
+        }
+        canvas.drawRoundRect(greetingCard, 20f, 20f, greetingBgPaint)
+
+        val diyaIconPaint = Paint().apply {
+            color = Color.parseColor("#F59E0B")
+            textSize = 38f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText("🪔  शुभं भवतु  🪔", width / 2f, 765f, diyaIconPaint)
+
+        val finalGreeting = customGreeting?.takeIf { it.isNotBlank() }
+            ?: "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!"
+
+        val msgPaint = TextPaint().apply {
+            color = Color.parseColor("#F8FAFC")
+            textSize = 36f
+            isAntiAlias = true
+        }
+        val msgLayout = StaticLayout.Builder.obtain(
+            finalGreeting,
+            0,
+            finalGreeting.length,
+            msgPaint,
+            width - 220
+        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+
+        canvas.save()
+        canvas.translate(110f, 820f)
+        msgLayout.draw(canvas)
+        canvas.restore()
+
+        // ७. शुभेच्छुक पट्टी (Prominent Gold-Orange Sender Banner)
+        var currentY = 1130f
+        if (!senderName.isNullOrBlank()) {
+            val senderCard = RectF(70f, currentY, width - 70f, currentY + 140f)
+            val senderBgPaint = Paint().apply {
+                shader = LinearGradient(
+                    70f, currentY, width - 70f, currentY + 140f,
+                    Color.parseColor("#D97706"),
+                    Color.parseColor("#F59E0B"),
+                    Shader.TileMode.CLAMP
+                )
+                isAntiAlias = true
+            }
+            canvas.drawRoundRect(senderCard, 20f, 20f, senderBgPaint)
+
+            val senderLabelPaint = Paint().apply {
+                color = Color.parseColor("#78350F")
+                textSize = 28f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+                isAntiAlias = true
+            }
+            canvas.drawText("शुभेच्छुक", width / 2f, currentY + 45f, senderLabelPaint)
+
+            val senderNamePaint = Paint().apply {
+                color = Color.WHITE
+                textSize = 44f
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+                isAntiAlias = true
+            }
+            canvas.drawText(senderName, width / 2f, currentY + 105f, senderNamePaint)
+            currentY += 175f
+        } else {
+            currentY += 50f
+        }
+
+        // ८. फुटर
+        val wmPaint = Paint().apply {
+            color = Color.parseColor("#D1D5DB")
+            textSize = 26f
+            textAlign = Paint.Align.CENTER
+            isAntiAlias = true
+        }
+        canvas.drawText("॥ वेद मराठी दिनदर्शिका व पंचांग २०२६ ॥", width / 2f, currentY + 60f, wmPaint)
+
+        // फाईल सेव्ह करून शेअर करणे
+        val shareCaption = """
+            🪔 $festivalTitle 🪔
+            
+            $finalGreeting
+            
+            तारीख: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})
+            तिथी: ${day.tithi ?: ""}
+            ${if (!senderName.isNullOrBlank()) "\nशुभेच्छुक: $senderName\n" else ""}
+            वेद दिनदर्शिका ॲप डाउनलोड करा:
+            https://play.google.com/store/apps/details?id=${context.packageName}
+        """.trimIndent()
+
+        dispatchShare(
+            context = context,
+            bitmap = bitmap,
+            fileName = "festival_greeting.png",
+            shareText = shareCaption,
+            isWhatsAppOnly = isWhatsAppOnly
+        )
+    }
+
+    private fun dispatchShare(
+        context: Context,
+        bitmap: Bitmap,
+        fileName: String,
+        shareText: String,
+        isWhatsAppOnly: Boolean
+    ) {
         try {
             val cachePath = File(context.cacheDir, "images").apply { mkdirs() }
-            val file = File(cachePath, "panchang_status.png")
+            val file = File(cachePath, fileName)
             val stream = FileOutputStream(file)
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
             stream.flush()
@@ -215,26 +496,21 @@ object StatusImageGenerator {
                 file
             )
 
-            val festLine = if (day.safeFestivals.isNotEmpty()) {
-                context.getString(R.string.status_festival_line, day.safeFestivals.joinToString(", "))
-            } else ""
-
-            val shareText = String.format(
-                context.getString(R.string.status_share_template),
-                day.dayMarathi,
-                monthName,
-                day.yearMarathi,
-                day.dayOfWeek,
-                day.tithi ?: "",
-                festLine,
-                day.suvichar
-            )
-
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, contentUri)
                 putExtra(Intent.EXTRA_TEXT, shareText)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                if (isWhatsAppOnly) {
+                    val pm = context.packageManager
+                    val hasNormalWa = try { pm.getPackageInfo("com.whatsapp", 0); true } catch (_: Exception) { false }
+                    val hasBusinessWa = try { pm.getPackageInfo("com.whatsapp.w4b", 0); true } catch (_: Exception) { false }
+                    if (hasNormalWa) {
+                        setPackage("com.whatsapp")
+                    } else if (hasBusinessWa) {
+                        setPackage("com.whatsapp.w4b")
+                    }
+                }
             }
 
             val chooser = Intent.createChooser(shareIntent, context.getString(R.string.status_share_chooser_title))

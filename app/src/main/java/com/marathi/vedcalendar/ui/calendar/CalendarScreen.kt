@@ -70,6 +70,17 @@ fun CalendarScreen(
     val shareText = stringResource(R.string.app_share_text)
     val shareChooserTitle = stringResource(R.string.app_share_chooser_title)
 
+    var showStatusMakerDialog by remember { mutableStateOf(false) }
+
+    val todayOrFirstDay: CalendarDay? = remember(monthData) {
+        val cal = java.util.Calendar.getInstance()
+        val y = cal.get(java.util.Calendar.YEAR)
+        val m = cal.get(java.util.Calendar.MONTH) + 1
+        val d = cal.get(java.util.Calendar.DAY_OF_MONTH)
+        val todayStr = String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m, d)
+        monthData?.allDays?.firstOrNull { it.date == todayStr } ?: monthData?.allDays?.firstOrNull()
+    }
+
     // बोटाने डावीकडे/उजवीकडे स्वाइप डिटेक्शन (Horizontal Drag Gestures)
     var totalDragX by remember { mutableFloatStateOf(0f) }
 
@@ -80,11 +91,15 @@ fun CalendarScreen(
             KalnirnayTopBar(
                 currentTab = currentTab,
                 onShareClick = {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, shareText)
+                    if (todayOrFirstDay != null) {
+                        showStatusMakerDialog = true
+                    } else {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
                     }
-                    context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
                 },
                 onSearchClick = { viewModel.openSearch() },
                 onTodayClick = { viewModel.selectToday() },
@@ -259,6 +274,15 @@ fun CalendarScreen(
                     showExitDialog = false
                     activity?.finish()
                 }
+            )
+        }
+
+        // सण शुभेच्छा व स्टेटस मेकर डायलॉग
+        if (showStatusMakerDialog && todayOrFirstDay != null && monthData != null) {
+            StatusMakerDialog(
+                day = todayOrFirstDay,
+                monthName = monthData.monthNameMarathi,
+                onDismiss = { showStatusMakerDialog = false }
             )
         }
     }

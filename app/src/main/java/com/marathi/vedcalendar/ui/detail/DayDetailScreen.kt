@@ -28,6 +28,7 @@ import com.marathi.vedcalendar.domain.model.UserNote
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import androidx.compose.ui.platform.LocalContext
 import com.marathi.vedcalendar.ui.components.AddNoteDialog
+import com.marathi.vedcalendar.ui.components.StatusMakerDialog
 import com.marathi.vedcalendar.ui.theme.*
 import com.marathi.vedcalendar.util.StatusImageGenerator
 
@@ -49,6 +50,7 @@ fun DayDetailScreen(
 
     val day = uiState.currentDay
     var totalDragX by remember { mutableFloatStateOf(0f) }
+    var showStatusDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -120,7 +122,7 @@ fun DayDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                StatusImageGenerator.generateAndShareStatus(context, day, monthName)
+                                showStatusDialog = true
                             }
                     ) {
                         Row(
@@ -195,6 +197,15 @@ fun DayDetailScreen(
                     onSaveNote = { title, desc, time ->
                         viewModel.saveNote(title, desc, time)
                     }
+                )
+            }
+
+            if (showStatusDialog && day != null) {
+                val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                StatusMakerDialog(
+                    day = day,
+                    monthName = monthName,
+                    onDismiss = { showStatusDialog = false }
                 )
             }
         }
