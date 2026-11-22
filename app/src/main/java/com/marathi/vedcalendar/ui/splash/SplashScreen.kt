@@ -140,8 +140,11 @@ fun SplashScreen(
         )
     }
 
+    var hasStartedSplashFlow by remember { mutableStateOf(false) }
+
     LaunchedEffect(isUpdateBlocked) {
-        if (!isUpdateBlocked) {
+        if (!isUpdateBlocked && !hasStartedSplashFlow) {
+            hasStartedSplashFlow = true
             delay(150)
             loaderProgress = 0.25f
             loadingStatusText = strLoading2
@@ -163,21 +166,33 @@ fun SplashScreen(
                     startDownloadProcess()
                 }
             } else {
-                // Subsequent launch: Fast entry
-                loaderProgress = 0.65f
-                loadingStatusText = strLoading3
-                delay(200)
+                // Subsequent launch: Fast entry with live version check
+                android.util.Log.d("SplashScreen", "Entering subsequent launch branch")
+                loaderProgress = 0.5f
+                loadingStatusText = strLoading2
+
+                try {
+                    val hasUpdate = syncManager.hasNewDataVersion()
+                    android.util.Log.d("SplashScreen", "hasUpdate = $hasUpdate")
+                    if (hasUpdate) {
+                        loadingStatusText = "नवीन पंचांग अपडेट होत आहे..."
+                        loaderProgress = 0.7f
+                        val syncResult = syncManager.syncData(forceDownload = false) { prog, status ->
+                            loaderProgress = 0.7f + prog * 0.25f
+                            loadingStatusText = status
+                        }
+                        android.util.Log.d("SplashScreen", "syncData result = $syncResult")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("SplashScreen", "Splash sync error", e)
+                }
+
                 loaderProgress = 0.95f
                 loadingStatusText = strLoading4
-                delay(150)
-                loaderProgress = 1f
                 delay(100)
+                loaderProgress = 1f
+                delay(50)
                 onSplashFinished()
-
-                // Background sync check (non-cancellable by Splash Composable exit)
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                    syncManager.syncData { _, _ -> }
-                }
             }
         }
     }

@@ -57,6 +57,13 @@ class CalendarViewModel(
         // डीफॉल्ट कोणत्याही तारखेला निवडलेली बॉर्डर (selection border) दाखवू नये
         loadMonth(initialYear, initialMonth, selectDay = null)
         loadAllDays()
+
+        viewModelScope.launch {
+            calendarRepository?.dataUpdateFlow?.collect {
+                loadMonth(_uiState.value.currentYear, _uiState.value.currentMonth, _uiState.value.selectedDay?.day)
+                loadAllDays()
+            }
+        }
     }
 
     private fun loadAllDays() {

@@ -14,6 +14,7 @@ import com.marathi.vedcalendar.domain.usecase.UserNotesUseCase
  * Clean Architecture Dependency Injection Container
  */
 interface AppContainer {
+    val localDataSource: CalendarLocalDataSource
     val calendarRepository: CalendarRepository
     val getMonthCalendarUseCase: GetMonthCalendarUseCase
     val getDayDetailUseCase: GetDayDetailUseCase
@@ -22,7 +23,7 @@ interface AppContainer {
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
-    private val localDataSource by lazy { CalendarLocalDataSource(context) }
+    override val localDataSource by lazy { CalendarLocalDataSource(context) }
     private val userNoteDataSource by lazy { UserNoteDataSource(context) }
 
     override val calendarRepository: CalendarRepository by lazy {

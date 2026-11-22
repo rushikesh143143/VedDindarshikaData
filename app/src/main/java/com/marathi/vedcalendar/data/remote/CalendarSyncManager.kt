@@ -50,7 +50,8 @@ class CalendarSyncManager(private val context: Context) {
     companion object {
         private const val TAG = "CalendarSyncManager"
         private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
-        private const val VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
+        private const val PRIMARY_VERSION_URL = "${BASE_CDN_URL}version.json"
+        private const val FALLBACK_VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
     }
 
@@ -58,7 +59,30 @@ class CalendarSyncManager(private val context: Context) {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
         val network = cm.activeNetwork ?: return false
         val capabilities = cm.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ||
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    suspend fun hasNewDataVersion(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val netAvailable = isNetworkAvailable()
+            Log.d(TAG, "hasNewDataVersion check: netAvailable = $netAvailable")
+            if (!netAvailable) return@withContext false
+            val versionJsonString = try {
+                downloadText("$PRIMARY_VERSION_URL?t=${System.currentTimeMillis()}")
+            } catch (e: Exception) {
+                Log.w(TAG, "Primary version check failed, trying fallback: ${e.message}")
+                downloadText("$FALLBACK_VERSION_URL?t=${System.currentTimeMillis()}")
+            }
+            Log.d(TAG, "hasNewDataVersion check: versionJson = $versionJsonString")
+            val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
+            Log.d(TAG, "hasNewDataVersion: local=$localVersion, remote=${versionResponse.version}")
+            versionResponse.version > localVersion
+        } catch (e: Exception) {
+            Log.e(TAG, "hasNewDataVersion error: ${e.message}", e)
+            false
+        }
     }
 
     suspend fun isDatabaseEmpty(): Boolean = withContext(Dispatchers.IO) {
@@ -79,7 +103,12 @@ class CalendarSyncManager(private val context: Context) {
             }
 
             onProgress(0.05f, "सर्व्हरवरून आवृत्ती तपासत आहे...")
-            val versionJsonString = downloadText(VERSION_URL)
+            val versionJsonString = try {
+                downloadText("$PRIMARY_VERSION_URL?t=${System.currentTimeMillis()}")
+            } catch (e: Exception) {
+                Log.w(TAG, "Primary version sync failed, trying fallback: ${e.message}")
+                downloadText("$FALLBACK_VERSION_URL?t=${System.currentTimeMillis()}")
+            }
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
 
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
@@ -91,6 +120,8 @@ class CalendarSyncManager(private val context: Context) {
                 onProgress(1.0f, "डेटा आधीपासून अद्ययावत आहे.")
                 return@withContext Result.success(Unit)
             }
+
+            Log.d(TAG, "syncData: STARTING SYNC local=$localVersion, remote=${versionResponse.version}")
 
             val activeYears = versionResponse.activeYears
             val totalSteps = activeYears.size * 3
@@ -104,7 +135,7 @@ class CalendarSyncManager(private val context: Context) {
                 if (config != null) {
                     // Calendar days
                     val calFileName = config.calendarFile
-                    val calFileUrl = "$BASE_CDN_URL$calFileName"
+                    val calFileUrl = "$BASE_CDN_URL$calFileName?v=${versionResponse.version}"
                     onProgress(
                         0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                         "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
@@ -126,7 +157,7 @@ class CalendarSyncManager(private val context: Context) {
 
                     // Panchang extras
                     val extrasFileName = config.extrasFile
-                    val extrasFileUrl = "$BASE_CDN_URL$extrasFileName"
+                    val extrasFileUrl = "$BASE_CDN_URL$extrasFileName?v=${versionResponse.version}"
                     onProgress(
                         0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                         "$year सण व मुहूर्त डाऊनलोड होत आहे..."
@@ -145,7 +176,7 @@ class CalendarSyncManager(private val context: Context) {
                     // Rashi Bhavishya
                     val rashiFileName = config.rashiFile
                     if (rashiFileName.isNotBlank()) {
-                        val rashiFileUrl = "$BASE_CDN_URL$rashiFileName"
+                        val rashiFileUrl = "$BASE_CDN_URL$rashiFileName?v=${versionResponse.version}"
                         onProgress(
                             0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                             "$year राशी भविष्य डाऊनलोड होत आहे..."
@@ -172,6 +203,14 @@ class CalendarSyncManager(private val context: Context) {
             // 3. Save local version
             prefs.edit().putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version).apply()
 
+            // 4. Invalidate memory cache so UI immediately reflects updated data without restart
+            try {
+                val app = context.applicationContext as? com.marathi.vedcalendar.MarathiCalendarApp
+                app?.container?.localDataSource?.clearCache()
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to clear in-memory cache: ${e.message}")
+            }
+
             onProgress(1.0f, "पंचांग व राशी भविष्य डेटा यशस्वीरीत्या लोड झाला!")
             Result.success(Unit)
         } catch (e: Exception) {
@@ -197,6 +236,11 @@ class CalendarSyncManager(private val context: Context) {
             readTimeout = 20000
             requestMethod = "GET"
             doInput = true
+            useCaches = false
+            setRequestProperty("Connection", "close")
+            setRequestProperty("User-Agent", "VedDindarshika-Android")
+            setRequestProperty("Cache-Control", "no-cache")
+            setRequestProperty("Pragma", "no-cache")
         }
         connection.connect()
 

@@ -15,6 +15,8 @@ class CalendarRepositoryImpl(
     private val userNoteDataSource: UserNoteDataSource
 ) : CalendarRepository {
 
+    override val dataUpdateFlow: Flow<Unit> get() = localDataSource.dataUpdateFlow
+
     override fun getAvailableYears(): List<Int> = localDataSource.getAvailableYears()
 
     override suspend fun getMonthCalendar(year: Int, month: Int): MonthCalendarData =

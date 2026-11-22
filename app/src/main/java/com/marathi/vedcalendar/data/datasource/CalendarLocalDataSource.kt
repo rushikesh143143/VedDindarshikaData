@@ -14,6 +14,7 @@ class CalendarLocalDataSource(private val context: Context) {
     private val daysCacheByYear = java.util.concurrent.ConcurrentHashMap<Int, List<CalendarDay>>()
     private val monthDataCache = java.util.concurrent.ConcurrentHashMap<Pair<Int, Int>, MonthCalendarData>()
     private var cachedAvailableYears: List<Int>? = null
+    val dataUpdateFlow = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     companion object {
         val marathiMonthNames = mapOf(
@@ -281,5 +282,12 @@ class CalendarLocalDataSource(private val context: Context) {
             sunrise = if (!raw.sunrise.isNullOrBlank()) raw.sunrise else "०६:४५",
             sunset = if (!raw.sunset.isNullOrBlank()) raw.sunset else "१८:३०"
         )
+    }
+
+    fun clearCache() {
+        daysCacheByYear.clear()
+        monthDataCache.clear()
+        cachedAvailableYears = null
+        dataUpdateFlow.tryEmit(Unit)
     }
 }

@@ -6,6 +6,7 @@ import com.marathi.vedcalendar.domain.model.UserNote
 import kotlinx.coroutines.flow.Flow
 
 interface CalendarRepository {
+    val dataUpdateFlow: Flow<Unit>
     fun getAvailableYears(): List<Int>
     suspend fun getMonthCalendar(year: Int, month: Int): MonthCalendarData
     suspend fun getDayByDate(dateStr: String): CalendarDay?
