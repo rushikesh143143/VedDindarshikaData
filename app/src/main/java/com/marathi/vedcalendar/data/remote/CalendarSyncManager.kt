@@ -1,0 +1,165 @@
+package com.marathi.vedcalendar.data.remote
+
+import android.content.Context
+import android.util.Log
+import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
+import com.google.gson.reflect.TypeToken
+import com.marathi.vedcalendar.data.local.dao.CalendarDao
+import com.marathi.vedcalendar.data.local.database.AppDatabase
+import com.marathi.vedcalendar.data.local.entity.CalendarDayEntity
+import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
+import com.marathi.vedcalendar.data.security.CryptoManager
+import com.marathi.vedcalendar.domain.model.CalendarDay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+data class VersionResponse(
+    @SerializedName("version") val version: Int = 1,
+    @SerializedName("last_updated") val lastUpdated: String = "",
+    @SerializedName("active_years") val activeYears: List<Int> = listOf(2026, 2027),
+    @SerializedName("years") val years: Map<String, YearFilesConfig> = emptyMap()
+)
+
+data class YearFilesConfig(
+    @SerializedName("version") val version: Int = 1,
+    @SerializedName("calendar_file") val calendarFile: String = "",
+    @SerializedName("extras_file") val extrasFile: String = ""
+)
+
+sealed class SyncResult {
+    object Success : SyncResult()
+    data class Progress(val percentage: Float, val statusMessage: String) : SyncResult()
+    data class Error(val exception: Throwable, val message: String) : SyncResult()
+}
+
+class CalendarSyncManager(private val context: Context) {
+
+    private val calendarDao: CalendarDao = AppDatabase.getInstance(context).calendarDao()
+    private val gson = Gson()
+
+    private val prefs = context.getSharedPreferences("calendar_sync_prefs", Context.MODE_PRIVATE)
+
+    companion object {
+        private const val TAG = "CalendarSyncManager"
+        private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
+        private const val VERSION_URL = "${BASE_CDN_URL}version.json"
+        private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
+    }
+
+    suspend fun isDatabaseEmpty(): Boolean = withContext(Dispatchers.IO) {
+        val count2026 = calendarDao.getDayCountForYear(2026)
+        val count2027 = calendarDao.getDayCountForYear(2027)
+        count2026 == 0 || count2027 == 0
+    }
+
+    suspend fun syncData(
+        onProgress: (Float, String) -> Unit
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            onProgress(0.05f, "सर्व्हरवरून आवृत्ती तपासत आहे...")
+            val versionJsonString = downloadText(VERSION_URL)
+            val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+
+            val activeYears = versionResponse.activeYears
+            val totalSteps = activeYears.size * 2
+            var currentStep = 0
+
+            // 1. Download and save data for each active year
+            for (year in activeYears) {
+                val yearKey = year.toString()
+                val config = versionResponse.years[yearKey]
+
+                if (config != null) {
+                    // Calendar days
+                    val calFileName = config.calendarFile
+                    val calFileUrl = "$BASE_CDN_URL$calFileName"
+                    onProgress(
+                        0.1f + (currentStep.toFloat() / totalSteps) * 0.8f,
+                        "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
+                    )
+
+                    val calJson = if (calFileName.endsWith(".enc")) {
+                        val encryptedBytes = downloadBytes(calFileUrl)
+                        CryptoManager.decrypt(encryptedBytes)
+                    } else {
+                        downloadText(calFileUrl)
+                    }
+
+                    val dayListType = object : TypeToken<List<CalendarDay>>() {}.type
+                    val dayList: List<CalendarDay> = gson.fromJson(calJson, dayListType)
+                    val entities = dayList.map { CalendarDayEntity.fromDomainModel(it) }
+
+                    calendarDao.insertCalendarDays(entities)
+                    currentStep++
+
+                    // Panchang extras
+                    val extrasFileName = config.extrasFile
+                    val extrasFileUrl = "$BASE_CDN_URL$extrasFileName"
+                    onProgress(
+                        0.1f + (currentStep.toFloat() / totalSteps) * 0.8f,
+                        "$year सण व मुहूर्त डाऊनलोड होत आहे..."
+                    )
+
+                    val extrasJson = if (extrasFileName.endsWith(".enc")) {
+                        val encryptedBytes = downloadBytes(extrasFileUrl)
+                        CryptoManager.decrypt(encryptedBytes)
+                    } else {
+                        downloadText(extrasFileUrl)
+                    }
+
+                    calendarDao.insertPanchangExtras(PanchangExtrasEntity(year = year, jsonContent = extrasJson))
+                    currentStep++
+                }
+            }
+
+            // 2. Old year cleanup
+            calendarDao.deleteDaysNotInYears(activeYears)
+            calendarDao.deletePanchangExtrasNotInYears(activeYears)
+
+            // 3. Save local version
+            prefs.edit().putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version).apply()
+
+            onProgress(1.0f, "पंचांग डेटा यशस्वीरीत्या लोड झाला!")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "Sync failed: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun clearIncompleteData() = withContext(Dispatchers.IO) {
+        try {
+            calendarDao.clearAllCalendarDays()
+            calendarDao.clearAllPanchangExtras()
+        } catch (e: Exception) {
+            Log.e(TAG, "Clear incomplete data failed: ${e.message}", e)
+        }
+    }
+
+    private fun downloadBytes(urlString: String): ByteArray {
+        val url = URL(urlString)
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15000
+            readTimeout = 20000
+            requestMethod = "GET"
+            doInput = true
+        }
+        connection.connect()
+
+        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+            throw RuntimeException("HTTP ${connection.responseCode} on $urlString")
+        }
+
+        connection.inputStream.use { input ->
+            return input.readBytes()
+        }
+    }
+
+    private fun downloadText(urlString: String): String {
+        return String(downloadBytes(urlString), Charsets.UTF_8)
+    }
+}

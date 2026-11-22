@@ -29,6 +29,7 @@ fun CalendarNavGraph(
     isUpdateBlocked: Boolean = false,
     initialDate: String? = null,
     onStartUpdateFlow: () -> Unit = {},
+    onRequestPermission: ((() -> Unit) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -41,6 +42,7 @@ fun CalendarNavGraph(
             SplashScreen(
                 isUpdateBlocked = isUpdateBlocked,
                 onStartUpdateFlow = onStartUpdateFlow,
+                onRequestPermission = onRequestPermission,
                 onSplashFinished = {
                     navController.navigate(Screen.Calendar.route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }

@@ -76,6 +76,19 @@ object PanchangExtrasDataSource {
     fun getExtrasForYear(context: Context, year: Int): PanchangExtrasFile {
         cache[year]?.let { return it }
 
+        // Try Room Database first
+        try {
+            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+            val jsonFromDb = kotlinx.coroutines.runBlocking {
+                db.calendarDao().getPanchangExtrasJson(year)
+            }
+            if (!jsonFromDb.isNullOrBlank()) {
+                val extras = gson.fromJson(jsonFromDb, PanchangExtrasFile::class.java)
+                cache[year] = extras
+                return extras
+            }
+        } catch (_: Exception) {}
+
         val fileName = "panchang_extras_$year.json"
         try {
             context.assets.open(fileName).use { inputStream ->

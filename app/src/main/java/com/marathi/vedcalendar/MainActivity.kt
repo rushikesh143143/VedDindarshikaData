@@ -32,21 +32,31 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    var onPermissionHandled: (() -> Unit)? = null
+
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { /* Notification permission result */ }
+    ) {
+        onPermissionHandled?.invoke()
+        onPermissionHandled = null
+    }
+
+    fun requestNotificationPermission(onComplete: () -> Unit) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                onPermissionHandled = onComplete
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        onComplete()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
-        }
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            }
         }
 
         inAppUpdateManager = InAppUpdateManager(this)
@@ -64,7 +74,10 @@ class MainActivity : ComponentActivity() {
                     container = container,
                     isUpdateBlocked = isUpdateRequired,
                     initialDate = targetDate,
-                    onStartUpdateFlow = { triggerUpdateCheck() }
+                    onStartUpdateFlow = { triggerUpdateCheck() },
+                    onRequestPermission = { onComplete ->
+                        requestNotificationPermission(onComplete)
+                    }
                 )
             }
         }

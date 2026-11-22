@@ -31,6 +31,7 @@ import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.*
 import com.marathi.vedcalendar.util.InAppUpdateManager
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -41,9 +42,20 @@ import kotlin.math.sin
 fun SplashScreen(
     isUpdateBlocked: Boolean = false,
     onStartUpdateFlow: () -> Unit = {},
+    onRequestPermission: ((() -> Unit) -> Unit)? = null,
     onSplashFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val syncManager = remember { com.marathi.vedcalendar.data.remote.CalendarSyncManager(context) }
+    val scope = rememberCoroutineScope()
+
+    var showPermissionDialog by remember { mutableStateOf(false) }
+    var isDownloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var downloadStatusText by remember { mutableStateOf("डेटा तपासत आहे...") }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+
     val infiniteTransition = rememberInfiniteTransition(label = "splash_infinite")
 
     val rayRotation by infiniteTransition.animateFloat(
@@ -77,6 +89,30 @@ fun SplashScreen(
     var loaderProgress by remember { mutableFloatStateOf(0f) }
     var loadingStatusText by remember { mutableStateOf(strLoading1) }
 
+    fun startDownloadProcess() {
+        downloadError = null
+        isDownloading = true
+        downloadProgress = 0.05f
+        downloadStatusText = "सर्व्हरवरून पंचांग माहिती आणत आहे..."
+
+        scope.launch {
+            val result = syncManager.syncData { prog, status ->
+                downloadProgress = prog
+                downloadStatusText = status
+            }
+
+            if (result.isSuccess) {
+                delay(400)
+                isDownloading = false
+                onSplashFinished()
+            } else {
+                syncManager.clearIncompleteData()
+                isDownloading = false
+                downloadError = result.exceptionOrNull()?.localizedMessage ?: "इंटरनेट कनेक्शन उपलब्ध नाही"
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         initialAlpha.animateTo(
             targetValue = 1f,
@@ -100,15 +136,39 @@ fun SplashScreen(
             loaderProgress = 0.25f
             loadingStatusText = strLoading2
             delay(200)
-            loaderProgress = 0.65f
-            loadingStatusText = strLoading3
-            delay(250)
-            loaderProgress = 0.95f
-            loadingStatusText = strLoading4
-            delay(200)
-            loaderProgress = 1f
-            delay(100)
-            onSplashFinished()
+
+            val isDbEmpty = syncManager.isDatabaseEmpty()
+            if (isDbEmpty) {
+                // First time launch: Prompt mandatory notification permission first
+                val hasPermission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        context,
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                } else true
+
+                if (!hasPermission && onRequestPermission != null) {
+                    showPermissionDialog = true
+                } else {
+                    startDownloadProcess()
+                }
+            } else {
+                // Subsequent launch: Fast entry
+                loaderProgress = 0.65f
+                loadingStatusText = strLoading3
+                delay(200)
+                loaderProgress = 0.95f
+                loadingStatusText = strLoading4
+                delay(150)
+                loaderProgress = 1f
+                delay(100)
+                onSplashFinished()
+
+                // Background sync check
+                scope.launch {
+                    syncManager.syncData { _, _ -> }
+                }
+            }
         }
     }
 
@@ -356,6 +416,40 @@ fun SplashScreen(
                             fontWeight = FontWeight.Bold
                         )
                     }
+                }
+            )
+        }
+
+        // Mandatory Notification Permission Dialog
+        if (showPermissionDialog) {
+            com.marathi.vedcalendar.ui.sync.MandatoryPermissionDialog(
+                onGrantPermission = {
+                    showPermissionDialog = false
+                    onRequestPermission?.invoke {
+                        startDownloadProcess()
+                    } ?: startDownloadProcess()
+                },
+                onSkipPermission = {
+                    showPermissionDialog = false
+                    startDownloadProcess()
+                }
+            )
+        }
+
+        // First Time Download Progress Dialog (Non-Dismissible)
+        if (isDownloading) {
+            com.marathi.vedcalendar.ui.sync.DownloadProgressDialog(
+                progress = downloadProgress,
+                statusText = downloadStatusText
+            )
+        }
+
+        // Download Error Screen (Retry Option)
+        if (downloadError != null) {
+            com.marathi.vedcalendar.ui.sync.DownloadErrorScreen(
+                errorMessage = downloadError ?: "",
+                onRetry = {
+                    startDownloadProcess()
                 }
             )
         }

@@ -96,6 +96,22 @@ class CalendarLocalDataSource(private val context: Context) {
     fun getAvailableYears(): List<Int> {
         cachedAvailableYears?.let { return it }
 
+        // Try Room Database first
+        try {
+            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+            val yearsFromDb = kotlinx.coroutines.runBlocking {
+                val list = mutableListOf<Int>()
+                if (db.calendarDao().getDayCountForYear(2026) > 0) list.add(2026)
+                if (db.calendarDao().getDayCountForYear(2027) > 0) list.add(2027)
+                if (db.calendarDao().getDayCountForYear(2028) > 0) list.add(2028)
+                list
+            }
+            if (yearsFromDb.isNotEmpty()) {
+                cachedAvailableYears = yearsFromDb
+                return yearsFromDb
+            }
+        } catch (_: Exception) {}
+
         return try {
             val files = context.assets.list("") ?: emptyArray()
             val years = files.mapNotNull { name ->
@@ -142,6 +158,31 @@ class CalendarLocalDataSource(private val context: Context) {
     fun getDaysForYear(year: Int): List<CalendarDay> {
         daysCacheByYear[year]?.let { return it }
 
+        // 1. Try Room Database first
+        try {
+            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+            val entities = kotlinx.coroutines.runBlocking {
+                db.calendarDao().getDaysForMonthDirect(year, 1).let {
+                    // check if we have data in room
+                    db.calendarDao().getDayCountForYear(year)
+                }
+            }
+            if (entities > 0) {
+                val allYearDays = kotlinx.coroutines.runBlocking {
+                    (1..12).flatMap { m ->
+                        db.calendarDao().getDaysForMonthDirect(year, m).map { it.toDomainModel() }
+                    }
+                }
+                if (allYearDays.isNotEmpty()) {
+                    daysCacheByYear[year] = allYearDays
+                    return allYearDays
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("CalendarLocalDS", "Room read failed, falling back to assets", e)
+        }
+
+        // 2. Fallback to assets
         val fileName = "calendar_data_$year.json"
 
         return try {
