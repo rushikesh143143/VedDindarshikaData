@@ -53,6 +53,13 @@ fun DayDetailScreen(
     var totalDragX by remember { mutableFloatStateOf(0f) }
     var showStatusDialog by remember { mutableStateOf(false) }
 
+    val todayStr = remember {
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Calendar.getInstance().time)
+    }
+    val isPastDate = remember(day?.date, todayStr) {
+        day != null && day.date < todayStr
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -77,7 +84,6 @@ fun DayDetailScreen(
                     CircularProgressIndicator(color = VedPrimaryMaroon)
                 }
             } else if (day != null) {
-                val context = LocalContext.current
 
                 Column(
                     modifier = Modifier
@@ -105,9 +111,10 @@ fun DayDetailScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
-                    // १. मुख्य तारीख कार्ड (Big Date Display Card)
+                    // १. मुख्य तारीख कार्ड (Big Date Display Card - मागील तारखेला रिमाइंडर बटन दिसणार नाही)
                     MainDateDisplayCard(
                         day = day,
+                        isPastDate = isPastDate,
                         onAddReminderClick = { viewModel.openAddNoteDialog() },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -176,19 +183,24 @@ fun DayDetailScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     // ५. युझरच्या नोंदी / रिमाइंडर्स (User Notes / Reminders)
-                    UserNotesCard(
-                        notes = uiState.userNotes,
-                        onDeleteNote = { noteId -> viewModel.deleteNote(noteId) },
-                        onAddNoteClick = { viewModel.openAddNoteDialog() },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
+                    // मागील तारीख असेल आणि कोणतीही नोंद नसेल तर हे कार्ड न दाखवणे
+                    if (!isPastDate || uiState.userNotes.isNotEmpty()) {
+                        UserNotesCard(
+                            notes = uiState.userNotes,
+                            isPastDate = isPastDate,
+                            onDeleteNote = { noteId -> viewModel.deleteNote(noteId) },
+                            onAddNoteClick = { viewModel.openAddNoteDialog() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(32.dp))
+                    } else {
+                        Spacer(modifier = Modifier.height(18.dp))
+                    }
                 }
             }
 
-            // नोंद / रिमाइंडर जोडण्याचा डायलॉग
-            if (uiState.showAddNoteDialog && day != null) {
+            // नोंद / रिमाइंडर जोडण्याचा डायलॉग (फक्त आज किंवा पुढील तारखांसाठी)
+            if (uiState.showAddNoteDialog && day != null && !isPastDate) {
                 val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
                 val fullDateMarathi = "${day.dayMarathi} $monthName ${day.yearMarathi}"
                 AddNoteDialog(
@@ -300,6 +312,7 @@ private fun DayDetailTopBar(
 @Composable
 private fun MainDateDisplayCard(
     day: CalendarDay,
+    isPastDate: Boolean,
     onAddReminderClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -397,25 +410,29 @@ private fun MainDateDisplayCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = onAddReminderClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = KalnirnayPrimaryBlue),
-                    shape = RoundedCornerShape(20.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.detail_btn_add),
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.detail_add_reminder),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                if (!isPastDate) {
+                    Button(
+                        onClick = onAddReminderClick,
+                        colors = ButtonDefaults.buttonColors(containerColor = KalnirnayPrimaryBlue),
+                        shape = RoundedCornerShape(20.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.detail_btn_add),
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.detail_add_reminder),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f, fill = false))
                 }
 
                 Column(horizontalAlignment = Alignment.End) {
@@ -629,6 +646,7 @@ private fun PanchangRow(
 @Composable
 private fun UserNotesCard(
     notes: List<UserNote>,
+    isPastDate: Boolean,
     onDeleteNote: (String) -> Unit,
     onAddNoteClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -653,12 +671,14 @@ private fun UserNotesCard(
                     color = KalnirnayPrimaryBlue
                 )
 
-                IconButton(onClick = onAddNoteClick, modifier = Modifier.size(28.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.AddCircle,
-                        contentDescription = stringResource(R.string.detail_btn_add_note),
-                        tint = KalnirnayPrimaryBlue
-                    )
+                if (!isPastDate) {
+                    IconButton(onClick = onAddNoteClick, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            imageVector = Icons.Default.AddCircle,
+                            contentDescription = stringResource(R.string.detail_btn_add_note),
+                            tint = KalnirnayPrimaryBlue
+                        )
+                    }
                 }
             }
 

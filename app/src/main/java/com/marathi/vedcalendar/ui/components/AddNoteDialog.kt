@@ -47,24 +47,27 @@ fun AddNoteDialog(
         java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now.time)
     }
     val isToday = dateStr == todayStr
+    val isPastDate = remember(dateStr, todayStr) {
+        dateStr < todayStr
+    }
 
-    val initialHour = remember {
-        if (isToday) {
-            val currentHour = now.get(Calendar.HOUR_OF_DAY)
-            val currentMin = now.get(Calendar.MINUTE)
-            if (currentMin >= 50) (currentHour + 1) % 24 else currentHour
-        } else {
-            9
+    val defaultCal = remember(isToday) {
+        Calendar.getInstance().apply {
+            if (isToday) {
+                add(Calendar.MINUTE, 15)
+                val rem = get(Calendar.MINUTE) % 5
+                if (rem != 0) {
+                    add(Calendar.MINUTE, 5 - rem)
+                }
+            } else {
+                set(Calendar.HOUR_OF_DAY, 9)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+            }
         }
     }
-    val initialMinute = remember {
-        if (isToday) {
-            val currentMin = now.get(Calendar.MINUTE)
-            (((currentMin / 5) + 1) * 5) % 60
-        } else {
-            0
-        }
-    }
+    val initialHour = defaultCal.get(Calendar.HOUR_OF_DAY)
+    val initialMinute = defaultCal.get(Calendar.MINUTE)
 
     var selectedHour by remember { mutableIntStateOf(initialHour) }
     var selectedMinute by remember { mutableIntStateOf(initialMinute) }
@@ -79,7 +82,7 @@ fun AddNoteDialog(
         mutableStateOf(String.format(Locale.US, "%02d:%02d %s", displayHour, initialMinute, amPm))
     }
 
-    val isTimeInPast = remember(dateStr, selectedHour, selectedMinute) {
+    val isTimeInPast = remember(dateStr, selectedHour, selectedMinute, isToday) {
         if (isToday) {
             val currentCal = Calendar.getInstance()
             val targetCal = Calendar.getInstance().apply {
@@ -209,7 +212,15 @@ fun AddNoteDialog(
                     }
                 }
 
-                if (isTimeInPast) {
+                if (isPastDate) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.reminder_date_past_warning),
+                        fontSize = 12.sp,
+                        color = Color(0xFFDC2626),
+                        fontWeight = FontWeight.Medium
+                    )
+                } else if (isTimeInPast) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(R.string.reminder_time_past_warning),
@@ -231,12 +242,12 @@ fun AddNoteDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
-                            if (title.isNotBlank() && !isTimeInPast) {
+                            if (title.isNotBlank() && !isTimeInPast && !isPastDate) {
                                 onSaveNote(title.trim(), description.trim(), timeText)
                                 onDismiss()
                             }
                         },
-                        enabled = title.isNotBlank() && !isTimeInPast,
+                        enabled = title.isNotBlank() && !isTimeInPast && !isPastDate,
                         colors = ButtonDefaults.buttonColors(containerColor = KalnirnayPrimaryBlue),
                         shape = RoundedCornerShape(8.dp)
                     ) {

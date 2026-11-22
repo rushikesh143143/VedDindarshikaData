@@ -86,6 +86,7 @@
     <string name="reminder_channel_name">दिनदर्शिका रिमाइंडर्स</string>
     <string name="reminder_channel_desc">महत्त्वाच्या सण, कार्यक्रम व वैयक्तिक नोंदींसाठी नोटिफिकेशन्स</string>
     <string name="reminder_time_past_warning">⚠️ निवडलेली वेळ निघून गेली आहे. कृपया पुढील वेळ निवडा.</string>
+    <string name="reminder_date_past_warning">⚠️ मागील तारखेसाठी नोंद किंवा रिमाइंडर जोडता येत नाही.</string>
     <string name="btn_cancel">रद्द करा</string>
     <string name="btn_save">जतन करा</string>
 

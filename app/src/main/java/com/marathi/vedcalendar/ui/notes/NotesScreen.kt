@@ -93,7 +93,7 @@ fun NotesScreen(
     // नोंद हटवण्याचा कन्फर्मेशन डायलॉग स्टेट
     var noteToDelete by remember { mutableStateOf<UserNote?>(null) }
 
-    // नवीन नोंद जोडण्यासाठी तारीख निवडणारा DatePickerDialog
+    // नवीन नोंद जोडण्यासाठी तारीख निवडणारा DatePickerDialog (केवळ आज किंवा पुढील तारखा निवडता येतील)
     fun openDatePickerForNewNote() {
         val cal = Calendar.getInstance()
         val datePickerDialog = DatePickerDialog(
@@ -108,6 +108,12 @@ fun NotesScreen(
             cal.get(Calendar.MONTH),
             cal.get(Calendar.DAY_OF_MONTH)
         )
+        // मागील तारखा निवडता येऊ नयेत म्हणून minDate सेट करणे (फक्त आज व पुढील तारखा चालू राहतील)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        datePickerDialog.datePicker.minDate = cal.timeInMillis
         datePickerDialog.show()
     }
 
