@@ -136,10 +136,19 @@
     <string name="spotlight_step7_desc">येथे क्लिक करून वर्षातील कोणताही सण, एकादशी, संकष्टी किंवा महापुरुषांची जयंती एका सेकंदात शोधू शकता.</string>
     <string name="spotlight_step7_extra">माईक आयकॉनवर बोलून मराठी व्हॉइस सर्च देखील करता येतो!</string>
 
-    <string name="spotlight_step8_title">महिना व वर्ष निवडा</string>
+    <string name="spotlight_step8_title">महिना व वर्ष ड्रॉपडाऊन</string>
     <string name="spotlight_step8_subtitle">कॅलेंडर निवड (वर्ष / महिना)</string>
-    <string name="spotlight_step8_desc">या खालील बाणावर (▼) किंवा महिन्याच्या नावावर क्लिक केल्यास \'वर्ष व महिना निवड\' डायलॉग उघडतो. यातून तुम्ही २०२६, २०२७ किंवा पुढील कोणत्याही वर्षाचा आणि महिन्याचा कॅलेंडर थेट पाहू शकता अथवा आजच्या महिन्यावर जाऊ शकता.</string>
-    <string name="spotlight_step8_extra">टीप: स्क्रीनवर डावीकडे किंवा उजवीकडे स्वाइप करूनही महिना बदलता येतो!</string>
+    <string name="spotlight_step8_desc">या खालील बाणावर (▼) किंवा महिन्याच्या नावावर क्लिक केल्यास \'वर्ष व महिना निवड\' डायलॉग उघडतो. यातून तुम्ही थेट २०२६, २०२७ किंवा पुढील कोणत्याही वर्षाचा आणि महिन्याचा कॅलेंडर थेट पाहू शकता.</string>
+    <string name="spotlight_step8_extra">आजच्या चालू महिन्यावर जाण्यासाठी देखील या डायलॉगचा उपयोग होतो.</string>
+
+    <string name="spotlight_step9_title">महिना बदलण्यासाठी स्वाइप करा</string>
+    <string name="spotlight_step9_subtitle">कॅलेंडर स्वाइप जेस्चर (डावीकडे / उजवीकडे)</string>
+    <string name="spotlight_step9_desc">पुढील महिन्यावर जाण्यासाठी स्क्रीनवर डावीकडे स्वाइप करा (👉👈), आणि मागील महिन्यासाठी उजवीकडे स्वाइप करा.</string>
+    <string name="spotlight_step9_extra">टीप: पुस्तकाचे पान उलटल्यासारखे एका बोटाने कॅलेंडर सहज उलटा!</string>
+    <string name="spotlight_swipe_badge">स्क्रीन स्वाइप डेमो</string>
+    <string name="spotlight_swipe_prev">मागील महिना</string>
+    <string name="spotlight_swipe_next">पुढील महिना</string>
+    <string name="spotlight_swipe_instruction">कॅलेंडरचे महिने डावीकडे किंवा उजवीकडे बोटाने सहज बदला</string>
 
     <string name="spotlight_btn_prev">← मागील</string>
     <string name="spotlight_btn_skip">वगळा</string>

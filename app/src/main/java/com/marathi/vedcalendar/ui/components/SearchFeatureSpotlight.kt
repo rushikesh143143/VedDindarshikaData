@@ -9,6 +9,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -67,11 +69,12 @@ object SpotlightPreferenceManager {
 enum class SpotlightTargetArea {
     BOTTOM_BAR,
     TOP_BAR_ACTIONS,
-    MONTH_HEADER
+    MONTH_HEADER,
+    SWIPE_GESTURE
 }
 
 /**
- * ८-पायऱ्यांचा स्टेप-बाय-स्टेप स्पॉटलाइट डेटा (8-Step Spotlight Sequence)
+ * ९-पायऱ्यांचा स्टेप-बाय-स्टेप स्पॉटलाइट डेटा (9-Step Spotlight Sequence)
  */
 enum class AppSpotlightStep(
     val stepNumber: Int,
@@ -147,6 +150,15 @@ enum class AppSpotlightStep(
         icon = Icons.Default.ArrowDropDownCircle,
         targetArea = SpotlightTargetArea.MONTH_HEADER,
         extraNoteRes = R.string.spotlight_step8_extra
+    ),
+    STEP_SWIPE_GESTURE(
+        stepNumber = 9,
+        titleRes = R.string.spotlight_step9_title,
+        subtitleRes = R.string.spotlight_step9_subtitle,
+        descriptionRes = R.string.spotlight_step9_desc,
+        icon = Icons.Default.TouchApp,
+        targetArea = SpotlightTargetArea.SWIPE_GESTURE,
+        extraNoteRes = R.string.spotlight_step9_extra
     )
 }
 
@@ -524,6 +536,171 @@ fun SearchFeatureSpotlight(
                                     step = step,
                                     totalSteps = totalSteps,
                                     onNext = { nextStep() },
+                                    onPrev = { prevStep() },
+                                    onSkip = { finishDemo() }
+                                )
+                            }
+                        }
+                    }
+
+                    SpotlightTargetArea.SWIPE_GESTURE -> {
+                        // ==========================================
+                        // ९ वी स्टेप: महिना बदलण्यासाठी स्वाइप करा (Swipe Gesture Demo)
+                        // ==========================================
+                        val swipeTransition = rememberInfiniteTransition(label = "swipe_hand_anim")
+                        val handOffset by swipeTransition.animateFloat(
+                            initialValue = -75f,
+                            targetValue = 75f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+                                repeatMode = RepeatMode.Reverse
+                            ),
+                            label = "hand_offset"
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .statusBarsPadding()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                                    .padding(top = 80.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                // १. अ‍ॅनिमेटेड स्वाइप जेस्चर कार्ड (Animated Swipe Visualizer)
+                                Card(
+                                    shape = RoundedCornerShape(20.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                                    border = BorderStroke(2.dp, Color(0xFFFFD54F)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        // वरचा बॅज
+                                        Surface(
+                                            shape = RoundedCornerShape(20.dp),
+                                            color = Color(0xFFFEF3C7),
+                                            border = BorderStroke(1.dp, Color(0xFFFDE68A))
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(text = "👆", fontSize = 14.sp)
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = stringResource(R.string.spotlight_swipe_badge),
+                                                    fontSize = 12.5.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color(0xFFB45309)
+                                                )
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.height(18.dp))
+
+                                        // मध्यभागी ॲनिमेटेड स्वाइप ट्रॅक आणि हलणारे बोट
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(84.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            // डावीकडील बॅज (मागील महिना)
+                                            Surface(
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = Color(0xFFEFF6FF),
+                                                border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
+                                                modifier = Modifier.align(Alignment.CenterStart)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(
+                                                        text = "⟵",
+                                                        fontSize = 16.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFF1E40AF)
+                                                    )
+                                                    Text(
+                                                        text = stringResource(R.string.spotlight_swipe_prev),
+                                                        fontSize = 10.5.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color(0xFF1E40AF)
+                                                    )
+                                                }
+                                            }
+
+                                            // उजवीकडील बॅज (पुढील महिना)
+                                            Surface(
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = Color(0xFFEFF6FF),
+                                                border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
+                                                modifier = Modifier.align(Alignment.CenterEnd)
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Text(
+                                                        text = "⟶",
+                                                        fontSize = 16.sp,
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        color = Color(0xFF1E40AF)
+                                                    )
+                                                    Text(
+                                                        text = stringResource(R.string.spotlight_swipe_next),
+                                                        fontSize = 10.5.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color(0xFF1E40AF)
+                                                    )
+                                                }
+                                            }
+
+                                            // मध्यभागी ॲनिमेटेड बोट (Sliding Finger Gesture)
+                                            Box(
+                                                modifier = Modifier
+                                                    .offset(x = handOffset.dp)
+                                                    .size(54.dp)
+                                                    .background(
+                                                        brush = Brush.radialGradient(
+                                                            colors = listOf(Color(0xFFFEF08A), Color(0xFFF59E0B))
+                                                        ),
+                                                        shape = CircleShape
+                                                    )
+                                                    .border(2.dp, Color(0xFFD97706), CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(text = "👆", fontSize = 28.sp)
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.height(10.dp))
+
+                                        // मार्गदर्शन सूचना
+                                        Text(
+                                            text = stringResource(R.string.spotlight_swipe_instruction),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color(0xFF64748B)
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(14.dp))
+
+                                // २. माहिती कार्ड (SpotlightInfoCard)
+                                SpotlightInfoCard(
+                                    step = step,
+                                    totalSteps = totalSteps,
+                                    onNext = { finishDemo() },
                                     onPrev = { prevStep() },
                                     onSkip = { finishDemo() }
                                 )
