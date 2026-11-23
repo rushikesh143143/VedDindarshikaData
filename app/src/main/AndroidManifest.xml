@@ -21,6 +21,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MarathiCalendar">
+
+        <!-- AdMob App ID (Debug ला आपोआप Test App ID, आणि Release ला आपोआप Real App ID लोड होतो) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

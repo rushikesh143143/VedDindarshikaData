@@ -12,5 +12,6 @@ class MarathiCalendarApp : Application() {
         super.onCreate()
         com.marathi.vedcalendar.data.security.SecurityGuard.enforceIntegrityOrTerminate(this)
         container = DefaultAppContainer(this)
+        com.marathi.vedcalendar.util.AdManager.initialize(this)
     }
 }

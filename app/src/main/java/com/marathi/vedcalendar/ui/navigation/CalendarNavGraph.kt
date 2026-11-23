@@ -56,6 +56,8 @@ fun CalendarNavGraph(
 
         // मुख्य कॅलेंडर स्क्रीन
         composable(Screen.Calendar.route) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val activity = context as? android.app.Activity
             val calendarViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
                 CalendarViewModel(
                     getMonthCalendarUseCase = container.getMonthCalendarUseCase,
@@ -69,10 +71,22 @@ fun CalendarNavGraph(
                 viewModel = calendarViewModel,
                 userNotesUseCase = container.userNotesUseCase,
                 onDayClick = { day ->
-                    navController.navigate(Screen.DayDetail.createRoute(day.date))
+                    if (activity != null) {
+                        com.marathi.vedcalendar.util.AdManager.showInterstitialOnInterval(activity) {
+                            navController.navigate(Screen.DayDetail.createRoute(day.date))
+                        }
+                    } else {
+                        navController.navigate(Screen.DayDetail.createRoute(day.date))
+                    }
                 },
                 onNavigateToDate = { dateStr ->
-                    navController.navigate(Screen.DayDetail.createRoute(dateStr))
+                    if (activity != null) {
+                        com.marathi.vedcalendar.util.AdManager.showInterstitialOnInterval(activity) {
+                            navController.navigate(Screen.DayDetail.createRoute(dateStr))
+                        }
+                    } else {
+                        navController.navigate(Screen.DayDetail.createRoute(dateStr))
+                    }
                 }
             )
         }

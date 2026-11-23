@@ -198,10 +198,12 @@ fun DayDetailScreen(
                             onAddNoteClick = { viewModel.openAddNoteDialog() },
                             modifier = Modifier.fillMaxWidth()
                         )
-                        Spacer(modifier = Modifier.height(32.dp))
-                    } else {
-                        Spacer(modifier = Modifier.height(18.dp))
                     }
+
+                    // बॅनर जाहिरात
+                    Spacer(modifier = Modifier.height(16.dp))
+                    com.marathi.vedcalendar.util.BannerAdView(modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
 

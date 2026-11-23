@@ -47,3 +47,9 @@
 # 5. गुगल प्ले ॲप अपडेट (In-App Update)
 -keep class com.google.android.play.core.** { *; }
 -dontwarn com.google.android.play.core.**
+
+# 6. AdMob व Meta Audience Network Mediation Rules
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.ads.mediation.** { *; }
+-keep class com.facebook.ads.** { *; }
+-dontwarn com.facebook.ads.**

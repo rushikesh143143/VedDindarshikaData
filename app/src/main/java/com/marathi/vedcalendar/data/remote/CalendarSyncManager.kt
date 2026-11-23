@@ -26,6 +26,10 @@ data class VersionResponse(
     @SerializedName("last_updated") val lastUpdated: String = "",
     @SerializedName("active_years") val activeYears: List<Int> = listOf(2026, 2027),
     @SerializedName("enable_status_share") val enableStatusShare: Boolean = false,
+    @SerializedName("enable_ads") val enableAds: Boolean = true,
+    @SerializedName("enable_banner_ads") val enableBannerAds: Boolean = true,
+    @SerializedName("enable_interstitial_ads") val enableInterstitialAds: Boolean = true,
+    @SerializedName("interstitial_interval") val interstitialInterval: Int = 3,
     @SerializedName("years") val years: Map<String, YearFilesConfig> = emptyMap()
 )
 
@@ -78,7 +82,7 @@ class CalendarSyncManager(private val context: Context) {
             }
             Log.d(TAG, "hasNewDataVersion check: versionJson = $versionJsonString")
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
-            FeatureFlags.setStatusShareEnabled(context, versionResponse.enableStatusShare)
+            applyFeatureFlags(versionResponse)
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
             Log.d(TAG, "hasNewDataVersion: local=$localVersion, remote=${versionResponse.version}")
             versionResponse.version > localVersion
@@ -113,7 +117,7 @@ class CalendarSyncManager(private val context: Context) {
                 downloadText("$FALLBACK_VERSION_URL?t=${System.currentTimeMillis()}")
             }
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
-            FeatureFlags.setStatusShareEnabled(context, versionResponse.enableStatusShare)
+            applyFeatureFlags(versionResponse)
 
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
             val isDbEmpty = isDatabaseEmpty()
@@ -231,6 +235,17 @@ class CalendarSyncManager(private val context: Context) {
         } catch (e: Exception) {
             Log.e(TAG, "Clear incomplete data failed: ${e.message}", e)
         }
+    }
+
+    private fun applyFeatureFlags(response: VersionResponse) {
+        FeatureFlags.setStatusShareEnabled(context, response.enableStatusShare)
+        FeatureFlags.updateAdFlags(
+            context = context,
+            enableAds = response.enableAds,
+            enableBannerAds = response.enableBannerAds,
+            enableInterstitialAds = response.enableInterstitialAds,
+            interstitialInterval = response.interstitialInterval
+        )
     }
 
     private fun downloadBytes(urlString: String): ByteArray {
