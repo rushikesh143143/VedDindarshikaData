@@ -56,8 +56,9 @@ class CalendarSyncManager(private val context: Context) {
     companion object {
         private const val TAG = "CalendarSyncManager"
         private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
-        private const val PRIMARY_VERSION_URL = "${BASE_CDN_URL}version.json"
-        private const val FALLBACK_VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
+        // थेट GitHub वरून तात्काळ (No-cache) रिमोट कॉन्फिग मिळवण्यासाठी
+        private const val PRIMARY_VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
+        private const val FALLBACK_VERSION_URL = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
     }
 

@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -165,6 +169,8 @@ fun BannerAdView(
         return
     }
 
+    var isAdLoaded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
     val adSize = androidx.compose.runtime.remember(context) {
         AdManager.getAdaptiveAdSize(context)
     }
@@ -172,8 +178,8 @@ fun BannerAdView(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(adSize.height.dp)
-            .background(Color.White),
+            .height(if (isAdLoaded) adSize.height.dp else 0.dp)
+            .background(if (isAdLoaded) Color.White else Color.Transparent),
         contentAlignment = Alignment.Center
     ) {
         AndroidView(
@@ -184,10 +190,12 @@ fun BannerAdView(
                     adUnitId = AdConfig.BANNER_AD_UNIT_ID
                     adListener = object : AdListener() {
                         override fun onAdLoaded() {
+                            isAdLoaded = true
                             Log.d("AdManager", "Adaptive Banner ad successfully loaded ($adSize)")
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
+                            isAdLoaded = false
                             Log.w("AdManager", "Adaptive Banner ad failed to load: ${error.message} (Code: ${error.code})")
                         }
                     }
