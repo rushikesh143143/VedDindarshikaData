@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.marathi.vedcalendar.MainActivity
 import com.marathi.vedcalendar.R
 import java.util.Calendar
 
@@ -42,13 +43,15 @@ class DailyNotificationManager(private val context: Context) {
             ).apply {
                 description = context.getString(R.string.notif_channel_daily_desc)
                 enableVibration(true)
+                setShowBadge(true)
             }
             notificationManager.createNotificationChannel(channel)
         }
     }
 
     /**
-     * पुढील योग्य स्लॉट शोधून बॅटरी सेव्हिंग पद्धतीने अलार्म शेड्युल करणे (Zero Battery Drain)
+     * Android 14+ (HyperOS/OneUI), जुन्या Android OS आणि सर्व उपकरणांसाठी
+     * अचूक व विश्वासार्ह अलार्म शेड्युल करणे (All OS Compatible)
      */
     fun scheduleNextDailyNotification() {
         val now = Calendar.getInstance()
@@ -104,23 +107,61 @@ class DailyNotificationManager(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val showIntent = PendingIntent.getActivity(
+            context,
+            REQUEST_CODE,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val triggerTime = targetCal.timeInMillis
+
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager?.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    targetCal.timeInMillis,
-                    pendingIntent
-                )
-            } else {
+            when {
+                // १. जर सिस्टीमकडे Exact Alarm शेड्यूल करण्याची परवानगी असेल तर AlarmClock वापरणे (Android 14, HyperOS व Doze mode मध्ये १००% अचूक वाजतो)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                    if (alarmManager?.canScheduleExactAlarms() == true) {
+                        val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerTime, showIntent)
+                        alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+                        Log.d("DailyNotification", "Scheduled using setAlarmClock (Exact): Slot $targetSlot at ${targetCal.time}")
+                    } else {
+                        // Fallback: जर परमिशन नसेल तर setAndAllowWhileIdle
+                        alarmManager?.setAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerTime,
+                            pendingIntent
+                        )
+                        Log.d("DailyNotification", "Scheduled using setAndAllowWhileIdle (Idle fallback): Slot $targetSlot at ${targetCal.time}")
+                    }
+                }
+                // २. Android 6 ते 11 (Marshmallow to Android 11) - setAlarmClock सर्वोच्च प्राधान्याने चालतो
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M -> {
+                    val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerTime, showIntent)
+                    alarmManager?.setAlarmClock(alarmClockInfo, pendingIntent)
+                    Log.d("DailyNotification", "Scheduled using setAlarmClock (M+): Slot $targetSlot at ${targetCal.time}")
+                }
+                // ३. जुने Android (Lollipop किंवा त्याखालील)
+                else -> {
+                    alarmManager?.set(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                    )
+                    Log.d("DailyNotification", "Scheduled using legacy set: Slot $targetSlot at ${targetCal.time}")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("DailyNotification", "Error scheduling daily notification: ${e.message}", e)
+            // अंतिम सेफगार्ड (Last resort safe fallback)
+            try {
                 alarmManager?.set(
                     AlarmManager.RTC_WAKEUP,
-                    targetCal.timeInMillis,
+                    triggerTime,
                     pendingIntent
                 )
-            }
-            Log.d("DailyNotification", "Scheduled next slot $targetSlot at ${targetCal.time}")
-        } catch (e: Exception) {
-            Log.e("DailyNotification", "Error scheduling daily notification", e)
+            } catch (ignored: Exception) {}
         }
     }
 }

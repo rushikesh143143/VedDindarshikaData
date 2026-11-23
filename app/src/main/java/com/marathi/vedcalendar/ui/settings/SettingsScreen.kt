@@ -85,11 +85,27 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_share_subtitle),
                     onClick = onShareApp
                 )
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val packageInfo = remember(context) {
+                    try {
+                        context.packageManager.getPackageInfo(context.packageName, 0)
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+                val rawVersionName = packageInfo?.versionName ?: "3.0"
+                val marathiVersionName = remember(rawVersionName) {
+                    rawVersionName.map { char ->
+                        if (char in '0'..'9') charArrayOf('०', '१', '२', '३', '४', '५', '६', '७', '८', '९')[char - '0'] else char
+                    }.joinToString("")
+                }
+                val versionSubtitle = "आवृत्ती $marathiVersionName (२०२६-२०२७)"
+
                 HorizontalDivider(color = Color(0xFFF1F5F9))
                 SettingsClickableItem(
                     icon = Icons.Default.Info,
                     title = stringResource(R.string.settings_app_version),
-                    subtitle = stringResource(R.string.settings_version_val),
+                    subtitle = versionSubtitle,
                     showChevron = false,
                     onClick = {}
                 )
