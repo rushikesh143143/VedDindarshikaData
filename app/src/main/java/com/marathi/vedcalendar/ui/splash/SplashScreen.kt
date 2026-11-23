@@ -316,10 +316,11 @@ fun SplashScreen(
 
                 Text(
                     text = stringResource(R.string.app_name),
-                    fontSize = 42.sp,
+                    fontSize = 30.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFFFFFBEB),
-                    letterSpacing = 2.sp,
+                    letterSpacing = 0.8.sp,
+                    maxLines = 1,
                     textAlign = TextAlign.Center
                 )
 
