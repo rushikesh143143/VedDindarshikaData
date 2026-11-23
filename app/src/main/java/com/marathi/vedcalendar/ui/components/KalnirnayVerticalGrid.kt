@@ -75,7 +75,7 @@ fun KalnirnayVerticalGrid(
                     shortLabel = shortDayLabel,
                     fullName = fullDayName,
                     isSunday = isSunday,
-                    modifier = Modifier.width(46.dp)
+                    modifier = Modifier.width(42.dp)
                 )
 
                 // आठवड्यानुसार दिवसांचे सेल्स (Week Columns)
@@ -277,8 +277,8 @@ private fun CalendarDayCell(
                         val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.Medium
                         Text(
                             text = f1,
-                            fontSize = 6.8.sp,
-                            lineHeight = 8.sp,
+                            fontSize = 6.5.sp,
+                            lineHeight = 7.8.sp,
                             fontWeight = f1Weight,
                             color = f1Color,
                             maxLines = 2,
@@ -289,8 +289,8 @@ private fun CalendarDayCell(
                     if (f2.isNotEmpty()) {
                         Text(
                             text = f2,
-                            fontSize = 6.8.sp,
-                            lineHeight = 8.sp,
+                            fontSize = 6.5.sp,
+                            lineHeight = 7.8.sp,
                             fontWeight = FontWeight.Medium,
                             color = VedDateTextNotes,
                             maxLines = 2,
@@ -310,7 +310,8 @@ private fun CalendarDayCell(
             ) {
                 Text(
                     text = day.dayMarathi,
-                    fontSize = 30.sp,
+                    fontSize = 28.sp,
+                    lineHeight = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (isToday && !isRedNumber) VedPrimaryMaroon else dateColor,
                     textAlign = TextAlign.End,

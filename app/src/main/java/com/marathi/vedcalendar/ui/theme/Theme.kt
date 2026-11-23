@@ -32,9 +32,21 @@ private val VedLightColorScheme = lightColorScheme(
 fun MarathiCalendarTheme(
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = VedLightColorScheme,
-        typography = androidx.compose.material3.Typography(),
-        content = content
+    // कॅलेंडरच्या फिक्स लेआउटमध्ये युजरच्या सिस्टीम फॉन्ट स्केलमुळे मजकूर तुटू नये म्हणून फॉन्ट स्केल १.०५ ते कमाल १.१५ पर्यंत सुरक्षित ठेवणे
+    val currentDensity = androidx.compose.ui.platform.LocalDensity.current
+    val safeFontScale = currentDensity.fontScale.coerceIn(0.9f, 1.15f)
+    val clampedDensity = androidx.compose.ui.unit.Density(
+        density = currentDensity.density,
+        fontScale = safeFontScale
     )
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides clampedDensity
+    ) {
+        MaterialTheme(
+            colorScheme = VedLightColorScheme,
+            typography = androidx.compose.material3.Typography(),
+            content = content
+        )
+    }
 }

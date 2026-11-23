@@ -1,6 +1,6 @@
 <resources>
     <!-- App Name & General Info -->
-    <string name="app_name">वेद दिनदर्शिका २०२७</string>
+    <string name="app_name">वेद दिनदर्शिका</string>
     <string name="app_tagline">मराठी पंचांग व दिनदर्शिका २०२६</string>
     <string name="app_sub_tagline">शुभ दिवस • सण • वार • तिथी • विवाह मुहूर्त</string>
     <string name="app_share_text">🚩 *वेद दिनदर्शिका २०२६ - २०२७* 🚩\n\nअस्सल पारंपरिक मराठी कॅलेंडर व पंचांग ॲप - दररोजचे अचूक पंचांग, सण-उत्सव, तिथी, एकादशी, शुभ विवाह मुहूर्त आणि सुविचार एकाच ठिकाणी!\n\n📲 *आत्ताच मोफत डाऊनलोड करा:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
@@ -115,9 +115,9 @@
     <string name="spotlight_step2_subtitle">पंचांग व धार्मिक निर्णय</string>
     <string name="spotlight_step2_desc">येथे १२ राशींचे मासिक राशीभविष्य, वर्षातील सर्व विवाह मुहूर्त, चतुर्थी व चंद्रोदय वेळा, २४ एकादशी आणि शासकीय सुट्ट्यांची सविस्तर माहिती मिळेल.</string>
 
-    <string name="spotlight_step3_title">सूचना व आठवणी</string>
-    <string name="spotlight_step3_subtitle">वेळेवर मिळणारे अलर्ट्स</string>
-    <string name="spotlight_step3_desc">महत्त्वाचे सण, एकादशी आणि तुम्ही सेट केलेल्या रिमाइंडर्सच्या वेळेवर येणाऱ्या नोटिफिकेशन्स येथे एकत्रित पाहायला मिळतील.</string>
+    <string name="spotlight_step3_title">नोंदी व आठवणी</string>
+    <string name="spotlight_step3_subtitle">महत्त्वाच्या नोंदी व अलर्ट्स</string>
+    <string name="spotlight_step3_desc">येथे तुमच्या सर्व वैयक्तिक नोंदी, सण, एकादशी आणि सेट केलेल्या रिमाइंडर्सच्या नोटिफिकेशन्स एकत्रित पाहायला मिळतील.</string>
 
     <string name="spotlight_step4_title">सेटिंग्ज</string>
     <string name="spotlight_step4_subtitle">ॲप पर्याय व पंचांग शहर</string>

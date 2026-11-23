@@ -14,3 +14,4 @@ local.properties
 *.aab
 .kotlin
 app/data/
+app/release/

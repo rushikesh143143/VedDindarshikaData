@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -106,7 +107,7 @@ enum class AppSpotlightStep(
         titleRes = R.string.spotlight_step3_title,
         subtitleRes = R.string.spotlight_step3_subtitle,
         descriptionRes = R.string.spotlight_step3_desc,
-        icon = Icons.Default.Notifications,
+        icon = Icons.AutoMirrored.Filled.EventNote,
         targetArea = SpotlightTargetArea.BOTTOM_BAR
     ),
     STEP_SETTINGS(
@@ -240,69 +241,56 @@ fun SearchFeatureSpotlight(
                         // ==========================================
                         // १ ते ४ स्टेप्स: बॉटम बार टॅब्ज (Bottom Tabs)
                         // ==========================================
-                        // माहिती कार्ड (बॉटम बारच्या वर)
+                        // माहिती कार्ड आणि खाली दर्शवणारा बाण (बॉटम बारच्या वर)
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
-                                .padding(horizontal = 16.dp, vertical = 95.dp)
+                                .padding(bottom = 86.dp)
                         ) {
-                            SpotlightInfoCard(
-                                step = step,
-                                totalSteps = totalSteps,
-                                onNext = { nextStep() },
-                                onPrev = { prevStep() },
-                                onSkip = { finishDemo() }
-                            )
+                            // १. माहिती कार्ड (१६.dp आडवे पॅडिंग)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            ) {
+                                SpotlightInfoCard(
+                                    step = step,
+                                    totalSteps = totalSteps,
+                                    onNext = { nextStep() },
+                                    onPrev = { prevStep() },
+                                    onSkip = { finishDemo() }
+                                )
+                            }
 
-                            // खाली दर्शवणारा बाण (Downward Arrow)
+                            // २. खाली दर्शवणारा बाण (तंतोतंत ४ टॅब्जच्या समान स्लॉट्समध्ये)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 4.dp),
-                                horizontalArrangement = Arrangement.Center
+                                    .padding(top = 4.dp)
                             ) {
-                                Box(modifier = Modifier.fillMaxWidth()) {
-                                    val arrowAlign = when (step) {
-                                        AppSpotlightStep.STEP_HOME -> Alignment.CenterStart
-                                        AppSpotlightStep.STEP_ADHIK -> Alignment.Center
-                                        AppSpotlightStep.STEP_NOTIFICATIONS -> Alignment.Center
-                                        AppSpotlightStep.STEP_SETTINGS -> Alignment.CenterEnd
-                                        else -> Alignment.Center
-                                    }
-                                    val arrowPadding = when (step) {
-                                        AppSpotlightStep.STEP_HOME -> 36.dp
-                                        AppSpotlightStep.STEP_ADHIK -> (-55).dp
-                                        AppSpotlightStep.STEP_NOTIFICATIONS -> 55.dp
-                                        AppSpotlightStep.STEP_SETTINGS -> 36.dp
-                                        else -> 0.dp
-                                    }
-
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .align(arrowAlign)
-                                            .padding(
-                                                start = if (step == AppSpotlightStep.STEP_HOME) arrowPadding else 0.dp,
-                                                end = if (step == AppSpotlightStep.STEP_SETTINGS) arrowPadding else 0.dp
-                                            ),
-                                        horizontalArrangement = when (step) {
-                                            AppSpotlightStep.STEP_HOME -> Arrangement.Start
-                                            AppSpotlightStep.STEP_SETTINGS -> Arrangement.End
-                                            AppSpotlightStep.STEP_ADHIK -> Arrangement.Center
-                                            AppSpotlightStep.STEP_NOTIFICATIONS -> Arrangement.Center
-                                            else -> Arrangement.Center
-                                        }
+                                val tabs = listOf(
+                                    AppSpotlightStep.STEP_HOME,
+                                    AppSpotlightStep.STEP_ADHIK,
+                                    AppSpotlightStep.STEP_NOTIFICATIONS,
+                                    AppSpotlightStep.STEP_SETTINGS
+                                )
+                                for (tabStep in tabs) {
+                                    Box(
+                                        modifier = Modifier.weight(1f),
+                                        contentAlignment = Alignment.Center
                                     ) {
-                                        Canvas(modifier = Modifier.size(width = 24.dp, height = 12.dp)) {
-                                            val path = Path().apply {
-                                                moveTo(0f, 0f)
-                                                lineTo(size.width, 0f)
-                                                lineTo(size.width / 2f, size.height)
-                                                close()
+                                        if (step == tabStep) {
+                                            Canvas(modifier = Modifier.size(width = 24.dp, height = 12.dp)) {
+                                                val path = Path().apply {
+                                                    moveTo(0f, 0f)
+                                                    lineTo(size.width, 0f)
+                                                    lineTo(size.width / 2f, size.height)
+                                                    close()
+                                                }
+                                                drawPath(path = path, color = Color.White)
                                             }
-                                            drawPath(path = path, color = Color.White)
                                         }
                                     }
                                 }
@@ -310,55 +298,61 @@ fun SearchFeatureSpotlight(
                         }
 
                         // बॉटम बार टॅबवर अ‍ॅनिमेटेड प्रकाश झोत (Spotlight Pulse)
+                        // NavigationBar च्या ८०.dp उंची व ४ समान स्लॉट्सशी तंतोतंत जुळणारे
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
-                                .padding(bottom = 6.dp, start = 8.dp, end = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceAround
+                                .height(80.dp)
                         ) {
-                            for (tabStep in listOf(
+                            val tabs = listOf(
                                 AppSpotlightStep.STEP_HOME,
                                 AppSpotlightStep.STEP_ADHIK,
                                 AppSpotlightStep.STEP_NOTIFICATIONS,
                                 AppSpotlightStep.STEP_SETTINGS
-                            )) {
+                            )
+                            for (tabStep in tabs) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(68.dp)
+                                        .fillMaxHeight()
                                         .clickable(
                                             indication = null,
                                             interactionSource = remember { MutableInteractionSource() }
                                         ) { nextStep() },
-                                    contentAlignment = Alignment.Center
+                                    contentAlignment = Alignment.TopCenter
                                 ) {
                                     if (step == tabStep) {
-                                        // प्रकाश झोत (Pulsing Halo)
-                                        Canvas(modifier = Modifier.size(68.dp * pulseScale)) {
-                                            drawCircle(
-                                                color = Color(0xFFFFD54F).copy(alpha = pulseAlpha),
-                                                style = Stroke(width = 3.dp.toPx())
-                                            )
-                                            drawCircle(
-                                                color = Color(0xFFFFE082).copy(alpha = pulseAlpha * 0.4f)
-                                            )
-                                        }
-                                        // हायलाइट केलेले आयकॉन
                                         Box(
-                                            modifier = Modifier
-                                                .size(50.dp)
-                                                .clip(CircleShape)
-                                                .background(Color.White),
+                                            modifier = Modifier.padding(top = 4.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(
-                                                imageVector = step.icon,
-                                                contentDescription = stringResource(step.titleRes),
-                                                tint = VedPrimaryMaroon,
-                                                modifier = Modifier.size(26.dp)
-                                            )
+                                            // प्रकाश झोत (Pulsing Halo)
+                                            Canvas(modifier = Modifier.size(66.dp * pulseScale)) {
+                                                drawCircle(
+                                                    color = Color(0xFFFFD54F).copy(alpha = pulseAlpha),
+                                                    style = Stroke(width = 3.dp.toPx())
+                                                )
+                                                drawCircle(
+                                                    color = Color(0xFFFFE082).copy(alpha = pulseAlpha * 0.4f)
+                                                )
+                                            }
+                                            // हायलाइट केलेले आयकॉन
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(50.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color.White),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = step.icon,
+                                                    contentDescription = stringResource(step.titleRes),
+                                                    tint = VedPrimaryMaroon,
+                                                    modifier = Modifier.size(26.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -370,96 +364,119 @@ fun SearchFeatureSpotlight(
                         // ==========================================
                         // ५ ते ७ स्टेप्स: टॉप बार आयकॉन्स (Top Bar Icons)
                         // ==========================================
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.TopCenter)
-                                .statusBarsPadding()
-                                .padding(top = 10.dp, start = 16.dp, end = 16.dp)
-                        ) {
-                            // टॉप बार आयकॉनवर अ‍ॅनिमेटेड प्रकाश झोत (Spotlight Pulse)
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            // १. टॉप बार आयकॉनवर अ‍ॅनिमेटेड प्रकाश झोत (Spotlight Pulse)
                             Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        end = when (step) {
-                                            AppSpotlightStep.STEP_SEARCH -> 90.dp
-                                            AppSpotlightStep.STEP_SHARE -> 48.dp
-                                            AppSpotlightStep.STEP_THREE_DOTS -> 6.dp
-                                            else -> 0.dp
-                                        }
-                                    ),
-                                horizontalArrangement = Arrangement.End
+                                    .align(Alignment.TopEnd)
+                                    .statusBarsPadding()
+                                    .height(58.dp)
+                                    .padding(end = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(58.dp)
-                                        .clickable(
-                                            indication = null,
-                                            interactionSource = remember { MutableInteractionSource() }
-                                        ) { nextStep() },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Canvas(modifier = Modifier.size(58.dp * pulseScale)) {
-                                        drawCircle(
-                                            color = Color(0xFFFFD54F).copy(alpha = pulseAlpha),
-                                            style = Stroke(width = 3.dp.toPx())
-                                        )
-                                        drawCircle(
-                                            color = Color(0xFFFFE082).copy(alpha = pulseAlpha * 0.4f)
-                                        )
-                                    }
-
+                                val topActions = listOf(
+                                    AppSpotlightStep.STEP_SEARCH,
+                                    AppSpotlightStep.STEP_SHARE,
+                                    AppSpotlightStep.STEP_THREE_DOTS
+                                )
+                                for (actionStep in topActions) {
                                     Box(
                                         modifier = Modifier
-                                            .size(44.dp)
-                                            .clip(CircleShape)
-                                            .background(Color.White),
+                                            .size(38.dp)
+                                            .clickable(
+                                                indication = null,
+                                                interactionSource = remember { MutableInteractionSource() }
+                                            ) { nextStep() },
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(
-                                            imageVector = step.icon,
-                                            contentDescription = stringResource(step.titleRes),
-                                            tint = VedPrimaryMaroon,
-                                            modifier = Modifier.size(24.dp)
-                                        )
+                                        if (step == actionStep) {
+                                            // प्रकाश झोत (Pulsing Halo)
+                                            Canvas(modifier = Modifier.size(54.dp * pulseScale)) {
+                                                drawCircle(
+                                                    color = Color(0xFFFFD54F).copy(alpha = pulseAlpha),
+                                                    style = Stroke(width = 3.dp.toPx())
+                                                )
+                                                drawCircle(
+                                                    color = Color(0xFFFFE082).copy(alpha = pulseAlpha * 0.4f)
+                                                )
+                                            }
+
+                                            // हायलाइट केलेले आयकॉन
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(42.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color.White),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = step.icon,
+                                                    contentDescription = stringResource(step.titleRes),
+                                                    tint = VedPrimaryMaroon,
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
 
-                            // वर दर्शवणारा बाण (Upward Arrow)
-                            Row(
+                            // २. वर दर्शवणारा बाण आणि माहिती कार्ड (टॉप बारच्या खाली)
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(
-                                        end = when (step) {
-                                            AppSpotlightStep.STEP_SEARCH -> 106.dp
-                                            AppSpotlightStep.STEP_SHARE -> 64.dp
-                                            AppSpotlightStep.STEP_THREE_DOTS -> 22.dp
-                                            else -> 0.dp
-                                        }
-                                    ),
-                                horizontalArrangement = Arrangement.End
+                                    .align(Alignment.TopCenter)
+                                    .statusBarsPadding()
+                                    .padding(top = 58.dp)
                             ) {
-                                Canvas(modifier = Modifier.size(width = 24.dp, height = 12.dp)) {
-                                    val path = Path().apply {
-                                        moveTo(size.width / 2f, 0f)
-                                        lineTo(size.width, size.height)
-                                        lineTo(0f, size.height)
-                                        close()
+                                // वर दर्शवणारा बाण (तंतोतंत आयकॉन्सच्या खाली)
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.End)
+                                        .padding(end = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    val topActions = listOf(
+                                        AppSpotlightStep.STEP_SEARCH,
+                                        AppSpotlightStep.STEP_SHARE,
+                                        AppSpotlightStep.STEP_THREE_DOTS
+                                    )
+                                    for (actionStep in topActions) {
+                                        Box(
+                                            modifier = Modifier.size(width = 38.dp, height = 12.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (step == actionStep) {
+                                                Canvas(modifier = Modifier.size(width = 24.dp, height = 12.dp)) {
+                                                    val path = Path().apply {
+                                                        moveTo(size.width / 2f, 0f)
+                                                        lineTo(size.width, size.height)
+                                                        lineTo(0f, size.height)
+                                                        close()
+                                                    }
+                                                    drawPath(path = path, color = Color.White)
+                                                }
+                                            }
+                                        }
                                     }
-                                    drawPath(path = path, color = Color.White)
+                                }
+
+                                // माहिती कार्ड
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                                ) {
+                                    SpotlightInfoCard(
+                                        step = step,
+                                        totalSteps = totalSteps,
+                                        onNext = { nextStep() },
+                                        onPrev = { prevStep() },
+                                        onSkip = { finishDemo() }
+                                    )
                                 }
                             }
-
-                            // माहिती कार्ड (Card below TopBar)
-                            SpotlightInfoCard(
-                                step = step,
-                                totalSteps = totalSteps,
-                                onNext = { nextStep() },
-                                onPrev = { prevStep() },
-                                onSkip = { finishDemo() }
-                            )
                         }
                     }
 

@@ -14,6 +14,7 @@ import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
 import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
 import com.marathi.vedcalendar.data.security.CryptoManager
 import com.marathi.vedcalendar.domain.model.CalendarDay
+import com.marathi.vedcalendar.util.FeatureFlags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -24,6 +25,7 @@ data class VersionResponse(
     @SerializedName("version") val version: Int = 1,
     @SerializedName("last_updated") val lastUpdated: String = "",
     @SerializedName("active_years") val activeYears: List<Int> = listOf(2026, 2027),
+    @SerializedName("enable_status_share") val enableStatusShare: Boolean = false,
     @SerializedName("years") val years: Map<String, YearFilesConfig> = emptyMap()
 )
 
@@ -76,6 +78,7 @@ class CalendarSyncManager(private val context: Context) {
             }
             Log.d(TAG, "hasNewDataVersion check: versionJson = $versionJsonString")
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            FeatureFlags.setStatusShareEnabled(context, versionResponse.enableStatusShare)
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
             Log.d(TAG, "hasNewDataVersion: local=$localVersion, remote=${versionResponse.version}")
             versionResponse.version > localVersion
@@ -110,6 +113,7 @@ class CalendarSyncManager(private val context: Context) {
                 downloadText("$FALLBACK_VERSION_URL?t=${System.currentTimeMillis()}")
             }
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            FeatureFlags.setStatusShareEnabled(context, versionResponse.enableStatusShare)
 
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
             val isDbEmpty = isDatabaseEmpty()

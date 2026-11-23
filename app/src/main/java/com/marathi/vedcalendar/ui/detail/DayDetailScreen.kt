@@ -31,6 +31,7 @@ import com.marathi.vedcalendar.ui.components.AddNoteDialog
 import com.marathi.vedcalendar.ui.components.StatusMakerDialog
 import com.marathi.vedcalendar.ui.components.StatusShareType
 import com.marathi.vedcalendar.ui.theme.*
+import com.marathi.vedcalendar.util.FeatureFlags
 import com.marathi.vedcalendar.util.StatusImageGenerator
 
 /**
@@ -52,6 +53,9 @@ fun DayDetailScreen(
     val day = uiState.currentDay
     var totalDragX by remember { mutableFloatStateOf(0f) }
     var showStatusDialog by remember { mutableStateOf(false) }
+
+    val context = LocalContext.current
+    val isStatusShareEnabled = remember { FeatureFlags.isStatusShareEnabled(context) }
 
     val todayStr = remember {
         java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Calendar.getInstance().time)
@@ -119,40 +123,42 @@ fun DayDetailScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    if (isStatusShareEnabled) {
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                    // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button)
-                    val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF25D366),
-                        shadowElevation = 2.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                showStatusDialog = true
-                            }
-                    ) {
-                        Row(
+                        // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button)
+                        val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color(0xFF25D366),
+                            shadowElevation = 2.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 12.dp, horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                                .clickable {
+                                    showStatusDialog = true
+                                }
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.detail_share_status_btn),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = stringResource(R.string.detail_share_status_btn),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
                         }
                     }
 
@@ -213,7 +219,7 @@ fun DayDetailScreen(
                 )
             }
 
-            if (showStatusDialog && day != null) {
+            if (isStatusShareEnabled && showStatusDialog && day != null) {
                 val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
                 StatusMakerDialog(
                     day = day,
@@ -435,17 +441,20 @@ private fun MainDateDisplayCard(
                     Spacer(modifier = Modifier.weight(1f, fill = false))
                 }
 
-                Column(horizontalAlignment = Alignment.End) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.padding(start = 8.dp)
+                ) {
                     Text(
                         text = day.dayMarathi,
-                        fontSize = 88.sp,
+                        fontSize = 72.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = dateColor,
-                        lineHeight = 88.sp
+                        lineHeight = 72.sp
                     )
                     Text(
                         text = "${CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""} ${day.yearMarathi}",
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF475569)
                     )

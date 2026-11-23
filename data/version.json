@@ -2,6 +2,7 @@
   "version": 5,
   "last_updated": "2026-11-22",
   "active_years": [2026, 2027],
+  "enable_status_share": false,
   "years": {
     "2026": {
       "version": 4,
