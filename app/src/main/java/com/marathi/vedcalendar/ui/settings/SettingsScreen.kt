@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
@@ -85,11 +86,28 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_share_subtitle),
                     onClick = onShareApp
                 )
+
                 val context = androidx.compose.ui.platform.LocalContext.current
+                val isAutoStartSupported = remember {
+                    com.marathi.vedcalendar.util.AutoStartHelper.isAutoStartSupported()
+                }
+
+                if (isAutoStartSupported) {
+                    HorizontalDivider(color = Color(0xFFF1F5F9))
+                    SettingsClickableItem(
+                        icon = Icons.Default.Notifications,
+                        title = "दैनिक नोटिफिकेशन सेटिंग्ज",
+                        subtitle = "वेळेवर पंचांग व सुविचार मिळण्यासाठी ऑटोस्टार्ट चालू करा",
+                        onClick = {
+                            com.marathi.vedcalendar.util.AutoStartHelper.openAutoStartSettings(context)
+                        }
+                    )
+                }
+
                 val packageInfo = remember(context) {
                     try {
                         context.packageManager.getPackageInfo(context.packageName, 0)
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         null
                     }
                 }
