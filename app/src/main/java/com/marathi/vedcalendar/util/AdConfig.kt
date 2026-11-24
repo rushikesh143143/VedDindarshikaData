@@ -4,17 +4,20 @@ import com.marathi.vedcalendar.BuildConfig
 
 /**
  * AdMob आणि Meta Audience Network साठी जाहिरात कॉन्फिगरेशन
- * Build Variants (debug vs release) नुसार आपोआप Test किंवा Real IDs निवडले जातात:
- * - Debug Mode (Android Studio / Emulator): आपोआप Test IDs वापरले जातात (IS_TEST_MODE = true).
- * - Release Mode (Play Store AAB): आपोआप Original Production IDs वापरले जातात (IS_TEST_MODE = false).
+ * Build Variants (debug vs release) किंवा remote force_test_ads नुसार आपोआप Test किंवा Real IDs निवडले जातात:
+ * - Debug Mode किंवा force_test_ads = true: आपोआप Test IDs वापरले जातात.
+ * - Release Mode (Play Store Live) आणि force_test_ads = false: ओरिजिनल प्रॉडक्शन IDs वापरले जातात.
  */
 object AdConfig {
+    const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
+    const val TEST_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
+
     val IS_TEST_MODE: Boolean
-        get() = BuildConfig.IS_TEST_ADS
+        get() = BuildConfig.IS_TEST_ADS || FeatureFlags.isForceTestAds
 
     val BANNER_AD_UNIT_ID: String
-        get() = BuildConfig.ADMOB_BANNER_ID
+        get() = if (IS_TEST_MODE) TEST_BANNER_AD_UNIT_ID else BuildConfig.ADMOB_BANNER_ID
 
     val INTERSTITIAL_AD_UNIT_ID: String
-        get() = BuildConfig.ADMOB_INTERSTITIAL_ID
+        get() = if (IS_TEST_MODE) TEST_INTERSTITIAL_AD_UNIT_ID else BuildConfig.ADMOB_INTERSTITIAL_ID
 }

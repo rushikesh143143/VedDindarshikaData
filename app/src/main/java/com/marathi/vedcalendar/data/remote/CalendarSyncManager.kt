@@ -29,6 +29,7 @@ data class VersionResponse(
     @SerializedName("enable_ads") val enableAds: Boolean = true,
     @SerializedName("enable_banner_ads") val enableBannerAds: Boolean = true,
     @SerializedName("enable_interstitial_ads") val enableInterstitialAds: Boolean = true,
+    @SerializedName("force_test_ads") val forceTestAds: Boolean = false,
     @SerializedName("interstitial_interval") val interstitialInterval: Int = 3,
     @SerializedName("years") val years: Map<String, YearFilesConfig> = emptyMap()
 )
@@ -55,6 +56,7 @@ class CalendarSyncManager(private val context: Context) {
 
     companion object {
         private const val TAG = "CalendarSyncManager"
+        private const val GITHUB_API_VERSION_URL = "https://api.github.com/repos/rushikesh143143/VedDindarshikaData/contents/version.json"
         private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
         // थेट GitHub वरून तात्काळ (No-cache) रिमोट कॉन्फिग मिळवण्यासाठी
         private const val PRIMARY_VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
@@ -75,12 +77,7 @@ class CalendarSyncManager(private val context: Context) {
             val netAvailable = isNetworkAvailable()
             Log.d(TAG, "hasNewDataVersion check: netAvailable = $netAvailable")
             if (!netAvailable) return@withContext false
-            val versionJsonString = try {
-                downloadText("$PRIMARY_VERSION_URL?t=${System.currentTimeMillis()}")
-            } catch (e: Exception) {
-                Log.w(TAG, "Primary version check failed, trying fallback: ${e.message}")
-                downloadText("$FALLBACK_VERSION_URL?t=${System.currentTimeMillis()}")
-            }
+            val versionJsonString = fetchLatestVersionJson()
             Log.d(TAG, "hasNewDataVersion check: versionJson = $versionJsonString")
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
             applyFeatureFlags(versionResponse)
@@ -111,12 +108,7 @@ class CalendarSyncManager(private val context: Context) {
             }
 
             onProgress(0.05f, "सर्व्हरवरून आवृत्ती तपासत आहे...")
-            val versionJsonString = try {
-                downloadText("$PRIMARY_VERSION_URL?t=${System.currentTimeMillis()}")
-            } catch (e: Exception) {
-                Log.w(TAG, "Primary version sync failed, trying fallback: ${e.message}")
-                downloadText("$FALLBACK_VERSION_URL?t=${System.currentTimeMillis()}")
-            }
+            val versionJsonString = fetchLatestVersionJson()
             val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
             applyFeatureFlags(versionResponse)
 
@@ -238,6 +230,59 @@ class CalendarSyncManager(private val context: Context) {
         }
     }
 
+    /**
+     * ऑन-रेझ्युम किंवा मॅन्युअल रिफ्रेशवेळी फक्त रिमोट फिचर फ्लॅग्स तात्काळ तपासणे व अपडेट करणे
+     */
+    suspend fun syncFeatureFlagsOnly(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            if (!isNetworkAvailable()) return@withContext false
+            val versionJsonString = fetchLatestVersionJson()
+            val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            applyFeatureFlags(versionResponse)
+            Log.d(TAG, "syncFeatureFlagsOnly success: ads=${versionResponse.enableAds}, banner=${versionResponse.enableBannerAds}, forceTest=${versionResponse.forceTestAds}")
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "syncFeatureFlagsOnly error: ${e.message}")
+            false
+        }
+    }
+
+    private fun fetchLatestVersionJson(): String {
+        return try {
+            downloadGitHubApiText(GITHUB_API_VERSION_URL)
+        } catch (e: Exception) {
+            Log.w(TAG, "GitHub API fetch failed (${e.message}), trying raw URL...")
+            try {
+                downloadText("$PRIMARY_VERSION_URL?nocache=${System.currentTimeMillis()}")
+            } catch (ex: Exception) {
+                Log.w(TAG, "Primary raw fetch failed (${ex.message}), trying fallback...")
+                downloadText("$FALLBACK_VERSION_URL?nocache=${System.currentTimeMillis()}")
+            }
+        }
+    }
+
+    private fun downloadGitHubApiText(urlString: String): String {
+        val url = URL(urlString)
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8000
+            readTimeout = 10000
+            requestMethod = "GET"
+            doInput = true
+            useCaches = false
+            setRequestProperty("Connection", "close")
+            setRequestProperty("User-Agent", "VedDindarshika-Android")
+            setRequestProperty("Accept", "application/vnd.github.raw+json")
+            setRequestProperty("Cache-Control", "no-cache")
+        }
+        connection.connect()
+        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+            throw RuntimeException("HTTP ${connection.responseCode} on $urlString")
+        }
+        connection.inputStream.use { input ->
+            return String(input.readBytes(), Charsets.UTF_8)
+        }
+    }
+
     private fun applyFeatureFlags(response: VersionResponse) {
         FeatureFlags.setStatusShareEnabled(context, response.enableStatusShare)
         FeatureFlags.updateAdFlags(
@@ -245,6 +290,7 @@ class CalendarSyncManager(private val context: Context) {
             enableAds = response.enableAds,
             enableBannerAds = response.enableBannerAds,
             enableInterstitialAds = response.enableInterstitialAds,
+            forceTestAds = response.forceTestAds,
             interstitialInterval = response.interstitialInterval
         )
     }
@@ -259,7 +305,7 @@ class CalendarSyncManager(private val context: Context) {
             useCaches = false
             setRequestProperty("Connection", "close")
             setRequestProperty("User-Agent", "VedDindarshika-Android")
-            setRequestProperty("Cache-Control", "no-cache")
+            setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
             setRequestProperty("Pragma", "no-cache")
         }
         connection.connect()

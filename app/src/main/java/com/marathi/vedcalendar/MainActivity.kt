@@ -14,6 +14,14 @@ import androidx.navigation.compose.rememberNavController
 import com.marathi.vedcalendar.ui.navigation.CalendarNavGraph
 import com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme
 import com.marathi.vedcalendar.util.InAppUpdateManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -71,6 +79,18 @@ class MainActivity : ComponentActivity() {
 
         inAppUpdateManager = InAppUpdateManager(this)
         triggerUpdateCheck()
+
+        // ॲप स्क्रीनवर ॲक्टिव्ह असताना दर ३० सेकंदांनी रिमोट फ्लॅग्स स्वयंचलितपणे तपासणे
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (isActive) {
+                    delay(30_000L) // ३० सेकंद
+                    withContext(Dispatchers.IO) {
+                        com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity).syncFeatureFlagsOnly()
+                    }
+                }
+            }
+        }
 
         val app = application as MarathiCalendarApp
         val container = app.container
@@ -155,5 +175,9 @@ class MainActivity : ComponentActivity() {
         com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(this)
         // दैनिक स्वयंचलित नोटिफिकेशन्स (५ AM, ६ AM, ७ AM, ९ AM) शेड्युल करणे
         com.marathi.vedcalendar.util.DailyNotificationManager(this).scheduleNextDailyNotification()
+        // रिमोट फिचर फ्लॅग्स बॅकग्राउंडमध्ये तात्काळ तपासणे (युझर परत आल्यावर स्वयंचलित अपडेट)
+        lifecycleScope.launch(Dispatchers.IO) {
+            com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity).syncFeatureFlagsOnly()
+        }
     }
 }

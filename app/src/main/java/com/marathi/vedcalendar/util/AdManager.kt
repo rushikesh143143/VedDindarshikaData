@@ -80,8 +80,7 @@ object AdManager {
             isInterstitialLoading = true
             val adRequest = AdRequest.Builder().build()
             val adUnitId = AdConfig.INTERSTITIAL_AD_UNIT_ID
-
-            Log.d(TAG, "Loading Interstitial Ad with ID: $adUnitId")
+            Log.d(TAG, "Loading Interstitial Ad with ID: $adUnitId (isTestMode=${AdConfig.IS_TEST_MODE})")
             InterstitialAd.load(
                 context,
                 adUnitId,
@@ -164,8 +163,9 @@ fun BannerAdView(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val isBannerEnabled = FeatureFlags.isBannerAdsEnabled
 
-    if (!FeatureFlags.isBannerAdsEnabled(context)) {
+    if (!isBannerEnabled) {
         return
     }
 
@@ -174,6 +174,8 @@ fun BannerAdView(
     val adSize = androidx.compose.runtime.remember(context) {
         AdManager.getAdaptiveAdSize(context)
     }
+
+    val adUnitId = AdConfig.BANNER_AD_UNIT_ID
 
     Box(
         modifier = modifier
@@ -187,20 +189,23 @@ fun BannerAdView(
             factory = { ctx ->
                 AdView(ctx).apply {
                     setAdSize(adSize)
-                    adUnitId = AdConfig.BANNER_AD_UNIT_ID
+                    this.adUnitId = adUnitId
                     adListener = object : AdListener() {
                         override fun onAdLoaded() {
                             isAdLoaded = true
-                            Log.d("AdManager", "Adaptive Banner ad successfully loaded ($adSize)")
+                            Log.d("AdManager", "Adaptive Banner ad successfully loaded ($adSize) [Unit: $adUnitId]")
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
                             isAdLoaded = false
-                            Log.w("AdManager", "Adaptive Banner ad failed to load: ${error.message} (Code: ${error.code})")
+                            Log.w("AdManager", "Adaptive Banner ad failed to load: ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
                         }
                     }
                     loadAd(AdRequest.Builder().build())
                 }
+            },
+            onRelease = { adView ->
+                adView.destroy()
             }
         )
     }
