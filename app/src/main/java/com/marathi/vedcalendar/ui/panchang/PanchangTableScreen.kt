@@ -251,6 +251,54 @@ fun PanchangTableScreen(
                 val verticalScrollState = rememberScrollState()
                 val horizontalScrollState = rememberScrollState()
 
+                // १. स्टिकी हेडर रो (Vertical scroll मध्ये स्थिर राहतो)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(38.dp)
+                        .background(TableHeaderBg)
+                ) {
+                    // डावे स्थिर हेडर कॉलम्स (तारीख + वार)
+                    Row(
+                        modifier = Modifier
+                            .width(95.dp)
+                            .fillMaxHeight()
+                    ) {
+                        HeaderCell(text = "ता.", width = 45.dp)
+                        HeaderCell(text = "वार", width = 50.dp)
+                    }
+
+                    // मधली विभाजक रेष
+                    Box(
+                        modifier = Modifier
+                            .width(2.dp)
+                            .fillMaxHeight()
+                            .background(Color(0xFF94A3B8))
+                    )
+
+                    // उजवे आडवे स्क्रोल होणारे हेडर कॉलम्स (Horizontal sync)
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .horizontalScroll(horizontalScrollState)
+                    ) {
+                        HeaderCell("तिथी", 85.dp)
+                        HeaderCell("वेळ", 60.dp)
+                        HeaderCell("नक्षत्र", 85.dp)
+                        HeaderCell("वेळ", 60.dp)
+                        HeaderCell("योग", 80.dp)
+                        HeaderCell("वेळ", 60.dp)
+                        HeaderCell("करण", 80.dp)
+                        HeaderCell("वेळ", 60.dp)
+                        HeaderCell("चंद्रराशी (बदल वेळेसह)", 155.dp)
+                        HeaderCell("सूर्योदय", 65.dp)
+                        HeaderCell("सूर्यास्त", 65.dp)
+                        HeaderCell("भा.सौर", 70.dp)
+                    }
+                }
+
+                // २. स्क्रोल होणारा डेटा (Vertical scroll)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -262,17 +310,6 @@ fun PanchangTableScreen(
                             .width(95.dp)
                             .verticalScroll(verticalScrollState)
                     ) {
-                        // हेडर
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(38.dp)
-                                .background(TableHeaderBg)
-                        ) {
-                            HeaderCell(text = "ता.", width = 45.dp)
-                            HeaderCell(text = "वार", width = 50.dp)
-                        }
-
                         // ३१ दिवसांच्या ओळी
                         monthData.days.forEachIndexed { index, day ->
                             val rowBg = when {
@@ -320,26 +357,6 @@ fun PanchangTableScreen(
                             .horizontalScroll(horizontalScrollState)
                             .verticalScroll(verticalScrollState)
                     ) {
-                        // हेडर रो
-                        Row(
-                            modifier = Modifier
-                                .height(38.dp)
-                                .background(TableHeaderBg)
-                        ) {
-                            HeaderCell("तिथी", 85.dp)
-                            HeaderCell("वेळ", 60.dp)
-                            HeaderCell("नक्षत्र", 85.dp)
-                            HeaderCell("वेळ", 60.dp)
-                            HeaderCell("योग", 80.dp)
-                            HeaderCell("वेळ", 60.dp)
-                            HeaderCell("करण", 80.dp)
-                            HeaderCell("वेळ", 60.dp)
-                            HeaderCell("चंद्रराशी (बदल वेळेसह)", 155.dp)
-                            HeaderCell("सूर्योदय", 65.dp)
-                            HeaderCell("सूर्यास्त", 65.dp)
-                            HeaderCell("भा.सौर", 70.dp)
-                        }
-
                         // डेटा रो
                         monthData.days.forEachIndexed { index, day ->
                             val rowBg = when {
