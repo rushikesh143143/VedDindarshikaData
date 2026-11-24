@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -82,8 +83,9 @@ fun CalendarScreen(
         monthData?.allDays?.firstOrNull { it.date == todayStr } ?: monthData?.allDays?.firstOrNull()
     }
 
-    // बोटाने डावीकडे/उजवीकडे स्वाइप डिटेक्शन (Horizontal Drag Gestures)
+    // बोटाने डावीकडे/उजवीकडे व वर/खाली स्वाइप डिटेक्शन (Horizontal + Vertical Drag Gestures)
     var totalDragX by remember { mutableFloatStateOf(0f) }
+    var totalDragY by remember { mutableFloatStateOf(0f) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
@@ -149,6 +151,26 @@ fun CalendarScreen(
                                             totalDragX = 0f
                                         },
                                         onDragCancel = { totalDragX = 0f }
+                                    )
+                                }
+                                .pointerInput(monthData.monthNumber, monthData.year) {
+                                    detectVerticalDragGestures(
+                                        onDragStart = { totalDragY = 0f },
+                                        onVerticalDrag = { _, dragAmount ->
+                                            totalDragY += dragAmount
+                                        },
+                                        onDragEnd = {
+                                            // वर स्वाइप केले (dragY < -55px, Reels प्रमाणे) -> पुढील महिना
+                                            if (totalDragY < -55f) {
+                                                viewModel.nextMonth()
+                                            }
+                                            // खाली स्वाइप केले (dragY > 55px) -> मागील महिना
+                                            else if (totalDragY > 55f) {
+                                                viewModel.previousMonth()
+                                            }
+                                            totalDragY = 0f
+                                        },
+                                        onDragCancel = { totalDragY = 0f }
                                     )
                                 }
                         ) {
