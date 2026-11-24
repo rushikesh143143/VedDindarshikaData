@@ -31,6 +31,7 @@ import com.marathi.vedcalendar.ui.theme.*
 fun CalendarScreen(
     viewModel: CalendarViewModel,
     userNotesUseCase: com.marathi.vedcalendar.domain.usecase.UserNotesUseCase? = null,
+    calendarRepository: com.marathi.vedcalendar.domain.repository.CalendarRepository? = null,
     onDayClick: (CalendarDay) -> Unit,
     onNavigateToDate: (String) -> Unit = {},
     modifier: Modifier = Modifier
@@ -192,6 +193,20 @@ fun CalendarScreen(
                         currentMonthName = monthData?.monthNameMarathi ?: stringResource(R.string.month_november_default),
                         currentYear = monthData?.year ?: 2026
                     )
+                }
+
+                CalendarTab.PANCHANG -> {
+                    if (calendarRepository != null) {
+                        val panchangViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
+                            com.marathi.vedcalendar.ui.panchang.PanchangTableViewModel(calendarRepository)
+                        }
+                        com.marathi.vedcalendar.ui.panchang.PanchangTableScreen(
+                            viewModel = panchangViewModel,
+                            onDayClick = { dateStr ->
+                                onNavigateToDate(dateStr)
+                            }
+                        )
+                    }
                 }
 
                 CalendarTab.NOTES -> {

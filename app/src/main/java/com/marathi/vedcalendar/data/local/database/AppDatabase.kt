@@ -15,9 +15,10 @@ import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
     entities = [
         CalendarDayEntity::class,
         PanchangExtrasEntity::class,
-        RashiBhavishyaEntity::class
+        RashiBhavishyaEntity::class,
+        com.marathi.vedcalendar.data.local.entity.PanchangTableEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -121,6 +122,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `panchang_tables` (
+                        `year` INTEGER NOT NULL,
+                        `jsonContent` TEXT NOT NULL,
+                        PRIMARY KEY(`year`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -128,7 +143,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "ved_calendar_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4, MIGRATION_4_5)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

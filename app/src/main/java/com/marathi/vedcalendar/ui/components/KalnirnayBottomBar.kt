@@ -21,9 +21,12 @@ import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.*
 
+import androidx.compose.material.icons.filled.TableChart
+
 enum class CalendarTab(val icon: ImageVector) {
     HOME(Icons.Default.CalendarMonth),
     BACK_PAGE(Icons.AutoMirrored.Filled.MenuBook),
+    PANCHANG(Icons.Default.TableChart),
     NOTES(Icons.AutoMirrored.Filled.EventNote),
     SETTINGS(Icons.Default.Settings);
 
@@ -32,6 +35,7 @@ enum class CalendarTab(val icon: ImageVector) {
         return when (this) {
             HOME -> stringResource(R.string.tab_home)
             BACK_PAGE -> stringResource(R.string.tab_back_page)
+            PANCHANG -> stringResource(R.string.tab_panchang)
             NOTES -> stringResource(R.string.tab_notes)
             SETTINGS -> stringResource(R.string.tab_settings)
         }

@@ -69,4 +69,8 @@ class CalendarRepositoryImpl(
     override suspend fun deleteUserNote(noteId: String) = withContext(Dispatchers.IO) {
         userNoteDataSource.deleteNote(noteId)
     }
+
+    override fun getPanchangTable(year: Int): Flow<com.marathi.vedcalendar.domain.model.PanchangDoc?> {
+        return localDataSource.getPanchangTable(year)
+    }
 }

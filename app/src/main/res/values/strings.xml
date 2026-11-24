@@ -29,6 +29,7 @@
     <!-- Bottom Navigation Tabs -->
     <string name="tab_home">होम</string>
     <string name="tab_back_page">अधिक</string>
+    <string name="tab_panchang">पंचांग</string>
     <string name="tab_notes">नोंदी</string>
     <string name="tab_notifications">नोटिफिकेशन</string>
     <string name="tab_settings">सेटिंग्ज</string>

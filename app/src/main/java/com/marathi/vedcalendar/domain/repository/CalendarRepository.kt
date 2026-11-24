@@ -17,4 +17,5 @@ interface CalendarRepository {
     fun getAllUserNotes(): Flow<List<UserNote>>
     suspend fun saveUserNote(note: UserNote)
     suspend fun deleteUserNote(noteId: String)
+    fun getPanchangTable(year: Int): Flow<com.marathi.vedcalendar.domain.model.PanchangDoc?>
 }

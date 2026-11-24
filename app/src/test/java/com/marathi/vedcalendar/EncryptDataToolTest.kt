@@ -12,7 +12,7 @@ class EncryptDataToolTest {
         val vedRepoDir = File("D:/MyProjects/VedDindarshikaData")
         println("Encrypting data in: ${dataDir.absolutePath}")
 
-        val prefixes = listOf("calendar_data", "panchang_extras")
+        val prefixes = listOf("calendar_data", "panchang_extras", "panchang_data")
         val years = listOf(2026, 2027)
 
         for (prefix in prefixes) {

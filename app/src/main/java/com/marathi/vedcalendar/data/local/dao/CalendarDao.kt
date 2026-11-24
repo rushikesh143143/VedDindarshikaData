@@ -73,4 +73,23 @@ interface CalendarDao {
 
     @Query("DELETE FROM rashi_bhavishya")
     suspend fun clearAllRashiBhavishya()
+
+    // Panchang Tables
+    @Query("SELECT jsonContent FROM panchang_tables WHERE year = :year LIMIT 1")
+    fun getPanchangTableJson(year: Int): Flow<String?>
+
+    @Query("SELECT jsonContent FROM panchang_tables WHERE year = :year LIMIT 1")
+    suspend fun getPanchangTableJsonSync(year: Int): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPanchangTable(table: com.marathi.vedcalendar.data.local.entity.PanchangTableEntity)
+
+    @Query("DELETE FROM panchang_tables WHERE year = :year")
+    suspend fun deletePanchangTableForYear(year: Int)
+
+    @Query("DELETE FROM panchang_tables WHERE year NOT IN (:activeYears)")
+    suspend fun deletePanchangTablesNotInYears(activeYears: List<Int>)
+
+    @Query("DELETE FROM panchang_tables")
+    suspend fun clearAllPanchangTables()
 }

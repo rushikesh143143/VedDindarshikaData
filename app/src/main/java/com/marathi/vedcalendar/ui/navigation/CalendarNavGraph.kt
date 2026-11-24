@@ -70,6 +70,7 @@ fun CalendarNavGraph(
             CalendarScreen(
                 viewModel = calendarViewModel,
                 userNotesUseCase = container.userNotesUseCase,
+                calendarRepository = container.calendarRepository,
                 onDayClick = { day ->
                     if (activity != null) {
                         com.marathi.vedcalendar.util.AdManager.showInterstitialOnInterval(activity) {

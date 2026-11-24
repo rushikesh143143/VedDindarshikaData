@@ -38,7 +38,8 @@ data class YearFilesConfig(
     @SerializedName("version") val version: Int = 1,
     @SerializedName("calendar_file") val calendarFile: String = "",
     @SerializedName("extras_file") val extrasFile: String = "",
-    @SerializedName("rashi_file") val rashiFile: String = ""
+    @SerializedName("rashi_file") val rashiFile: String = "",
+    @SerializedName("panchang_table_file") val panchangTableFile: String? = ""
 )
 
 sealed class SyncResult {
@@ -191,6 +192,25 @@ class CalendarSyncManager(private val context: Context) {
                         calendarDao.insertRashiBhavishya(RashiBhavishyaEntity(year = year, jsonContent = rashiJson))
                         currentStep++
                     }
+
+                    // Panchang Table (मासिक पंचांग महातक्ता)
+                    val panchangTableFileName = config.panchangTableFile
+                    if (!panchangTableFileName.isNullOrBlank()) {
+                        onProgress(
+                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            "$year पंचांग तक्ता डाऊनलोड होत आहे..."
+                        )
+
+                        val tableJson = if (panchangTableFileName.endsWith(".enc")) {
+                            val encryptedBytes = downloadFileBytesWithFallback(panchangTableFileName, versionResponse.version)
+                            CryptoManager.decrypt(encryptedBytes)
+                        } else {
+                            downloadFileTextWithFallback(panchangTableFileName, versionResponse.version)
+                        }
+
+                        calendarDao.insertPanchangTable(com.marathi.vedcalendar.data.local.entity.PanchangTableEntity(year = year, jsonContent = tableJson))
+                        currentStep++
+                    }
                 }
             }
 
@@ -198,6 +218,7 @@ class CalendarSyncManager(private val context: Context) {
             calendarDao.deleteDaysNotInYears(activeYears)
             calendarDao.deletePanchangExtrasNotInYears(activeYears)
             calendarDao.deleteRashiBhavishyaNotInYears(activeYears)
+            calendarDao.deletePanchangTablesNotInYears(activeYears)
 
             // 3. Save local version
             prefs.edit().putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version).apply()
