@@ -24,12 +24,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.marathi.vedcalendar.domain.model.PanchangDayRow
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 
 private val TableHeaderBg = Color(0xFF6B1D2F)
-private val StickyColBg = Color(0xFFF1F5F9)
 private val AltRowBg = Color(0xFFF8FAFC)
 private val SundayBg = Color(0xFFFFF1F2)
 private val SundayText = Color(0xFFBE123C)
@@ -375,43 +373,6 @@ fun PanchangTableScreen(
                                     width = 200.dp,
                                     bold = day.festivals.isNotEmpty(),
                                     color = if (day.festivals.isNotEmpty()) VedPrimaryMaroon else DarkTextColor
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // ६. तळटीपा व ग्रहस्थिती कार्ड (Bottom Notes from Calendar)
-                if (monthData.notes.isNotEmpty() || monthData.grahaBadal.isNotEmpty()) {
-                    Surface(
-                        color = Color.White,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp)
-                        ) {
-                            if (monthData.notes.isNotEmpty()) {
-                                Text(
-                                    text = "📌 विशेष वेळा: " + monthData.notes.joinToString(" • "),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF334155),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            if (monthData.grahaBadal.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "🪐 ग्रह बदल: " + monthData.grahaBadal.joinToString(" • "),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF1E3A8A),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

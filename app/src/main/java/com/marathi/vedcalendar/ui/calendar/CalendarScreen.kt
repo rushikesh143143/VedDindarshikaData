@@ -109,7 +109,9 @@ fun CalendarScreen(
         },
         bottomBar = {
             Column {
-                com.marathi.vedcalendar.util.BannerAdView()
+                key(currentTab) {
+                    com.marathi.vedcalendar.util.BannerAdView()
+                }
                 KalnirnayBottomBar(
                     currentTab = currentTab,
                     onTabSelect = { tab -> currentTab = tab }

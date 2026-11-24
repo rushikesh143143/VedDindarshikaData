@@ -160,7 +160,8 @@ object AdManager {
  */
 @Composable
 fun BannerAdView(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    adUnitId: String = AdConfig.BANNER_AD_UNIT_ID
 ) {
     val context = LocalContext.current
     val isBannerEnabled = FeatureFlags.isBannerAdsEnabled
@@ -174,8 +175,6 @@ fun BannerAdView(
     val adSize = androidx.compose.runtime.remember(context) {
         AdManager.getAdaptiveAdSize(context)
     }
-
-    val adUnitId = AdConfig.BANNER_AD_UNIT_ID
 
     Box(
         modifier = modifier
