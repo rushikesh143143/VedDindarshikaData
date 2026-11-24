@@ -338,7 +338,6 @@ fun PanchangTableScreen(
                             HeaderCell("सूर्योदय", 65.dp)
                             HeaderCell("सूर्यास्त", 65.dp)
                             HeaderCell("भा.सौर", 70.dp)
-                            HeaderCell("सण / उत्सव / विशेष", 200.dp)
                         }
 
                         // डेटा रो
@@ -368,12 +367,6 @@ fun PanchangTableScreen(
                                 DataCell(day.sunrise, 65.dp)
                                 DataCell(day.sunset, 65.dp)
                                 DataCell(day.saurDate, 70.dp)
-                                DataCell(
-                                    text = day.festivals.joinToString(", "),
-                                    width = 200.dp,
-                                    bold = day.festivals.isNotEmpty(),
-                                    color = if (day.festivals.isNotEmpty()) VedPrimaryMaroon else DarkTextColor
-                                )
                             }
                         }
                     }
