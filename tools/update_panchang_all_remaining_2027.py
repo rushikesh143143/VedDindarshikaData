@@ -15,6 +15,87 @@ with open(cal_path, 'r', encoding='utf-8') as f:
 cal_by_date = {d['date']: d for d in cal_data}
 
 # =============================================================
+# Helper function to build monthly data
+# =============================================================
+def build_month(month_num, month_name, shaka_info, notes, grahasthiti, grahabadal, rows, formatted_rashi, graha_events, marathi_month_fn):
+    days = []
+    for r in rows:
+        day_num = int(r[0])
+        is_sunday = (r[1] == "रवि")
+        is_ekadashi = ("एकादशी" in r[2])
+        is_amavasya = ("अमावास्या" in r[2])
+        is_pournima = ("पौर्णिमा" in r[2])
+        is_sankashti = ("संकष्ट" in r[2] or (day_num in [21 if month_num==8 else 20 if month_num==9 else 19 if month_num==10 else 17 if month_num in [11,12] else -1] and "चतुर्थी" in r[2]))
+
+        days.append({
+            "date": f"2027-{month_num:02d}-{day_num:02d}",
+            "day": day_num,
+            "dayMarathi": r[0],
+            "dayOfWeek": r[1],
+            "tithi": r[2],
+            "tithiTime": r[3],
+            "nakshatra": r[4],
+            "nakshatraTime": r[5],
+            "yoga": r[6],
+            "yogaTime": r[7],
+            "karana": r[8],
+            "karanaTime": r[9],
+            "rashi": r[10],
+            "sunrise": r[11],
+            "sunset": r[12],
+            "saurDate": r[13],
+            "isSunday": is_sunday,
+            "isShubh": False,
+            "isAmavasya": is_amavasya,
+            "isPurnima": is_pournima,
+            "isPournima": is_pournima,
+            "isEkadashi": is_ekadashi,
+            "isSankashti": is_sankashti,
+            "festivals": []
+        })
+
+        # Sync to calendar_data_2027.json
+        dt_str = f"2027-{month_num:02d}-{day_num:02d}"
+        if dt_str in cal_by_date:
+            cd = cal_by_date[dt_str]
+            m_month = marathi_month_fn(day_num)
+            cd["marathiMonth"] = m_month
+            cd["tithi"] = f"{m_month} {r[2]}"
+            cd["nakshatra"] = r[4]
+            cd["yoga"] = r[6]
+            cd["karana"] = r[8]
+            cd["rashi"] = formatted_rashi[day_num]
+            cd["sunrise"] = r[11].replace(".", ":")
+            cd["sunset"] = r[12].replace(".", ":")
+            cd["isEkadashi"] = is_ekadashi
+            cd["isAmavasya"] = is_amavasya
+            cd["isPournima"] = is_pournima
+            cd["isPurnima"] = is_pournima
+            cd["isSankashti"] = is_sankashti
+            cd["isSunday"] = is_sunday
+
+            if day_num in graha_events:
+                ev = graha_events[day_num]
+                festivals = [cd.get(f'festival {i}', '') for i in range(1, 9)]
+                if not any(ev in f for f in festivals):
+                    for i in range(1, 9):
+                        k = f'festival {i}'
+                        if not cd.get(k, "").strip():
+                            cd[k] = ev
+                            break
+
+    return {
+        "month": month_num,
+        "monthName": month_name,
+        "shakaInfo": shaka_info,
+        "notes": notes,
+        "grahasthiti": grahasthiti,
+        "grahaBadal": grahabadal,
+        "days": days
+    }
+
+
+# =============================================================
 # 1. AUGUST 2027 DATA
 # =============================================================
 aug_rows = [
@@ -93,83 +174,36 @@ aug_graha_badal_events = {
     30: "बुधाचा कन्या राशी प्रवेश"
 }
 
-aug_days = []
-for r in aug_rows:
-    day_num = int(r[0])
-    day_obj = {
-        "tarikh": r[0],
-        "war": r[1],
-        "tithi": r[2],
-        "tithi_upto": r[3],
-        "nakshatra": r[4],
-        "nakshatra_upto": r[5],
-        "yog": r[6],
-        "yog_upto": r[7],
-        "karan": r[8],
-        "karan_upto": r[9],
-        "chandra_rashi": r[10],
-        "suryoday": r[11],
-        "suryast": r[12],
-        "bha_sau_dinank": r[13]
-    }
-    aug_days.append(day_obj)
-
-    # Sync calendar_data_2027.json
-    dt_str = f"2027-08-{day_num:02d}"
-    if dt_str in cal_by_date:
-        cd = cal_by_date[dt_str]
-        cd['tithi'] = f"{r[2]} {r[3]} पर्यंत" if r[3] and r[3] != 'अहोरात्र' else r[2]
-        cd['nakshatra'] = f"{r[4]} {r[5]} पर्यंत" if r[5] and r[5] != 'अहोरात्र' else r[4]
-        cd['yoga'] = f"{r[6]} {r[7]} पर्यंत" if r[7] and r[7] != 'अहोरात्र' else r[6]
-        cd['karana'] = f"{r[8]} {r[9]} पर्यंत" if r[9] and r[9] != 'अहोरात्र' else r[8]
-        cd['rashi'] = aug_formatted_rashi[day_num]
-        cd['sunrise'] = r[11]
-        cd['sunset'] = r[12]
-
-        if "एकादशी" in r[2]:
-            cd['isEkadashi'] = True
-        if "पौर्णिमा" in r[2]:
-            cd['isPournima'] = True
-            cd['isPurnima'] = True
-        if "अमावास्या" in r[2]:
-            cd['isAmavasya'] = True
-        if "संकष्ट" in r[2] or (day_num == 21 and "चतुर्थी" in r[2]):
-            cd['isSankashti'] = True
-
-        if day_num in aug_graha_badal_events:
-            ev = aug_graha_badal_events[day_num]
-            festivals = [cd.get(f'festival {i}', '') for i in range(1, 9)]
-            if not any(ev in f for f in festivals):
-                for i in range(1, 9):
-                    k = f'festival {i}'
-                    if not cd.get(k):
-                        cd[k] = ev
-                        break
-
-panchang_data['months']['8'] = {
-    "month_number": 8,
-    "month_name": "ऑगस्ट २०२७",
-    "shaka": "श्री शालिवाहन शके १९४९",
-    "samvat": "आषाढ-श्रावण, विक्रम संवत् २०८३",
-    "header_columns": [
-        "ता.", "वार", "तिथी", "ता.मि. पर्यंत", "नक्षत्र", "ता.मि. पर्यंत",
-        "योग", "ता.मि. पर्यंत", "करण", "ता.मि. पर्यंत",
-        "चंद्रराशी (बदल वेळेसह)", "सूर्योदय", "सूर्यास्त", "भा.सौर दिनांक"
+panchang_data['months']['8'] = build_month(
+    month_num=8,
+    month_name="ऑगस्ट २०२७",
+    shaka_info="श्री शालिवाहन शके १९४९ | विक्रम संवत् २०८३ | आषाढ - श्रावण",
+    notes=[
+        "आषाढ अमावास्या प्रारंभ- रविवार दि. १ ऑगस्ट रात्री ०७.२०, समाप्ती- सोमवार दि. २ ऑगस्ट दुपारी ०३.३५",
+        "श्रावण पौर्णिमा प्रारंभ- सोमवार दि. १६ ऑगस्ट सकाळी १०.२८, समाप्ती- मंगळवार दि. १७ ऑगस्ट दुपारी १२.५७"
     ],
-    "notes": [
-        "आषाढ अमावास्या प्रारंभ- रविवार दि. १ ऑगस्ट रात्री ७.२०, समाप्ती- सोमवार दि. २ ऑगस्ट दुपारी ३.३५.",
-        "श्रावण पौर्णिमा प्रारंभ- सोमवार दि. १६ ऑगस्ट सकाळी १०.२८, समाप्ती- मंगळवार दि. १७ ऑगस्ट दुपारी १२.५७."
+    grahasthiti=[
+        "रवि, बुध, शुक्र — कर्क",
+        "चंद्र — मिथुन",
+        "मंगळ — कन्या",
+        "गुरु — सिंह",
+        "शनि — मेष",
+        "हर्षल — वृषभ",
+        "नेपच्यून — मीन",
+        "प्लुटो — मकर"
     ],
-    "grahasthiti": "दि. १ ऑगस्ट रोजी सूर्योदयी: रवि, बुध, शुक्र-कर्क, चंद्र-मिथुन, मंगळ-कन्या, गुरु-सिंह, शनि-मेष, हर्षल-वृषभ, नेपच्यून-मीन, प्लुटो-मकर राशीत राहील.",
-    "grahabadal": [
+    grahabadal=[
         "दि. १४ ऑगस्ट: बुध ➔ सिंह",
         "दि. १६ ऑगस्ट: शुक्र ➔ सिंह",
         "दि. १७ ऑगस्ट: रवि ➔ सिंह (सिंह संक्रांत)",
         "दि. २४ ऑगस्ट: मंगळ ➔ तूळ",
         "दि. ३० ऑगस्ट: बुध ➔ कन्या"
     ],
-    "days": aug_days
-}
+    rows=aug_rows,
+    formatted_rashi=aug_formatted_rashi,
+    graha_events=aug_graha_badal_events,
+    marathi_month_fn=lambda d: "आषाढ" if d <= 2 else "श्रावण"
+)
 
 
 # =============================================================
@@ -247,81 +281,33 @@ sep_graha_badal_events = {
     21: "बुधाचा तूळ राशी प्रवेश"
 }
 
-sep_days = []
-for r in sep_rows:
-    day_num = int(r[0])
-    day_obj = {
-        "tarikh": r[0],
-        "war": r[1],
-        "tithi": r[2],
-        "tithi_upto": r[3],
-        "nakshatra": r[4],
-        "nakshatra_upto": r[5],
-        "yog": r[6],
-        "yog_upto": r[7],
-        "karan": r[8],
-        "karan_upto": r[9],
-        "chandra_rashi": r[10],
-        "suryoday": r[11],
-        "suryast": r[12],
-        "bha_sau_dinank": r[13]
-    }
-    sep_days.append(day_obj)
-
-    # Sync calendar_data_2027.json
-    dt_str = f"2027-09-{day_num:02d}"
-    if dt_str in cal_by_date:
-        cd = cal_by_date[dt_str]
-        cd['tithi'] = f"{r[2]} {r[3]} पर्यंत" if r[3] and r[3] != 'अहोरात्र' else r[2]
-        cd['nakshatra'] = f"{r[4]} {r[5]} पर्यंत" if r[5] and r[5] != 'अहोरात्र' else r[4]
-        cd['yoga'] = f"{r[6]} {r[7]} पर्यंत" if r[7] and r[7] != 'अहोरात्र' else r[6]
-        cd['karana'] = f"{r[8]} {r[9]} पर्यंत" if r[9] and r[9] != 'अहोरात्र' else r[8]
-        cd['rashi'] = sep_formatted_rashi[day_num]
-        cd['sunrise'] = r[11]
-        cd['sunset'] = r[12]
-
-        if "एकादशी" in r[2]:
-            cd['isEkadashi'] = True
-        if "पौर्णिमा" in r[2]:
-            cd['isPournima'] = True
-            cd['isPurnima'] = True
-        if "अमावास्या" in r[2]:
-            cd['isAmavasya'] = True
-        if "संकष्ट" in r[2] or (day_num == 20 and "चतुर्थी" in r[2]):
-            cd['isSankashti'] = True
-
-        if day_num in sep_graha_badal_events:
-            ev = sep_graha_badal_events[day_num]
-            festivals = [cd.get(f'festival {i}', '') for i in range(1, 9)]
-            if not any(ev in f for f in festivals):
-                for i in range(1, 9):
-                    k = f'festival {i}'
-                    if not cd.get(k):
-                        cd[k] = ev
-                        break
-
-panchang_data['months']['9'] = {
-    "month_number": 9,
-    "month_name": "सप्टेंबर २०२७",
-    "shaka": "श्री शालिवाहन शके १९४९",
-    "samvat": "भाद्रपद-आश्विन, विक्रम संवत् २०८३",
-    "header_columns": [
-        "ता.", "वार", "तिथी", "ता.मि. पर्यंत", "नक्षत्र", "ता.मि. पर्यंत",
-        "योग", "ता.मि. पर्यंत", "करण", "ता.मि. पर्यंत",
-        "चंद्रराशी (बदल वेळेसह)", "सूर्योदय", "सूर्यास्त", "भा.सौर दिनांक"
+panchang_data['months']['9'] = build_month(
+    month_num=9,
+    month_name="सप्टेंबर २०२७",
+    shaka_info="श्री शालिवाहन शके १९४९ | विक्रम संवत् २०८३ | भाद्रपद - आश्विन",
+    notes=[
+        "भाद्रपद पौर्णिमा प्रारंभ- मंगळवार दि. १४ सप्टेंबर उत्तररात्री ०२.४७, समाप्ती- बुधवार दि. १५ सप्टेंबर उत्तररात्री ०४.३२",
+        "भाद्रपद अमावास्या प्रारंभ- बुधवार दि. २९ सप्टेंबर सकाळी १०.५५, समाप्ती- गुरुवार दि. ३० सप्टेंबर सकाळी ०८.०५"
     ],
-    "notes": [
-        "भाद्रपद पौर्णिमा प्रारंभ- मंगळवार दि. १४ सप्टेंबर उत्तररात्री २.४७, समाप्ती- बुधवार दि. १५ सप्टेंबर उत्तररात्री ४.३२.",
-        "भाद्रपद अमावास्या प्रारंभ- बुधवार दि. २९ सप्टेंबर सकाळी १०.५५, समाप्ती- गुरुवार दि. ३० सप्टेंबर सकाळी ८.०५."
+    grahasthiti=[
+        "रवि, चंद्र, गुरु, शुक्र — सिंह",
+        "मंगळ — तूळ",
+        "बुध — कन्या",
+        "शनि — मेष",
+        "हर्षल — वृषभ",
+        "नेपच्यून — मीन",
+        "प्लुटो — मकर"
     ],
-    "grahasthiti": "दि. १ सप्टेंबर रोजी सूर्योदयी: रवि, चंद्र, गुरु, शुक्र-सिंह, मंगळ-तूळ, बुध-कन्या, शनि-मेष, हर्षल-वृषभ, नेपच्यून-मीन, प्लुटो-मकर राशीत राहील.",
-    "grahabadal": [
+    grahabadal=[
         "दि. ९ सप्टेंबर: शुक्र ➔ कन्या",
         "दि. १७ सप्टेंबर: रवि ➔ कन्या (कन्या संक्रांत)",
         "दि. २१ सप्टेंबर: बुध ➔ तूळ"
     ],
-    "days": sep_days
-}
+    rows=sep_rows,
+    formatted_rashi=sep_formatted_rashi,
+    graha_events=sep_graha_badal_events,
+    marathi_month_fn=lambda d: "भाद्रपद" if d <= 30 else "आश्विन"
+)
 
 
 # =============================================================
@@ -404,75 +390,24 @@ oct_graha_badal_events = {
     27: "शुक्राचा वृश्चिक राशी प्रवेश"
 }
 
-oct_days = []
-for r in oct_rows:
-    day_num = int(r[0])
-    day_obj = {
-        "tarikh": r[0],
-        "war": r[1],
-        "tithi": r[2],
-        "tithi_upto": r[3],
-        "nakshatra": r[4],
-        "nakshatra_upto": r[5],
-        "yog": r[6],
-        "yog_upto": r[7],
-        "karan": r[8],
-        "karan_upto": r[9],
-        "chandra_rashi": r[10],
-        "suryoday": r[11],
-        "suryast": r[12],
-        "bha_sau_dinank": r[13]
-    }
-    oct_days.append(day_obj)
-
-    # Sync calendar_data_2027.json
-    dt_str = f"2027-10-{day_num:02d}"
-    if dt_str in cal_by_date:
-        cd = cal_by_date[dt_str]
-        cd['tithi'] = f"{r[2]} {r[3]} पर्यंत" if r[3] and r[3] != 'अहोरात्र' else r[2]
-        cd['nakshatra'] = f"{r[4]} {r[5]} पर्यंत" if r[5] and r[5] != 'अहोरात्र' else r[4]
-        cd['yoga'] = f"{r[6]} {r[7]} पर्यंत" if r[7] and r[7] != 'अहोरात्र' else r[6]
-        cd['karana'] = f"{r[8]} {r[9]} पर्यंत" if r[9] and r[9] != 'अहोरात्र' else r[8]
-        cd['rashi'] = oct_formatted_rashi[day_num]
-        cd['sunrise'] = r[11]
-        cd['sunset'] = r[12]
-
-        if "एकादशी" in r[2]:
-            cd['isEkadashi'] = True
-        if "पौर्णिमा" in r[2]:
-            cd['isPournima'] = True
-            cd['isPurnima'] = True
-        if "अमावास्या" in r[2]:
-            cd['isAmavasya'] = True
-        if "संकष्ट" in r[2] or (day_num == 19 and "चतुर्थी" in r[2]):
-            cd['isSankashti'] = True
-
-        if day_num in oct_graha_badal_events:
-            ev = oct_graha_badal_events[day_num]
-            festivals = [cd.get(f'festival {i}', '') for i in range(1, 9)]
-            if not any(ev in f for f in festivals):
-                for i in range(1, 9):
-                    k = f'festival {i}'
-                    if not cd.get(k):
-                        cd[k] = ev
-                        break
-
-panchang_data['months']['10'] = {
-    "month_number": 10,
-    "month_name": "ऑक्टोबर २०२७",
-    "shaka": "श्री शालिवाहन शके १९४९",
-    "samvat": "आश्विन-कार्तिक, विक्रम संवत् २०८३-८४",
-    "header_columns": [
-        "ता.", "वार", "तिथी", "ता.मि. पर्यंत", "नक्षत्र", "ता.मि. पर्यंत",
-        "योग", "ता.मि. पर्यंत", "करण", "ता.मि. पर्यंत",
-        "चंद्रराशी (बदल वेळेसह)", "सूर्योदय", "सूर्यास्त", "भा.सौर दिनांक"
+panchang_data['months']['10'] = build_month(
+    month_num=10,
+    month_name="ऑक्टोबर २०२७",
+    shaka_info="श्री शालिवाहन शके १९४९ | विक्रम संवत् २०८३-८४ | आश्विन - कार्तिक",
+    notes=[
+        "आश्विन पौर्णिमा प्रारंभ- गुरुवार दि. १४ ऑक्टोबर सायंकाळी ०६.४८, समाप्ती- शुक्रवार दि. १५ ऑक्टोबर रात्री ०७.१६",
+        "आश्विन अमावास्या प्रारंभ- गुरुवार दि. २८ ऑक्टोबर रात्री ०८.४८, समाप्ती- शुक्रवार दि. २९ ऑक्टोबर रात्री ०७.०६"
     ],
-    "notes": [
-        "आश्विन पौर्णिमा प्रारंभ- गुरुवार दि. १४ ऑक्टोबर सायंकाळी ६.४८, समाप्ती- शुक्रवार दि. १५ ऑक्टोबर रात्री ७.१६.",
-        "आश्विन अमावास्या प्रारंभ- गुरुवार दि. २८ ऑक्टोबर रात्री ८.४८, समाप्ती- शुक्रवार दि. २९ ऑक्टोबर रात्री ७.०६."
+    grahasthiti=[
+        "रवि, चंद्र, शुक्र — कन्या",
+        "मंगळ, बुध — तूळ",
+        "गुरु — सिंह",
+        "शनि — मेष",
+        "हर्षल — वृषभ",
+        "नेपच्यून — मीन",
+        "प्लुटो — मकर"
     ],
-    "grahasthiti": "दि. १ ऑक्टोबर रोजी सूर्योदयी: रवि, चंद्र, शुक्र-कन्या, मंगळ, बुध-तूळ, गुरु-सिंह, शनि-मेष, हर्षल-वृषभ, नेपच्यून-मीन, प्लुटो-मकर राशीत राहील.",
-    "grahabadal": [
+    grahabadal=[
         "दि. ३ ऑक्टोबर: शुक्र ➔ तूळ",
         "दि. ७ ऑक्टोबर: मंगळ ➔ वृश्चिक",
         "दि. १७ ऑक्टोबर: रवि ➔ तूळ (तूळ संक्रांत)",
@@ -480,8 +415,11 @@ panchang_data['months']['10'] = {
         "दि. २१ ऑक्टोबर: बुध (व) ➔ कन्या",
         "दि. २७ ऑक्टोबर: शुक्र ➔ वृश्चिक"
     ],
-    "days": oct_days
-}
+    rows=oct_rows,
+    formatted_rashi=oct_formatted_rashi,
+    graha_events=oct_graha_badal_events,
+    marathi_month_fn=lambda d: "आश्विन" if d <= 29 else "कार्तिक"
+)
 
 
 # =============================================================
@@ -562,75 +500,24 @@ nov_graha_badal_events = {
     26: "गुरूचा कन्या राशी प्रवेश"
 }
 
-nov_days = []
-for r in nov_rows:
-    day_num = int(r[0])
-    day_obj = {
-        "tarikh": r[0],
-        "war": r[1],
-        "tithi": r[2],
-        "tithi_upto": r[3],
-        "nakshatra": r[4],
-        "nakshatra_upto": r[5],
-        "yog": r[6],
-        "yog_upto": r[7],
-        "karan": r[8],
-        "karan_upto": r[9],
-        "chandra_rashi": r[10],
-        "suryoday": r[11],
-        "suryast": r[12],
-        "bha_sau_dinank": r[13]
-    }
-    nov_days.append(day_obj)
-
-    # Sync calendar_data_2027.json
-    dt_str = f"2027-11-{day_num:02d}"
-    if dt_str in cal_by_date:
-        cd = cal_by_date[dt_str]
-        cd['tithi'] = f"{r[2]} {r[3]} पर्यंत" if r[3] and r[3] != 'अहोरात्र' else r[2]
-        cd['nakshatra'] = f"{r[4]} {r[5]} पर्यंत" if r[5] and r[5] != 'अहोरात्र' else r[4]
-        cd['yoga'] = f"{r[6]} {r[7]} पर्यंत" if r[7] and r[7] != 'अहोरात्र' else r[6]
-        cd['karana'] = f"{r[8]} {r[9]} पर्यंत" if r[9] and r[9] != 'अहोरात्र' else r[8]
-        cd['rashi'] = nov_formatted_rashi[day_num]
-        cd['sunrise'] = r[11]
-        cd['sunset'] = r[12]
-
-        if "एकादशी" in r[2]:
-            cd['isEkadashi'] = True
-        if "पौर्णिमा" in r[2]:
-            cd['isPournima'] = True
-            cd['isPurnima'] = True
-        if "अमावास्या" in r[2]:
-            cd['isAmavasya'] = True
-        if "संकष्ट" in r[2] or (day_num == 17 and "चतुर्थी" in r[2]):
-            cd['isSankashti'] = True
-
-        if day_num in nov_graha_badal_events:
-            ev = nov_graha_badal_events[day_num]
-            festivals = [cd.get(f'festival {i}', '') for i in range(1, 9)]
-            if not any(ev in f for f in festivals):
-                for i in range(1, 9):
-                    k = f'festival {i}'
-                    if not cd.get(k):
-                        cd[k] = ev
-                        break
-
-panchang_data['months']['11'] = {
-    "month_number": 11,
-    "month_name": "नोव्हेंबर २०२७",
-    "shaka": "श्री शालिवाहन शके १९४९",
-    "samvat": "कार्तिक-मार्गशीर्ष, विक्रम संवत् २०८४",
-    "header_columns": [
-        "ता.", "वार", "तिथी", "ता.मि. पर्यंत", "नक्षत्र", "ता.मि. पर्यंत",
-        "योग", "ता.मि. पर्यंत", "करण", "ता.मि. पर्यंत",
-        "चंद्रराशी (बदल वेळेसह)", "सूर्योदय", "सूर्यास्त", "भा.सौर दिनांक"
+panchang_data['months']['11'] = build_month(
+    month_num=11,
+    month_name="नोव्हेंबर २०२७",
+    shaka_info="श्री शालिवाहन शके १९४९ | विक्रम संवत् २०८४ | कार्तिक - मार्गशीर्ष",
+    notes=[
+        "कार्तिक पौर्णिमा प्रारंभ- शनिवार दि. १३ नोव्हेंबर सकाळी ०९.५५, समाप्ती- रविवार दि. १४ नोव्हेंबर सकाळी ०८.५५",
+        "कार्तिक अमावास्या प्रारंभ- शनिवार दि. २७ नोव्हेंबर सकाळी ०९.०६, समाप्ती- रविवार दि. २८ नोव्हेंबर सकाळी ०८.५३"
     ],
-    "notes": [
-        "कार्तिक पौर्णिमा प्रारंभ- शनिवार दि. १३ नोव्हेंबर सकाळी ९.५५, समाप्ती- रविवार दि. १४ नोव्हेंबर सकाळी ८.५५.",
-        "कार्तिक अमावास्या प्रारंभ- शनिवार दि. २७ नोव्हेंबर सकाळी ९.०६, समाप्ती- रविवार दि. २८ नोव्हेंबर सकाळी ८.५३."
+    grahasthiti=[
+        "रवि — तूळ",
+        "चंद्र, मंगळ, शुक्र — वृश्चिक",
+        "बुध — कन्या",
+        "गुरु — सिंह",
+        "शनि, नेपच्यून — मीन",
+        "हर्षल — वृषभ",
+        "प्लुटो — मकर"
     ],
-    "grahasthiti": "दि. १ नोव्हेंबर रोजी सूर्योदयी: रवि-तूळ, चंद्र, मंगळ, शुक्र-वृश्चिक, बुध-कन्या, गुरु-सिंह, शनि, नेपच्यून-मीन, हर्षल-वृषभ, प्लुटो-मकर राशीत राहील.",
-    "grahabadal": [
+    grahabadal=[
         "दि. ५ नोव्हेंबर: बुध ➔ तूळ",
         "दि. १६ नोव्हेंबर: रवि ➔ वृश्चिक (वृश्चिक संक्रांत)",
         "दि. १८ नोव्हेंबर: मंगळ ➔ धनू",
@@ -638,8 +525,11 @@ panchang_data['months']['11'] = {
         "दि. २५ नोव्हेंबर: बुध ➔ वृश्चिक",
         "दि. २६ नोव्हेंबर: गुरु ➔ कन्या"
     ],
-    "days": nov_days
-}
+    rows=nov_rows,
+    formatted_rashi=nov_formatted_rashi,
+    graha_events=nov_graha_badal_events,
+    marathi_month_fn=lambda d: "कार्तिक" if d <= 28 else "मार्गशीर्ष"
+)
 
 
 # =============================================================
@@ -720,82 +610,33 @@ dec_graha_badal_events = {
     26: "मंगळाचा मकर राशी प्रवेश"
 }
 
-dec_days = []
-for r in dec_rows:
-    day_num = int(r[0])
-    day_obj = {
-        "tarikh": r[0],
-        "war": r[1],
-        "tithi": r[2],
-        "tithi_upto": r[3],
-        "nakshatra": r[4],
-        "nakshatra_upto": r[5],
-        "yog": r[6],
-        "yog_upto": r[7],
-        "karan": r[8],
-        "karan_upto": r[9],
-        "chandra_rashi": r[10],
-        "suryoday": r[11],
-        "suryast": r[12],
-        "bha_sau_dinank": r[13]
-    }
-    dec_days.append(day_obj)
-
-    # Sync calendar_data_2027.json
-    dt_str = f"2027-12-{day_num:02d}"
-    if dt_str in cal_by_date:
-        cd = cal_by_date[dt_str]
-        cd['tithi'] = f"{r[2]} {r[3]} पर्यंत" if r[3] and r[3] != 'अहोरात्र' else r[2]
-        cd['nakshatra'] = f"{r[4]} {r[5]} पर्यंत" if r[5] and r[5] != 'अहोरात्र' else r[4]
-        cd['yoga'] = f"{r[6]} {r[7]} पर्यंत" if r[7] and r[7] != 'अहोरात्र' else r[6]
-        cd['karana'] = f"{r[8]} {r[9]} पर्यंत" if r[9] and r[9] != 'अहोरात्र' else r[8]
-        cd['rashi'] = dec_formatted_rashi[day_num]
-        cd['sunrise'] = r[11]
-        cd['sunset'] = r[12]
-
-        if "एकादशी" in r[2]:
-            cd['isEkadashi'] = True
-        if "पौर्णिमा" in r[2]:
-            cd['isPournima'] = True
-            cd['isPurnima'] = True
-        if "अमावास्या" in r[2]:
-            cd['isAmavasya'] = True
-        if "संकष्ट" in r[2] or (day_num == 17 and "चतुर्थी" in r[2]):
-            cd['isSankashti'] = True
-
-        if day_num in dec_graha_badal_events:
-            ev = dec_graha_badal_events[day_num]
-            festivals = [cd.get(f'festival {i}', '') for i in range(1, 9)]
-            if not any(ev in f for f in festivals):
-                for i in range(1, 9):
-                    k = f'festival {i}'
-                    if not cd.get(k):
-                        cd[k] = ev
-                        break
-
-panchang_data['months']['12'] = {
-    "month_number": 12,
-    "month_name": "डिसेंबर २०२७",
-    "shaka": "श्री शालिवाहन शके १९४९",
-    "samvat": "मार्गशीर्ष-पौष, विक्रम संवत् २०८४",
-    "header_columns": [
-        "ता.", "वार", "तिथी", "ता.मि. पर्यंत", "नक्षत्र", "ता.मि. पर्यंत",
-        "योग", "ता.मि. पर्यंत", "करण", "ता.मि. पर्यंत",
-        "चंद्रराशी (बदल वेळेसह)", "सूर्योदय", "सूर्यास्त", "भा.सौर दिनांक"
+panchang_data['months']['12'] = build_month(
+    month_num=12,
+    month_name="डिसेंबर २०२७",
+    shaka_info="श्री शालिवाहन शके १९४९ | विक्रम संवत् २०८४ | मार्गशीर्ष - पौष",
+    notes=[
+        "मार्गशीर्ष पौर्णिमा प्रारंभ- रविवार दि. १२ डिसेंबर रात्री ११.५५, समाप्ती- सोमवार दि. १३ डिसेंबर रात्री ०९.३८",
+        "मार्गशीर्ष अमावास्या प्रारंभ- रविवार दि. २६ डिसेंबर उत्तररात्री १२.२३, समाप्ती- सोमवार दि. २७ डिसेंबर उत्तररात्री ०१.३२"
     ],
-    "notes": [
-        "मार्गशीर्ष पौर्णिमा प्रारंभ- रविवार दि. १२ डिसेंबर रात्री ११.५५, समाप्ती- सोमवार दि. १३ डिसेंबर रात्री ९.३८.",
-        "मार्गशीर्ष अमावास्या प्रारंभ- रविवार दि. २६ डिसेंबर उत्तररात्री १२.२३, समाप्ती- सोमवार दि. २७ डिसेंबर उत्तररात्री १.३२."
+    grahasthiti=[
+        "रवि, बुध — वृश्चिक",
+        "चंद्र, मंगळ, शुक्र — धनू",
+        "गुरु — कन्या",
+        "शनि, नेपच्यून — मीन",
+        "हर्षल — वृषभ",
+        "प्लुटो — मकर"
     ],
-    "grahasthiti": "दि. १ डिसेंबर रोजी सूर्योदयी: रवि, बुध-वृश्चिक, चंद्र, मंगळ, शुक्र-धनू, गुरु-कन्या, शनि, नेपच्यून-मीन, हर्षल-वृषभ, प्लुटो-मकर राशीत राहील.",
-    "grahabadal": [
+    grahabadal=[
         "दि. १४ डिसेंबर: बुध ➔ धनू",
         "दि. १५ डिसेंबर: शुक्र ➔ मकर",
         "दि. १६ डिसेंबर: रवि ➔ धनू (धनु संक्रांत)",
         "दि. २६ डिसेंबर: मंगळ ➔ मकर"
     ],
-    "days": dec_days
-}
+    rows=dec_rows,
+    formatted_rashi=dec_formatted_rashi,
+    graha_events=dec_graha_badal_events,
+    marathi_month_fn=lambda d: "मार्गशीर्ष" if d <= 27 else "पौष"
+)
 
 
 # =============================================================
