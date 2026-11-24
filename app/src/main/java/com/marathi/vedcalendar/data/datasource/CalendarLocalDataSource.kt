@@ -288,7 +288,7 @@ class CalendarLocalDataSource(private val context: Context) {
                     try {
                         gson.fromJson(json, com.marathi.vedcalendar.domain.model.PanchangDoc::class.java)
                     } catch (e: Exception) {
-                        null
+                        loadPanchangTableFromLocal(year)
                     }
                 } else {
                     loadPanchangTableFromLocal(year)
