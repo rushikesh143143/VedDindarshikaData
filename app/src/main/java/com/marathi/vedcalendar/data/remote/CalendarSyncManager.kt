@@ -57,9 +57,10 @@ class CalendarSyncManager(private val context: Context) {
     companion object {
         private const val TAG = "CalendarSyncManager"
         private const val GITHUB_API_VERSION_URL = "https://api.github.com/repos/rushikesh143143/VedDindarshikaData/contents/version.json"
+        private const val PRIMARY_RAW_BASE_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/"
         private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
         // थेट GitHub वरून तात्काळ (No-cache) रिमोट कॉन्फिग मिळवण्यासाठी
-        private const val PRIMARY_VERSION_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/version.json"
+        private const val PRIMARY_VERSION_URL = "${PRIMARY_RAW_BASE_URL}version.json"
         private const val FALLBACK_VERSION_URL = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
     }
@@ -136,17 +137,16 @@ class CalendarSyncManager(private val context: Context) {
                 if (config != null) {
                     // Calendar days
                     val calFileName = config.calendarFile
-                    val calFileUrl = "$BASE_CDN_URL$calFileName?v=${versionResponse.version}"
                     onProgress(
                         0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                         "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
                     )
 
                     val calJson = if (calFileName.endsWith(".enc")) {
-                        val encryptedBytes = downloadBytes(calFileUrl)
+                        val encryptedBytes = downloadFileBytesWithFallback(calFileName, versionResponse.version)
                         CryptoManager.decrypt(encryptedBytes)
                     } else {
-                        downloadText(calFileUrl)
+                        downloadFileTextWithFallback(calFileName, versionResponse.version)
                     }
 
                     val dayListType = object : TypeToken<List<CalendarDay>>() {}.type
@@ -158,17 +158,16 @@ class CalendarSyncManager(private val context: Context) {
 
                     // Panchang extras
                     val extrasFileName = config.extrasFile
-                    val extrasFileUrl = "$BASE_CDN_URL$extrasFileName?v=${versionResponse.version}"
                     onProgress(
                         0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                         "$year सण व मुहूर्त डाऊनलोड होत आहे..."
                     )
 
                     val extrasJson = if (extrasFileName.endsWith(".enc")) {
-                        val encryptedBytes = downloadBytes(extrasFileUrl)
+                        val encryptedBytes = downloadFileBytesWithFallback(extrasFileName, versionResponse.version)
                         CryptoManager.decrypt(encryptedBytes)
                     } else {
-                        downloadText(extrasFileUrl)
+                        downloadFileTextWithFallback(extrasFileName, versionResponse.version)
                     }
 
                     calendarDao.insertPanchangExtras(PanchangExtrasEntity(year = year, jsonContent = extrasJson))
@@ -177,17 +176,16 @@ class CalendarSyncManager(private val context: Context) {
                     // Rashi Bhavishya
                     val rashiFileName = config.rashiFile
                     if (rashiFileName.isNotBlank()) {
-                        val rashiFileUrl = "$BASE_CDN_URL$rashiFileName?v=${versionResponse.version}"
                         onProgress(
                             0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
                             "$year राशी भविष्य डाऊनलोड होत आहे..."
                         )
 
                         val rashiJson = if (rashiFileName.endsWith(".enc")) {
-                            val encryptedBytes = downloadBytes(rashiFileUrl)
+                            val encryptedBytes = downloadFileBytesWithFallback(rashiFileName, versionResponse.version)
                             CryptoManager.decrypt(encryptedBytes)
                         } else {
-                            downloadText(rashiFileUrl)
+                            downloadFileTextWithFallback(rashiFileName, versionResponse.version)
                         }
 
                         calendarDao.insertRashiBhavishya(RashiBhavishyaEntity(year = year, jsonContent = rashiJson))
@@ -321,5 +319,27 @@ class CalendarSyncManager(private val context: Context) {
 
     private fun downloadText(urlString: String): String {
         return String(downloadBytes(urlString), Charsets.UTF_8)
+    }
+
+    private fun downloadFileBytesWithFallback(fileName: String, version: Int): ByteArray {
+        val rawUrl = "$PRIMARY_RAW_BASE_URL$fileName?v=$version&nocache=${System.currentTimeMillis()}"
+        return try {
+            downloadBytes(rawUrl)
+        } catch (e: Exception) {
+            Log.w(TAG, "Raw download failed for $fileName: ${e.message}, falling back to CDN")
+            val cdnUrl = "$BASE_CDN_URL$fileName?v=$version"
+            downloadBytes(cdnUrl)
+        }
+    }
+
+    private fun downloadFileTextWithFallback(fileName: String, version: Int): String {
+        val rawUrl = "$PRIMARY_RAW_BASE_URL$fileName?v=$version&nocache=${System.currentTimeMillis()}"
+        return try {
+            downloadText(rawUrl)
+        } catch (e: Exception) {
+            Log.w(TAG, "Raw download failed for $fileName: ${e.message}, falling back to CDN")
+            val cdnUrl = "$BASE_CDN_URL$fileName?v=$version"
+            downloadText(cdnUrl)
+        }
     }
 }

@@ -586,6 +586,12 @@ private fun PanchangDetailsTableCard(
                 value = day.displayKarana
             )
             PanchangRow(
+                icon = Icons.Default.AutoAwesome,
+                iconTint = Color(0xFF4338CA),
+                label = "चंद्ररास",
+                value = day.displayRashi
+            )
+            PanchangRow(
                 icon = Icons.Default.Flag,
                 iconTint = Color(0xFFEA580C),
                 label = stringResource(R.string.detail_rashtriya),

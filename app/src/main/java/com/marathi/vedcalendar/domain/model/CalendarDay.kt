@@ -62,6 +62,9 @@ data class CalendarDay(
     @SerializedName("karana")
     val karana: String? = "", // उदा. "बव", "बालव"
 
+    @SerializedName("rashi")
+    val rashi: String? = "", // उदा. "तूळ", "तूळ (१४.५९ नं. वृश्चिक)"
+
     @SerializedName("festival 1")
     val festival1: String? = "",
 
@@ -202,39 +205,43 @@ data class CalendarDay(
 
     val displayRashi: String
         get() {
+            if (!rashi.isNullOrBlank()) return rashi
             val nak = nakshatra?.trim() ?: ""
             return when {
                 nak.contains("अश्विनी") || nak.contains("भरणी") || nak.contains("कृत्तिका") -> "मेष"
-                nak.contains("रोहिणी") || nak.contains("मृगशीर्ष") -> "वृषभ"
+                nak.contains("रोहिणी") || nak.contains("मृगशीर्ष") || nak.contains("मृग") -> "वृषभ"
                 nak.contains("आर्द्रा") || nak.contains("पुनर्वसु") -> "मिथुन"
                 nak.contains("पुष्य") || nak.contains("आश्लेषा") -> "कर्क"
-                nak.contains("मघा") || nak.contains("पूर्वा फाल्गुनी") -> "सिंह"
-                nak.contains("उत्तरा फाल्गुनी") || nak.contains("हस्त") -> "कन्या"
+                nak.contains("मघा") || nak.contains("पूर्वा फाल्गुनी") || nak.contains("पू.फाल्गुनी") -> "सिंह"
+                nak.contains("उत्तरा फाल्गुनी") || nak.contains("उ.फाल्गुनी") || nak.contains("हस्त") -> "कन्या"
                 nak.contains("चित्रा") || nak.contains("स्वाती") || nak.contains("विशाखा") -> "तूळ"
                 nak.contains("अनुराधा") || nak.contains("ज्येष्ठा") -> "वृश्चिक"
                 nak.contains("मूळ") || nak.contains("पूर्वाषाढा") -> "धनु"
                 nak.contains("उत्तराषाढा") || nak.contains("श्रवण") -> "मकर"
                 nak.contains("धनिष्ठा") || nak.contains("शततारका") -> "कुंभ"
-                nak.contains("पूर्वाभाद्रपदा") || nak.contains("उत्तराभाद्रपदा") || nak.contains("रेवती") -> "मीन"
+                nak.contains("पूर्वाभाद्रपदा") || nak.contains("पू.भाद्रपदा") || nak.contains("उत्तराभाद्रपदा") || nak.contains("उ.भाद्रपदा") || nak.contains("रेवती") -> "मीन"
                 else -> "मेष"
             }
         }
 
     val rashiSymbol: String
-        get() = when (displayRashi) {
-            "मेष" -> "♈"
-            "वृषभ" -> "♉"
-            "मिथुन" -> "♊"
-            "कर्क" -> "♋"
-            "सिंह" -> "♌"
-            "कन्या" -> "♍"
-            "तूळ" -> "♎"
-            "वृश्चिक" -> "♏"
-            "धनु" -> "♐"
-            "मकर" -> "♑"
-            "कुंभ" -> "♒"
-            "मीन" -> "♓"
-            else -> "♈"
+        get() {
+            val r = displayRashi
+            return when {
+                r.startsWith("मेष") || (r.contains("मेष") && !r.contains("नं.")) -> "♈"
+                r.startsWith("वृषभ") || (r.contains("वृषभ") && !r.contains("नं.")) -> "♉"
+                r.startsWith("मिथुन") || (r.contains("मिथुन") && !r.contains("नं.")) -> "♊"
+                r.startsWith("कर्क") || (r.contains("कर्क") && !r.contains("नं.")) -> "♋"
+                r.startsWith("सिंह") || (r.contains("सिंह") && !r.contains("नं.")) -> "♌"
+                r.startsWith("कन्या") || (r.contains("कन्या") && !r.contains("नं.")) -> "♍"
+                r.startsWith("तूळ") || (r.contains("तूळ") && !r.contains("नं.")) -> "♎"
+                r.startsWith("वृश्चिक") || (r.contains("वृश्चिक") && !r.contains("नं.")) -> "♏"
+                r.startsWith("धनू") || r.startsWith("धनु") || ((r.contains("धनू") || r.contains("धनु")) && !r.contains("नं.")) -> "♐"
+                r.startsWith("मकर") || (r.contains("मकर") && !r.contains("नं.")) -> "♑"
+                r.startsWith("कुंभ") || (r.contains("कुंभ") && !r.contains("नं.")) -> "♒"
+                r.startsWith("मीन") || (r.contains("मीन") && !r.contains("नं.")) -> "♓"
+                else -> "♈"
+            }
         }
 
     val rahukaal: String
