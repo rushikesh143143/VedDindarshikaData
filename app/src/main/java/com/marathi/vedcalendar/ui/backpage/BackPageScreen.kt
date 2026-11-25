@@ -3,6 +3,7 @@ package com.marathi.vedcalendar.ui.backpage
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -185,12 +186,11 @@ fun BackPageScreen(
 @Composable
 fun GaneshaSymbol(
     modifier: Modifier = Modifier,
-    tint: Color = Color.Unspecified,
+    @Suppress("UNUSED_PARAMETER") tint: Color = Color.Unspecified,
 ) {
-    Icon(
+    Image(
         painter = painterResource(R.drawable.ic_ganesha),
         contentDescription = stringResource(R.string.icon_ganesha_desc),
-        tint = tint,
         modifier = modifier
     )
 }

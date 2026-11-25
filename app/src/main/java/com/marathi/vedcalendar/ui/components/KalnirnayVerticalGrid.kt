@@ -2,6 +2,7 @@ package com.marathi.vedcalendar.ui.components
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -320,16 +322,16 @@ private fun CalendarDayCell(
                     horizontalArrangement = Arrangement.spacedBy(1.5.dp)
                 ) {
                     if (isEkadashi) {
-                        BhagwaEkadashiFlag(modifier = Modifier.size(width = params.iconSize * 1.2f, height = params.iconSize))
+                        BhagwaEkadashiFlag(modifier = Modifier.size(params.iconSize * 1.15f))
                     }
                     if (isSankashti) {
-                        RedModakIcon(modifier = Modifier.size(params.iconSize * 1.1f))
+                        RedModakIcon(modifier = Modifier.size(params.iconSize * 1.15f))
                     }
                     if (day.hasPurnima) {
-                        PournimaMoonIcon(modifier = Modifier.size(params.iconSize))
+                        PournimaMoonIcon(modifier = Modifier.size(params.iconSize * 1.1f))
                     }
                     if (day.hasAmavasya) {
-                        AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 0.95f))
+                        AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
                     }
                 }
             }
@@ -390,145 +392,57 @@ private fun CalendarDayCell(
 }
 
 /**
- * संकष्टी चतुर्थीसाठी पारंपारिक लाल मोदक (Red Modak Icon)
+ * संकष्टी व विनायक चतुर्थीसाठी पारंपारिक श्री गणेश चिन्ह (Red Ganesha Icon)
  */
 @Composable
 fun RedModakIcon(
     modifier: Modifier = Modifier,
-    tint: Color = Color(0xFFD32F2F)
+    tint: Color = Color.Unspecified
 ) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-
-        // मोदकाचा मुख्य आकार (Path)
-        val modakPath = Path().apply {
-            moveTo(w * 0.5f, h * 0.05f)
-            cubicTo(
-                w * 0.38f, h * 0.28f,
-                w * 0.05f, h * 0.52f,
-                w * 0.15f, h * 0.85f
-            )
-            cubicTo(
-                w * 0.25f, h * 0.98f,
-                w * 0.75f, h * 0.98f,
-                w * 0.85f, h * 0.85f
-            )
-            cubicTo(
-                w * 0.95f, h * 0.52f,
-                w * 0.62f, h * 0.28f,
-                w * 0.5f, h * 0.05f
-            )
-            close()
-        }
-        drawPath(path = modakPath, color = tint)
-
-        // मोदकाच्या पारंपारिक घड्या / पाकळ्या (Flutes)
-        val foldColor = Color(0xFF8B0000).copy(alpha = 0.8f)
-        val strokeW = 0.6.dp.toPx()
-
-        // मध्यवर्ती रेषा
-        drawLine(
-            color = foldColor,
-            start = Offset(w * 0.5f, h * 0.18f),
-            end = Offset(w * 0.5f, h * 0.92f),
-            strokeWidth = strokeW
-        )
-        // डावीकडील पाकळी
-        val leftFold = Path().apply {
-            moveTo(w * 0.5f, h * 0.18f)
-            quadraticTo(w * 0.30f, h * 0.55f, w * 0.36f, h * 0.88f)
-        }
-        drawPath(path = leftFold, color = foldColor, style = Stroke(width = strokeW))
-
-        // उजवीकडील पाकळी
-        val rightFold = Path().apply {
-            moveTo(w * 0.5f, h * 0.18f)
-            quadraticTo(w * 0.70f, h * 0.55f, w * 0.64f, h * 0.88f)
-        }
-        drawPath(path = rightFold, color = foldColor, style = Stroke(width = strokeW))
-
-        // शेंड्यावर लहान सोनेरी बिंदू (Golden Tip)
-        drawCircle(
-            color = Color(0xFFFFD54F),
-            radius = w * 0.10f,
-            center = Offset(w * 0.5f, h * 0.07f)
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.ic_ganesha),
+        contentDescription = "चतुर्थी श्री गणेश",
+        modifier = modifier
+    )
 }
 
 /**
- * एकादशीसाठी पारंपारिक हिंदू भगवा ध्वज (Bhagwa Flag with flagpole)
+ * एकादशीसाठी वारकरी/हिंदू भगवा ध्वज (Bhagwa Ekadashi Flag with Flagpole)
  */
 @Composable
 fun BhagwaEkadashiFlag(
     modifier: Modifier = Modifier,
-    color: Color = Color(0xFFFF5722)
+    color: Color = Color.Unspecified
 ) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val poleX = 1.dp.toPx()
-
-        // काठी (Flagpole)
-        drawLine(
-            color = Color(0xFF5D4037),
-            start = Offset(poleX, 0f),
-            end = Offset(poleX, h),
-            strokeWidth = 1.dp.toPx()
-        )
-
-        // पारंपारिक दुहेरी टोक असलेला हिंदू भगवा ध्वज (Double Pennant)
-        val flagPath = Path().apply {
-            moveTo(poleX, 0.5.dp.toPx())
-            lineTo(w, h * 0.28f)
-            lineTo(poleX + (w - poleX) * 0.35f, h * 0.50f)
-            lineTo(w, h * 0.72f)
-            lineTo(poleX, h * 0.95f)
-            close()
-        }
-        drawPath(path = flagPath, color = color)
-    }
+    Image(
+        painter = painterResource(R.drawable.ic_ekadashi_flag),
+        contentDescription = "एकादशी",
+        modifier = modifier
+    )
 }
 
 /**
- * पौर्णिमा: पांढरा चंद्र डिस्क व गडद बाह्य बॉर्डर (○)
+ * पौर्णिमा: तेजस्वी सोनेरी चंद्र (Full Moon Icon)
  */
 @Composable
 fun PournimaMoonIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val radius = size.minDimension / 2f - 0.7.dp.toPx()
-        val center = Offset(size.width / 2f, size.height / 2f)
-        // पांढरा आतील भाग
-        drawCircle(
-            color = Color.White,
-            radius = radius,
-            center = center
-        )
-        // गडद बाह्य वर्तुळ
-        drawCircle(
-            color = Color(0xFF1E293B),
-            radius = radius,
-            center = center,
-            style = Stroke(width = 1.3.dp.toPx())
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.ic_pournima_moon),
+        contentDescription = "पौर्णिमा",
+        modifier = modifier
+    )
 }
 
 /**
- * अमावस्या: काळी भरीव डिस्क (● - दर्श अमावस्या)
+ * अमावस्या: दर्श अमावस्या चंद्र (New Moon Icon)
  */
 @Composable
 fun AmavasyaMoonIcon(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val radius = size.minDimension / 2f
-        val center = Offset(size.width / 2f, size.height / 2f)
-        drawCircle(
-            color = Color(0xFF1E293B),
-            radius = radius,
-            center = center
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.ic_amavasya_moon),
+        contentDescription = "अमावास्या",
+        modifier = modifier
+    )
 }
 
 @Composable
