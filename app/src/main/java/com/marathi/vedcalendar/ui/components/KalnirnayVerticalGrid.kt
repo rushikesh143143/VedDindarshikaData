@@ -195,11 +195,15 @@ private fun CalendarDayCell(
 
     val isSankashti = day.hasChaturthi
     val isEkadashi = day.hasEkadashi
+    val isPournima = day.hasPurnima
+    val isAmavasya = day.hasAmavasya
 
     val cellBackgroundColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = 0.08f + (0.16f * blinkAlpha))
-        isSankashti -> KalnirnaySankashtiCellBg
+        isAmavasya -> KalnirnayAmavasyaCellBg
+        isPournima -> KalnirnayPournimaCellBg
         isEkadashi -> KalnirnayEkadashiCellBg
+        isSankashti -> KalnirnaySankashtiCellBg
         else -> VedCellBg
     }
 

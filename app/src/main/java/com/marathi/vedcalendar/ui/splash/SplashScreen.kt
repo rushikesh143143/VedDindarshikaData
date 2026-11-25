@@ -175,13 +175,8 @@ fun SplashScreen(
                     val hasUpdate = syncManager.hasNewDataVersion()
                     android.util.Log.d("SplashScreen", "hasUpdate = $hasUpdate")
                     if (hasUpdate) {
-                        loadingStatusText = "नवीन पंचांग अपडेट होत आहे..."
-                        loaderProgress = 0.7f
-                        val syncResult = syncManager.syncData(forceDownload = false) { prog, status ->
-                            loaderProgress = 0.7f + prog * 0.25f
-                            loadingStatusText = status
-                        }
-                        android.util.Log.d("SplashScreen", "syncData result = $syncResult")
+                        // स्प्लॅश स्क्रीनवर अडकवून न ठेवता WorkManager द्वारे सुरक्षित बॅकग्राउंड सिंक सुरू करणे
+                        com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
                     }
                 } catch (e: Exception) {
                     android.util.Log.e("SplashScreen", "Splash sync error", e)

@@ -35,6 +35,8 @@ val KalnirnayDateTextNotes = Color(0xFF334155)     // सण व पंचां
 val KalnirnayCellBg = Color(0xFFFFFFFF)            // कॅलेंडर सेल पार्श्वभूमी (स्वच्छ पांढरा)
 val KalnirnaySankashtiCellBg = Color(0xFFFFF0A6) // चतुर्थी (संकष्टी/विनायक) सौम्य पिवळसर रंग (Soft visible pastel yellow)
 val KalnirnayEkadashiCellBg = Color(0xFFFFDEC9)  // एकादशी सौम्य भगवा/पीच रंग (Soft visible pastel saffron/peach)
+val KalnirnayPournimaCellBg = Color(0xFFFFDCE5)  // पौर्णिमा सौम्य गुलाबी रंग (Soft visible pastel rose/pink)
+val KalnirnayAmavasyaCellBg = Color(0xFFDDF4FF)  // अमावस्या सौम्य आकाशी/निळसर रंग (Soft visible pastel cyan/ice blue)
 val KalnirnaySelectedCellBorder = Color(0xFF143474)// निवडलेल्या सेलची बॉर्डर
 
 // डाव्या बाजूची वारांची रिबन (Weekday Ribbons)

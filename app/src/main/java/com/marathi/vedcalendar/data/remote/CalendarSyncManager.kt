@@ -64,6 +64,32 @@ class CalendarSyncManager(private val context: Context) {
         private const val PRIMARY_VERSION_URL = "${PRIMARY_RAW_BASE_URL}version.json"
         private const val FALLBACK_VERSION_URL = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
+
+        fun scheduleBackgroundSync(context: Context) {
+            try {
+                val constraints = androidx.work.Constraints.Builder()
+                    .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+                    .build()
+
+                val syncRequest = androidx.work.OneTimeWorkRequestBuilder<CalendarSyncWorker>()
+                    .setConstraints(constraints)
+                    .setBackoffCriteria(
+                        androidx.work.BackoffPolicy.EXPONENTIAL,
+                        15,
+                        java.util.concurrent.TimeUnit.MINUTES
+                    )
+                    .build()
+
+                androidx.work.WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+                    "calendar_data_sync_work",
+                    androidx.work.ExistingWorkPolicy.KEEP,
+                    syncRequest
+                )
+                Log.d(TAG, "Enqueued calendar background sync work via WorkManager")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to schedule background sync work: ${e.message}", e)
+            }
+        }
     }
 
     fun isNetworkAvailable(): Boolean {
