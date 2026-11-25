@@ -10193,7 +10193,7 @@
     "sunset": "१८:३०",
     "moonrise": "",
     "isSankashti": false,
-    "isEkadashi": true,
+    "isEkadashi": false,
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false
