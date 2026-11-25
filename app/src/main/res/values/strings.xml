@@ -116,6 +116,10 @@
     <string name="spotlight_step2_subtitle">पंचांग व धार्मिक निर्णय</string>
     <string name="spotlight_step2_desc">येथे १२ राशींचे मासिक राशीभविष्य, वर्षातील सर्व विवाह मुहूर्त, चतुर्थी व चंद्रोदय वेळा, २४ एकादशी आणि शासकीय सुट्ट्यांची सविस्तर माहिती मिळेल.</string>
 
+    <string name="spotlight_step_panchang_title">पंचांग (महातक्ता)</string>
+    <string name="spotlight_step_panchang_subtitle">मासिक पंचांग तक्ता (१४ स्तंभ)</string>
+    <string name="spotlight_step_panchang_desc">येथे प्रत्येक महिन्याचा सविस्तर पंचांग महातक्ता उपलब्ध आहे — तिथी, नक्षत्र, योग, करण, चंद्ररास, सूर्योदय-सूर्यास्त आणि सौर दिनांक एकाच ठिकाणी!</string>
+
     <string name="spotlight_step3_title">नोंदी व आठवणी</string>
     <string name="spotlight_step3_subtitle">महत्त्वाच्या नोंदी व अलर्ट्स</string>
     <string name="spotlight_step3_desc">येथे तुमच्या सर्व वैयक्तिक नोंदी, सण, एकादशी आणि सेट केलेल्या रिमाइंडर्सच्या नोटिफिकेशन्स एकत्रित पाहायला मिळतील.</string>

@@ -102,8 +102,16 @@ enum class AppSpotlightStep(
         icon = Icons.AutoMirrored.Filled.MenuBook,
         targetArea = SpotlightTargetArea.BOTTOM_BAR
     ),
-    STEP_NOTIFICATIONS(
+    STEP_PANCHANG(
         stepNumber = 3,
+        titleRes = R.string.spotlight_step_panchang_title,
+        subtitleRes = R.string.spotlight_step_panchang_subtitle,
+        descriptionRes = R.string.spotlight_step_panchang_desc,
+        icon = Icons.Default.TableChart,
+        targetArea = SpotlightTargetArea.BOTTOM_BAR
+    ),
+    STEP_NOTIFICATIONS(
+        stepNumber = 4,
         titleRes = R.string.spotlight_step3_title,
         subtitleRes = R.string.spotlight_step3_subtitle,
         descriptionRes = R.string.spotlight_step3_desc,
@@ -111,7 +119,7 @@ enum class AppSpotlightStep(
         targetArea = SpotlightTargetArea.BOTTOM_BAR
     ),
     STEP_SETTINGS(
-        stepNumber = 4,
+        stepNumber = 5,
         titleRes = R.string.spotlight_step4_title,
         subtitleRes = R.string.spotlight_step4_subtitle,
         descriptionRes = R.string.spotlight_step4_desc,
@@ -119,7 +127,7 @@ enum class AppSpotlightStep(
         targetArea = SpotlightTargetArea.BOTTOM_BAR
     ),
     STEP_THREE_DOTS(
-        stepNumber = 5,
+        stepNumber = 6,
         titleRes = R.string.spotlight_step5_title,
         subtitleRes = R.string.spotlight_step5_subtitle,
         descriptionRes = R.string.spotlight_step5_desc,
@@ -127,7 +135,7 @@ enum class AppSpotlightStep(
         targetArea = SpotlightTargetArea.TOP_BAR_ACTIONS
     ),
     STEP_SHARE(
-        stepNumber = 6,
+        stepNumber = 7,
         titleRes = R.string.spotlight_step6_title,
         subtitleRes = R.string.spotlight_step6_subtitle,
         descriptionRes = R.string.spotlight_step6_desc,
@@ -135,7 +143,7 @@ enum class AppSpotlightStep(
         targetArea = SpotlightTargetArea.TOP_BAR_ACTIONS
     ),
     STEP_SEARCH(
-        stepNumber = 7,
+        stepNumber = 8,
         titleRes = R.string.spotlight_step7_title,
         subtitleRes = R.string.spotlight_step7_subtitle,
         descriptionRes = R.string.spotlight_step7_desc,
@@ -144,7 +152,7 @@ enum class AppSpotlightStep(
         extraNoteRes = R.string.spotlight_step7_extra
     ),
     STEP_MONTH_PICKER(
-        stepNumber = 8,
+        stepNumber = 9,
         titleRes = R.string.spotlight_step8_title,
         subtitleRes = R.string.spotlight_step8_subtitle,
         descriptionRes = R.string.spotlight_step8_desc,
@@ -153,7 +161,7 @@ enum class AppSpotlightStep(
         extraNoteRes = R.string.spotlight_step8_extra
     ),
     STEP_SWIPE_GESTURE(
-        stepNumber = 9,
+        stepNumber = 10,
         titleRes = R.string.spotlight_step9_title,
         subtitleRes = R.string.spotlight_step9_subtitle,
         descriptionRes = R.string.spotlight_step9_desc,
@@ -264,7 +272,7 @@ fun SearchFeatureSpotlight(
                                 )
                             }
 
-                            // २. खाली दर्शवणारा बाण (तंतोतंत ४ टॅब्जच्या समान स्लॉट्समध्ये)
+                            // २. खाली दर्शवणारा बाण (तंतोतंत ५ टॅब्जच्या समान स्लॉट्समध्ये)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -273,6 +281,7 @@ fun SearchFeatureSpotlight(
                                 val tabs = listOf(
                                     AppSpotlightStep.STEP_HOME,
                                     AppSpotlightStep.STEP_ADHIK,
+                                    AppSpotlightStep.STEP_PANCHANG,
                                     AppSpotlightStep.STEP_NOTIFICATIONS,
                                     AppSpotlightStep.STEP_SETTINGS
                                 )
@@ -298,7 +307,7 @@ fun SearchFeatureSpotlight(
                         }
 
                         // बॉटम बार टॅबवर अ‍ॅनिमेटेड प्रकाश झोत (Spotlight Pulse)
-                        // NavigationBar च्या ८०.dp उंची व ४ समान स्लॉट्सशी तंतोतंत जुळणारे
+                        // NavigationBar च्या ८०.dp उंची व ५ समान स्लॉट्सशी तंतोतंत जुळणारे
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -309,6 +318,7 @@ fun SearchFeatureSpotlight(
                             val tabs = listOf(
                                 AppSpotlightStep.STEP_HOME,
                                 AppSpotlightStep.STEP_ADHIK,
+                                AppSpotlightStep.STEP_PANCHANG,
                                 AppSpotlightStep.STEP_NOTIFICATIONS,
                                 AppSpotlightStep.STEP_SETTINGS
                             )
