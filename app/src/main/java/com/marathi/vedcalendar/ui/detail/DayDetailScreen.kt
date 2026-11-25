@@ -415,7 +415,7 @@ private fun MainDateDisplayCard(
                 list
             }
 
-            // सण व उत्सव एका खाली एक (सर्व सणांसाठी ॲपचा गडद निळा बॅकग्राउंड, पांढरा ठळक मजकूर, कोणताही कट नाही)
+            // सण व उत्सव एका खाली एक (सर्व सणांसाठी ॲपचा गडद निळा बॅकग्राउंड, पांढरा ठळक मजकूर, जेवढा मजकूर तेवढाच बॉक्स)
             if (allDisplayFestivals.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -423,17 +423,16 @@ private fun MainDateDisplayCard(
                 ) {
                     allDisplayFestivals.forEach { fest ->
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(6.dp),
                             color = KalnirnayPrimaryBlue,
-                            shadowElevation = 1.dp,
-                            modifier = Modifier.fillMaxWidth()
+                            shadowElevation = 1.dp
                         ) {
                             Text(
                                 text = fest,
-                                fontSize = 14.sp,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -481,28 +480,27 @@ private fun MainDateDisplayCard(
                     ) {
                         // कालनिर्णय प्रमाणे तारखेच्या आकड्यासोबत धार्मिक आयकॉन
                         if (day.hasChaturthi) {
-                            RedModakIcon(modifier = Modifier.size(32.dp))
-                            Spacer(modifier = Modifier.width(10.dp))
+                            RedModakIcon(modifier = Modifier.size(24.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                         }
                         if (day.hasEkadashi) {
-                            BhagwaEkadashiFlag(modifier = Modifier.size(width = 32.dp, height = 28.dp))
-                            Spacer(modifier = Modifier.width(10.dp))
+                            BhagwaEkadashiFlag(modifier = Modifier.size(width = 25.dp, height = 22.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                         }
                         if (day.hasPurnima) {
-                            PournimaMoonIcon(modifier = Modifier.size(28.dp))
-                            Spacer(modifier = Modifier.width(10.dp))
+                            PournimaMoonIcon(modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                         }
                         if (day.hasAmavasya) {
-                            AmavasyaMoonIcon(modifier = Modifier.size(28.dp))
-                            Spacer(modifier = Modifier.width(10.dp))
+                            AmavasyaMoonIcon(modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                         }
 
                         Text(
                             text = day.dayMarathi,
-                            fontSize = 86.sp,
-                            fontWeight = FontWeight.Black,
-                            color = dateColor,
-                            lineHeight = 86.sp
+                            fontSize = 72.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = dateColor
                         )
                     }
 
@@ -510,7 +508,7 @@ private fun MainDateDisplayCard(
 
                     Text(
                         text = "${CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""} ${day.yearMarathi}",
-                        fontSize = 17.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF334155)
                     )
