@@ -359,26 +359,10 @@ private fun MainDateDisplayCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = day.formattedPakshaTithiHeader,
-                        fontSize = 18.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
                         color = KalnirnayPrimaryBlue
                     )
-                    if (day.hasChaturthi) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        RedModakIcon(modifier = Modifier.size(16.dp))
-                    }
-                    if (day.hasEkadashi) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        BhagwaEkadashiFlag(modifier = Modifier.size(width = 16.dp, height = 14.dp))
-                    }
-                    if (day.hasPurnima) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        PournimaMoonIcon(modifier = Modifier.size(14.dp))
-                    }
-                    if (day.hasAmavasya) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        AmavasyaMoonIcon(modifier = Modifier.size(14.dp))
-                    }
                     if (day.isShubhDiwas) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
@@ -398,7 +382,7 @@ private fun MainDateDisplayCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = dayBadgeColor,
                     modifier = Modifier.padding(start = 8.dp)
                 ) {
@@ -431,71 +415,26 @@ private fun MainDateDisplayCard(
                 list
             }
 
-            val eventBgColor = if (isRed) KalnirnayRed else KalnirnayPrimaryBlue
-
-            // सण व उत्सव एका खाली एक (सामान्य दिवशी गडद निळा, रविवार/सुट्टी दिवशी लाल, मजकूर पांढरा)
+            // सण व उत्सव एका खाली एक (सर्व सणांसाठी ॲपचा गडद निळा बॅकग्राउंड, पांढरा ठळक मजकूर, कोणताही कट नाही)
             if (allDisplayFestivals.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     allDisplayFestivals.forEach { fest ->
-                        val isEkadashiFest = fest.contains("एकादशी") || (day.hasEkadashi && allDisplayFestivals.size == 1)
-                        val isChaturthiFest = fest.contains("चतुर्थी") || fest.contains("संकष्ट") || (day.hasChaturthi && allDisplayFestivals.size == 1)
-                        val isPurnimaFest = fest.contains("पौर्णिमा") || fest.contains("पूर्णिमा") || (day.hasPurnima && allDisplayFestivals.size == 1)
-                        val isAmavasyaFest = fest.contains("अमावास्या") || fest.contains("अमावस्या") || (day.hasAmavasya && allDisplayFestivals.size == 1)
-
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = eventBgColor,
-                            shadowElevation = 1.dp
+                            shape = RoundedCornerShape(8.dp),
+                            color = KalnirnayPrimaryBlue,
+                            shadowElevation = 1.dp,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                if (isEkadashiFest) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier
-                                            .size(20.dp, 16.dp)
-                                            .background(Color.White, RoundedCornerShape(3.dp))
-                                            .padding(1.dp)
-                                    ) {
-                                        BhagwaEkadashiFlag(modifier = Modifier.size(width = 15.dp, height = 13.dp))
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                } else if (isChaturthiFest) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier
-                                            .size(18.dp)
-                                            .background(Color.White, CircleShape)
-                                    ) {
-                                        RedModakIcon(modifier = Modifier.size(13.dp))
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                } else if (isPurnimaFest) {
-                                    PournimaMoonIcon(modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                } else if (isAmavasyaFest) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(14.dp)
-                                            .border(1.dp, Color.White, CircleShape)
-                                    ) {
-                                        AmavasyaMoonIcon(modifier = Modifier.size(14.dp))
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                }
-
-                                Text(
-                                    text = fest,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
+                            Text(
+                                text = fest,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                            )
                         }
                     }
                 }
@@ -536,90 +475,169 @@ private fun MainDateDisplayCard(
                     horizontalAlignment = Alignment.End,
                     modifier = Modifier.padding(start = 8.dp)
                 ) {
-                    Text(
-                        text = day.dayMarathi,
-                        fontSize = 72.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = dateColor,
-                        lineHeight = 72.sp
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        // कालनिर्णय प्रमाणे तारखेच्या आकड्यासोबत धार्मिक आयकॉन
+                        if (day.hasChaturthi) {
+                            RedModakIcon(modifier = Modifier.size(32.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                        if (day.hasEkadashi) {
+                            BhagwaEkadashiFlag(modifier = Modifier.size(width = 32.dp, height = 28.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                        if (day.hasPurnima) {
+                            PournimaMoonIcon(modifier = Modifier.size(28.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+                        if (day.hasAmavasya) {
+                            AmavasyaMoonIcon(modifier = Modifier.size(28.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
+
+                        Text(
+                            text = day.dayMarathi,
+                            fontSize = 86.sp,
+                            fontWeight = FontWeight.Black,
+                            color = dateColor,
+                            lineHeight = 86.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
                     Text(
                         text = "${CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""} ${day.yearMarathi}",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF475569)
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF334155)
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            HorizontalDivider(color = Color(0xFFF1F5F9))
-            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 1.dp)
+            Spacer(modifier = Modifier.height(14.dp))
 
+            // खालील ३ सिम्बॉल: सूर्योदय, सूर्यास्त व चंद्ररास (समान रुंदीचे ३ मटेरियल कार्ड्स, मोठे आयकॉन्स व ठळक नावे)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.WbSunny,
-                        contentDescription = stringResource(R.string.detail_sunrise),
-                        tint = DetailSunriseOrange,
-                        modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = day.safeSunrise,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF0F172A)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.WbTwilight,
-                        contentDescription = stringResource(R.string.detail_sunset),
-                        tint = DetailSunsetBlue,
-                        modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = day.safeSunset,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF0F172A)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = androidx.compose.foundation.shape.CircleShape,
-                        color = KalnirnayPrimaryBlue.copy(alpha = 0.10f),
-                        border = BorderStroke(0.8.dp, KalnirnayPrimaryBlue.copy(alpha = 0.30f)),
-                        modifier = Modifier.size(20.dp)
+                // १. सूर्योदय
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFFFFF7ED),
+                    border = BorderStroke(1.dp, Color(0xFFFFEDD5))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.WbSunny,
+                            contentDescription = stringResource(R.string.detail_sunrise),
+                            tint = DetailSunriseOrange,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column {
                             Text(
-                                text = day.rashiSymbol,
-                                fontSize = 12.sp,
+                                text = "सूर्योदय",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF9A3412)
+                            )
+                            Text(
+                                text = day.safeSunrise,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF7C2D12)
+                            )
+                        }
+                    }
+                }
+
+                // २. सूर्यास्त
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFFEFF6FF),
+                    border = BorderStroke(1.dp, Color(0xFFDBEAFE))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WbTwilight,
+                            contentDescription = stringResource(R.string.detail_sunset),
+                            tint = DetailSunsetBlue,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column {
+                            Text(
+                                text = "सूर्यास्त",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1E40AF)
+                            )
+                            Text(
+                                text = day.safeSunset,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF1E3A8A)
+                            )
+                        }
+                    }
+                }
+
+                // ३. चंद्ररास
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFFF8FAFC),
+                    border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = KalnirnayPrimaryBlue.copy(alpha = 0.12f),
+                            border = BorderStroke(0.8.dp, KalnirnayPrimaryBlue.copy(alpha = 0.25f)),
+                            modifier = Modifier.size(22.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = day.rashiSymbol,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = KalnirnayPrimaryBlue
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column {
+                            Text(
+                                text = "चंद्ररास",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF64748B)
+                            )
+                            Text(
+                                text = day.displayRashi,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = KalnirnayPrimaryBlue
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = day.displayRashi,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = KalnirnayPrimaryBlue
-                    )
                 }
             }
         }
