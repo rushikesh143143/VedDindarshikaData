@@ -83,7 +83,7 @@ class CalendarSyncManager(private val context: Context) {
 
                 androidx.work.WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
                     "calendar_data_sync_work",
-                    androidx.work.ExistingWorkPolicy.KEEP,
+                    androidx.work.ExistingWorkPolicy.REPLACE,
                     syncRequest
                 )
                 Log.d(TAG, "Enqueued calendar background sync work via WorkManager")
