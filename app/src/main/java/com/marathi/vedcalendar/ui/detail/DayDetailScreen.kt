@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,6 +29,10 @@ import com.marathi.vedcalendar.domain.model.UserNote
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import androidx.compose.ui.platform.LocalContext
 import com.marathi.vedcalendar.ui.components.AddNoteDialog
+import com.marathi.vedcalendar.ui.components.AmavasyaMoonIcon
+import com.marathi.vedcalendar.ui.components.BhagwaEkadashiFlag
+import com.marathi.vedcalendar.ui.components.PournimaMoonIcon
+import com.marathi.vedcalendar.ui.components.RedModakIcon
 import com.marathi.vedcalendar.ui.components.StatusMakerDialog
 import com.marathi.vedcalendar.ui.components.StatusShareType
 import com.marathi.vedcalendar.ui.theme.*
@@ -358,6 +363,22 @@ private fun MainDateDisplayCard(
                         fontWeight = FontWeight.Bold,
                         color = KalnirnayPrimaryBlue
                     )
+                    if (day.hasChaturthi) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        RedModakIcon(modifier = Modifier.size(16.dp))
+                    }
+                    if (day.hasEkadashi) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        BhagwaEkadashiFlag(modifier = Modifier.size(width = 16.dp, height = 14.dp))
+                    }
+                    if (day.hasPurnima) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        PournimaMoonIcon(modifier = Modifier.size(14.dp))
+                    }
+                    if (day.hasAmavasya) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        AmavasyaMoonIcon(modifier = Modifier.size(14.dp))
+                    }
                     if (day.isShubhDiwas) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
@@ -393,25 +414,88 @@ private fun MainDateDisplayCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // सण व उत्सव एका खाली एक (सर्व सणांसाठी कालनिर्णय थीमचा एकच फिकट बॅकग्राउंड)
-            if (day.safeFestivals.isNotEmpty()) {
+            val allDisplayFestivals = remember(day) {
+                val list = day.safeFestivals.toMutableList()
+                if (day.hasEkadashi && list.none { it.contains("एकादशी") }) {
+                    list.add(0, "एकादशी")
+                }
+                if (day.hasChaturthi && list.none { it.contains("चतुर्थी") || it.contains("संकष्ट") }) {
+                    list.add(0, "संकष्ट चतुर्थी")
+                }
+                if (day.hasPurnima && list.none { it.contains("पौर्णिमा") || it.contains("पूर्णिमा") }) {
+                    list.add(0, "पौर्णिमा")
+                }
+                if (day.hasAmavasya && list.none { it.contains("अमावास्या") || it.contains("अमावस्या") }) {
+                    list.add(0, "अमावास्या")
+                }
+                list
+            }
+
+            val eventBgColor = if (isRed) KalnirnayRed else KalnirnayPrimaryBlue
+
+            // सण व उत्सव एका खाली एक (सामान्य दिवशी गडद निळा, रविवार/सुट्टी दिवशी लाल, मजकूर पांढरा)
+            if (allDisplayFestivals.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    day.safeFestivals.forEach { fest ->
+                    allDisplayFestivals.forEach { fest ->
+                        val isEkadashiFest = fest.contains("एकादशी") || (day.hasEkadashi && allDisplayFestivals.size == 1)
+                        val isChaturthiFest = fest.contains("चतुर्थी") || fest.contains("संकष्ट") || (day.hasChaturthi && allDisplayFestivals.size == 1)
+                        val isPurnimaFest = fest.contains("पौर्णिमा") || fest.contains("पूर्णिमा") || (day.hasPurnima && allDisplayFestivals.size == 1)
+                        val isAmavasyaFest = fest.contains("अमावास्या") || fest.contains("अमावस्या") || (day.hasAmavasya && allDisplayFestivals.size == 1)
+
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFFF0F4FA),
-                            border = BorderStroke(0.8.dp, Color(0xFFD6E2F0))
+                            color = eventBgColor,
+                            shadowElevation = 1.dp
                         ) {
-                            Text(
-                                text = fest,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = KalnirnayPrimaryBlue,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
+                            ) {
+                                if (isEkadashiFest) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(20.dp, 16.dp)
+                                            .background(Color.White, RoundedCornerShape(3.dp))
+                                            .padding(1.dp)
+                                    ) {
+                                        BhagwaEkadashiFlag(modifier = Modifier.size(width = 15.dp, height = 13.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                } else if (isChaturthiFest) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .background(Color.White, CircleShape)
+                                    ) {
+                                        RedModakIcon(modifier = Modifier.size(13.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                } else if (isPurnimaFest) {
+                                    PournimaMoonIcon(modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                } else if (isAmavasyaFest) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .border(1.dp, Color.White, CircleShape)
+                                    ) {
+                                        AmavasyaMoonIcon(modifier = Modifier.size(14.dp))
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                }
+
+                                Text(
+                                    text = fest,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
                         }
                     }
                 }
