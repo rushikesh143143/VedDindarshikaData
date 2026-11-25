@@ -904,15 +904,17 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = item.type,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isAngarki) VedPrimaryRed else if (isVinayak) Color(0xFFC2410C) else KalnirnayDarkBlue,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        maxLines = 2,
+                                        lineHeight = 20.sp,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
 
                                     if (isAngarki) {
@@ -922,10 +924,10 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.backpage_badge_mahaparva),
-                                                fontSize = 9.sp,
+                                                fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
                                     } else if (isVinayak) {
@@ -935,10 +937,10 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.backpage_badge_vinayak),
-                                                fontSize = 9.sp,
+                                                fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
                                     }
@@ -950,11 +952,13 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
                                     text = "${item.date} (${item.day}) • ${item.hinduMonth}",
                                     fontSize = 12.sp,
                                     color = Color(0xFF64748B),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxLines = 2,
+                                    lineHeight = 16.sp
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         // शेअर बटण
                         Surface(
@@ -1202,45 +1206,59 @@ private fun EkadashiSection(year: Int = 2026) {
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = "🚩",
-                                    fontSize = 16.sp
+                                Image(
+                                    painter = painterResource(R.drawable.ic_ekadashi_flag),
+                                    contentDescription = "एकादशी",
+                                    modifier = Modifier.size(24.dp)
                                 )
                             }
 
                             Spacer(modifier = Modifier.width(10.dp))
 
-                            Column {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
                                     Text(
                                         text = item.name,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isMaha) Color(0xFFC2410C) else KalnirnayDarkBlue
+                                        color = if (isMaha) Color(0xFFC2410C) else KalnirnayDarkBlue,
+                                        maxLines = 2,
+                                        lineHeight = 20.sp,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                     if (isMaha) {
-                                        Spacer(modifier = Modifier.width(6.dp))
                                         Surface(
                                             shape = RoundedCornerShape(4.dp),
                                             color = Color(0xFFDC2626)
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.backpage_badge_maha_ekadashi),
-                                                fontSize = 9.sp,
+                                                fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
                                     }
                                 }
+
+                                Spacer(modifier = Modifier.height(2.dp))
+
                                 Text(
                                     text = "${item.date} (${item.day}) • ${item.hinduMonth}",
                                     fontSize = 12.sp,
-                                    color = Color(0xFF64748B)
+                                    color = Color(0xFF64748B),
+                                    maxLines = 2,
+                                    lineHeight = 16.sp
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         val ekadashiShareTitle = stringResource(R.string.backpage_ekadashi_share_title)
                         val ekadashiTemplate = stringResource(R.string.backpage_share_ekadashi_template)
