@@ -246,7 +246,8 @@ fun BannerAdView(
 @Composable
 fun NativeAdCardView(
     modifier: Modifier = Modifier,
-    adUnitId: String = AdConfig.NATIVE_AD_UNIT_ID
+    adUnitId: String = AdConfig.NATIVE_AD_UNIT_ID,
+    showMedia: Boolean = false
 ) {
     val context = LocalContext.current
     val isNativeEnabled = FeatureFlags.isNativeAdsEnabled
@@ -258,13 +259,17 @@ fun NativeAdCardView(
     var nativeAd by remember { mutableStateOf<com.google.android.gms.ads.nativead.NativeAd?>(null) }
     var isFailed by remember { mutableStateOf(false) }
 
-    androidx.compose.runtime.DisposableEffect(adUnitId) {
+    androidx.compose.runtime.DisposableEffect(adUnitId, showMedia) {
+        val videoOptions = com.google.android.gms.ads.VideoOptions.Builder()
+            .setStartMuted(true)
+            .build()
+
         val adLoader = com.google.android.gms.ads.AdLoader.Builder(context, adUnitId)
             .forNativeAd { ad ->
                 nativeAd?.destroy()
                 nativeAd = ad
                 isFailed = false
-                Log.d("AdManager", "Native Ad loaded successfully: ${ad.headline} [Unit: $adUnitId]")
+                Log.d("AdManager", "Native Ad loaded successfully: ${ad.headline} [Unit: $adUnitId, hasVideo=${ad.mediaContent?.hasVideoContent()}]")
             }
             .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(error: LoadAdError) {
@@ -275,6 +280,7 @@ fun NativeAdCardView(
             .withNativeAdOptions(
                 com.google.android.gms.ads.nativead.NativeAdOptions.Builder()
                     .setAdChoicesPlacement(com.google.android.gms.ads.nativead.NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                    .setVideoOptions(videoOptions)
                     .build()
             )
             .build()
@@ -342,7 +348,7 @@ fun NativeAdCardView(
                 // मुख्य कंटेन्ट रो: [Icon] + [Headline व Body]
                 val contentRow = android.widget.LinearLayout(ctx).apply {
                     orientation = android.widget.LinearLayout.HORIZONTAL
-                    setPadding(0, 20, 0, 16)
+                    setPadding(0, 16, 0, 12)
                     gravity = android.view.Gravity.CENTER_VERTICAL
                 }
 
@@ -375,13 +381,35 @@ fun NativeAdCardView(
                 val bodyView = android.widget.TextView(ctx).apply {
                     textSize = 12.5f
                     setTextColor(android.graphics.Color.parseColor("#475569"))
-                    setPadding(0, 6, 0, 0)
+                    setPadding(0, 4, 0, 0)
                     maxLines = 2
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 }
                 textColumn.addView(bodyView)
                 contentRow.addView(textColumn)
                 cardLayout.addView(contentRow)
+
+                // व्हिडिओ / मीडिया व्ह्यू (MediaView)
+                if (showMedia) {
+                    val mediaView = com.google.android.gms.ads.nativead.MediaView(ctx).apply {
+                        val density = ctx.resources.displayMetrics.density
+                        val heightPx = (190 * density).toInt()
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                            heightPx
+                        ).apply {
+                            setMargins(0, 0, 0, 18)
+                        }
+                        val mediaBg = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(android.graphics.Color.parseColor("#F8FAFC"))
+                            cornerRadius = 20f
+                        }
+                        background = mediaBg
+                        clipToOutline = true
+                    }
+                    cardLayout.addView(mediaView)
+                    adView.mediaView = mediaView
+                }
 
                 // Call to Action (CTA) Button
                 val ctaView = android.widget.Button(ctx).apply {
@@ -431,6 +459,17 @@ fun NativeAdCardView(
                     advertiserView.visibility = android.view.View.VISIBLE
                 } else {
                     advertiserView?.visibility = android.view.View.GONE
+                }
+
+                val mediaView = adView.mediaView
+                if (showMedia && mediaView != null) {
+                    val mediaContent = currentAd.mediaContent
+                    if (mediaContent != null) {
+                        mediaView.mediaContent = mediaContent
+                        mediaView.visibility = android.view.View.VISIBLE
+                    } else {
+                        mediaView.visibility = android.view.View.GONE
+                    }
                 }
 
                 adView.setNativeAd(currentAd)
