@@ -172,6 +172,11 @@ fun DayDetailScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
+                    // पॉलिसी-कम्प्लायंट Native Ad (पंचांग तपशील नंतर)
+                    com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
                     // ३. शुभ मुहूर्त व राहुकाळ कार्ड (Shubh Muhurat & Rahukaal Card)
                     ShubhMuhuratCard(
                         day = day,
@@ -200,10 +205,7 @@ fun DayDetailScreen(
                         )
                     }
 
-                    // बॅनर जाहिरात
-                    Spacer(modifier = Modifier.height(16.dp))
-                    com.marathi.vedcalendar.util.BannerAdView(modifier = Modifier.fillMaxWidth())
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
                 }
             }
 

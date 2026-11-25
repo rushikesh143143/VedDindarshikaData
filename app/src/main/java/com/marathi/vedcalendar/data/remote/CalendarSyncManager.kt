@@ -29,6 +29,7 @@ data class VersionResponse(
     @SerializedName("enable_ads") val enableAds: Boolean = true,
     @SerializedName("enable_banner_ads") val enableBannerAds: Boolean = true,
     @SerializedName("enable_interstitial_ads") val enableInterstitialAds: Boolean = true,
+    @SerializedName("enable_native_ads") val enableNativeAds: Boolean = true,
     @SerializedName("force_test_ads") val forceTestAds: Boolean = false,
     @SerializedName("interstitial_interval") val interstitialInterval: Int = 3,
     @SerializedName("years") val years: Map<String, YearFilesConfig> = emptyMap()
@@ -336,7 +337,8 @@ class CalendarSyncManager(private val context: Context) {
             enableBannerAds = response.enableBannerAds,
             enableInterstitialAds = response.enableInterstitialAds,
             forceTestAds = response.forceTestAds,
-            interstitialInterval = response.interstitialInterval
+            interstitialInterval = response.interstitialInterval,
+            enableNativeAds = response.enableNativeAds
         )
     }
 

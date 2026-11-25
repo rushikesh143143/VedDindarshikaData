@@ -59,25 +59,27 @@ fun KalnirnayTopBar(
             // डावीकडे: सोनेरी सूर्य चिन्ह + वेद दिनदर्शिका शीर्षक
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 6.dp)
             ) {
-                TraditionalSunLogo(modifier = Modifier.size(42.dp))
+                TraditionalSunLogo(modifier = Modifier.size(38.dp))
 
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(R.string.app_name),
-                        fontSize = 22.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
-                        letterSpacing = 0.5.sp,
+                        letterSpacing = 0.2.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = stringResource(R.string.app_tagline),
-                        fontSize = 10.sp,
+                        fontSize = 9.5.sp,
                         fontWeight = FontWeight.Medium,
                         color = VedAccentGold,
                         maxLines = 1,

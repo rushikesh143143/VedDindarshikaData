@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -284,7 +285,10 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
             }
         }
 
-        items(rashis) { rashi ->
+        itemsIndexed(rashis) { index, rashi ->
+            if (index == 2) {
+                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+            }
             RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
         }
     }
@@ -551,7 +555,10 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
             }
         }
 
-        items(extras.vivahMuhurtas) { muhurta ->
+        itemsIndexed(extras.vivahMuhurtas) { index, muhurta ->
+            if (index == 2) {
+                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+            }
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -834,7 +841,10 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
             }
         }
 
-        items(filteredList) { item ->
+        itemsIndexed(filteredList) { index, item ->
+            if (index == 3) {
+                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+            }
             val isAngarki = item.isAngarki || item.hinduMonth.contains("अंगारकी")
             val isVinayak = !item.isSankashti
             val chaturthiShareTitle = stringResource(R.string.backpage_chaturthi_share_title)
@@ -1154,7 +1164,10 @@ private fun EkadashiSection(year: Int = 2026) {
             }
         }
 
-        items(filteredList) { item ->
+        itemsIndexed(filteredList) { index, item ->
+            if (index == 3) {
+                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+            }
             val isMaha = item.isMahaEkadashi
             Card(
                 shape = RoundedCornerShape(16.dp),
@@ -1394,7 +1407,10 @@ private fun GovtHolidaysSection(year: Int = 2026) {
             }
         }
 
-        items(extras.govtHolidays) { item ->
+        itemsIndexed(extras.govtHolidays) { index, item ->
+            if (index == 4) {
+                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+            }
             val nationalLabel = stringResource(R.string.backpage_holiday_national)
             val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel
             Card(

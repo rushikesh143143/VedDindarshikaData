@@ -401,4 +401,7 @@
     <string name="splash_status_checking_data">डेटा तपासत आहे...</string>
     <string name="splash_status_fetching_server">सर्व्हरवरून पंचांग माहिती आणत आहे...</string>
     <string name="splash_error_no_internet">इंटरनेट कनेक्शन उपलब्ध नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करा.</string>
+
+    <!-- Native Ad Label -->
+    <string name="ad_badge_label">जाहिरात</string>
 </resources>

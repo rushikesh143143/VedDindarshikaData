@@ -12,8 +12,8 @@ android {
         applicationId = "com.marathi.vedcalendar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "5.1"
+        versionCode = 9
+        versionName = "5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,6 +32,7 @@ android {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
             buildConfigField("Boolean", "IS_TEST_ADS", "true")
         }
         release {
@@ -45,6 +46,7 @@ android {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-1544747082437260~8206827802"
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-1544747082437260/4357328113\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-1544747082437260/4277437069\"")
+            buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-1544747082437260/9945242857\"")
             buildConfigField("Boolean", "IS_TEST_ADS", "false")
         }
     }
