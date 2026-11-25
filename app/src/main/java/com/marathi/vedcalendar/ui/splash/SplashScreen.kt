@@ -175,11 +175,17 @@ fun SplashScreen(
                     val hasUpdate = syncManager.hasNewDataVersion()
                     android.util.Log.d("SplashScreen", "hasUpdate = $hasUpdate")
                     if (hasUpdate) {
-                        // स्प्लॅश स्क्रीनवर अडकवून न ठेवता WorkManager द्वारे सुरक्षित बॅकग्राउंड सिंक सुरू करणे
-                        com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
+                        loadingStatusText = "नवीन पंचांग अद्ययावत होत आहे..."
+                        loaderProgress = 0.7f
+                        // थेट आणि तात्काळ सिंक (फक्त ३०० KB, अवघ्या १ सेकंदात पूर्ण होते व युझरला लगेच फ्रेश डेटा मिळतो)
+                        syncManager.syncData(forceDownload = false) { prog, status ->
+                            loaderProgress = 0.7f + (prog * 0.25f)
+                            loadingStatusText = status
+                        }
                     }
                 } catch (e: Exception) {
                     android.util.Log.e("SplashScreen", "Splash sync error", e)
+                    com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
                 }
 
                 loaderProgress = 0.95f

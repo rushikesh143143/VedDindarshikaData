@@ -86,7 +86,11 @@ class MainActivity : ComponentActivity() {
                 while (isActive) {
                     delay(30_000L) // ३० सेकंद
                     withContext(Dispatchers.IO) {
-                        com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity).syncFeatureFlagsOnly()
+                        val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
+                        syncManager.syncFeatureFlagsOnly()
+                        if (syncManager.hasNewDataVersion()) {
+                            syncManager.syncData(forceDownload = false) { _, _ -> }
+                        }
                     }
                 }
             }
@@ -175,9 +179,13 @@ class MainActivity : ComponentActivity() {
         com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(this)
         // दैनिक स्वयंचलित नोटिफिकेशन्स (५ AM, ६ AM, ७ AM, ९ AM) शेड्युल करणे
         com.marathi.vedcalendar.util.DailyNotificationManager(this).scheduleNextDailyNotification()
-        // रिमोट फिचर फ्लॅग्स बॅकग्राउंडमध्ये तात्काळ तपासणे (युझर परत आल्यावर स्वयंचलित अपडेट)
+        // रिमोट फिचर फ्लॅग्स व नवीन डेटा बॅकग्राउंडमध्ये तात्काळ तपासणे (युझर परत आल्यावर स्वयंचलित अपडेट)
         lifecycleScope.launch(Dispatchers.IO) {
-            com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity).syncFeatureFlagsOnly()
+            val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
+            syncManager.syncFeatureFlagsOnly()
+            if (syncManager.hasNewDataVersion()) {
+                syncManager.syncData(forceDownload = false) { _, _ -> }
+            }
         }
     }
 }
