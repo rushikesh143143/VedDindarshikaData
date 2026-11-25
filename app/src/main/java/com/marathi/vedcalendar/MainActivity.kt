@@ -80,11 +80,11 @@ class MainActivity : ComponentActivity() {
         inAppUpdateManager = InAppUpdateManager(this)
         triggerUpdateCheck()
 
-        // ॲप स्क्रीनवर ॲक्टिव्ह असताना दर ३० सेकंदांनी रिमोट फ्लॅग्स स्वयंचलितपणे तपासणे
+        // ॲप स्क्रीनवर ॲक्टिव्ह असताना दर ५ मिनिटांनी रिमोट फ्लॅग्स व डेटा स्वयंचलितपणे तपासणे
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 while (isActive) {
-                    delay(30_000L) // ३० सेकंद
+                    delay(300_000L) // ५ मिनिटे (बॅटरी व डेटा वाचवण्यासाठी)
                     withContext(Dispatchers.IO) {
                         val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
                         syncManager.syncFeatureFlagsOnly()

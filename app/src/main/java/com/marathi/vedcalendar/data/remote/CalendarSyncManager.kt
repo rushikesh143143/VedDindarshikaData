@@ -58,10 +58,9 @@ class CalendarSyncManager(private val context: Context) {
 
     companion object {
         private const val TAG = "CalendarSyncManager"
-        private const val GITHUB_API_VERSION_URL = "https://api.github.com/repos/rushikesh143143/VedDindarshikaData/contents/version.json"
         private const val PRIMARY_RAW_BASE_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/"
         private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
-        // थेट GitHub वरून तात्काळ (No-cache) रिमोट कॉन्फिग मिळवण्यासाठी
+        // थेट Raw GitHub व jsdelivr CDN (कोणतीही Rate Limit नाही)
         private const val PRIMARY_VERSION_URL = "${PRIMARY_RAW_BASE_URL}version.json"
         private const val FALLBACK_VERSION_URL = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
@@ -294,38 +293,17 @@ class CalendarSyncManager(private val context: Context) {
     }
 
     private fun fetchLatestVersionJson(): String {
+        val timestamp = System.currentTimeMillis()
         return try {
-            downloadGitHubApiText(GITHUB_API_VERSION_URL)
+            downloadText("$PRIMARY_VERSION_URL?nocache=$timestamp")
         } catch (e: Exception) {
-            Log.w(TAG, "GitHub API fetch failed (${e.message}), trying raw URL...")
+            Log.w(TAG, "Primary raw fetch failed (${e.message}), trying jsdelivr CDN...")
             try {
-                downloadText("$PRIMARY_VERSION_URL?nocache=${System.currentTimeMillis()}")
+                downloadText("$FALLBACK_VERSION_URL?nocache=$timestamp")
             } catch (ex: Exception) {
-                Log.w(TAG, "Primary raw fetch failed (${ex.message}), trying fallback...")
-                downloadText("$FALLBACK_VERSION_URL?nocache=${System.currentTimeMillis()}")
+                Log.w(TAG, "CDN fetch failed (${ex.message}), trying fastly fallback...")
+                downloadText("https://fastly.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/version.json?nocache=$timestamp")
             }
-        }
-    }
-
-    private fun downloadGitHubApiText(urlString: String): String {
-        val url = URL(urlString)
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8000
-            readTimeout = 10000
-            requestMethod = "GET"
-            doInput = true
-            useCaches = false
-            setRequestProperty("Connection", "close")
-            setRequestProperty("User-Agent", "VedDindarshika-Android")
-            setRequestProperty("Accept", "application/vnd.github.raw+json")
-            setRequestProperty("Cache-Control", "no-cache")
-        }
-        connection.connect()
-        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-            throw RuntimeException("HTTP ${connection.responseCode} on $urlString")
-        }
-        connection.inputStream.use { input ->
-            return String(input.readBytes(), Charsets.UTF_8)
         }
     }
 
