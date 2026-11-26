@@ -405,48 +405,6 @@ fun SplashScreen(
             }
         }
 
-        // Play Store Force Update Dialog - वापरकर्त्याला ॲप अपडेट करणे सक्तीचे
-        if (isUpdateBlocked) {
-            val context = LocalContext.current
-            AlertDialog(
-                onDismissRequest = { /* सक्तीचे अपडेट असल्याने बाहेर क्लिक करून बंद करता येणार नाही */ },
-                containerColor = Color.White,
-                shape = RoundedCornerShape(16.dp),
-                title = {
-                    Text(
-                        text = stringResource(R.string.update_required_title),
-                        fontWeight = FontWeight.Bold,
-                        color = VedPrimaryMaroon,
-                        fontSize = 18.sp
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(R.string.update_required_desc),
-                        fontSize = 14.sp,
-                        color = Color(0xFF334155),
-                        lineHeight = 20.sp
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            onStartUpdateFlow()
-                            InAppUpdateManager.openPlayStoreFallback(context)
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = VedPrimaryMaroon),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.btn_update_now),
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            )
-        }
-
         // Mandatory Notification Permission Dialog
         if (showPermissionDialog) {
             com.marathi.vedcalendar.ui.sync.MandatoryPermissionDialog(

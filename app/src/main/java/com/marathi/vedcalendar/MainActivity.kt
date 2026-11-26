@@ -114,44 +114,13 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
-                if (isUpdateRequired) {
-                    androidx.compose.material3.AlertDialog(
-                        onDismissRequest = { /* सक्तीचे अपडेट असल्याने बंद करता येणार नाही */ },
-                        containerColor = androidx.compose.ui.graphics.Color.White,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                        title = {
-                            androidx.compose.material3.Text(
-                                text = androidx.compose.ui.res.stringResource(R.string.update_required_title),
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                color = com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon,
-                                fontSize = 18.sp
-                            )
-                        },
-                        text = {
-                            androidx.compose.material3.Text(
-                                text = androidx.compose.ui.res.stringResource(R.string.update_required_desc),
-                                fontSize = 14.sp,
-                                color = androidx.compose.ui.graphics.Color(0xFF334155),
-                                lineHeight = 20.sp
-                            )
-                        },
-                        confirmButton = {
-                            androidx.compose.material3.Button(
-                                onClick = {
-                                    triggerUpdateCheck()
-                                    InAppUpdateManager.openPlayStoreFallback(this@MainActivity)
-                                },
-                                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                    containerColor = com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
-                                ),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
-                            ) {
-                                androidx.compose.material3.Text(
-                                    text = androidx.compose.ui.res.stringResource(R.string.btn_update_now),
-                                    color = androidx.compose.ui.graphics.Color.White,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                                )
-                            }
+                if (inAppUpdateManager.isUpdateAvailable || isUpdateRequired) {
+                    com.marathi.vedcalendar.ui.components.AppUpdateDialog(
+                        isDownloading = inAppUpdateManager.isDownloading,
+                        downloadProgress = inAppUpdateManager.downloadProgress,
+                        isDownloaded = inAppUpdateManager.isDownloaded,
+                        onUpdateClick = {
+                            inAppUpdateManager.startUpdate(updateResultLauncher)
                         }
                     )
                 }
@@ -187,5 +156,10 @@ class MainActivity : ComponentActivity() {
                 syncManager.syncData(forceDownload = false) { _, _ -> }
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        inAppUpdateManager.onDestroy()
     }
 }

@@ -7,26 +7,79 @@ import android.net.Uri
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 
 /**
- * Play Store Immediate (Force) Update व्यवस्थापक
- * ॲपचे Play Store वर नवीन व्हर्जन आले असल्यास वापरकर्त्याला तत्काळ अपडेट करण्यास भाग पाडते.
- * ॲप अपडेट झाल्याशिवाय मुख्य स्क्रीनवर जाऊ देत नाही.
+ * Play Store In-App Update व्यवस्थापक
+ * ॲपचे Play Store वर नवीन व्हर्जन आल्यास आकर्षक नॉन-कॅन्सल डायलॉग दाखवून
+ * बॅकग्राउंडला डाऊनलोड करणे आणि डाऊनलोड होताच आपोआप री-स्टार्ट करणे.
  */
 class InAppUpdateManager(private val activity: Activity) {
 
     private val appUpdateManager: AppUpdateManager = AppUpdateManagerFactory.create(activity)
+    private var cachedAppUpdateInfo: AppUpdateInfo? = null
+
+    // Compose Reactive States - डायलॉगला तात्काळ रिॲक्टिव्ह करण्यासाठी
+    var isUpdateAvailable by mutableStateOf(false)
+        private set
+
+    var isDownloading by mutableStateOf(false)
+        private set
+
+    var downloadProgress by mutableFloatStateOf(0f)
+        private set
+
+    var isDownloaded by mutableStateOf(false)
+        private set
+
+    private val installListener = InstallStateUpdatedListener { state ->
+        when (state.installStatus()) {
+            InstallStatus.DOWNLOADING -> {
+                isDownloading = true
+                val bytes = state.bytesDownloaded()
+                val total = state.totalBytesToDownload()
+                if (total > 0) {
+                    downloadProgress = (bytes.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                }
+                Log.d("InAppUpdateManager", "Downloading update: $bytes / $total ($downloadProgress)")
+            }
+            InstallStatus.DOWNLOADED -> {
+                isDownloading = false
+                isDownloaded = true
+                downloadProgress = 1f
+                Log.d("InAppUpdateManager", "Update downloaded! Calling completeUpdate to restart app...")
+                // डाऊनलोड पूर्ण होताच ॲप आपोआप री-स्टार्ट होईल
+                completeUpdate()
+            }
+            InstallStatus.FAILED, InstallStatus.CANCELED -> {
+                isDownloading = false
+                Log.w("InAppUpdateManager", "Update install state: ${state.installStatus()}")
+            }
+            else -> {}
+        }
+    }
+
+    init {
+        try {
+            appUpdateManager.registerListener(installListener)
+        } catch (e: Exception) {
+            Log.w("InAppUpdateManager", "Could not register install listener: ${e.message}")
+        }
+    }
 
     /**
-     * स्प्लॅश दरम्यान त्वरित अपडेट उपलब्ध आहे का ते तपासते.
-     * update उपलब्ध असल्यास [onUpdateRequired] कॉलबॅक कॉल होतो आणि Immediate Update सुरू केले जाते.
-     * update उपलब्ध नसल्यास किंवा काही एरर आल्यास [onNoUpdate] कॉलबॅक द्वारे पुढील स्क्रीनवर जाण्याची परवानगी मिळते.
+     * नवीन अपडेट उपलब्ध आहे का ते तपासणे
      */
     fun checkForImmediateUpdate(
         updateLauncher: ActivityResultLauncher<IntentSenderRequest>,
@@ -36,40 +89,55 @@ class InAppUpdateManager(private val activity: Activity) {
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
-            val isUpdateAvailable = appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-            val isImmediateAllowed = appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+            cachedAppUpdateInfo = appUpdateInfo
+            val isAvailable = appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+            val inProgress = appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
 
-            if (isUpdateAvailable && isImmediateAllowed) {
+            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                isDownloaded = true
+                isUpdateAvailable = true
                 onUpdateRequired()
-                startImmediateUpdate(appUpdateInfo, updateLauncher)
-            } else if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
-                // आधीच अपडेट सुरू असल्यास वापरकर्त्याला अडवणे
+                completeUpdate()
+                return@addOnSuccessListener
+            }
+
+            if (isAvailable || inProgress) {
+                isUpdateAvailable = true
                 onUpdateRequired()
-                startImmediateUpdate(appUpdateInfo, updateLauncher)
             } else {
+                isUpdateAvailable = false
                 onNoUpdate()
             }
         }.addOnFailureListener { e ->
             Log.w("InAppUpdateManager", "Play Store Update check skipped: ${e.message}")
-            // Debug/Sideload build किंवा Play Store कनेक्ट नसताना ॲप अडकून राहू नये म्हणून पुढे जाणे
+            isUpdateAvailable = false
             onNoUpdate()
         }
     }
 
     /**
-     * गुगल प्ले स्टोअरची इमिजिएट अपडेट स्क्रीन उघडणे
+     * युझरने 'अपडेट करा' बटणावर क्लिक केल्यावर ॲपमध्येच बॅकग्राउंड डाऊनलोड सुरू करणे
      */
-    fun startImmediateUpdate(
-        appUpdateInfo: AppUpdateInfo,
-        updateLauncher: ActivityResultLauncher<IntentSenderRequest>
-    ) {
+    fun startUpdate(updateLauncher: ActivityResultLauncher<IntentSenderRequest>) {
+        val info = cachedAppUpdateInfo
+        if (info == null) {
+            openPlayStoreFallback(activity)
+            return
+        }
+
         try {
-            val updateOptions = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-            appUpdateManager.startUpdateFlowForResult(
-                appUpdateInfo,
-                updateLauncher,
-                updateOptions
-            )
+            // Flexible अपडेट आधी ट्राय करा (बॅकग्राउंड डाऊनलोडसाठी)
+            if (info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                val options = AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                appUpdateManager.startUpdateFlowForResult(info, updateLauncher, options)
+                isDownloading = true
+            } else if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
+                // Flexible नसेल तर Immediate
+                val options = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                appUpdateManager.startUpdateFlowForResult(info, updateLauncher, options)
+            } else {
+                openPlayStoreFallback(activity)
+            }
         } catch (e: Exception) {
             Log.e("InAppUpdateManager", "Failed to start update flow", e)
             openPlayStoreFallback(activity)
@@ -77,13 +145,38 @@ class InAppUpdateManager(private val activity: Activity) {
     }
 
     /**
-     * ॲप Resume झाल्यावर जर अपडेट अजून अपूर्ण असेल तर पुन्हा Immediate Update सुरू ठेवणे
+     * डाऊनलोड पूर्ण झाल्यावर ॲप आपोआप रीस्टार्ट करणे
+     */
+    fun completeUpdate() {
+        try {
+            appUpdateManager.completeUpdate()
+        } catch (e: Exception) {
+            Log.e("InAppUpdateManager", "Error completing update", e)
+            openPlayStoreFallback(activity)
+        }
+    }
+
+    /**
+     * ॲप Resume झाल्यावर जर अपडेट डाऊनलोड पूर्ण झाले असेल तर री-स्टार्ट करणे
      */
     fun checkResumeUpdate(updateLauncher: ActivityResultLauncher<IntentSenderRequest>) {
         appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
-            if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
-                startImmediateUpdate(appUpdateInfo, updateLauncher)
+            cachedAppUpdateInfo = appUpdateInfo
+            if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                completeUpdate()
+            } else if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                if (appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+                    isDownloading = true
+                }
             }
+        }
+    }
+
+    fun onDestroy() {
+        try {
+            appUpdateManager.unregisterListener(installListener)
+        } catch (e: Exception) {
+            // Ignore
         }
     }
 
