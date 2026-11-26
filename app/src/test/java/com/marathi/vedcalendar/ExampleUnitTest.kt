@@ -427,4 +427,50 @@ class ExampleUnitTest {
             assertTrue("All 8 festivals must be present in joined string", allJoined.contains(fest))
         }
     }
+
+    @Test
+    fun testAmavasyaAndPlainPournimaFilteredOut() {
+        // १. दर्श अमावस्या, साधी अमावस्या, साधी पौर्णिमा, चंद्रोदय वेळ यांना शुभेच्छा दिल्या जात नाहीत, ते वगळले पाहिजेत
+        val rawList = listOf(
+            "दर्श अमावस्या",
+            "अमावास्या",
+            "सोमवती अमावस्या",
+            "पौर्णिमा",
+            "पौष पौर्णिमा",
+            "चंद्रोदय ०८.५१",
+            "लक्ष्मीपूजन (दिवाळी अमावस्या)",
+            "कोजागरी पौर्णिमा",
+            "त्रिपुरारी पौर्णिमा (देवदिवाळी)"
+        )
+
+        val greetable = com.marathi.vedcalendar.util.EventHonorificEngine.filterGreetableFestivals(rawList)
+
+        // दर्श अमावस्या, साधी अमावस्या, साधी पौर्णिमा, चंद्रोदय वगळले पाहिजेत
+        assertFalse(greetable.contains("दर्श अमावस्या"))
+        assertFalse(greetable.contains("अमावास्या"))
+        assertFalse(greetable.contains("सोमवती अमावस्या"))
+        assertFalse(greetable.contains("पौर्णिमा"))
+        assertFalse(greetable.contains("पौष पौर्णिमा"))
+        assertFalse(greetable.contains("चंद्रोदय ०८.५१"))
+
+        // परंतु लक्ष्मीपूजन (सण) आणि कोजागरी, त्रिपुरारी (सण पौर्णिमा) ग्राह्य राहिले पाहिजेत
+        assertTrue(greetable.contains("लक्ष्मीपूजन (दिवाळी अमावस्या)"))
+        assertTrue(greetable.contains("कोजागरी पौर्णिमा"))
+        assertTrue(greetable.contains("त्रिपुरारी पौर्णिमा (देवदिवाळी)"))
+    }
+
+    @Test
+    fun testFestivalBannerHonorificRules() {
+        // २. सण/उत्सवासाठी केवळ 'हार्दिक शुभेच्छा' आणि '॥ श्री गणेशाय नमः ॥' किंवा '॥ गणपती बाप्पा मोरया ॥'
+        val diwaliInfo = com.marathi.vedcalendar.util.EventHonorificEngine.analyze("लक्ष्मीपूजन (दिवाळी अमावस्या)")
+        assertEquals(com.marathi.vedcalendar.util.EventSentimentType.CELEBRATION, diwaliInfo.sentimentType)
+        assertTrue(diwaliInfo.bannerHeaderLine.contains("लक्ष्मीपूजन च्या हार्दिक मनःपूर्वक शुभेच्छा!"))
+        assertEquals("हार्दिक शुभेच्छा", diwaliInfo.badgeLabel)
+
+        // ३. महापरिनिर्वाण / पुण्यतिथीसाठी केवळ 'विनम्र अभिवादन'
+        val tributeInfo = com.marathi.vedcalendar.util.EventHonorificEngine.analyze("डॉ. बाबासाहेब आंबेडकर महापरिनिर्वाण दिन")
+        assertEquals(com.marathi.vedcalendar.util.EventSentimentType.TRIBUTE, tributeInfo.sentimentType)
+        assertTrue(tributeInfo.bannerHeaderLine.contains("विनम्र अभिवादन"))
+        assertEquals("विनम्र अभिवादन", tributeInfo.badgeLabel)
+    }
 }

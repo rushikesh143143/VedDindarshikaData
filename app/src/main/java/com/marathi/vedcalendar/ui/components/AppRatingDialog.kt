@@ -53,9 +53,9 @@ object RatingPreferenceManager {
         val remindTime = prefs.getLong(KEY_REMIND_TIMESTAMP, 0L)
         val currentTime = System.currentTimeMillis()
 
-        // पहिल्या ३ लाँच नंतर किंवा "नंतर" क्लिक केल्यानंतर ३ दिवसांनी विचारणे
+        // पहिल्या/दुसऱ्या लाँच नंतर (launchCount >= 1) किंवा "नंतर" क्लिक केल्यानंतर २ दिवसांनी विचारणे
         val daysSinceRemind = (currentTime - remindTime) / (1000 * 60 * 60 * 24)
-        return (launchCount >= 3 && remindTime == 0L) || (remindTime > 0L && daysSinceRemind >= 3)
+        return (launchCount >= 1 && remindTime == 0L) || (remindTime > 0L && daysSinceRemind >= 2)
     }
 
     fun markRatedOrSubmitted(context: Context) {

@@ -19,12 +19,12 @@ class DailyNotificationManager(private val context: Context) {
         const val ACTION_DAILY_ALERT = "com.marathi.vedcalendar.ACTION_DAILY_ALERT"
         const val EXTRA_SLOT = "extra_notification_slot"
 
-        const val SLOT_5AM = 1 // ०५:०० AM - पंचांग व सण
-        const val SLOT_6AM = 2 // ०६:०० AM - आजचा सुविचार
-        const val SLOT_7AM = 3 // ०७:०० AM - आजचे सण व मुहूर्त
-        const val SLOT_9AM = 4 // ०९:०० AM - दिवस व दिनविशेष
+        const val SLOT_7AM = 1  // ०७:०० AM - शुभ सकाळ व आजचा सुविचार
+        const val SLOT_9AM = 2  // ०९:०० AM - आजचे सविस्तर पंचांग
+        const val SLOT_4PM = 3  // ०४:०० PM - उद्याच्या सणाचा पहिला अलार्म (संकष्टी / एकादशी)
+        const val SLOT_9PM = 4  // ०९:०० PM - उद्याच्या सणाचा दुसरा अलार्म (चंद्रोदय वेळ / स्मरण)
 
-        private const val REQUEST_CODE = 8888
+        private const val REQUEST_CODE_BASE = 8800
     }
 
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
@@ -50,8 +50,8 @@ class DailyNotificationManager(private val context: Context) {
     }
 
     /**
-     * Android 14+ (HyperOS/OneUI), जुन्या Android OS आणि सर्व उपकरणांसाठी
-     * अचूक व विश्वासार्ह अलार्म शेड्युल करणे (All OS Compatible)
+     * Android 14+ (HyperOS/OneUI), सर्व Android OS साठी अचूक अलार्म शेड्युल करणे
+     * स्लॉट्स: ०७:०० AM, ०९:०० AM, ०४:०० PM (१६:००), ०९:०० PM (२१:००)
      */
     fun scheduleNextDailyNotification() {
         val now = Calendar.getInstance()
@@ -66,16 +66,6 @@ class DailyNotificationManager(private val context: Context) {
 
         val targetSlot: Int
         when {
-            currentTimeInMinutes < 5 * 60 -> {
-                targetCal.set(Calendar.HOUR_OF_DAY, 5)
-                targetCal.set(Calendar.MINUTE, 0)
-                targetSlot = SLOT_5AM
-            }
-            currentTimeInMinutes < 6 * 60 -> {
-                targetCal.set(Calendar.HOUR_OF_DAY, 6)
-                targetCal.set(Calendar.MINUTE, 0)
-                targetSlot = SLOT_6AM
-            }
             currentTimeInMinutes < 7 * 60 -> {
                 targetCal.set(Calendar.HOUR_OF_DAY, 7)
                 targetCal.set(Calendar.MINUTE, 0)
@@ -86,12 +76,22 @@ class DailyNotificationManager(private val context: Context) {
                 targetCal.set(Calendar.MINUTE, 0)
                 targetSlot = SLOT_9AM
             }
-            else -> {
-                // आजचे सर्व स्लॉट संपले असल्यास उद्या सकाळी ५ वाजता
-                targetCal.add(Calendar.DAY_OF_YEAR, 1)
-                targetCal.set(Calendar.HOUR_OF_DAY, 5)
+            currentTimeInMinutes < 16 * 60 -> {
+                targetCal.set(Calendar.HOUR_OF_DAY, 16)
                 targetCal.set(Calendar.MINUTE, 0)
-                targetSlot = SLOT_5AM
+                targetSlot = SLOT_4PM
+            }
+            currentTimeInMinutes < 21 * 60 -> {
+                targetCal.set(Calendar.HOUR_OF_DAY, 21)
+                targetCal.set(Calendar.MINUTE, 0)
+                targetSlot = SLOT_9PM
+            }
+            else -> {
+                // आजचे सर्व स्लॉट्स संपले असल्यास उद्या सकाळी ७:०० वाजता
+                targetCal.add(Calendar.DAY_OF_YEAR, 1)
+                targetCal.set(Calendar.HOUR_OF_DAY, 7)
+                targetCal.set(Calendar.MINUTE, 0)
+                targetSlot = SLOT_7AM
             }
         }
 
@@ -102,14 +102,14 @@ class DailyNotificationManager(private val context: Context) {
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            REQUEST_CODE,
+            REQUEST_CODE_BASE + targetSlot,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val showIntent = PendingIntent.getActivity(
             context,
-            REQUEST_CODE,
+            REQUEST_CODE_BASE + targetSlot,
             Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             },
@@ -120,41 +120,36 @@ class DailyNotificationManager(private val context: Context) {
 
         try {
             when {
-                // १. जर सिस्टीमकडे Exact Alarm शेड्यूल करण्याची परवानगी असेल तर AlarmClock वापरणे (Android 14, HyperOS व Doze mode मध्ये १००% अचूक वाजतो)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                     if (alarmManager?.canScheduleExactAlarms() == true) {
                         val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerTime, showIntent)
                         alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
-                        Log.d("DailyNotification", "Scheduled using setAlarmClock (Exact): Slot $targetSlot at ${targetCal.time}")
+                        Log.d("DailyNotification", "Scheduled Exact: Slot $targetSlot at ${targetCal.time}")
                     } else {
-                        // Fallback: जर परमिशन नसेल तर setAndAllowWhileIdle
                         alarmManager?.setAndAllowWhileIdle(
                             AlarmManager.RTC_WAKEUP,
                             triggerTime,
                             pendingIntent
                         )
-                        Log.d("DailyNotification", "Scheduled using setAndAllowWhileIdle (Idle fallback): Slot $targetSlot at ${targetCal.time}")
+                        Log.d("DailyNotification", "Scheduled Idle fallback: Slot $targetSlot at ${targetCal.time}")
                     }
                 }
-                // २. Android 6 ते 11 (Marshmallow to Android 11) - setAlarmClock सर्वोच्च प्राधान्याने चालतो
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.M -> {
                     val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerTime, showIntent)
                     alarmManager?.setAlarmClock(alarmClockInfo, pendingIntent)
-                    Log.d("DailyNotification", "Scheduled using setAlarmClock (M+): Slot $targetSlot at ${targetCal.time}")
+                    Log.d("DailyNotification", "Scheduled M+: Slot $targetSlot at ${targetCal.time}")
                 }
-                // ३. जुने Android (Lollipop किंवा त्याखालील)
                 else -> {
                     alarmManager?.set(
                         AlarmManager.RTC_WAKEUP,
                         triggerTime,
                         pendingIntent
                     )
-                    Log.d("DailyNotification", "Scheduled using legacy set: Slot $targetSlot at ${targetCal.time}")
+                    Log.d("DailyNotification", "Scheduled legacy: Slot $targetSlot at ${targetCal.time}")
                 }
             }
         } catch (e: Exception) {
             Log.e("DailyNotification", "Error scheduling daily notification: ${e.message}", e)
-            // अंतिम सेफगार्ड (Last resort safe fallback)
             try {
                 alarmManager?.set(
                     AlarmManager.RTC_WAKEUP,

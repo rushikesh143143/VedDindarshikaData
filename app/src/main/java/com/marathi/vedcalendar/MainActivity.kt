@@ -5,8 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -113,6 +115,22 @@ class MainActivity : ComponentActivity() {
                         requestNotificationPermission(onComplete)
                     }
                 )
+
+                var showRatingDialog by remember { mutableStateOf(false) }
+
+                LaunchedEffect(Unit) {
+                    com.marathi.vedcalendar.ui.components.RatingPreferenceManager.recordLaunch(this@MainActivity)
+                    if (com.marathi.vedcalendar.ui.components.RatingPreferenceManager.shouldPromptRating(this@MainActivity)) {
+                        delay(2500L) // ॲप उघडल्यानंतर २.५ सेकंदांनी शांतपणे विचारणे
+                        showRatingDialog = true
+                    }
+                }
+
+                if (showRatingDialog) {
+                    com.marathi.vedcalendar.ui.components.AppRatingDialog(
+                        onDismiss = { showRatingDialog = false }
+                    )
+                }
 
                 if (inAppUpdateManager.isUpdateAvailable || isUpdateRequired) {
                     com.marathi.vedcalendar.ui.components.AppUpdateDialog(

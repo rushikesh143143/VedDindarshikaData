@@ -34,8 +34,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.marathi.vedcalendar.data.datasource.AartiDataSource
+import com.marathi.vedcalendar.data.datasource.AartiItem
 import com.marathi.vedcalendar.data.datasource.ChaturmasNotice
+import com.marathi.vedcalendar.data.datasource.DailyRashiDetail
 import com.marathi.vedcalendar.data.datasource.EkadashiItem
+import com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource
+import com.marathi.vedcalendar.data.datasource.GoldSilverRates
 import com.marathi.vedcalendar.data.datasource.GovtHolidayItem
 import com.marathi.vedcalendar.data.datasource.PanchangExtrasDataSource
 import com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource
@@ -43,6 +55,9 @@ import com.marathi.vedcalendar.data.datasource.RashiDetail
 import com.marathi.vedcalendar.data.datasource.SankashtiTimingItem
 import com.marathi.vedcalendar.data.datasource.VivahMuhurtaItem
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import com.marathi.vedcalendar.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -51,7 +66,9 @@ enum class BackPageSection {
     VIVAH_MUHURTA,
     CHATURTHI,
     EKADASHI,
-    GOVT_HOLIDAYS;
+    GOVT_HOLIDAYS,
+    GOLD_SILVER,
+    AARTI_SANGRAH;
 
     @Composable
     fun getLabel(): String {
@@ -61,6 +78,8 @@ enum class BackPageSection {
             CHATURTHI -> stringResource(R.string.backpage_tab_chaturthi)
             EKADASHI -> stringResource(R.string.backpage_tab_ekadashi)
             GOVT_HOLIDAYS -> stringResource(R.string.backpage_tab_holidays)
+            GOLD_SILVER -> "सोने-चांदी"
+            AARTI_SANGRAH -> "आरती संग्रह"
         }
     }
 }
@@ -125,42 +144,46 @@ fun BackPageScreen(
             }
         }
 
-        // वर्ष निवड बार (उपलब्ध सर्व वर्षांचे डायनॅमिक स्विच पर्याय उदा. २०२६ / २०२७ / २०२८)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "वर्ष निवडा:",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF64748B)
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                availableYears.forEach { yr ->
-                    val isSelected = selectedYear == yr
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9),
-                        border = BorderStroke(1.dp, if (isSelected) VedPrimaryMaroon else Color(0xFFCBD5E1)),
-                        modifier = Modifier.clickable { selectedYear = yr }
-                    ) {
-                        Text(
-                            text = yr.toMarathiDigits(),
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else Color(0xFF334155),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        )
+        // वर्ष निवड बार (केवळ राशीभविष्य, विवाह मुहूर्त, चतुर्थी, एकादशी, सुट्ट्या यांसाठी - सोने-चांदी व आरती संग्रहासाठी लपवणे)
+        val currentSection = sections.getOrNull(pagerState.currentPage)
+        val showYearPicker = currentSection != BackPageSection.GOLD_SILVER && currentSection != BackPageSection.AARTI_SANGRAH
+        if (showYearPicker) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White)
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "वर्ष निवडा:",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF64748B)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    availableYears.forEach { yr ->
+                        val isSelected = selectedYear == yr
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9),
+                            border = BorderStroke(1.dp, if (isSelected) VedPrimaryMaroon else Color(0xFFCBD5E1)),
+                            modifier = Modifier.clickable { selectedYear = yr }
+                        ) {
+                            Text(
+                                text = yr.toMarathiDigits(),
+                                fontSize = 12.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) Color.White else Color(0xFF334155),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
             }
+            HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 0.8.dp)
         }
-        HorizontalDivider(color = Color(0xFFE2E8F0), thickness = 0.8.dp)
 
         HorizontalPager(
             state = pagerState,
@@ -176,6 +199,8 @@ fun BackPageScreen(
                 BackPageSection.CHATURTHI -> ChaturthiTimingsSection(year = selectedYear, isVisible = isPageVisible)
                 BackPageSection.EKADASHI -> EkadashiSection(year = selectedYear, isVisible = isPageVisible)
                 BackPageSection.GOVT_HOLIDAYS -> GovtHolidaysSection(year = selectedYear, isVisible = isPageVisible)
+                BackPageSection.GOLD_SILVER -> GoldSilverSection(isVisible = isPageVisible)
+                BackPageSection.AARTI_SANGRAH -> AartiSangrahSection(isVisible = isPageVisible)
             }
         }
     }
@@ -203,10 +228,21 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible
         val clean = RashiBhavishyaDataSource.allMonths.firstOrNull { monthName.contains(it) } ?: defaultMonth
         mutableStateOf(clean)
     }
+    // दैनिक (केवळ २०२६) vs मासिक (२०२६ व २०२७) टॉगल
+    var isDailyMode by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
-    val rashis = remember(selectedMonth, year) {
+    val monthlyRashis = remember(selectedMonth, year) {
         RashiBhavishyaDataSource.getRashiBhavishya(context, selectedMonth, year)
+    }
+    val dailyRashis = remember {
+        RashiBhavishyaDataSource.getDailyRashiBhavishya()
+    }
+
+    val todayCalendar = remember { Calendar.getInstance() }
+    val todayDateFormatted = remember {
+        val sdf = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("mr", "IN"))
+        sdf.format(todayCalendar.time).toMarathiDigits()
     }
 
     LazyColumn(
@@ -214,6 +250,7 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
+        // १. दैनिक / मासिक स्विच टॉगल कार्ड
         item {
             Card(
                 shape = RoundedCornerShape(16.dp),
@@ -223,62 +260,144 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
+                    // दैनिक vs मासिक सब-टॅब स्विच
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFF1F5F9), RoundedCornerShape(10.dp))
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.backpage_rashi_header, year.toMarathiDigits()),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = VedPrimaryMaroon
-                        )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = VedMonthYellow,
-                            border = BorderStroke(0.8.dp, VedAccentGold)
+                            color = if (isDailyMode) VedPrimaryMaroon else Color.Transparent,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { isDailyMode = true }
                         ) {
                             Text(
-                                text = "$selectedMonth ${year.toMarathiDigits()}",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = VedPrimaryDark,
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                text = "आजचे दैनिक (२०२६)",
+                                fontSize = 13.sp,
+                                fontWeight = if (isDailyMode) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isDailyMode) Color.White else Color(0xFF475569),
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (!isDailyMode) VedPrimaryMaroon else Color.Transparent,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { isDailyMode = false }
+                        ) {
+                            Text(
+                                text = "मासिक राशीभविष्य",
+                                fontSize = 13.sp,
+                                fontWeight = if (!isDailyMode) FontWeight.Bold else FontWeight.Medium,
+                                color = if (!isDailyMode) Color.White else Color(0xFF475569),
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        contentPadding = PaddingValues(vertical = 2.dp)
-                    ) {
-                        items(RashiBhavishyaDataSource.allMonths) { mName ->
-                            val isSelected = (mName == selectedMonth)
-                            val bg = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9)
-                            val txtColor = if (isSelected) Color.White else Color(0xFF334155)
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(bg)
-                                    .border(
-                                        width = 0.8.dp,
-                                        color = if (isSelected) VedPrimaryMaroon else Color(0xFFCBD5E1),
-                                        shape = RoundedCornerShape(8.dp)
-                                    )
-                                    .clickable { selectedMonth = mName }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
+                    if (isDailyMode) {
+                        // दैनिक मोड हेडिंग
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = "आजचे दैनिक राशीभविष्य",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = VedPrimaryMaroon
+                                )
+                                Text(
+                                    text = todayDateFormatted,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF64748B)
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color(0xFFFEF3C7),
+                                border = BorderStroke(0.8.dp, Color(0xFFFDE68A))
                             ) {
                                 Text(
-                                    text = mName,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = txtColor
+                                    text = "२०२६ दैनिक",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB45309),
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
+                            }
+                        }
+                    } else {
+                        // मासिक मोड हेडिंग व महिना निवड पट्टी
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.backpage_rashi_header, year.toMarathiDigits()),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VedPrimaryMaroon
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = VedMonthYellow,
+                                border = BorderStroke(0.8.dp, VedAccentGold)
+                            ) {
+                                Text(
+                                    text = "$selectedMonth ${year.toMarathiDigits()}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = VedPrimaryDark,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = PaddingValues(vertical = 2.dp)
+                        ) {
+                            items(RashiBhavishyaDataSource.allMonths) { mName ->
+                                val isSelected = (mName == selectedMonth)
+                                val bg = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9)
+                                val txtColor = if (isSelected) Color.White else Color(0xFF334155)
+
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(bg)
+                                        .border(
+                                            width = 0.8.dp,
+                                            color = if (isSelected) VedPrimaryMaroon else Color(0xFFCBD5E1),
+                                            shape = RoundedCornerShape(8.dp)
+                                        )
+                                        .clickable { selectedMonth = mName }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = mName,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = txtColor
+                                    )
+                                }
                             }
                         }
                     }
@@ -286,15 +405,28 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible
             }
         }
 
-        itemsIndexed(rashis) { index, rashi ->
-            if (index == 2) {
-                com.marathi.vedcalendar.util.NativeAdCardView(
-                    modifier = Modifier.fillMaxWidth(),
-                    slotKey = "rashi_slot",
-                    enabled = isVisible
-                )
+        if (isDailyMode) {
+            itemsIndexed(dailyRashis) { index, rashi ->
+                if (index == 2) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        slotKey = "rashi_slot",
+                        enabled = isVisible
+                    )
+                }
+                DailyRashiDetailCard(rashi = rashi, todayDate = todayDateFormatted)
             }
-            RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
+        } else {
+            itemsIndexed(monthlyRashis) { index, rashi ->
+                if (index == 2) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        slotKey = "rashi_slot",
+                        enabled = isVisible
+                    )
+                }
+                RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
+            }
         }
     }
 }
@@ -483,6 +615,225 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
+    val context = LocalContext.current
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .background(
+                                brush = Brush.linearGradient(
+                                    colors = listOf(KalnirnayPrimaryBlue, VedPrimaryDark)
+                                ),
+                                shape = CircleShape
+                            )
+                            .border(1.5.dp, VedAccentGold, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = rashi.symbol,
+                            fontSize = 22.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "${rashi.nameMarathi} (${rashi.nameEnglish})",
+                                fontSize = 16.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VedPrimaryMaroon
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = Color(0xFFEFF6FF),
+                                border = BorderStroke(0.6.dp, Color(0xFFBFDBFE))
+                            ) {
+                                Text(
+                                    text = rashi.rashiSymbolName,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = KalnirnayVibrantBlue,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = "स्वामी: ${rashi.swami} • तत्त्व: ${rashi.tatva}",
+                            fontSize = 11.5.sp,
+                            color = Color(0xFF64748B)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFF8FAFC),
+                    border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                    modifier = Modifier.size(34.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            val shareText = "🔮 आजचे दैनिक राशीभविष्य (${rashi.nameMarathi} ${rashi.symbol})\n" +
+                                    "📅 तारीख: $todayDate\n\n" +
+                                    "⭐ आजचे भविष्य:\n${rashi.prediction}\n\n" +
+                                    "💼 कार्यक्षेत्र: ${rashi.career}\n" +
+                                    "💰 आर्थिक: ${rashi.finance}\n" +
+                                    "👨‍👩‍👧 कुटुंब: ${rashi.family}\n\n" +
+                                    "✨ शुभ अंक: ${rashi.shubhAnk} | शुभ रंग: ${rashi.shubhRang} | दिशा: ${rashi.shubhDisha}\n\n" +
+                                    "सौजन्य: मराठी कॅलेंडर"
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(intent, "दैनिक राशीभविष्य शेअर करा"))
+                        },
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(R.string.top_bar_share_desc),
+                            tint = VedPrimaryMaroon,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // आजचे मुख्य भविष्य
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xFFFFFBEB),
+                border = BorderStroke(0.8.dp, Color(0xFFFDE68A)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = rashi.prediction,
+                    fontSize = 13.5.sp,
+                    lineHeight = 21.sp,
+                    color = Color(0xFF1E293B),
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // कार्यक्षेत्र, वित्त, कुटुंब माहिती
+            Column(
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                DailyMiniRow(icon = "💼", title = "नोकरी/व्यवसाय", desc = rashi.career)
+                DailyMiniRow(icon = "💰", title = "आर्थिक स्थिती", desc = rashi.finance)
+                DailyMiniRow(icon = "👨‍👩‍👧", title = "कुटुंब व आरोग्य", desc = rashi.family)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // शुभ अंक, शुभ रंग, शुभ दिशा
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFFEF3C7),
+                    border = BorderStroke(0.8.dp, Color(0xFFFDE68A)),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(text = "शुभ अंक", fontSize = 10.5.sp, color = Color(0xFFB45309))
+                        Text(text = rashi.shubhAnk, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF92400E))
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFF1F5F9),
+                    border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(text = "शुभ रंग", fontSize = 10.5.sp, color = Color(0xFF475569))
+                        Text(text = rashi.shubhRang, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B), maxLines = 1)
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFEFF6FF),
+                    border = BorderStroke(0.8.dp, Color(0xFFBFDBFE)),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(text = "शुभ दिशा", fontSize = 10.5.sp, color = Color(0xFF1E40AF))
+                        Text(text = rashi.shubhDisha, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1D4ED8))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DailyMiniRow(icon: String, title: String, desc: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = Color(0xFFF8FAFC),
+        border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = icon, fontSize = 13.sp)
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "$title: ",
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF334155)
+            )
+            Text(
+                text = desc,
+                fontSize = 11.5.sp,
+                color = Color(0xFF475569),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -1492,6 +1843,887 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * थेट सराफा बाजार दर विभाग (Gold & Silver Live Section)
+ */
+@Composable
+private fun GoldSilverSection(isVisible: Boolean = true) {
+    val context = LocalContext.current
+    var selectedCity by remember { mutableStateOf("मुंबई / पुणे") }
+    var rates by remember(selectedCity) { mutableStateOf(GoldSilverRateDataSource.getRates(context, selectedCity)) }
+
+    LaunchedEffect(selectedCity) {
+        rates = GoldSilverRateDataSource.fetchLatestRates(context, selectedCity)
+    }
+
+    // Live blinking dot transition
+    val infiniteTransition = rememberInfiniteTransition(label = "gold_live_pulse")
+    val alphaAnim by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(650, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "gold_pulse_alpha"
+    )
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 24.dp)
+    ) {
+        // १. हेडर कार्ड: थेट सराफा दर व शहरे
+        item {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "🪙", fontSize = 22.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "थेट सराफा बाजार दर",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF92400E)
+                            )
+                        }
+
+                        // LIVE Blinking Badge
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = Color(0xFFFEF2F2),
+                            border = BorderStroke(1.dp, Color(0xFFFCA5A5))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFDC2626).copy(alpha = alphaAnim))
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = "LIVE",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFFDC2626)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "आजचे ताजे सोने व चांदीचे दर • अपडेट: ${rates.lastUpdated}",
+                        fontSize = 12.sp,
+                        color = Color(0xFF78350F)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    val cities = listOf("मुंबई / पुणे", "नागपूर", "नाशिक", "कोल्हापूर")
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(cities) { city ->
+                            val isSelected = selectedCity == city
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (isSelected) Color(0xFFB45309) else Color.White)
+                                    .border(
+                                        1.dp,
+                                        if (isSelected) Color(0xFFB45309) else Color(0xFFFDE68A),
+                                        RoundedCornerShape(8.dp)
+                                    )
+                                    .clickable { selectedCity = city }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = city,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) Color.White else Color(0xFF92400E)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // २. सोने दर कार्ड
+        item {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "✨", fontSize = 18.sp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "सोने दर (१० ग्रॅम)",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFB45309)
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFECFDF5),
+                            border = BorderStroke(0.8.dp, Color(0xFFA7F3D0))
+                        ) {
+                            Text(
+                                text = "${rates.goldChange} आज",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF059669),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    GoldPurityRow(
+                        title = "२४ कॅरेट शुद्ध सोने (९९.९%)",
+                        subtitle = "नाणी / शुद्ध बार",
+                        rate = "₹ ${rates.gold24k}",
+                        highlight = true
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    GoldPurityRow(
+                        title = "२२ कॅरेट दागिने सोने (९१.६%)",
+                        subtitle = "पारंपारिक दागिने",
+                        rate = "₹ ${rates.gold22k}",
+                        highlight = false
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    GoldPurityRow(
+                        title = "१८ कॅरेट हॉलमार्क सोने (७५.०%)",
+                        subtitle = "डायमंड ज्वेलरी",
+                        rate = "₹ ${rates.gold18k}",
+                        highlight = false
+                    )
+                }
+            }
+        }
+
+        // ३. चांदी दर कार्ड
+        item {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFCBD5E1)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "⚪", fontSize = 18.sp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "चांदी दर (Silver Rates)",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF334155)
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFFEF2F2),
+                            border = BorderStroke(0.8.dp, Color(0xFFFECACA))
+                        ) {
+                            Text(
+                                text = "${rates.silverChange} आज",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFDC2626),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    GoldPurityRow(
+                        title = "१ किलो शुद्ध चांदी (९९.९%)",
+                        subtitle = "सिल्व्हर बार / भांडी",
+                        rate = "₹ ${rates.silver1kg}",
+                        highlight = true,
+                        accentColor = Color(0xFF475569)
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    GoldPurityRow(
+                        title = "१० ग्रॅम चांदी",
+                        subtitle = "नाणी व लहान वस्तू",
+                        rate = "₹ ${rates.silver10g}",
+                        highlight = false,
+                        accentColor = Color(0xFF475569)
+                    )
+                }
+            }
+        }
+
+        // ४. Native Ad
+        item {
+            com.marathi.vedcalendar.util.NativeAdCardView(
+                modifier = Modifier.fillMaxWidth(),
+                slotKey = "gold_silver_slot",
+                enabled = isVisible
+            )
+        }
+
+        // ५. माहिती व शेअर बटन
+        item {
+            Card(
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
+                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "ℹ️", fontSize = 14.sp)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "नोंद व माहिती",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF475569)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "दर सकाळी १०:३० वाजता स्थानिक सराफा बाजारातील व्यवहारांनुसार अपडेट केले जातात. यामध्ये GST (३%) व घडणावळ (Making charges) अतिरिक्त असेल.",
+                        fontSize = 11.5.sp,
+                        lineHeight = 17.sp,
+                        color = Color(0xFF64748B)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Button(
+                        onClick = {
+                            val shareText = "✨ आजचे थेट सराफा बाजार दर (${rates.city}) ✨\n" +
+                                    "📅 तारीख: ${rates.lastUpdated}\n\n" +
+                                    "🥇 सोने २४ कॅरेट (१० ग्रॅम): ₹${rates.gold24k}\n" +
+                                    "🥇 सोने २२ कॅरेट (१० ग्रॅम): ₹${rates.gold22k}\n" +
+                                    "🥇 सोने १८ कॅरेट (१० ग्रॅम): ₹${rates.gold18k}\n" +
+                                    "🥈 चांदी (१ किलो): ₹${rates.silver1kg}\n" +
+                                    "🥈 चांदी (१० ग्रॅम): ₹${rates.silver10g}\n\n" +
+                                    "सौजन्य: मराठी कॅलेंडर"
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(intent, "सराफा दर शेअर करा"))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB45309)),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = Color.White
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "आजचे सराफा दर शेअर करा",
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GoldPurityRow(
+    title: String,
+    subtitle: String,
+    rate: String,
+    highlight: Boolean,
+    accentColor: Color = Color(0xFFB45309)
+) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = if (highlight) accentColor.copy(alpha = 0.08f) else Color(0xFFF8FAFC),
+        border = BorderStroke(
+            0.8.dp,
+            if (highlight) accentColor.copy(alpha = 0.35f) else Color(0xFFE2E8F0)
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1E293B)
+                )
+                Text(
+                    text = subtitle,
+                    fontSize = 11.sp,
+                    color = Color(0xFF64748B)
+                )
+            }
+            Text(
+                text = rate,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = accentColor
+            )
+        }
+    }
+}
+
+/**
+ * संपूर्ण आरती संग्रह विभाग (Aarti Sangrah Section - Option 1)
+ */
+@Composable
+private fun AartiSangrahSection(isVisible: Boolean = true) {
+    val context = LocalContext.current
+    var selectedCategory by remember { mutableStateOf("सर्व") }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedAartiForReading by remember { mutableStateOf<AartiItem?>(null) }
+
+    val allAartis = remember { AartiDataSource.aartis }
+    val filteredAartis = remember(selectedCategory, searchQuery) {
+        allAartis.filter { item ->
+            val matchesCategory = if (selectedCategory == "सर्व") true else item.category == selectedCategory
+            val matchesQuery = if (searchQuery.isBlank()) true else {
+                item.title.contains(searchQuery, ignoreCase = true) ||
+                        item.deity.contains(searchQuery, ignoreCase = true) ||
+                        item.lyrics.contains(searchQuery, ignoreCase = true)
+            }
+            matchesCategory && matchesQuery
+        }
+    }
+
+    // Reader Dialog
+    selectedAartiForReading?.let { aarti ->
+        AartiReaderDialog(
+            aarti = aarti,
+            onDismiss = { selectedAartiForReading = null }
+        )
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(bottom = 24.dp)
+    ) {
+        // १. हेडर कार्ड
+        item {
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, Color(0xFFFED7AA)),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .background(
+                                color = Color.White,
+                                shape = CircleShape
+                            )
+                            .border(1.5.dp, Color(0xFFF97316), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "🪔", fontSize = 24.sp)
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "संपूर्ण आरती संग्रह",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF9A3412)
+                        )
+                        Text(
+                            text = "नित्य पठणासाठी प्रमुख देवतांच्या आरत्या व प्रार्थना",
+                            fontSize = 12.sp,
+                            color = Color(0xFF78350F)
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color(0xFFFFEDD5),
+                        border = BorderStroke(0.8.dp, Color(0xFFFDBA74))
+                    ) {
+                        Text(
+                            text = "${filteredAartis.size} आरत्या",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFC2410C),
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // २. शोध बार (Search Bar)
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = {
+                    Text(
+                        text = "आरती किंवा देवता शोधा (उदा. गणपती, सुखकर्ता, शंकर...)",
+                        fontSize = 12.5.sp,
+                        color = Color(0xFF94A3B8)
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "शोधा",
+                        tint = Color(0xFFEA580C),
+                        modifier = Modifier.size(20.dp)
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "हटवा",
+                                tint = Color(0xFF64748B),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedBorderColor = Color(0xFFEA580C),
+                    unfocusedBorderColor = Color(0xFFE2E8F0)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        // ३. कॅटेगरी फिल्टर चिप्स (Category Chips)
+        item {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 2.dp)
+            ) {
+                items(AartiDataSource.categories) { cat ->
+                    val isSelected = selectedCategory == cat
+                    val bg = if (isSelected) Color(0xFFEA580C) else Color.White
+                    val txtColor = if (isSelected) Color.White else Color(0xFF475569)
+                    val borderColor = if (isSelected) Color(0xFFEA580C) else Color(0xFFE2E8F0)
+
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(bg)
+                            .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+                            .clickable { selectedCategory = cat }
+                            .padding(horizontal = 14.dp, vertical = 7.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = cat,
+                            fontSize = 12.5.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = txtColor
+                        )
+                    }
+                }
+            }
+        }
+
+        // ४. आरत्यांची यादी (List of Aartis)
+        if (filteredAartis.isEmpty()) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(text = "🔍", fontSize = 32.sp)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "आरती आढळली नाही",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF64748B)
+                        )
+                        Text(
+                            text = "कृपया वेगळा शब्द किंवा कॅटेगरी निवडून पुन्हा प्रयत्न करा.",
+                            fontSize = 12.sp,
+                            color = Color(0xFF94A3B8)
+                        )
+                    }
+                }
+            }
+        } else {
+            itemsIndexed(filteredAartis) { index, aarti ->
+                if (index == 3) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        slotKey = "aarti_slot",
+                        enabled = isVisible
+                    )
+                }
+
+                Card(
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.5.dp),
+                    border = BorderStroke(1.dp, Color(0xFFFED7AA).copy(alpha = 0.5f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { selectedAartiForReading = aarti }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .background(Color(0xFFFFF7ED), CircleShape)
+                                .border(1.dp, Color(0xFFFDBA74), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(text = aarti.emoji, fontSize = 20.sp)
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = aarti.title,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF1E293B)
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = Color(0xFFFFF7ED),
+                                    border = BorderStroke(0.6.dp, Color(0xFFFED7AA))
+                                ) {
+                                    Text(
+                                        text = aarti.category,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFFC2410C),
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(3.dp))
+
+                            Text(
+                                text = aarti.firstLine,
+                                fontSize = 12.sp,
+                                color = Color(0xFF64748B),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        // Quick Share Button
+                        IconButton(
+                            onClick = {
+                                val shareText = "🪔 ${aarti.title} 🪔\n" +
+                                        "देवता: ${aarti.deity}\n\n" +
+                                        "${aarti.lyrics}\n\n" +
+                                        "सौजन्य: मराठी कॅलेंडर"
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "${aarti.title} शेअर करा"))
+                            },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "शेअर करा",
+                                tint = Color(0xFFEA580C),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * आरती वाचन व स्तोत्र पठण डायलॉग (Font scale controls + Share)
+ */
+@Composable
+private fun AartiReaderDialog(
+    aarti: AartiItem,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    var fontSizeSp by remember { mutableFloatStateOf(16f) }
+    val scrollState = rememberScrollState()
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight(0.88f),
+            shape = RoundedCornerShape(20.dp),
+            color = Color(0xFFFFFDF9),
+            border = BorderStroke(1.5.dp, Color(0xFFFDBA74)),
+            shadowElevation = 8.dp
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // डायलॉग टॉप बार
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFEA580C), Color(0xFFC2410C))
+                            )
+                        )
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(text = aarti.emoji, fontSize = 22.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = aarti.title,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "देवता: ${aarti.deity}",
+                                fontSize = 11.sp,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+
+                    // Font size controls (+ / -)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White.copy(alpha = 0.2f),
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clickable {
+                                    if (fontSizeSp > 13f) fontSizeSp -= 1.5f
+                                }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "A-",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White.copy(alpha = 0.2f),
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clickable {
+                                    if (fontSizeSp < 24f) fontSizeSp += 1.5f
+                                }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "A+",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(4.dp))
+
+                        // Share
+                        IconButton(
+                            onClick = {
+                                val shareText = "🪔 ${aarti.title} 🪔\n" +
+                                        "देवता: ${aarti.deity}\n\n" +
+                                        "${aarti.lyrics}\n\n" +
+                                        "सौजन्य: मराठी कॅलेंडर"
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "${aarti.title} शेअर करा"))
+                            },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "शेअर करा",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+
+                        // Close Button
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "बंद करा",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+
+                // आरतीचे शब्द (Lyrics)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(scrollState)
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "॥ श्री गणेशाय नमः ॥",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFC2410C)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = aarti.lyrics,
+                        fontSize = fontSizeSp.sp,
+                        fontWeight = FontWeight.Medium,
+                        lineHeight = (fontSizeSp * 1.55f).sp,
+                        color = Color(0xFF1E293B),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    HorizontalDivider(
+                        color = Color(0xFFFED7AA),
+                        thickness = 1.dp,
+                        modifier = Modifier.fillMaxWidth(0.6f)
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = "॥ शुभं भवतु • गणपती बाप्पा मोरया ॥",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFEA580C)
+                    )
                 }
             }
         }

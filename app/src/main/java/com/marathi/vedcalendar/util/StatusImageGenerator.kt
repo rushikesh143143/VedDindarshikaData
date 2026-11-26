@@ -275,7 +275,7 @@ object StatusImageGenerator {
     }
 
     /**
-     * २. सण / उत्सव विशेष शुभेच्छा बॅनर (Personalized Festival Greetings Banner)
+     * २. सण / उत्सव / जयंती व महापरिनिर्वाण विशेष बॅनर (Personalized Festival & Memorial Banner)
      */
     fun generateAndShareFestivalBanner(
         context: Context,
@@ -284,14 +284,20 @@ object StatusImageGenerator {
         festivalTitle: String,
         customGreeting: String? = null,
         senderName: String? = null,
-        isWhatsAppOnly: Boolean = false
+        isWhatsAppOnly: Boolean = false,
+        customSalutation: String? = null,
+        userSentimentOverride: EventSentimentType? = null
     ) {
+        val honorific = EventHonorificEngine.analyze(festivalTitle, userSentimentOverride)
+        val isTribute = honorific.sentimentType == EventSentimentType.TRIBUTE
+        val isNational = honorific.sentimentType == EventSentimentType.NATIONAL_DAY
+
         val width = 1080
 
-        // ४ & ५. सणाचे नाव Layout (Pre-calculate for dynamic height)
+        // ४. सण / महापुरुषाचे नाव
         val festNamePaint = TextPaint().apply {
             color = Color.parseColor("#FEF08A")
-            textSize = if (festivalTitle.length > 32) 42f else if (festivalTitle.length > 20) 48f else 56f
+            textSize = if (festivalTitle.length > 32) 42f else if (festivalTitle.length > 20) 48f else 54f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             isAntiAlias = true
         }
@@ -303,8 +309,23 @@ object StatusImageGenerator {
             width - 200
         ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
 
-        val finalGreeting = customGreeting?.takeIf { it.isNotBlank() }
-            ?: "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!"
+        // आदरार्थी मुख्य ओळ (उदा. "यांच्या जयंतीनिमित्त हार्दिक शुभेच्छा!" किंवा "यांच्या महापरिनिर्वाण दिनानिमित्त विनम्र अभिवादन!")
+        val salutationText = customSalutation?.takeIf { it.isNotBlank() } ?: honorific.bannerHeaderLine
+        val salutationPaint = TextPaint().apply {
+            color = Color.WHITE
+            textSize = if (salutationText.length > 35) 34f else 40f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            isAntiAlias = true
+        }
+        val salutationLayout = StaticLayout.Builder.obtain(
+            salutationText,
+            0,
+            salutationText.length,
+            salutationPaint,
+            width - 200
+        ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
+
+        val finalGreeting = customGreeting?.takeIf { it.isNotBlank() } ?: honorific.defaultGreetingText
 
         val msgPaint = TextPaint().apply {
             color = Color.parseColor("#F8FAFC")
@@ -320,8 +341,8 @@ object StatusImageGenerator {
         ).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
 
         val titleY = 220f
-        val wishY = titleY + festTitleLayout.height + 30f
-        val dateBadgeTop = wishY + 45f
+        val wishY = titleY + festTitleLayout.height + 25f
+        val dateBadgeTop = wishY + salutationLayout.height + 35f
         val bannerBottom = dateBadgeTop + 140f
 
         val greetingCardTop = bannerBottom + 35f
@@ -335,12 +356,12 @@ object StatusImageGenerator {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // १. भव्य पारंपरिक भगवा व मरून पार्श्वभूमी (Deep Saffron & Crimson Maroon Gradient)
+        // १. भव्य पार्श्वभूमी (Tribute: Deep Royal Navy / Celebration: Deep Crimson Maroon / National: Tri-color Navy)
         val bgPaint = Paint().apply {
             shader = LinearGradient(
                 0f, 0f, 0f, height.toFloat(),
-                Color.parseColor("#800000"), // Deep Crimson Maroon
-                Color.parseColor("#4A0000"), // Dark Maroon
+                honorific.bgGradientStart.toInt(),
+                honorific.bgGradientEnd.toInt(),
                 Shader.TileMode.CLAMP
             )
         }
@@ -363,7 +384,7 @@ object StatusImageGenerator {
         }
         canvas.drawRoundRect(RectF(44f, 44f, width - 44f, height - 44f), 20f, 20f, innerBorderPaint)
 
-        // ३. शुभ प्रतीक व मंगलाचरण (॥ श्री गणेशाय नमः ॥)
+        // ३. शुभ प्रतीक व मंगलाचरण (॥ पावन स्मृतीस शतशः प्रणाम ॥ / ॥ जय भवानी • जय शिवाजी ॥ / ॥ श्री गणेशाय नमः ॥)
         val shubhPaint = Paint().apply {
             color = Color.parseColor("#FFD54F")
             textSize = 38f
@@ -371,17 +392,14 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("॥ श्री गणेशाय नमः ॥", width / 2f, 115f, shubhPaint)
+        canvas.drawText(honorific.mangalacharan, width / 2f, 115f, shubhPaint)
 
-        // मध्यवर्ती सण बॅनर कार्ड (Auspicious Glowing Card)
+        // मध्यवर्ती सण बॅनर कार्ड (Auspicious / Memorial Glowing Card)
         val bannerCard = RectF(70f, 170f, width - 70f, bannerBottom)
         val bannerBgPaint = Paint().apply {
-            shader = LinearGradient(
-                70f, 170f, width - 70f, bannerBottom,
-                Color.parseColor("#991B1B"),
-                Color.parseColor("#7F1D1D"),
-                Shader.TileMode.CLAMP
-            )
+            val startC = if (isTribute) Color.parseColor("#1E3A8A") else if (isNational) Color.parseColor("#1E3A8A") else Color.parseColor("#991B1B")
+            val endC = if (isTribute) Color.parseColor("#0F172A") else if (isNational) Color.parseColor("#172554") else Color.parseColor("#7F1D1D")
+            shader = LinearGradient(70f, 170f, width - 70f, bannerBottom, startC, endC, Shader.TileMode.CLAMP)
             isAntiAlias = true
         }
         canvas.drawRoundRect(bannerCard, 24f, 24f, bannerBgPaint)
@@ -394,25 +412,22 @@ object StatusImageGenerator {
         }
         canvas.drawRoundRect(bannerCard, 24f, 24f, bannerBorder)
 
-        // सणाचे नाव (StaticLayout ने मध्यभागी अचूक रेखाटणे)
+        // सणाचे किंवा महापुरुषाचे नाव
         canvas.save()
         canvas.translate(100f, titleY)
         festTitleLayout.draw(canvas)
         canvas.restore()
 
-        val wishTextPaint = Paint().apply {
-            color = Color.WHITE
-            textSize = 42f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            isAntiAlias = true
-        }
-        canvas.drawText("च्या हार्दिक मनःपूर्वक शुभेच्छा!", width / 2f, wishY, wishTextPaint)
+        // आदरार्थी सदिच्छा / अभिवादन ओळ
+        canvas.save()
+        canvas.translate(100f, wishY)
+        salutationLayout.draw(canvas)
+        canvas.restore()
 
         // दिनांक व तिथी बॅज
         val dateBadge = RectF(120f, dateBadgeTop, width - 120f, dateBadgeTop + 105f)
         val dateBgPaint = Paint().apply {
-            color = Color.parseColor("#B91C1C")
+            color = if (isTribute) Color.parseColor("#1E293B") else if (isNational) Color.parseColor("#1E3A8A") else Color.parseColor("#B91C1C")
             isAntiAlias = true
         }
         canvas.drawRoundRect(dateBadge, 14f, 14f, dateBgPaint)
@@ -434,10 +449,10 @@ object StatusImageGenerator {
         }
         canvas.drawText(day.tithi ?: "", width / 2f, dateBadgeTop + 85f, tithiBadgePaint)
 
-        // ६. शुभेच्छा संदेश (Blessing Message / Shayari Card)
+        // ६. शुभेच्छा / आदरांजली संदेश (Blessing / Tribute Message Card)
         val greetingCard = RectF(70f, greetingCardTop, width - 70f, greetingCardBottom)
         val greetingBgPaint = Paint().apply {
-            color = Color.parseColor("#260808")
+            color = if (isTribute) Color.parseColor("#0F172A") else Color.parseColor("#260808")
             isAntiAlias = true
         }
         canvas.drawRoundRect(greetingCard, 20f, 20f, greetingBgPaint)
@@ -448,36 +463,35 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("🪔  शुभं भवतु  🪔", width / 2f, greetingCardTop + 55f, diyaIconPaint)
+        val headerIconText = if (isTribute) "🌸  पावन स्मृतीस शतशः प्रणाम  🌸" else if (isNational) "🇮🇳  जय हिंद • वंदे मातरम्  🇮🇳" else "🪔  शुभं भवतु  🪔"
+        canvas.drawText(headerIconText, width / 2f, greetingCardTop + 55f, diyaIconPaint)
 
         canvas.save()
         canvas.translate(110f, greetingCardTop + 95f)
         msgLayout.draw(canvas)
         canvas.restore()
 
-        // ७. शुभेच्छुक पट्टी (Prominent Gold-Orange Sender Banner)
+        // ७. शुभेच्छुक / विनम्र अभिवादक पट्टी
         var currentY = senderCardTop
         if (!senderName.isNullOrBlank()) {
             val senderCard = RectF(70f, currentY, width - 70f, currentY + 140f)
             val senderBgPaint = Paint().apply {
-                shader = LinearGradient(
-                    70f, currentY, width - 70f, currentY + 140f,
-                    Color.parseColor("#D97706"),
-                    Color.parseColor("#F59E0B"),
-                    Shader.TileMode.CLAMP
-                )
+                val startC = if (isTribute) Color.parseColor("#1E3A8A") else Color.parseColor("#D97706")
+                val endC = if (isTribute) Color.parseColor("#3B82F6") else Color.parseColor("#F59E0B")
+                shader = LinearGradient(70f, currentY, width - 70f, currentY + 140f, startC, endC, Shader.TileMode.CLAMP)
                 isAntiAlias = true
             }
             canvas.drawRoundRect(senderCard, 20f, 20f, senderBgPaint)
 
             val senderLabelPaint = Paint().apply {
-                color = Color.parseColor("#78350F")
+                color = if (isTribute) Color.WHITE else Color.parseColor("#78350F")
                 textSize = 28f
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 textAlign = Paint.Align.CENTER
                 isAntiAlias = true
             }
-            canvas.drawText("शुभेच्छुक", width / 2f, currentY + 45f, senderLabelPaint)
+            val senderBadgeText = if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक"
+            canvas.drawText(senderBadgeText, width / 2f, currentY + 45f, senderLabelPaint)
 
             val senderNamePaint = Paint().apply {
                 color = Color.WHITE
@@ -502,14 +516,15 @@ object StatusImageGenerator {
         canvas.drawText("॥ वेद मराठी दिनदर्शिका व पंचांग २०२६ ॥", width / 2f, currentY + 60f, wmPaint)
 
         // फाईल सेव्ह करून शेअर करणे
+        val symbolEmoji = if (isTribute) "🌸" else if (isNational) "🇮🇳" else "🪔"
         val shareCaption = """
-            🪔 $festivalTitle 🪔
+            $symbolEmoji $salutationText $symbolEmoji
             
             $finalGreeting
             
             तारीख: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})
             तिथी: ${day.tithi ?: ""}
-            ${if (!senderName.isNullOrBlank()) "\nशुभेच्छुक: $senderName\n" else ""}
+            ${if (!senderName.isNullOrBlank()) "\n${if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक"}: $senderName\n" else ""}
             वेद दिनदर्शिका ॲप डाउनलोड करा:
             https://play.google.com/store/apps/details?id=${context.packageName}
         """.trimIndent()

@@ -4,20 +4,25 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
@@ -72,15 +77,14 @@ fun CalendarScreen(
     val shareText = stringResource(R.string.app_share_text)
     val shareChooserTitle = stringResource(R.string.app_share_chooser_title)
 
-    var showStatusMakerDialog by remember { mutableStateOf(false) }
+    var showGoldSilverDialog by remember { mutableStateOf(false) }
+    var goldSilverRates by remember {
+        mutableStateOf(com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.getRates(context))
+    }
 
-    val todayOrFirstDay: CalendarDay? = remember(monthData) {
-        val cal = java.util.Calendar.getInstance()
-        val y = cal.get(java.util.Calendar.YEAR)
-        val m = cal.get(java.util.Calendar.MONTH) + 1
-        val d = cal.get(java.util.Calendar.DAY_OF_MONTH)
-        val todayStr = String.format(java.util.Locale.US, "%04d-%02d-%02d", y, m, d)
-        monthData?.allDays?.firstOrNull { it.date == todayStr } ?: monthData?.allDays?.firstOrNull()
+    LaunchedEffect(Unit) {
+        val live = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.fetchLatestRates(context)
+        goldSilverRates = live
     }
 
     // बोटाने डावीकडे/उजवीकडे व वर/खाली स्वाइप डिटेक्शन (Horizontal + Vertical Drag Gestures)
@@ -181,6 +185,12 @@ fun CalendarScreen(
                                 onHeaderClick = {
                                     showMonthYearPicker = true
                                 }
+                            )
+
+                            // थेट सोने-चांदीचे भाव (LIVE Blinking Dot Ticker)
+                            com.marathi.vedcalendar.ui.components.GoldSilverLiveTicker(
+                                rates = goldSilverRates,
+                                onClick = { showGoldSilverDialog = true }
                             )
 
                             // पारंपारिक उभा ग्रिड
@@ -284,6 +294,14 @@ fun CalendarScreen(
                     }
                 )
             }
+
+            // सोने-चांदीचे थेट भाव डायलॉग
+            if (showGoldSilverDialog) {
+                com.marathi.vedcalendar.ui.components.GoldSilverDialog(
+                    rates = goldSilverRates,
+                    onDismiss = { showGoldSilverDialog = false }
+                )
+            }
         }
     }
 
@@ -310,15 +328,6 @@ fun CalendarScreen(
                     showExitDialog = false
                     activity?.finish()
                 }
-            )
-        }
-
-        // सण शुभेच्छा व स्टेटस मेकर डायलॉग
-        if (showStatusMakerDialog && todayOrFirstDay != null && monthData != null) {
-            StatusMakerDialog(
-                day = todayOrFirstDay,
-                monthName = monthData.monthNameMarathi,
-                onDismiss = { showStatusMakerDialog = false }
             )
         }
     }

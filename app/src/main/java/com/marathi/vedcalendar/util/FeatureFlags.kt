@@ -35,7 +35,7 @@ object FeatureFlags {
         private set
     var interstitialInterval by mutableIntStateOf(3)
         private set
-    var isStatusShareEnabled by mutableStateOf(false)
+    var isStatusShareEnabled by mutableStateOf(true)
         private set
 
     fun init(context: Context) {
@@ -48,7 +48,7 @@ object FeatureFlags {
         val native = prefs.getBoolean(PREF_ENABLE_NATIVE_ADS, true)
         val forceTest = prefs.getBoolean(PREF_FORCE_TEST_ADS, false)
         val interval = prefs.getInt(PREF_INTERSTITIAL_INTERVAL, 3)
-        val statusShare = prefs.getBoolean(PREF_ENABLE_STATUS_SHARE, false)
+        val statusShare = prefs.getBoolean(PREF_ENABLE_STATUS_SHARE, true)
 
         isAdsEnabled = ads
         isBannerAdsEnabled = ads && banner

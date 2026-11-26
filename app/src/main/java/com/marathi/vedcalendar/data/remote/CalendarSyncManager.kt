@@ -25,7 +25,7 @@ data class VersionResponse(
     @SerializedName("version") val version: Int = 1,
     @SerializedName("last_updated") val lastUpdated: String = "",
     @SerializedName("active_years") val activeYears: List<Int> = listOf(2026, 2027),
-    @SerializedName("enable_status_share") val enableStatusShare: Boolean = false,
+    @SerializedName("enable_status_share") val enableStatusShare: Boolean = true,
     @SerializedName("enable_ads") val enableAds: Boolean = true,
     @SerializedName("enable_banner_ads") val enableBannerAds: Boolean = true,
     @SerializedName("enable_interstitial_ads") val enableInterstitialAds: Boolean = true,

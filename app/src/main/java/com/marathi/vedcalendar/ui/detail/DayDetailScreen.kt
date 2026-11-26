@@ -16,7 +16,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.core.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +40,10 @@ import com.marathi.vedcalendar.ui.components.StatusShareType
 import com.marathi.vedcalendar.ui.theme.*
 import com.marathi.vedcalendar.util.FeatureFlags
 import com.marathi.vedcalendar.util.StatusImageGenerator
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 /**
  * वेद दिनदर्शिका - तारीख तपशील स्क्रीन (Date Detail Screen)
@@ -59,9 +65,6 @@ fun DayDetailScreen(
     var totalDragX by remember { mutableFloatStateOf(0f) }
     var showStatusDialog by remember { mutableStateOf(false) }
 
-    val context = LocalContext.current
-    val isStatusShareEnabled = remember { FeatureFlags.isStatusShareEnabled(context) }
-
     val todayStr = remember {
         java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Calendar.getInstance().time)
     }
@@ -77,6 +80,7 @@ fun DayDetailScreen(
                 canGoPrevious = uiState.canGoPrevious,
                 canGoNext = uiState.canGoNext,
                 onBackClick = onBackClick,
+                onShareStatusClick = { showStatusDialog = true },
                 onPreviousDate = { viewModel.navigateToPreviousDay() },
                 onNextDate = { viewModel.navigateToNextDay() }
             )
@@ -128,44 +132,51 @@ fun DayDetailScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    if (isStatusShareEnabled) {
-                        Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                        // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button)
-                        val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFF25D366),
-                            shadowElevation = 2.dp,
+                    // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button)
+                    val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF25D366),
+                        shadowElevation = 3.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                showStatusDialog = true
+                            }
+                    ) {
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    showStatusDialog = true
-                                }
+                                .padding(vertical = 12.dp, horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 12.dp, horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = stringResource(R.string.detail_share_status_btn),
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // पॉलिसी-कम्प्लायंट Native Video/Media Ad (शेअर बटणाखाली)
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
+                        slotKey = "day_detail_slot"
+                    )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
@@ -177,11 +188,10 @@ fun DayDetailScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // पॉलिसी-कम्प्लायंट Native Video/Media Ad (पंचांग तपशील नंतर)
-                    com.marathi.vedcalendar.util.NativeAdCardView(
-                        modifier = Modifier.fillMaxWidth(),
-                        showMedia = true,
-                        slotKey = "day_detail_slot"
+                    // २.१ थेट राहुकाळ व चोघडिया घड्याळ कार्ड (Point 4: Live Tracker)
+                    LiveRahukaalChoghadiyaTrackerCard(
+                        day = day,
+                        modifier = Modifier.fillMaxWidth()
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -232,7 +242,7 @@ fun DayDetailScreen(
                 )
             }
 
-            if (isStatusShareEnabled && showStatusDialog && day != null) {
+            if (showStatusDialog && day != null) {
                 val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
                 StatusMakerDialog(
                     day = day,
@@ -245,7 +255,7 @@ fun DayDetailScreen(
 }
 
 /**
- * टॉप बार (Back Button + Date e.g. 21 November 2026 + Date Arrows)
+ * टॉप बार (Back Button + Date e.g. 21 November 2026 + Share Icon + Date Arrows)
  */
 @Composable
 private fun DayDetailTopBar(
@@ -253,6 +263,7 @@ private fun DayDetailTopBar(
     canGoPrevious: Boolean,
     canGoNext: Boolean,
     onBackClick: () -> Unit,
+    onShareStatusClick: () -> Unit,
     onPreviousDate: () -> Unit,
     onNextDate: () -> Unit,
     modifier: Modifier = Modifier
@@ -300,6 +311,13 @@ private fun DayDetailTopBar(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onShareStatusClick) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
+                        tint = Color.White
+                    )
+                }
                 IconButton(
                     onClick = onPreviousDate,
                     enabled = canGoPrevious
@@ -639,6 +657,11 @@ private fun MainDateDisplayCard(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // चंद्राची कला व चंद्रोदय वेळ (Moon Phase Visualizer)
+            MoonPhaseVisualizerCard(day = day)
         }
     }
 }
@@ -1106,6 +1129,416 @@ private fun SuvicharAndDinvisheshCard(
                     color = Color(0xFF92400E),
                     lineHeight = 19.sp,
                     modifier = Modifier.padding(12.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * थेट राहुकाळ व चोघडिया घड्याळ कार्ड (Point 4: Live Rahukaal & Choghadiya Clock)
+ */
+@Composable
+private fun LiveRahukaalChoghadiyaTrackerCard(
+    day: CalendarDay,
+    modifier: Modifier = Modifier
+) {
+    val now = remember { Calendar.getInstance() }
+    val todayDateStr = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
+    val isToday = day.date == todayDateStr
+
+    val currentHour = now.get(Calendar.HOUR_OF_DAY)
+    val currentMinute = now.get(Calendar.MINUTE)
+    val currentMinutesOfDay = currentHour * 60 + currentMinute
+
+    // राहुकाळ मिनिटे (DayOfWeekIndex: 1=Sun, 2=Mon, ..., 7=Sat)
+    val (rahukaalStartMin, rahukaalEndMin) = when (day.dayOfWeekIndex) {
+        1 -> 16 * 60 + 30 to 18 * 60 // 16:30 - 18:00
+        2 -> 7 * 60 + 30 to 9 * 60  // 07:30 - 09:00
+        3 -> 15 * 60 to 16 * 60 + 30 // 15:00 - 16:30
+        4 -> 12 * 60 to 13 * 60 + 30 // 12:00 - 13:30
+        5 -> 13 * 60 + 30 to 15 * 60 // 13:30 - 15:00
+        6 -> 10 * 60 + 30 to 12 * 60 // 10:30 - 12:00
+        7 -> 9 * 60 to 10 * 60 + 30  // 09:00 - 10:30
+        else -> 12 * 60 to 13 * 60 + 30
+    }
+
+    val isRahukaalNow = isToday && (currentMinutesOfDay in rahukaalStartMin until rahukaalEndMin)
+
+    // दिवस चोघडिया (सकाळी ६ ते संध्याकाळी ६, दीड तासांचे ८ भाग)
+    val dayChoghadiyaOrder = when (day.dayOfWeekIndex) {
+        1 -> listOf("उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ", "रोग", "उद्वेग")
+        2 -> listOf("अमृत", "काल", "शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत")
+        3 -> listOf("रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ", "रोग")
+        4 -> listOf("लाभ", "अमृत", "काल", "शुभ", "रोग", "उद्वेग", "चर", "लाभ")
+        5 -> listOf("शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ")
+        6 -> listOf("चर", "लाभ", "अमृत", "काल", "शुभ", "रोग", "उद्वेग", "चर")
+        7 -> listOf("काल", "शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल")
+        else -> listOf("शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ")
+    }
+
+    val slotTimes = listOf(
+        "०६:०० ते ०७:३०", "०७:३० ते ०९:००", "०९:०० ते १०:३०", "१०:३० ते १२:००",
+        "१२:०० ते १३:३०", "१३:३० ते १५:००", "१५:०० ते १६:३०", "१६:३० ते १८:००"
+    )
+
+    val activeSlotIndex = if (currentMinutesOfDay in 360 until 1080) {
+        (currentMinutesOfDay - 360) / 90
+    } else -1
+
+    val currentChoghadiyaName = if (activeSlotIndex in dayChoghadiyaOrder.indices) {
+        dayChoghadiyaOrder[activeSlotIndex]
+    } else "रात्र मुहूर्त"
+
+    val isShubhChoghadiya = currentChoghadiyaName in listOf("अमृत", "शुभ", "लाभ")
+    val isNeutralChoghadiya = currentChoghadiyaName == "चर"
+
+    // Live blinking pulse transition
+    val infiniteTransition = rememberInfiniteTransition(label = "rahukaal_pulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.25f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(700, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_alpha"
+    )
+
+    var showAllChoghadiya by remember { mutableStateOf(false) }
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isRahukaalNow) Color(0xFFFEF2F2)
+            else if (isToday && isShubhChoghadiya) Color(0xFFF0FDF4)
+            else Color.White
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+        border = BorderStroke(
+            1.2.dp,
+            if (isRahukaalNow) Color(0xFFFCA5A5)
+            else if (isToday && isShubhChoghadiya) Color(0xFF86EFAC)
+            else Color(0xFFE2E8F0)
+        ),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Timer,
+                        contentDescription = null,
+                        tint = if (isRahukaalNow) Color(0xFFDC2626) else if (isShubhChoghadiya) Color(0xFF16A34A) else KalnirnayPrimaryBlue,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "थेट राहुकाळ व चोघडिया घड्याळ",
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isRahukaalNow) Color(0xFF991B1B) else if (isShubhChoghadiya) Color(0xFF166534) else KalnirnayDarkBlue
+                    )
+                }
+
+                if (isToday) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (isRahukaalNow) Color(0xFFDC2626) else if (isShubhChoghadiya) Color(0xFF16A34A) else Color(0xFF0284C7)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White.copy(alpha = pulseAlpha))
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = "LIVE",
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // मुख्य स्थिती बॅनर
+            if (isRahukaalNow) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFDC2626),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "⚠️", fontSize = 18.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "राहुकाळ सुरू आहे (अशुभ काळ)",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "वेळ: ${day.rahukaal} • या काळात नवीन कार्य, खरेदी, प्रवास किंवा करार सुरू करणे टाळावे.",
+                            fontSize = 12.sp,
+                            color = Color(0xFFFEE2E2),
+                            lineHeight = 17.sp
+                        )
+                    }
+                }
+            } else if (isToday && isShubhChoghadiya) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFF15803D),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = "✨", fontSize = 18.sp)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "$currentChoghadiyaName मुहूर्त सुरू आहे (शुभ काळ)",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "हा काळ नवीन कामे, पूजा, खरेदी व प्रवासासाठी अत्यंत शुभ व फलदायी आहे.",
+                            fontSize = 12.sp,
+                            color = Color(0xFFDCFCE7),
+                            lineHeight = 17.sp
+                        )
+                    }
+                }
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isNeutralChoghadiya) Color(0xFFEFF6FF) else Color(0xFFFFFBEB),
+                    border = BorderStroke(1.dp, if (isNeutralChoghadiya) Color(0xFFBFDBFE) else Color(0xFFFDE68A)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isToday) "सध्या: $currentChoghadiyaName मुहूर्त" else "वार: ${day.dayOfWeek}",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isNeutralChoghadiya) Color(0xFF1E40AF) else Color(0xFF92400E)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "आजचा राहुकाळ: ${day.rahukaal}",
+                                fontSize = 12.sp,
+                                color = Color(0xFFDC2626),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color.White,
+                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0))
+                        ) {
+                            Text(
+                                text = if (isNeutralChoghadiya) "चर (मध्यम)" else "सामान्य काळ",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF475569),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // चोघडिया सारणी उघडणे / लपवणे
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showAllChoghadiya = !showAllChoghadiya }
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (showAllChoghadiya) "चोघडिया सारणी लपवा ▲" else "आजचे सर्व दिवस चोघडिया पहा ▼",
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = KalnirnayPrimaryBlue
+                )
+                Text(
+                    text = "८ मुहूर्त",
+                    fontSize = 11.sp,
+                    color = Color(0xFF64748B)
+                )
+            }
+
+            if (showAllChoghadiya) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    dayChoghadiyaOrder.forEachIndexed { idx, chName ->
+                        val isCurrent = isToday && idx == activeSlotIndex
+                        val isGood = chName in listOf("अमृत", "शुभ", "लाभ")
+                        val isNeutral = chName == "चर"
+
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isCurrent) (if (isGood) Color(0xFFDCFCE7) else Color(0xFFFEF3C7)) else Color(0xFFF8FAFC),
+                            border = BorderStroke(
+                                if (isCurrent) 1.5.dp else 0.6.dp,
+                                if (isCurrent) (if (isGood) Color(0xFF16A34A) else Color(0xFFF59E0B)) else Color(0xFFE2E8F0)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = if (isGood) "🟢" else if (isNeutral) "🔵" else "🔴",
+                                        fontSize = 10.sp
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = chName,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                        color = if (isGood) Color(0xFF166534) else if (isNeutral) Color(0xFF1E40AF) else Color(0xFF991B1B)
+                                    )
+                                    if (isCurrent) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            color = if (isGood) Color(0xFF16A34A) else Color(0xFFF59E0B)
+                                        ) {
+                                            Text(
+                                                text = "सध्या सुरू",
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.White,
+                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Text(
+                                    text = slotTimes.getOrElse(idx) { "" },
+                                    fontSize = 11.5.sp,
+                                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (isCurrent) Color(0xFF1E293B) else Color(0xFF64748B)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * चंद्राची कला व चंद्रोदय वेळ कार्ड (Moon Phase Visualizer)
+ */
+@Composable
+private fun MoonPhaseVisualizerCard(day: CalendarDay) {
+    val tithiText = day.tithi ?: ""
+
+    val isPurnima = day.hasPurnima || tithiText.contains("पौर्णिमा")
+    val isAmavasya = day.hasAmavasya || tithiText.contains("अमावस्या")
+    val isShukla = tithiText.contains("शु.") || tithiText.contains("शुक्ल") || (!isAmavasya && !tithiText.contains("व.") && !tithiText.contains("कृ."))
+
+    val (moonEmoji, phaseName, illumination) = when {
+        isPurnima -> Triple("🌕", "पौर्णिमा (पूर्ण चंद्रबिंब)", "१००%")
+        isAmavasya -> Triple("🌑", "अमावस्या (दर्श चंद्र)", "०%")
+        isShukla -> {
+            when {
+                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> Triple("🌒", "शुक्ल पक्ष (बालचंद्र)", "१०-१५%")
+                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> Triple("🌒", "शुक्ल पक्ष (वाढती कोर)", "२५-३५%")
+                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> Triple("🌓", "शुक्ल अष्टमी (अर्धचंद्र)", "५०%")
+                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> Triple("🌔", "शुक्ल पक्ष (कुबडा चंद्र)", "७०-८०%")
+                else -> Triple("🌔", "शुक्ल त्रयोदशी/चतुर्दशी", "८५-९५%")
+            }
+        }
+        else -> {
+            when {
+                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> Triple("🌖", "कृष्ण पक्ष (उतरता चंद्र)", "९०-८५%")
+                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> Triple("🌖", "कृष्ण पक्ष (उतरती कला)", "७५-६५%")
+                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> Triple("🌗", "कृष्ण अष्टमी (अर्धचंद्र)", "५०%")
+                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> Triple("🌘", "कृष्ण पक्ष (कमी होणारी कोर)", "३०-२०%")
+                else -> Triple("🌘", "कृष्ण त्रयोदशी/चतुर्दशी", "१५-५%")
+            }
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = Color(0xFFF1F5F9),
+        border = BorderStroke(0.8.dp, Color(0xFFCBD5E1)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = moonEmoji, fontSize = 16.sp)
+                Spacer(modifier = Modifier.width(6.dp))
+                Column {
+                    Text(
+                        text = "चंद्राची कला: $phaseName",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF1E293B)
+                    )
+                    if (!day.moonrise.isNullOrBlank()) {
+                        Text(
+                            text = "चंद्रोदय वेळ: ${day.moonrise}",
+                            fontSize = 11.sp,
+                            color = Color(0xFF475569)
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = Color.White,
+                border = BorderStroke(0.6.dp, Color(0xFF94A3B8))
+            ) {
+                Text(
+                    text = "प्रकाश $illumination",
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF334155),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
         }
