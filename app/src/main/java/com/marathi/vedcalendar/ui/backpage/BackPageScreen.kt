@@ -169,12 +169,13 @@ fun BackPageScreen(
                 .fillMaxSize()
                 .padding(12.dp)
         ) { page ->
+            val isPageVisible = pagerState.currentPage == page
             when (sections[page]) {
-                BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(monthName = currentMonthName, year = selectedYear)
-                BackPageSection.VIVAH_MUHURTA -> VivahMuhurtaSection(year = selectedYear)
-                BackPageSection.CHATURTHI -> ChaturthiTimingsSection(year = selectedYear)
-                BackPageSection.EKADASHI -> EkadashiSection(year = selectedYear)
-                BackPageSection.GOVT_HOLIDAYS -> GovtHolidaysSection(year = selectedYear)
+                BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(monthName = currentMonthName, year = selectedYear, isVisible = isPageVisible)
+                BackPageSection.VIVAH_MUHURTA -> VivahMuhurtaSection(year = selectedYear, isVisible = isPageVisible)
+                BackPageSection.CHATURTHI -> ChaturthiTimingsSection(year = selectedYear, isVisible = isPageVisible)
+                BackPageSection.EKADASHI -> EkadashiSection(year = selectedYear, isVisible = isPageVisible)
+                BackPageSection.GOVT_HOLIDAYS -> GovtHolidaysSection(year = selectedYear, isVisible = isPageVisible)
             }
         }
     }
@@ -196,7 +197,7 @@ fun GaneshaSymbol(
 }
 
 @Composable
-private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
+private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible: Boolean = true) {
     val defaultMonth = stringResource(R.string.month_november_default)
     var selectedMonth by remember(monthName, defaultMonth) {
         val clean = RashiBhavishyaDataSource.allMonths.firstOrNull { monthName.contains(it) } ?: defaultMonth
@@ -287,7 +288,11 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026) {
 
         itemsIndexed(rashis) { index, rashi ->
             if (index == 2) {
-                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+                com.marathi.vedcalendar.util.NativeAdCardView(
+                    modifier = Modifier.fillMaxWidth(),
+                    slotKey = "rashi_slot",
+                    enabled = isVisible
+                )
             }
             RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
         }
@@ -483,7 +488,7 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
 }
 
 @Composable
-private fun VivahMuhurtaSection(year: Int = 2026) {
+private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
@@ -557,7 +562,11 @@ private fun VivahMuhurtaSection(year: Int = 2026) {
 
         itemsIndexed(extras.vivahMuhurtas) { index, muhurta ->
             if (index == 2) {
-                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+                com.marathi.vedcalendar.util.NativeAdCardView(
+                    modifier = Modifier.fillMaxWidth(),
+                    slotKey = "vivah_slot",
+                    enabled = isVisible
+                )
             }
             Card(
                 shape = RoundedCornerShape(16.dp),
@@ -723,7 +732,7 @@ private enum class EkadashiFilter { ALL, SHUKLA, KRISHNA, MAHA }
  * गणपती चिन्ह + चंद्रोदय वेळेसमोर लहान चंद्र चिन्ह
  */
 @Composable
-private fun ChaturthiTimingsSection(year: Int = 2026) {
+private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
@@ -843,7 +852,11 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
 
         itemsIndexed(filteredList) { index, item ->
             if (index == 3) {
-                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+                com.marathi.vedcalendar.util.NativeAdCardView(
+                    modifier = Modifier.fillMaxWidth(),
+                    slotKey = "chaturthi_slot",
+                    enabled = isVisible
+                )
             }
             val isAngarki = item.isAngarki || item.hinduMonth.contains("अंगारकी")
             val isVinayak = !item.isSankashti
@@ -1048,7 +1061,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026) {
  * नवीन 'एकादशी' विभाग (सर्व २४ एकादशी, आषाढी व कार्तिकी महाएकादशी)
  */
 @Composable
-private fun EkadashiSection(year: Int = 2026) {
+private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
     val ekadashis = remember(extras) { extras.ekadashiList ?: emptyList() }
@@ -1170,7 +1183,11 @@ private fun EkadashiSection(year: Int = 2026) {
 
         itemsIndexed(filteredList) { index, item ->
             if (index == 3) {
-                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+                com.marathi.vedcalendar.util.NativeAdCardView(
+                    modifier = Modifier.fillMaxWidth(),
+                    slotKey = "ekadashi_slot",
+                    enabled = isVisible
+                )
             }
             val isMaha = item.isMahaEkadashi
             Card(
@@ -1356,7 +1373,7 @@ private fun EkadashiSection(year: Int = 2026) {
 }
 
 @Composable
-private fun GovtHolidaysSection(year: Int = 2026) {
+private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
@@ -1427,7 +1444,11 @@ private fun GovtHolidaysSection(year: Int = 2026) {
 
         itemsIndexed(extras.govtHolidays) { index, item ->
             if (index == 4) {
-                com.marathi.vedcalendar.util.NativeAdCardView(modifier = Modifier.fillMaxWidth())
+                com.marathi.vedcalendar.util.NativeAdCardView(
+                    modifier = Modifier.fillMaxWidth(),
+                    slotKey = "holiday_slot",
+                    enabled = isVisible
+                )
             }
             val nationalLabel = stringResource(R.string.backpage_holiday_national)
             val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel

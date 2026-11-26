@@ -172,6 +172,61 @@ object AdManager {
             AdSize.BANNER
         }
     }
+
+    // Native Ad Caching - स्क्रोलिंग दरम्यान वारंवार निष्फळ Requests पाठवणे रोखण्यासाठी
+    private val nativeAdCache = mutableMapOf<String, com.google.android.gms.ads.nativead.NativeAd>()
+    private val nativeAdLoading = mutableSetOf<String>()
+
+    fun getCachedNativeAd(slotKey: String): com.google.android.gms.ads.nativead.NativeAd? {
+        return nativeAdCache[slotKey]
+    }
+
+    fun loadNativeAdForSlot(
+        context: Context,
+        adUnitId: String,
+        slotKey: String,
+        onLoaded: (com.google.android.gms.ads.nativead.NativeAd) -> Unit,
+        onFailed: (LoadAdError) -> Unit
+    ) {
+        val cached = nativeAdCache[slotKey]
+        if (cached != null) {
+            onLoaded(cached)
+            return
+        }
+        if (nativeAdLoading.contains(slotKey)) {
+            return
+        }
+        nativeAdLoading.add(slotKey)
+
+        val videoOptions = com.google.android.gms.ads.VideoOptions.Builder()
+            .setStartMuted(true)
+            .build()
+
+        val adLoader = com.google.android.gms.ads.AdLoader.Builder(context.applicationContext, adUnitId)
+            .forNativeAd { ad ->
+                nativeAdLoading.remove(slotKey)
+                nativeAdCache[slotKey]?.destroy()
+                nativeAdCache[slotKey] = ad
+                onLoaded(ad)
+                Log.d(TAG, "Native Ad loaded for slot [$slotKey]: ${ad.headline}")
+            }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    nativeAdLoading.remove(slotKey)
+                    onFailed(error)
+                    Log.w(TAG, "Native Ad failed for slot [$slotKey]: ${error.message} (Code: ${error.code})")
+                }
+            })
+            .withNativeAdOptions(
+                com.google.android.gms.ads.nativead.NativeAdOptions.Builder()
+                    .setAdChoicesPlacement(com.google.android.gms.ads.nativead.NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                    .setVideoOptions(videoOptions)
+                    .build()
+            )
+            .build()
+
+        adLoader.loadAd(AdRequest.Builder().build())
+    }
 }
 
 /**
@@ -247,49 +302,36 @@ fun BannerAdView(
 fun NativeAdCardView(
     modifier: Modifier = Modifier,
     adUnitId: String = AdConfig.NATIVE_AD_UNIT_ID,
-    showMedia: Boolean = false
+    showMedia: Boolean = false,
+    slotKey: String = "default",
+    enabled: Boolean = true
 ) {
     val context = LocalContext.current
     val isNativeEnabled = FeatureFlags.isNativeAdsEnabled
 
-    if (!isNativeEnabled) {
+    if (!isNativeEnabled || !enabled) {
         return
     }
 
-    var nativeAd by remember { mutableStateOf<com.google.android.gms.ads.nativead.NativeAd?>(null) }
-    var isFailed by remember { mutableStateOf(false) }
+    var nativeAd by remember(slotKey) {
+        mutableStateOf(AdManager.getCachedNativeAd(slotKey))
+    }
+    var isFailed by remember(slotKey) { mutableStateOf(false) }
 
-    androidx.compose.runtime.DisposableEffect(adUnitId, showMedia) {
-        val videoOptions = com.google.android.gms.ads.VideoOptions.Builder()
-            .setStartMuted(true)
-            .build()
-
-        val adLoader = com.google.android.gms.ads.AdLoader.Builder(context, adUnitId)
-            .forNativeAd { ad ->
-                nativeAd?.destroy()
-                nativeAd = ad
-                isFailed = false
-                Log.d("AdManager", "Native Ad loaded successfully: ${ad.headline} [Unit: $adUnitId, hasVideo=${ad.mediaContent?.hasVideoContent()}]")
-            }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) {
+    androidx.compose.runtime.LaunchedEffect(adUnitId, slotKey, showMedia, enabled) {
+        if (enabled && nativeAd == null) {
+            AdManager.loadNativeAdForSlot(
+                context = context,
+                adUnitId = adUnitId,
+                slotKey = slotKey,
+                onLoaded = { ad ->
+                    nativeAd = ad
+                    isFailed = false
+                },
+                onFailed = {
                     isFailed = true
-                    Log.w("AdManager", "Native Ad failed to load: ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
                 }
-            })
-            .withNativeAdOptions(
-                com.google.android.gms.ads.nativead.NativeAdOptions.Builder()
-                    .setAdChoicesPlacement(com.google.android.gms.ads.nativead.NativeAdOptions.ADCHOICES_TOP_RIGHT)
-                    .setVideoOptions(videoOptions)
-                    .build()
             )
-            .build()
-
-        adLoader.loadAd(AdRequest.Builder().build())
-
-        onDispose {
-            nativeAd?.destroy()
-            nativeAd = null
         }
     }
 

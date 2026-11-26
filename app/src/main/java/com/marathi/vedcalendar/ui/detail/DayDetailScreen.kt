@@ -180,7 +180,8 @@ fun DayDetailScreen(
                     // पॉलिसी-कम्प्लायंट Native Video/Media Ad (पंचांग तपशील नंतर)
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
-                        showMedia = true
+                        showMedia = true,
+                        slotKey = "day_detail_slot"
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
