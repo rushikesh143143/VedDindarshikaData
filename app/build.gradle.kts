@@ -12,8 +12,8 @@ android {
         applicationId = "com.marathi.vedcalendar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10
-        versionName = "5.3"
+        versionCode = 11
+        versionName = "5.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
