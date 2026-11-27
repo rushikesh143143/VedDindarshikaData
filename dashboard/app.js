@@ -17,6 +17,12 @@ let activeCalendarData = [];
 let selectedDayData = null;
 let cachedVaultBytes = null;
 
+// दोन्ही वर्षांचा डेटा मेमरी व सेशन कॅशमध्ये ठेवणे (Auto-Cache)
+const calendarDataCache = {
+  2026: null,
+  2027: null
+};
+
 // रिमोट व्हर्जन व जाहिरात कॉन्फिगरेशन
 let activeVersionConfig = {
   version: 31,
@@ -326,30 +332,132 @@ function updateVersionAndFlagsUI() {
   document.getElementById("cfgEnableStatusShare").checked = !!activeVersionConfig.enable_status_share;
 }
 
-// १०. GitHub वरून डेटा लोड
+// १०. कॅलेंडर डेटा व व्हर्जन लोडिंग आणि कॅशिंग (२०२६ व २०२७ दोन्ही वर्ष ऑटो-लोड)
+async function loadCalendarDataForYear(year, preferGitHub = false) {
+  // १. आधी इन-मेमरी कॅश तपासा
+  if (!preferGitHub && calendarDataCache[year] && Array.isArray(calendarDataCache[year]) && calendarDataCache[year].length > 0) {
+    return calendarDataCache[year];
+  }
+
+  // २. sessionStorage तपासा (रिफ्रेश नंतरही बदल टिकून राहण्यासाठी)
+  if (!preferGitHub) {
+    try {
+      const stored = sessionStorage.getItem(`ved_cal_${year}`);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          calendarDataCache[year] = parsed;
+          return parsed;
+        }
+      }
+    } catch (_) {}
+  }
+
+  // ३. जर GitHub टोकन उपलब्ध असेल आणि preferGitHub असेल तर थेट GitHub API वरून आणा
+  const { token } = getGitHubCredentials();
+  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+    try {
+      const calFile = await fetchGitHubFile(`data/calendar_data_${year}.enc`);
+      if (calFile && calFile.content) {
+        const encBytes = base64ToUint8Array(calFile.content);
+        const decJson = await decryptPayload(encBytes);
+        const data = JSON.parse(decJson);
+        calendarDataCache[year] = data;
+        try { sessionStorage.setItem(`ved_cal_${year}`, JSON.stringify(data)); } catch (_) {}
+        return data;
+      }
+    } catch (e) {
+      console.warn(`GitHub वरून ${year} चा डेटा लोड करताना अडचण:`, e);
+    }
+  }
+
+  // ४. स्थानिक data/calendar_data_${year}.enc वरून तात्काळ लोड करा
+  try {
+    const res = await fetch(`data/calendar_data_${year}.enc?t=${Date.now()}`);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const encBytes = new Uint8Array(buf);
+      const decJson = await decryptPayload(encBytes);
+      const data = JSON.parse(decJson);
+      calendarDataCache[year] = data;
+      try { sessionStorage.setItem(`ved_cal_${year}`, JSON.stringify(data)); } catch (_) {}
+      return data;
+    }
+  } catch (e) {
+    console.warn(`स्थानिक फाईलवरून ${year} लोड करताना अडचण:`, e);
+  }
+
+  // ५. बॅकअप सॅम्पल डेटा
+  const fallback = generateSampleDaysForYear(year);
+  calendarDataCache[year] = fallback;
+  return fallback;
+}
+
+async function loadVersionConfig(preferGitHub = false) {
+  const { token } = getGitHubCredentials();
+  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+    try {
+      const verFile = await fetchGitHubFile("data/version.json");
+      if (verFile && verFile.content) {
+        const verText = base64ToUtf8(verFile.content);
+        activeVersionConfig = JSON.parse(verText);
+        updateVersionAndFlagsUI();
+        try { sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig)); } catch (_) {}
+        return;
+      }
+    } catch (_) {}
+  }
+
+  // sessionStorage तपासा
+  try {
+    const cachedVer = sessionStorage.getItem("ved_version_config");
+    if (cachedVer) {
+      activeVersionConfig = JSON.parse(cachedVer);
+      updateVersionAndFlagsUI();
+      return;
+    }
+  } catch (_) {}
+
+  // स्थानिक data/version.json वरून लोड करा
+  try {
+    const res = await fetch(`data/version.json?t=${Date.now()}`);
+    if (res.ok) {
+      activeVersionConfig = await res.json();
+      updateVersionAndFlagsUI();
+      try { sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig)); } catch (_) {}
+    }
+  } catch (_) {}
+}
+
+async function loadBothYears(preferGitHub = false) {
+  try {
+    await loadVersionConfig(preferGitHub);
+
+    // एकाच वेळी २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड व डिक्रिप्ट करणे
+    const [data2026, data2027] = await Promise.all([
+      loadCalendarDataForYear(2026, preferGitHub),
+      loadCalendarDataForYear(2027, preferGitHub)
+    ]);
+
+    calendarDataCache[2026] = data2026;
+    calendarDataCache[2027] = data2027;
+
+    activeCalendarData = calendarDataCache[currentYear] || (currentYear === 2026 ? data2026 : data2027);
+    renderCalendarGrid();
+    console.log(`✓ दोन्ही वर्षांचा डेटा यशस्वी लोड झाला: २०२६ (${data2026.length} दिवस), २०२७ (${data2027.length} दिवस)`);
+  } catch (err) {
+    console.error("वर्ष लोड त्रुटी:", err);
+  }
+}
+
 async function loadLiveDataFromGitHub() {
   try {
-    showAlert("GitHub वरून डेटा लोड करत आहे...", "blue");
-
-    // १. Load version.json
-    const verFile = await fetchGitHubFile("data/version.json");
-    if (verFile && verFile.content) {
-      const verText = base64ToUtf8(verFile.content);
-      activeVersionConfig = JSON.parse(verText);
-      updateVersionAndFlagsUI();
-    }
-
-    // २. Load calendar_data_{currentYear}.enc
-    const calFile = await fetchGitHubFile(`data/calendar_data_${currentYear}.enc`);
-    if (calFile && calFile.content) {
-      const encBytes = base64ToUint8Array(calFile.content);
-      const decJson = await decryptPayload(encBytes);
-      activeCalendarData = JSON.parse(decJson);
-      renderCalendarGrid();
-      showAlert(`✓ ${toMarathiDigits(currentYear)} चा डेटा GitHub वरून लोड झाला! (${activeCalendarData.length} दिवस)`, "green");
-    }
+    showAlert("GitHub वरून २०२६ व २०२७ चे अपडेट्स लोड करत आहे...", "blue");
+    await loadBothYears(true);
+    showAlert(`✓ २०२६ (${calendarDataCache[2026]?.length || 0} दिवस) व २०२७ (${calendarDataCache[2027]?.length || 0} दिवस) चे खरेखुरे डेटा लोड झाले!`, "green");
   } catch (err) {
     console.warn("GitHub live load error:", err);
+    showAlert("GitHub लोड त्रुटी: " + err.message, "red");
   }
 }
 
@@ -458,8 +566,13 @@ async function publishToGitHubLive() {
     );
     setStepDone(stepVer);
 
-    // स्टेप ४: अंतिम रेंडर
+    // स्टेप ४: अंतिम रेंडर व कॅश अपडेट
     setStepDone(stepFin);
+    calendarDataCache[currentYear] = activeCalendarData;
+    try {
+      sessionStorage.setItem(`ved_cal_${currentYear}`, JSON.stringify(activeCalendarData));
+      sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig));
+    } catch (_) {}
     updateVersionAndFlagsUI();
 
     titleEl.textContent = "🎉 यशस्वीरित्या लाईव्ह पब्लिश झाले!";
@@ -664,7 +777,8 @@ function renderCalendarGrid() {
 
   const monthHeading = document.getElementById("currentMonthHeading");
   if (monthHeading) {
-    monthHeading.innerHTML = `${MARATHI_MONTHS_NAMES[currentMonth - 1]} ${toMarathiDigits(currentYear)} <span class="text-sm font-normal text-slate-500">शके १९४८</span>`;
+    const shakaYear = currentYear === 2026 ? "१९४८" : "१९४९";
+    monthHeading.innerHTML = `${MARATHI_MONTHS_NAMES[currentMonth - 1]} ${toMarathiDigits(currentYear)} <span class="text-sm font-normal text-slate-500">शके ${shakaYear}</span>`;
   }
 
   const monthDays = activeCalendarData.filter(d => d.month === currentMonth && d.year === currentYear);
@@ -827,6 +941,10 @@ function saveModalChanges() {
   selectedDayData.moonrise = document.getElementById("inputMoonrise").value.trim();
 
   renderCalendarGrid();
+  calendarDataCache[currentYear] = activeCalendarData;
+  try {
+    sessionStorage.setItem(`ved_cal_${currentYear}`, JSON.stringify(activeCalendarData));
+  } catch (_) {}
   showAlert(`${toMarathiDigits(selectedDayData.day)} ${MARATHI_MONTHS_NAMES[selectedDayData.month - 1]} चे बदल जतन झाले आहेत!`, "green");
   closeEditModal();
 }
@@ -994,20 +1112,26 @@ function setupEventListeners() {
   const btn2027 = document.getElementById("btnYear2027");
 
   if (btn2026) {
-    btn2026.onclick = () => {
+    btn2026.onclick = async () => {
       currentYear = 2026;
       updateYearButtonStyles();
-      activeCalendarData = generateSampleDaysForYear(2026);
+      if (!calendarDataCache[2026] || calendarDataCache[2026].length === 0) {
+        await loadCalendarDataForYear(2026);
+      }
+      activeCalendarData = calendarDataCache[2026];
       setupMonthTabs();
       renderCalendarGrid();
     };
   }
 
   if (btn2027) {
-    btn2027.onclick = () => {
+    btn2027.onclick = async () => {
       currentYear = 2027;
       updateYearButtonStyles();
-      activeCalendarData = generateSampleDaysForYear(2027);
+      if (!calendarDataCache[2027] || calendarDataCache[2027].length === 0) {
+        await loadCalendarDataForYear(2027);
+      }
+      activeCalendarData = calendarDataCache[2027];
       setupMonthTabs();
       renderCalendarGrid();
     };
@@ -1044,9 +1168,10 @@ async function initApp() {
     // Purge any legacy plaintext token from persistent localStorage
     localStorage.removeItem("ved_github_token");
 
-    activeCalendarData = generateSampleDaysForYear(currentYear);
+    // १. WebCrypto की त्वरित तयार करा जेणेकरून डेटा तात्काळ डिक्रिप्ट करता येईल
+    await initCryptoKey();
+
     setupMonthTabs();
-    renderCalendarGrid();
     setupEventListeners();
 
     const savedRepo = localStorage.getItem("ved_github_repo") || "rushikesh143143/VedDindarshika";
@@ -1056,9 +1181,11 @@ async function initApp() {
     if (document.getElementById("inputBranchName")) document.getElementById("inputBranchName").value = savedBranch;
 
     updateGitHubConnectionStatus();
-    updateVersionAndFlagsUI();
 
-    // Check if session is already unlocked in this specific tab
+    // २. पेज उघडताच २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड करा!
+    await loadBothYears(false);
+
+    // ३. सेशन लॉक स्थिती तपासा
     const isUnlocked = sessionStorage.getItem("ved_admin_unlocked") === "true";
     const sessionToken = sessionStorage.getItem("ved_github_token");
 
@@ -1073,6 +1200,7 @@ async function initApp() {
 
     if (isUnlocked && sessionToken) {
       document.getElementById("pinLockModal").classList.add("hidden");
+      // जर आधीच अनलॉक असेल तर GitHub वरून ताजे बदल बॅकग्राउंडमध्ये आणा
       loadLiveDataFromGitHub().catch(e => console.warn(e));
     } else {
       // ALWAYS keep locked until PIN is entered
@@ -1086,7 +1214,6 @@ async function initApp() {
   } catch (err) {
     console.error("Dashboard init error:", err);
   }
-  initCryptoKey().catch(e => console.warn(e));
 }
 
 if (document.readyState === "loading") {
