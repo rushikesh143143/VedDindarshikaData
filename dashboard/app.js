@@ -398,9 +398,12 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
     }
   }
 
-  // ४. स्थानिक data/calendar_data_${year}.enc वरून तात्काळ लोड करा
+  // ४. स्थानिक data/ किंवा क्लाउडफ्लेअर वरून तात्काळ लोड करा
   try {
-    const res = await fetch(`data/calendar_data_${year}.enc?t=${Date.now()}`);
+    let res = await fetch(`data/calendar_data_${year}.enc?t=${Date.now()}`);
+    if (!res.ok) {
+      res = await fetch(`calendar_data_${year}.enc?t=${Date.now()}`);
+    }
     if (res.ok) {
       const buf = await res.arrayBuffer();
       const encBytes = new Uint8Array(buf);
@@ -448,9 +451,12 @@ async function loadVersionConfig(preferGitHub = false) {
     }
   } catch (_) {}
 
-  // स्थानिक data/version.json वरून लोड करा
+  // स्थानिक किंवा क्लाउडफ्लेअर वरून लोड करा
   try {
-    const res = await fetch(`data/version.json?t=${Date.now()}`);
+    let res = await fetch(`data/version.json?t=${Date.now()}`);
+    if (!res.ok) {
+      res = await fetch(`version.json?t=${Date.now()}`);
+    }
     if (res.ok) {
       activeVersionConfig = await res.json();
       updateVersionAndFlagsUI();
@@ -729,6 +735,19 @@ async function handleCreateVaultWithPin() {
       "Update encrypted admin vault",
       existingSha
     );
+
+    // Also push to Live Data Repo (Cloudflare Pages)
+    try {
+      const existingLiveVault = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "admin_vault.enc").catch(() => null);
+      await pushGitHubFileToRepo(
+        LIVE_DATA_REPO,
+        "admin_vault.enc",
+        vaultBase64,
+        "Update encrypted admin vault",
+        "main",
+        existingLiveVault ? existingLiveVault.sha : null
+      );
+    } catch (_) {}
 
     // Trigger local download as backup
     const blob = new Blob([vaultBytes], { type: "application/octet-stream" });
