@@ -17,3 +17,4 @@ app/data/
 app/release/
 __pycache__/
 *.pyc
+dashboard/*.exe
