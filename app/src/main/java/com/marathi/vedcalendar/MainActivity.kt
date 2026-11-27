@@ -115,21 +115,7 @@ class MainActivity : ComponentActivity() {
                     }
                 )
 
-                var showRatingDialog by remember { mutableStateOf(false) }
 
-                LaunchedEffect(Unit) {
-                    com.marathi.vedcalendar.ui.components.RatingPreferenceManager.recordLaunch(this@MainActivity)
-                    if (com.marathi.vedcalendar.ui.components.RatingPreferenceManager.shouldPromptRating(this@MainActivity)) {
-                        delay(2500L) // ॲप उघडल्यानंतर २.५ सेकंदांनी शांतपणे विचारणे
-                        showRatingDialog = true
-                    }
-                }
-
-                if (showRatingDialog) {
-                    com.marathi.vedcalendar.ui.components.AppRatingDialog(
-                        onDismiss = { showRatingDialog = false }
-                    )
-                }
 
                 if (inAppUpdateManager.isUpdateAvailable || isUpdateRequired) {
                     com.marathi.vedcalendar.ui.components.AppUpdateDialog(

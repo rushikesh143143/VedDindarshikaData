@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
-import com.marathi.vedcalendar.ui.components.AppRatingDialog
+
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 import com.marathi.vedcalendar.ui.theme.VedScreenBg
 
@@ -38,7 +38,7 @@ fun SettingsScreen(
     onReplaySpotlight: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var showRatingDialog by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Column(
         modifier = modifier
@@ -70,7 +70,7 @@ fun SettingsScreen(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.settings_rate_app_title),
                     subtitle = stringResource(R.string.settings_rate_app_subtitle),
-                    onClick = { showRatingDialog = true }
+                    onClick = { com.marathi.vedcalendar.util.InAppUpdateManager.openPlayStoreFallback(context) }
                 )
                 HorizontalDivider(color = Color(0xFFF1F5F9))
                 SettingsClickableItem(
@@ -87,7 +87,6 @@ fun SettingsScreen(
                     onClick = onShareApp
                 )
 
-                val context = androidx.compose.ui.platform.LocalContext.current
                 val isAutoStartSupported = remember {
                     com.marathi.vedcalendar.util.AutoStartHelper.isAutoStartSupported()
                 }
@@ -153,10 +152,6 @@ fun SettingsScreen(
                 )
             }
         }
-    }
-
-    if (showRatingDialog) {
-        AppRatingDialog(onDismiss = { showRatingDialog = false })
     }
 }
 
