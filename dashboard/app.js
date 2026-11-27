@@ -220,7 +220,7 @@ function showAlert(message, type = "green") {
 
 // ८. GitHub API इंटिग्रेशन
 function getGitHubCredentials() {
-  const token = localStorage.getItem("ved_github_token") || "";
+  const token = sessionStorage.getItem("ved_github_token") || "";
   const repo = localStorage.getItem("ved_github_repo") || "rushikesh143143/VedDindarshika";
   const branch = localStorage.getItem("ved_github_branch") || "main";
   return { token, repo, branch };
@@ -557,8 +557,9 @@ async function handleUnlockWithPin() {
 
     const decryptedToken = await decryptTokenWithPin(vaultBytes, pinInput);
     if (decryptedToken && decryptedToken.startsWith("ghp_")) {
-      localStorage.setItem("ved_github_token", decryptedToken);
+      sessionStorage.setItem("ved_github_token", decryptedToken);
       sessionStorage.setItem("ved_admin_unlocked", "true");
+      localStorage.removeItem("ved_github_token");
       document.getElementById("pinLockModal").classList.add("hidden");
       updateGitHubConnectionStatus();
       loadLiveDataFromGitHub();
@@ -917,6 +918,19 @@ function setupEventListeners() {
   const btnCreateVault = document.getElementById("btnCreateVaultWithPin");
   if (btnCreateVault) btnCreateVault.onclick = handleCreateVaultWithPin;
 
+  const btnLock = document.getElementById("btnLockDashboard");
+  if (btnLock) {
+    btnLock.onclick = () => {
+      sessionStorage.clear();
+      localStorage.removeItem("ved_github_token");
+      document.getElementById("pinLockModal").classList.remove("hidden");
+      document.getElementById("inputPinCode").value = "";
+      document.getElementById("inputPinCode").focus();
+      updateGitHubConnectionStatus();
+      showAlert("डॅशबोर्ड सुरक्षित लॉक केला आहे. पुन्हा उघडण्यासाठी ५२०९ टाका.", "blue");
+    };
+  }
+
   const btnSettings = document.getElementById("btnSettings");
   if (btnSettings) {
     btnSettings.onclick = () => {
@@ -1006,43 +1020,46 @@ function setupEventListeners() {
 // १७. ॲप इनिशिअलायझेशन & व्हॉल्ट ऑटो-डिटेक्ट
 async function initApp() {
   try {
+    // Purge any legacy plaintext token from persistent localStorage
+    localStorage.removeItem("ved_github_token");
+
     activeCalendarData = generateSampleDaysForYear(currentYear);
     setupMonthTabs();
     renderCalendarGrid();
     setupEventListeners();
 
-    const savedToken = localStorage.getItem("ved_github_token") || "";
     const savedRepo = localStorage.getItem("ved_github_repo") || "rushikesh143143/VedDindarshika";
     const savedBranch = localStorage.getItem("ved_github_branch") || "main";
 
-    if (document.getElementById("inputGitHubToken")) document.getElementById("inputGitHubToken").value = savedToken;
     if (document.getElementById("inputRepoName")) document.getElementById("inputRepoName").value = savedRepo;
     if (document.getElementById("inputBranchName")) document.getElementById("inputBranchName").value = savedBranch;
 
     updateGitHubConnectionStatus();
     updateVersionAndFlagsUI();
 
-    // Check if unlocked or needs PIN prompt
+    // Check if session is already unlocked in this specific tab
     const isUnlocked = sessionStorage.getItem("ved_admin_unlocked") === "true";
+    const sessionToken = sessionStorage.getItem("ved_github_token");
 
-    // Try fetching admin_vault.enc
+    // Fetch admin_vault.enc
     try {
       const res = await fetch(`admin_vault.enc?t=${Date.now()}`);
       if (res.ok) {
         const buf = await res.arrayBuffer();
         cachedVaultBytes = new Uint8Array(buf);
-        if (!isUnlocked && !savedToken) {
-          document.getElementById("pinLockModal").classList.remove("hidden");
-          setTimeout(() => {
-            const inp = document.getElementById("inputPinCode");
-            if (inp) inp.focus();
-          }, 300);
-        }
       }
     } catch (_) {}
 
-    if (savedToken && isUnlocked) {
+    if (isUnlocked && sessionToken) {
+      document.getElementById("pinLockModal").classList.add("hidden");
       loadLiveDataFromGitHub().catch(e => console.warn(e));
+    } else {
+      // ALWAYS keep locked until PIN is entered
+      document.getElementById("pinLockModal").classList.remove("hidden");
+      setTimeout(() => {
+        const inp = document.getElementById("inputPinCode");
+        if (inp) inp.focus();
+      }, 200);
     }
 
   } catch (err) {
