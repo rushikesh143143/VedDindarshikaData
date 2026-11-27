@@ -33,9 +33,12 @@
     @com.google.gson.annotations.Expose <fields>;
 }
 -keep class com.marathi.vedcalendar.data.model.** { *; }
--keep class com.marathi.vedcalendar.data.datasource.** { *; }
--keep class com.marathi.vedcalendar.data.remote.** { *; }
 -keep class com.marathi.vedcalendar.data.local.entity.** { *; }
+-keep class com.marathi.vedcalendar.data.datasource.*Item { *; }
+-keep class com.marathi.vedcalendar.data.datasource.*Detail { *; }
+-keep class com.marathi.vedcalendar.data.datasource.*Rates { *; }
+-keep class com.marathi.vedcalendar.data.datasource.*Extras { *; }
+-keep class com.marathi.vedcalendar.data.remote.CalendarSyncWorker { *; }
 
 # 4. अँड्रॉइड मूळ घटक (Android Core Components)
 -keep public class * extends android.app.Activity
