@@ -2,13 +2,12 @@
  * वेद दिनदर्शिका - ॲडमिन डॅशबोर्ड ॲप्लिकेशन लॉजिक
  * Client-Side AES-256 GCM Encryption & Decryption Engine
  * Live GitHub Auto-Publish & FeatureFlags Management
- * Secret PIN 5209 Vault System
+ * Secret PIN Encrypted Vault System
  */
 
 // १. गुप्त कूटबद्धीकरण की (CryptoManager.kt शी तंतोतंत जुळणारी 256-bit AES Key)
 const AES_SECRET_PHRASE = "VedDindarshikaPanchangSecret2027";
 const PIN_VAULT_SALT = "VedDindarshikaPinVaultSalt2027";
-const DEFAULT_VAULT_PIN = "5209";
 let cryptoKey = null;
 
 // २. सक्रिय स्टेट (Active State)
@@ -152,7 +151,7 @@ async function decryptPayload(binaryData) {
   return dec.decode(decryptedBuf);
 }
 
-// ६. सिक्रेट पिन ५२०९ व्हॉल्ट क्रिप्टोग्राफी (PBKDF2 + AES-256 GCM)
+// ६. सिक्रेट पिन व्हॉल्ट क्रिप्टोग्राफी (PBKDF2 + AES-256 GCM)
 async function deriveKeyFromPin(pin) {
   const enc = new TextEncoder();
   const pinKey = await window.crypto.subtle.importKey(
@@ -238,7 +237,7 @@ function updateGitHubConnectionStatus() {
   if (token && token.trim().startsWith("ghp_")) {
     if (badge) {
       badge.className = "flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> GitHub: कनेक्टेड (पिन ५२०९)`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> GitHub: कनेक्टेड`;
     }
     if (tokenStatusText) {
       tokenStatusText.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
@@ -246,7 +245,7 @@ function updateGitHubConnectionStatus() {
     }
     if (vaultStatus) {
       vaultStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
-      vaultStatus.textContent = "✓ पिन ५२०९ सक्रिय";
+      vaultStatus.textContent = "✓ व्हॉल्ट सक्रिय";
     }
   } else {
     if (badge) {
@@ -282,7 +281,7 @@ async function fetchGitHubFile(filePath) {
 
 async function pushGitHubFile(filePath, contentBase64, commitMessage, existingSha = null) {
   const { token, repo, branch } = getGitHubCredentials();
-  if (!token) throw new Error("GitHub Token आढळला नाही! कृपया 🔐 पिन ५२०९ टाकून अनलॉक करा.");
+  if (!token) throw new Error("GitHub Token आढळला नाही! कृपया 🔐 सिक्रेट पिन टाकून अनलॉक करा.");
 
   const body = {
     message: commitMessage,
@@ -359,7 +358,7 @@ async function publishToGitHubLive() {
   const { token, repo } = getGitHubCredentials();
   if (!token || !token.trim().startsWith("ghp_")) {
     document.getElementById("pinLockModal").classList.remove("hidden");
-    showAlert("कृपया आधी 🔐 पिन ५२०९ टाकून अनलॉक करा!", "red");
+    showAlert("कृपया आधी 🔐 सिक्रेट पिन टाकून अनलॉक करा!", "red");
     return;
   }
 
@@ -477,17 +476,23 @@ async function publishToGitHubLive() {
   }
 }
 
-// १२. व्हॉल्ट निर्मिती (Create Vault with PIN 5209)
+// १२. व्हॉल्ट निर्मिती (Create Vault with Secret PIN)
 async function handleCreateVaultWithPin() {
-  const tokenInput = document.getElementById("inputGitHubToken").value.trim() || localStorage.getItem("ved_github_token");
+  const tokenInput = document.getElementById("inputGitHubToken").value.trim() || sessionStorage.getItem("ved_github_token");
   if (!tokenInput || !tokenInput.startsWith("ghp_")) {
     showAlert("कृपया आधी तुमचा GitHub Token (ghp_...) टाका!", "red");
     return;
   }
 
+  const pinInput = document.getElementById("inputVaultPin")?.value.trim();
+  if (!pinInput || pinInput.length < 4) {
+    showAlert("कृपया किमान ४ अंकी सिक्रेट पिन टाका!", "red");
+    return;
+  }
+
   try {
-    showAlert("पिन ५२०९ ने सुरक्षित व्हॉल्ट तयार करत आहे...", "blue");
-    const vaultBytes = await encryptTokenWithPin(tokenInput, DEFAULT_VAULT_PIN);
+    showAlert("सिक्रेट पिनने सुरक्षित व्हॉल्ट तयार करत आहे...", "blue");
+    const vaultBytes = await encryptTokenWithPin(tokenInput, pinInput);
     cachedVaultBytes = vaultBytes;
 
     // Push admin_vault.enc to GitHub directly via API
@@ -498,7 +503,7 @@ async function handleCreateVaultWithPin() {
     await pushGitHubFile(
       "dashboard/admin_vault.enc",
       vaultBase64,
-      "Update encrypted PIN 5209 admin vault",
+      "Update encrypted admin vault",
       existingSha
     );
 
@@ -513,7 +518,7 @@ async function handleCreateVaultWithPin() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showAlert("✓ पिन ५२०९ चा व्हॉल्ट यशस्वीरित्या तयार होऊन GitHub वर सेव्ह झाला!", "green");
+    showAlert("✓ सिक्रेट व्हॉल्ट यशस्वीरित्या तयार होऊन GitHub वर सेव्ह झाला!", "green");
     updateGitHubConnectionStatus();
 
   } catch (err) {
@@ -563,7 +568,7 @@ async function handleUnlockWithPin() {
       document.getElementById("pinLockModal").classList.add("hidden");
       updateGitHubConnectionStatus();
       loadLiveDataFromGitHub();
-      showAlert("✓ ॲडमिन प्रवेश यशस्वी (पिन ५२०९ सत्यापित)!", "green");
+      showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
     } else {
       throw new Error("Invalid token decrypted");
     }
@@ -927,7 +932,7 @@ function setupEventListeners() {
       document.getElementById("inputPinCode").value = "";
       document.getElementById("inputPinCode").focus();
       updateGitHubConnectionStatus();
-      showAlert("डॅशबोर्ड सुरक्षित लॉक केला आहे. पुन्हा उघडण्यासाठी ५२०९ टाका.", "blue");
+      showAlert("डॅशबोर्ड सुरक्षित लॉक केला आहे. पुन्हा उघडण्यासाठी सिक्रेट पिन टाका.", "blue");
     };
   }
 
