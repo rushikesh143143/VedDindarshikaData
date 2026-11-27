@@ -29,6 +29,34 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
+  <!-- PIN Lock Modal (For Friend / Any New Mobile Browser) -->
+  <div id="pinLockModal" class="fixed inset-0 bg-slate-900/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#800000] text-amber-400 flex items-center justify-center text-3xl shadow">
+        🔐
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold text-slate-900">वेद दिनदर्शिका ॲडमिन</h3>
+        <p class="text-xs text-slate-500 mt-1">सण एडिट करण्यासाठी व ॲप अपडेट करण्यासाठी ४-अंकी गुप्त पिन टाका:</p>
+      </div>
+
+      <div class="space-y-2">
+        <input type="password" id="inputPinCode" maxlength="8" placeholder="• • • •" class="w-full text-center tracking-[0.5em] text-2xl font-black bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 focus:outline-none focus:border-[#800000] focus:ring-4 focus:ring-[#800000]/10">
+        <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.</p>
+      </div>
+
+      <button id="btnUnlockWithPin" class="w-full py-3 bg-[#800000] hover:bg-[#600000] text-white font-bold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2">
+        <span>अनलॉक करा</span>
+        <span>➔</span>
+      </button>
+
+      <p class="text-[11px] text-slate-400">
+        🔒 AES-256 GCM एन्क्रिप्टेड पिन व्हॉल्ट सिस्टीम
+      </p>
+    </div>
+  </div>
+
   <!-- Top Header Navigation -->
   <header class="bg-[#800000] text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -91,7 +119,7 @@
     <!-- Quick Status Bar (Connected Repo & Version info) -->
     <div class="bg-white/80 backdrop-blur rounded-xl px-4 py-2 border border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
       <div class="flex items-center gap-2">
-        <span id="githubStatusBadge" class="flex items-center gap-1 px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-200">
+        <span id="githubStatusBadge" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-200">
           <span class="w-2 h-2 rounded-full bg-slate-400"></span> GitHub: चेक करत आहे...
         </span>
         <span class="hidden sm:inline text-slate-400">•</span>
@@ -351,7 +379,7 @@
     </div>
   </div>
 
-  <!-- Settings Modal (GitHub Token & All 7 Ad Flags) -->
+  <!-- Settings Modal (GitHub Token, PIN Vault & All 7 Ad Flags) -->
   <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
     <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
 
@@ -365,18 +393,33 @@
 
       <div class="p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
 
-        <!-- भाग १: GitHub Personal Access Token (PAT) -->
+        <!-- भाग १: सिक्रेट पिन 5209 व्हॉल्ट (Secret PIN 5209 Vault) -->
+        <div class="space-y-3 bg-amber-50/80 p-4 rounded-2xl border border-amber-300">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+              <span>🛡️</span> सिक्रेट पिन व्हॉल्ट (पिन: 5209)
+            </h4>
+            <span id="vaultStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">सक्रिय</span>
+          </div>
+
+          <p class="text-xs text-amber-900 leading-relaxed">
+            तुमचा GitHub Token पिन <strong>5209</strong> ने AES-256 GCM कूटबद्ध करून सुरक्षित <code>admin_vault.enc</code> तयार करा. यामुळे तुम्हाला किंवा मित्राला कुठेही मोठा टोकन टाईप करावा लागणार नाही, फक्त <strong>5209</strong> टाकला की आपोआप अनलॉक होईल!
+          </p>
+
+          <button id="btnCreateVaultWithPin" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow flex items-center justify-center gap-2">
+            <span>🔐</span>
+            <span>पिन 5209 ने व्हॉल्ट तयार करा व सेव्ह करा</span>
+          </button>
+        </div>
+
+        <!-- भाग २: GitHub Personal Access Token (PAT) मॅन्युअल -->
         <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <span>🔑</span> GitHub ऑटो-पब्लिश कनेक्शन
+              <span>🔑</span> GitHub टोकन (मॅन्युअल कॉन्फिगरेशन)
             </h4>
             <span id="tokenStatusText" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">टोकन आवश्यक</span>
           </div>
-
-          <p class="text-xs text-slate-500">
-            मोबाईल किंवा कॉम्प्युटरवरून एका क्लिकवर थेट GitHub वर बदल सेव्ह करण्यासाठी तुमचा Personal Access Token (PAT) येथे टाका:
-          </p>
 
           <div class="space-y-2">
             <div class="relative">
@@ -396,7 +439,7 @@
             </div>
 
             <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] text-emerald-700">🔒 टोकन फक्त तुमच्या ब्राऊझरच्या LocalStorage मध्ये सुरक्षित राहतो.</span>
+              <span class="text-[11px] text-emerald-700">🔒 टोकन फक्त LocalStorage मध्ये सुरक्षित राहतो.</span>
               <button id="btnSaveToken" class="px-3.5 py-1.5 bg-[#800000] text-white text-xs font-bold rounded-lg hover:bg-[#600000] transition">
                 टोकन सेव्ह करा
               </button>
@@ -404,7 +447,7 @@
           </div>
         </div>
 
-        <!-- भाग २: सर्वच्या सर्व जाहिरात फ्लॅग्ज (All Ad Flags) -->
+        <!-- भाग ३: सर्वच्या सर्व जाहिरात फ्लॅग्ज (All Ad Flags) -->
         <div class="space-y-3">
           <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
             <span>📢</span> जाहिरात व ॲप फीचर्स (Live Remote Flags)
@@ -476,7 +519,7 @@
           </div>
         </div>
 
-        <!-- भाग ३: व्हर्जन माहिती (Auto Version Info) -->
+        <!-- भाग ४: व्हर्जन माहिती (Auto Version Info) -->
         <div class="space-y-3 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 text-xs">
           <h4 class="font-bold text-emerald-900 flex items-center gap-1.5 text-sm">
             <span>📈</span> ऑटो-व्हर्जनिंग सिस्टीम (Auto Increment)
