@@ -923,16 +923,32 @@ function setupEventListeners() {
   const btnCreateVault = document.getElementById("btnCreateVaultWithPin");
   if (btnCreateVault) btnCreateVault.onclick = handleCreateVaultWithPin;
 
-  const btnLock = document.getElementById("btnLockDashboard");
-  if (btnLock) {
-    btnLock.onclick = () => {
+  const btnLogout = document.getElementById("btnLogoutDashboard") || document.getElementById("btnLockDashboard");
+  if (btnLogout) {
+    btnLogout.onclick = () => {
+      // १. सर्व सेशन व तात्पुरती मेमरी पूर्ण साफ करणे
       sessionStorage.clear();
       localStorage.removeItem("ved_github_token");
-      document.getElementById("pinLockModal").classList.remove("hidden");
-      document.getElementById("inputPinCode").value = "";
-      document.getElementById("inputPinCode").focus();
+      localStorage.removeItem("ved_admin_unlocked");
+      cachedVaultBytes = null;
+      cryptoKey = null;
+
+      // २. इनपुट बॉक्स क्लिअर करणे
+      const pinInput = document.getElementById("inputPinCode");
+      if (pinInput) pinInput.value = "";
+      const errEl = document.getElementById("pinErrorMsg");
+      if (errEl) errEl.classList.add("hidden");
+
+      // ३. स्क्रीन त्वरित पिन-लॉक करणे
+      const modal = document.getElementById("pinLockModal");
+      if (modal) modal.classList.remove("hidden");
+
       updateGitHubConnectionStatus();
-      showAlert("डॅशबोर्ड सुरक्षित लॉक केला आहे. पुन्हा उघडण्यासाठी सिक्रेट पिन टाका.", "blue");
+      showAlert("✓ तुम्ही यशस्वीरित्या लॉगआउट झाला आहात! सर्व सेशन सुरक्षित क्लिअर झाले आहे.", "blue");
+
+      setTimeout(() => {
+        if (pinInput) pinInput.focus();
+      }, 200);
     };
   }
 
