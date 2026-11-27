@@ -329,6 +329,7 @@ fun CalendarScreen(
             }
             SearchFeatureSpotlight(
                 monthYearText = currentMonthYear,
+                rates = goldSilverRates,
                 onDismiss = { showSpotlight = false }
             )
         }

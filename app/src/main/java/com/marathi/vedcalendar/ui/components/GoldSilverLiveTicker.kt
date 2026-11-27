@@ -54,7 +54,7 @@ fun GoldSilverLiveTicker(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 12.dp, vertical = 6.5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -66,7 +66,7 @@ fun GoldSilverLiveTicker(
                 // लहान ब्लिंकिंग लाल गोल ठिपका
                 Box(
                     modifier = Modifier
-                        .size(8.dp)
+                        .size(9.dp)
                         .alpha(dotAlpha)
                         .clip(CircleShape)
                         .background(Color(0xFFDC2626))
@@ -76,31 +76,37 @@ fun GoldSilverLiveTicker(
 
                 Text(
                     text = stringResource(R.string.gold_silver_live_badge),
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFFDC2626)
                 )
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(7.dp))
 
                 Text(
                     text = stringResource(R.string.gold_silver_ticker_format, rates.gold24k, rates.silver1kg),
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
                     color = VedPrimaryDark,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            // उजवीकडे: लहान दिशादर्शक ॲरो (Arrow)
-            Text(
-                text = stringResource(R.string.gold_silver_ticker_details),
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFFB45309),
+            // उजवीकडे: लहान दिशादर्शक ॲरो बटण (Arrow Button)
+            Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                color = Color(0xFFFEF3C7),
                 modifier = Modifier.padding(start = 6.dp)
-            )
+            ) {
+                Text(
+                    text = stringResource(R.string.gold_silver_ticker_details),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFFB45309),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
         }
     }
 }

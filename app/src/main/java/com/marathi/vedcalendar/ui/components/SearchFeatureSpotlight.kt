@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayDarkBlue
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
+import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 
 /**
@@ -71,11 +72,12 @@ enum class SpotlightTargetArea {
     BOTTOM_BAR,
     TOP_BAR_ACTIONS,
     MONTH_HEADER,
-    SWIPE_GESTURE
+    GOLD_SILVER_TICKER,
+    GOLD_SILVER_DETAILS
 }
 
 /**
- * ९-पायऱ्यांचा स्टेप-बाय-स्टेप स्पॉटलाइट डेटा (9-Step Spotlight Sequence)
+ * ११-पायऱ्यांचा स्टेप-बाय-स्टेप संपूर्ण ॲप स्पॉटलाइट डेटा (11-Step Spotlight Sequence)
  */
 enum class AppSpotlightStep(
     val stepNumber: Int,
@@ -160,24 +162,34 @@ enum class AppSpotlightStep(
         targetArea = SpotlightTargetArea.MONTH_HEADER,
         extraNoteRes = R.string.spotlight_step8_extra
     ),
-    STEP_SWIPE_GESTURE(
+    STEP_GOLD_SILVER(
         stepNumber = 10,
-        titleRes = R.string.spotlight_step9_title,
-        subtitleRes = R.string.spotlight_step9_subtitle,
-        descriptionRes = R.string.spotlight_step9_desc,
-        icon = Icons.Default.TouchApp,
-        targetArea = SpotlightTargetArea.SWIPE_GESTURE,
-        extraNoteRes = R.string.spotlight_step9_extra
+        titleRes = R.string.spotlight_step_gold_silver_title,
+        subtitleRes = R.string.spotlight_step_gold_silver_subtitle,
+        descriptionRes = R.string.spotlight_step_gold_silver_desc,
+        icon = Icons.Default.CurrencyRupee,
+        targetArea = SpotlightTargetArea.GOLD_SILVER_TICKER,
+        extraNoteRes = R.string.spotlight_step_gold_silver_extra
+    ),
+    STEP_GOLD_DETAILS(
+        stepNumber = 11,
+        titleRes = R.string.spotlight_step_gold_details_title,
+        subtitleRes = R.string.spotlight_step_gold_details_subtitle,
+        descriptionRes = R.string.spotlight_step_gold_details_desc,
+        icon = Icons.Default.Info,
+        targetArea = SpotlightTargetArea.GOLD_SILVER_DETAILS,
+        extraNoteRes = R.string.spotlight_step_gold_details_extra
     )
 }
 
 /**
- * मुख्य स्क्रीन संपूर्ण Feature Discovery Spotlight Showcase (8 Steps)
+ * मुख्य स्क्रीन संपूर्ण Feature Discovery Spotlight Showcase (11 Steps)
  */
 @Composable
 fun SearchFeatureSpotlight(
     onDismiss: () -> Unit,
     monthYearText: String = "",
+    rates: com.marathi.vedcalendar.data.datasource.GoldSilverRates? = null,
     modifier: Modifier = Modifier
 ) {
     val defaultMonthYear = "${stringResource(R.string.month_november_default)} ${stringResource(R.string.app_default_year)}"
@@ -570,160 +582,180 @@ fun SearchFeatureSpotlight(
                         }
                     }
 
-                    SpotlightTargetArea.SWIPE_GESTURE -> {
+                    SpotlightTargetArea.GOLD_SILVER_TICKER -> {
                         // ==========================================
-                        // ९ वी स्टेप: महिना बदलण्यासाठी स्वाइप करा (Swipe Gesture Demo)
+                        // १० वी स्टेप: थेट सोने-चांदीचे भाव (Gold & Silver Ticker)
                         // ==========================================
-                        val swipeTransition = rememberInfiniteTransition(label = "swipe_hand_anim")
-                        val handOffset by swipeTransition.animateFloat(
-                            initialValue = -75f,
-                            targetValue = 75f,
-                            animationSpec = infiniteRepeatable(
-                                animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
-                                repeatMode = RepeatMode.Reverse
-                            ),
-                            label = "hand_offset"
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .statusBarsPadding()
-                        ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            // १. सोने-चांदी पट्टीवर अ‍ॅनिमेटेड प्रकाश झोत (Spotlight Pulse)
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-                                    .padding(top = 80.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                    .statusBarsPadding()
+                                    .padding(top = 108.dp, start = 12.dp, end = 12.dp)
                             ) {
-                                // १. अ‍ॅनिमेटेड स्वाइप जेस्चर कार्ड (Animated Swipe Visualizer)
-                                Card(
-                                    shape = RoundedCornerShape(20.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color(0xFFFFFBEB),
+                                    shadowElevation = 8.dp,
                                     border = BorderStroke(2.dp, Color(0xFFFFD54F)),
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(
+                                            indication = null,
+                                            interactionSource = remember { MutableInteractionSource() }
+                                        ) { nextStep() }
                                 ) {
-                                    Column(
-                                        modifier = Modifier.padding(16.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        // वरचा बॅज
-                                        Surface(
-                                            shape = RoundedCornerShape(20.dp),
-                                            color = Color(0xFFFEF3C7),
-                                            border = BorderStroke(1.dp, Color(0xFFFDE68A))
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
                                         ) {
-                                            Row(
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(text = "👆", fontSize = 14.sp)
-                                                Spacer(modifier = Modifier.width(6.dp))
-                                                Text(
-                                                    text = stringResource(R.string.spotlight_swipe_badge),
-                                                    fontSize = 12.5.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFFB45309)
-                                                )
-                                            }
-                                        }
-
-                                        Spacer(modifier = Modifier.height(18.dp))
-
-                                        // मध्यभागी ॲनिमेटेड स्वाइप ट्रॅक आणि हलणारे बोट
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(84.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            // डावीकडील बॅज (मागील महिना)
-                                            Surface(
-                                                shape = RoundedCornerShape(12.dp),
-                                                color = Color(0xFFEFF6FF),
-                                                border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
-                                                modifier = Modifier.align(Alignment.CenterStart)
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Text(
-                                                        text = "⟵",
-                                                        fontSize = 16.sp,
-                                                        fontWeight = FontWeight.ExtraBold,
-                                                        color = Color(0xFF1E40AF)
-                                                    )
-                                                    Text(
-                                                        text = stringResource(R.string.spotlight_swipe_prev),
-                                                        fontSize = 10.5.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = Color(0xFF1E40AF)
-                                                    )
-                                                }
-                                            }
-
-                                            // उजवीकडील बॅज (पुढील महिना)
-                                            Surface(
-                                                shape = RoundedCornerShape(12.dp),
-                                                color = Color(0xFFEFF6FF),
-                                                border = BorderStroke(1.dp, Color(0xFFBFDBFE)),
-                                                modifier = Modifier.align(Alignment.CenterEnd)
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Text(
-                                                        text = "⟶",
-                                                        fontSize = 16.sp,
-                                                        fontWeight = FontWeight.ExtraBold,
-                                                        color = Color(0xFF1E40AF)
-                                                    )
-                                                    Text(
-                                                        text = stringResource(R.string.spotlight_swipe_next),
-                                                        fontSize = 10.5.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = Color(0xFF1E40AF)
-                                                    )
-                                                }
-                                            }
-
-                                            // मध्यभागी ॲनिमेटेड बोट (Sliding Finger Gesture)
                                             Box(
                                                 modifier = Modifier
-                                                    .offset(x = handOffset.dp)
-                                                    .size(54.dp)
-                                                    .background(
-                                                        brush = Brush.radialGradient(
-                                                            colors = listOf(Color(0xFFFEF08A), Color(0xFFF59E0B))
-                                                        ),
-                                                        shape = CircleShape
-                                                    )
-                                                    .border(2.dp, Color(0xFFD97706), CircleShape),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(text = "👆", fontSize = 28.sp)
-                                            }
+                                                    .size(9.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color(0xFFDC2626))
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                text = stringResource(R.string.gold_silver_live_badge),
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = Color(0xFFDC2626)
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.gold_silver_ticker_format,
+                                                    rates?.gold24k ?: "१,२५,४००",
+                                                    rates?.silver1kg ?: "१,५३,४००"
+                                                ),
+                                                fontSize = 13.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = VedPrimaryDark
+                                            )
                                         }
-
-                                        Spacer(modifier = Modifier.height(10.dp))
-
-                                        // मार्गदर्शन सूचना
                                         Text(
-                                            text = stringResource(R.string.spotlight_swipe_instruction),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF64748B)
+                                            text = stringResource(R.string.gold_silver_ticker_details),
+                                            fontSize = 12.5.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFFB45309),
+                                            modifier = Modifier.padding(start = 6.dp)
                                         )
                                     }
                                 }
+                            }
 
-                                Spacer(modifier = Modifier.height(14.dp))
+                            // २. वर दर्शवणारा बाण (Upward Arrow)
+                            Row(
+                                modifier = Modifier
+                                    .statusBarsPadding()
+                                    .padding(top = 152.dp, start = 40.dp)
+                            ) {
+                                Canvas(modifier = Modifier.size(width = 24.dp, height = 12.dp)) {
+                                    val path = Path().apply {
+                                        moveTo(size.width / 2f, 0f)
+                                        lineTo(size.width, size.height)
+                                        lineTo(0f, size.height)
+                                        close()
+                                    }
+                                    drawPath(path = path, color = Color.White)
+                                }
+                            }
 
-                                // २. माहिती कार्ड (SpotlightInfoCard)
+                            // ३. माहिती कार्ड (Info Card below)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                                    .padding(top = 168.dp, start = 16.dp, end = 16.dp)
+                            ) {
+                                SpotlightInfoCard(
+                                    step = step,
+                                    totalSteps = totalSteps,
+                                    onNext = { nextStep() },
+                                    onPrev = { prevStep() },
+                                    onSkip = { finishDemo() }
+                                )
+                            }
+                        }
+                    }
+
+                    SpotlightTargetArea.GOLD_SILVER_DETAILS -> {
+                        // ==========================================
+                        // ११ वी स्टेप: सोने-चांदी सविस्तर तपशील (Gold & Silver Details)
+                        // ==========================================
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            // १. फक्त उजवीकडील "तपशील ❯" बटणावर पल्सिंग प्रकाश झोत (Spotlight Pulse)
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .statusBarsPadding()
+                                    .padding(top = 106.dp, end = 16.dp)
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.clickable(
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ) { nextStep() }
+                                ) {
+                                    // प्रकाश झोत (Pulsing Halo)
+                                    Canvas(modifier = Modifier.size(width = 86.dp * pulseScale, height = 40.dp * pulseScale)) {
+                                        drawRoundRect(
+                                            color = Color(0xFFFFD54F).copy(alpha = pulseAlpha),
+                                            style = Stroke(width = 3.dp.toPx())
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = Color(0xFFFEF3C7),
+                                        border = BorderStroke(2.dp, Color(0xFFD97706)),
+                                        shadowElevation = 8.dp
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.gold_silver_ticker_details),
+                                            fontSize = 13.5.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color(0xFFB45309),
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            // २. वर दर्शवणारा बाण (तपशील बटणाकडे)
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .statusBarsPadding()
+                                    .padding(top = 152.dp, end = 40.dp)
+                            ) {
+                                Canvas(modifier = Modifier.size(width = 24.dp, height = 12.dp)) {
+                                    val path = Path().apply {
+                                        moveTo(size.width / 2f, 0f)
+                                        lineTo(size.width, size.height)
+                                        lineTo(0f, size.height)
+                                        close()
+                                    }
+                                    drawPath(path = path, color = Color.White)
+                                }
+                            }
+
+                            // ३. माहिती कार्ड (Info Card directly below)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                                    .padding(top = 168.dp, start = 16.dp, end = 16.dp)
+                            ) {
                                 SpotlightInfoCard(
                                     step = step,
                                     totalSteps = totalSteps,

@@ -146,14 +146,15 @@
     <string name="spotlight_step8_desc">या खालील बाणावर (▼) किंवा महिन्याच्या नावावर क्लिक केल्यास \'वर्ष व महिना निवड\' डायलॉग उघडतो. यातून तुम्ही थेट २०२६, २०२७ किंवा पुढील कोणत्याही वर्षाचा आणि महिन्याचा कॅलेंडर थेट पाहू शकता.</string>
     <string name="spotlight_step8_extra">आजच्या चालू महिन्यावर जाण्यासाठी देखील या डायलॉगचा उपयोग होतो.</string>
 
-    <string name="spotlight_step9_title">महिना बदलण्यासाठी स्वाइप करा</string>
-    <string name="spotlight_step9_subtitle">कॅलेंडर स्वाइप जेस्चर (डावीकडे / उजवीकडे)</string>
-    <string name="spotlight_step9_desc">पुढील महिन्यावर जाण्यासाठी स्क्रीनवर डावीकडे स्वाइप करा (👉👈), आणि मागील महिन्यासाठी उजवीकडे स्वाइप करा.</string>
-    <string name="spotlight_step9_extra">टीप: पुस्तकाचे पान उलटल्यासारखे एका बोटाने कॅलेंडर सहज उलटा!</string>
-    <string name="spotlight_swipe_badge">स्क्रीन स्वाइप डेमो</string>
-    <string name="spotlight_swipe_prev">मागील महिना</string>
-    <string name="spotlight_swipe_next">पुढील महिना</string>
-    <string name="spotlight_swipe_instruction">कॅलेंडरचे महिने डावीकडे किंवा उजवीकडे बोटाने सहज बदला</string>
+    <string name="spotlight_step_gold_silver_title">थेट सोने-चांदीचे भाव</string>
+    <string name="spotlight_step_gold_silver_subtitle">आजचे अधिकृत सराफा बाजार दर</string>
+    <string name="spotlight_step_gold_silver_desc">मुख्य स्क्रीनवर दररोजचे २४ कॅरेट, २२ कॅरेट सोने व चांदीचे अधिकृत ताजे बाजार भाव थेट आणि अचूक पाहता येतात.</string>
+    <string name="spotlight_step_gold_silver_extra">हे दर अधिकृत IBJA बेंचमार्कनुसार दिवसातून २ वेळा आपोआप अपडेट होतात.</string>
+
+    <string name="spotlight_step_gold_details_title">सोने-चांदी सविस्तर तपशील</string>
+    <string name="spotlight_step_gold_details_subtitle">२४K, २२K, १८K भाव व शहर निवड</string>
+    <string name="spotlight_step_gold_details_desc">\'तपशील\' वर टॅप केल्यावर २४ कॅरेट शुद्ध सोने, २२ कॅरेट दागिन्यांचे सोने, १८ कॅरेट हॉलमार्क, १ किलो व १० ग्रॅम चांदीचे सविस्तर भाव, मुंबई, पुणे, नाशिक, नागपूर अशा शहरांनुसार दर आणि आजची दरवाढ/घट पाहता येते.</string>
+    <string name="spotlight_step_gold_details_extra">येथून तुम्ही तुमच्या आवडीचे शहर बदलून तेथील स्थानिक सराफा दर पाहू शकता.</string>
 
     <string name="spotlight_btn_prev">← मागील</string>
     <string name="spotlight_btn_skip">वगळा</string>

@@ -280,13 +280,13 @@ private fun RateRow(label: String, rate: String, isHighlight: Boolean = false) {
     ) {
         Text(
             text = label,
-            fontSize = 12.5.sp,
+            fontSize = 13.5.sp,
             color = Color(0xFF475569),
             fontWeight = if (isHighlight) FontWeight.SemiBold else FontWeight.Normal
         )
         Text(
             text = rate,
-            fontSize = if (isHighlight) 14.5.sp else 13.5.sp,
+            fontSize = if (isHighlight) 16.sp else 15.sp,
             fontWeight = FontWeight.Bold,
             color = if (isHighlight) VedPrimaryMaroon else Color(0xFF1E293B)
         )

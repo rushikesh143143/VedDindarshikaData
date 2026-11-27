@@ -228,9 +228,9 @@ private fun CalendarDayCell(
 
         // तारीख क्रमांकाचा आकार (dateFontSize) सर्व सेल्ससाठी एकसमान (uniform) राहण्यासाठी केवळ स्क्रीन/सेल उंचीनुसार निश्चित केला जातो
         val uniformDateFontSize = when {
-            cellHeight < 74.dp -> 20.sp
-            cellHeight in 74.dp..88.dp -> 23.sp
-            else -> 25.sp
+            cellHeight < 74.dp -> 22.sp
+            cellHeight in 74.dp..88.dp -> 25.sp
+            else -> 28.sp
         }
 
         // स्क्रीन व सेलच्या उंचीनुसार आणि अक्षरांच्या लांबीनुसार इव्हेंट्सचे स्वयंचलित स्केलिंग (Auto-Adaptive Scaling)
@@ -239,46 +239,46 @@ private fun CalendarDayCell(
                 cellHeight < 74.dp -> {
                     // लहान / कॉम्पॅक्ट स्क्रीन (उदा. 360x640dp किंवा छोट्या स्क्रीनचे फोन)
                     val fSize = when {
-                        totalChars > 45 -> 4.8.sp
-                        totalChars > 25 -> 5.3.sp
-                        else -> 6.0.sp
+                        totalChars > 45 -> 6.0.sp
+                        totalChars > 25 -> 6.8.sp
+                        else -> 7.8.sp
                     }
                     CellScalingParams(
                         festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.15f,
+                        festivalLineHeight = fSize * 1.14f,
                         dateFontSize = uniformDateFontSize,
-                        shubhDivasFontSize = 6.8.sp,
-                        iconSize = 7.5.dp
+                        shubhDivasFontSize = 7.2.sp,
+                        iconSize = 9.5.dp
                     )
                 }
                 cellHeight in 74.dp..88.dp -> {
                     // मध्यम / प्रमाणित स्क्रीन (उदा. 390-411dp)
                     val fSize = when {
-                        totalChars > 50 -> 5.2.sp
-                        totalChars > 30 -> 5.8.sp
-                        else -> 6.5.sp
+                        totalChars > 50 -> 6.6.sp
+                        totalChars > 30 -> 7.6.sp
+                        else -> 8.5.sp
                     }
                     CellScalingParams(
                         festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.16f,
+                        festivalLineHeight = fSize * 1.14f,
                         dateFontSize = uniformDateFontSize,
-                        shubhDivasFontSize = 7.5.sp,
-                        iconSize = 8.5.dp
+                        shubhDivasFontSize = 8.0.sp,
+                        iconSize = 11.dp
                     )
                 }
                 else -> {
                     // मोठी / उंच स्क्रीन (Pixel 7a, 8 Pro, Ultra, 890dp+)
                     val fSize = when {
-                        totalChars > 55 -> 5.5.sp
-                        totalChars > 30 -> 6.2.sp
-                        else -> 7.0.sp
+                        totalChars > 55 -> 7.2.sp
+                        totalChars > 30 -> 8.2.sp
+                        else -> 9.2.sp
                     }
                     CellScalingParams(
                         festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.16f,
+                        festivalLineHeight = fSize * 1.15f,
                         dateFontSize = uniformDateFontSize,
-                        shubhDivasFontSize = 8.0.sp,
-                        iconSize = 9.5.dp
+                        shubhDivasFontSize = 8.8.sp,
+                        iconSize = 12.5.dp
                     )
                 }
             }
@@ -292,7 +292,7 @@ private fun CalendarDayCell(
                 .padding(horizontal = 2.5.dp, vertical = 1.5.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // १. वरचा भाग: डाव्या बाजूला "शुभ दिवस" (छोट्या फॉन्टमध्ये) आणि समोरासमोर उजव्या बाजूला धार्मिक चिन्हे
+            // १. वरचा भाग: डाव्या बाजूला "शुभ दिवस" आणि समोरासमोर उजव्या बाजूला धार्मिक चिन्हे (कॉर्नरपासून योग्य अंतरावर)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -316,10 +316,11 @@ private fun CalendarDayCell(
                     Spacer(modifier = Modifier.width(1.dp))
                 }
 
-                // उजवीकडे धार्मिक चिन्हे
+                // उजवीकडे धार्मिक चिन्हे (कॉर्नरला न चिकटता योग्य स्पेसिंगसह)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(1.5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.padding(top = 1.5.dp, end = 2.dp)
                 ) {
                     if (isEkadashi) {
                         BhagwaEkadashiFlag(modifier = Modifier.size(params.iconSize * 1.15f))
@@ -336,7 +337,7 @@ private fun CalendarDayCell(
                 }
             }
 
-            // २. मध्यवर्ती भाग: जास्तीत जास्त २ इव्हेंट्स (f1 आणि f2) - पूर्णपणे फिट बसतील, कोणतीही कपात (No ellipsis / cut) नाही
+            // २. मध्यवर्ती भाग: जास्तीत जास्त २ इव्हेंट्स (f1 आणि f2) - कालनिर्णय स्टाईल ठळक फॉन्ट व कोणतीही कपात न होता (No ellipsis / wrap to new line)
             if (f1.isNotEmpty() || f2.isNotEmpty()) {
                 Column(
                     modifier = Modifier
@@ -346,15 +347,16 @@ private fun CalendarDayCell(
                 ) {
                     if (f1.isNotEmpty()) {
                         val isWeekdayHoliday = !isSunday && day.isHoliday
-                        val f1Color = if (isWeekdayHoliday) VedDateSundayRed else VedDateTextNotes
-                        val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.Medium
+                        val f1Color = if (isWeekdayHoliday) VedDateSundayRed else Color(0xFF0F172A)
+                        val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.SemiBold
                         Text(
                             text = f1,
                             fontSize = params.festivalFontSize,
                             lineHeight = params.festivalLineHeight,
                             fontWeight = f1Weight,
                             color = f1Color,
-                            softWrap = true
+                            softWrap = true,
+                            overflow = TextOverflow.Clip
                         )
                     }
                     if (f2.isNotEmpty()) {
@@ -362,9 +364,10 @@ private fun CalendarDayCell(
                             text = f2,
                             fontSize = params.festivalFontSize,
                             lineHeight = params.festivalLineHeight,
-                            fontWeight = FontWeight.Medium,
-                            color = VedDateTextNotes,
-                            softWrap = true
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF1E293B),
+                            softWrap = true,
+                            overflow = TextOverflow.Clip
                         )
                     }
                 }
@@ -372,7 +375,7 @@ private fun CalendarDayCell(
                 Spacer(modifier = Modifier.weight(1f))
             }
 
-            // ३. खालचा भाग: उजव्या तळाशी मराठी आकडा (पारंपारिक कालनिर्णय स्टाईल, फक्त तारीख आकडा ठळक/बोल्ड)
+            // ३. खालचा भाग: उजव्या तळाशी मराठी आकडा (पारंपारिक कालनिर्णय स्टाईल, मोठा व ठळक/बोल्ड)
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.BottomEnd
@@ -380,11 +383,11 @@ private fun CalendarDayCell(
                 Text(
                     text = day.dayMarathi,
                     fontSize = params.dateFontSize,
-                    lineHeight = params.dateFontSize,
+                    lineHeight = params.dateFontSize * 0.95f,
                     fontWeight = FontWeight.Bold,
                     color = if (isToday && !isRedNumber) VedPrimaryMaroon else dateColor,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.padding(end = 1.dp)
+                    modifier = Modifier.padding(end = 1.dp, bottom = 0.5.dp)
                 )
             }
         }
