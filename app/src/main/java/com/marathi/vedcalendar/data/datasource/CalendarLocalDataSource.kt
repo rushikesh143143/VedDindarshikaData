@@ -7,6 +7,7 @@ import com.marathi.vedcalendar.domain.model.MonthCalendarData
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.launch
 import java.io.InputStreamReader
 
 class CalendarLocalDataSource(private val context: Context) {
@@ -96,33 +97,22 @@ class CalendarLocalDataSource(private val context: Context) {
      */
     fun getAvailableYears(): List<Int> {
         cachedAvailableYears?.let { return it }
+        val defaultYears = listOf(2026, 2027)
+        cachedAvailableYears = defaultYears
 
-        // Try Room Database first
-        try {
-            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-            val yearsFromDb = kotlinx.coroutines.runBlocking {
-                db.calendarDao().getAvailableYearsDirect()
-            }
-            if (yearsFromDb.isNotEmpty()) {
-                cachedAvailableYears = yearsFromDb
-                return yearsFromDb
-            }
-        } catch (_: Exception) {}
-
-        return try {
-            val files = context.assets.list("") ?: emptyArray()
-            val years = files.mapNotNull { name ->
-                val match = Regex("""calendar_data_(\d{4})\.json""").matchEntire(name)
-                match?.groupValues?.get(1)?.toIntOrNull()
-            }.distinct().sorted()
-
-            val result = if (years.isNotEmpty()) years else listOf(2026, 2027)
-            cachedAvailableYears = result
-            result
-        } catch (e: Exception) {
-            Log.e("CalendarLocalDS", "Error scanning assets for years", e)
-            listOf(2026, 2027)
+        // Asynchronously check if additional years were synced in Room DB without blocking main thread
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+                val yearsFromDb = db.calendarDao().getAvailableYearsDirect()
+                if (yearsFromDb.isNotEmpty() && yearsFromDb != defaultYears) {
+                    cachedAvailableYears = yearsFromDb
+                    dataUpdateFlow.tryEmit(Unit)
+                }
+            } catch (_: Exception) {}
         }
+
+        return defaultYears
     }
 
     /**

@@ -42,8 +42,9 @@ object GoldSilverRateDataSource {
         }
 
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val timestamp = prefs.getLong(KEY_RATES_TIMESTAMP, 0L)
         val json = prefs.getString(KEY_RATES_JSON, null)
-        if (!json.isNullOrBlank()) {
+        if (!json.isNullOrBlank() && isCacheValid(timestamp)) {
             try {
                 val parsed = gson.fromJson(json, GoldSilverRates::class.java)
                 if (parsed != null && (parsed.city == city || city == "मुंबई / पुणे")) {
@@ -77,10 +78,10 @@ object GoldSilverRateDataSource {
      * थेट इंटरनेटवरून (Official IBJA API + Live Global Spot Fallback) आजचे ताजे सराफा दर फेच करणे
      */
     suspend fun fetchLatestRates(context: Context, city: String = "मुंबई / पुणे"): GoldSilverRates = withContext(Dispatchers.IO) {
-        // १. प्रथम अधिकृत IBJA API वरून AM/PM दर मिळवणे
+        // १. प्रथम अधिकृत IBJA API वरून AM/PM दर मिळवणे (सुरक्षित एनक्रिप्टेड URLs द्वारे)
         try {
-            val goldDeferred = async { fetchJson("https://ibja-api.vercel.app/latest") }
-            val silverDeferred = async { fetchJson("https://ibja-api.vercel.app/silver/latest") }
+            val goldDeferred = async { fetchJson(com.marathi.vedcalendar.data.remote.AppSecurityConfig.IBJA_GOLD_URL) }
+            val silverDeferred = async { fetchJson(com.marathi.vedcalendar.data.remote.AppSecurityConfig.IBJA_SILVER_URL) }
 
             val goldJsonStr = goldDeferred.await()
             val silverJsonStr = silverDeferred.await()
@@ -147,8 +148,8 @@ object GoldSilverRateDataSource {
 
         // २. सेकंडरी फॉलबॅक: जागतिक लाइव्ह स्पॉट दर (Live Global Spot Rates in INR)
         try {
-            val goldSpotJson = fetchJson("https://api.gold-api.com/price/XAU/INR")
-            val silverSpotJson = fetchJson("https://api.gold-api.com/price/XAG/INR")
+            val goldSpotJson = fetchJson(com.marathi.vedcalendar.data.remote.AppSecurityConfig.GLOBAL_SPOT_GOLD_URL)
+            val silverSpotJson = fetchJson(com.marathi.vedcalendar.data.remote.AppSecurityConfig.GLOBAL_SPOT_SILVER_URL)
 
             if (!goldSpotJson.isNullOrBlank()) {
                 val goldSpotObj = JsonParser.parseString(goldSpotJson).asJsonObject
@@ -207,6 +208,50 @@ object GoldSilverRateDataSource {
         } catch (_: Exception) {
             0L
         }
+    }
+
+    /**
+     * कॅश अचूक व ताजी आहे का ते तपासणे (11:30 AM व 4:30 PM IBJA सत्र संक्रमण + २ तास वैधता)
+     */
+    fun isCacheValid(cachedTimestamp: Long, currentTimestamp: Long = System.currentTimeMillis()): Boolean {
+        if (cachedTimestamp <= 0L) return false
+        val now = Calendar.getInstance().apply { timeInMillis = currentTimestamp }
+        val cachedCal = Calendar.getInstance().apply { timeInMillis = cachedTimestamp }
+
+        // 1. दिवस बदलला असल्यास (कालचे किंवा जुने भाव थेट इनव्हॅलिडेट करणे)
+        val isSameDay = now.get(Calendar.YEAR) == cachedCal.get(Calendar.YEAR) &&
+                now.get(Calendar.DAY_OF_YEAR) == cachedCal.get(Calendar.DAY_OF_YEAR)
+        if (!isSameDay) return false
+
+        // 2. IBJA सकाळ सत्र (11:30 AM): जर 11:30 AM नंतर ॲप उघडले व कॅश 11:30 च्या आधीची असेल तर रिफ्रेश
+        val morningCutoff = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 11)
+            set(Calendar.MINUTE, 30)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (now.after(morningCutoff) && cachedCal.before(morningCutoff)) {
+            return false
+        }
+
+        // 3. IBJA दुपार सत्र (4:30 PM): जर 4:30 PM नंतर ॲप उघडले व कॅश 4:30 च्या आधीची असेल तर रिफ्रेश
+        val eveningCutoff = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 16)
+            set(Calendar.MINUTE, 30)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (now.after(eveningCutoff) && cachedCal.before(eveningCutoff)) {
+            return false
+        }
+
+        // 4. कमाल कॅश वेळ: २ तास (7,200,000 ms)
+        val maxDurationMs = 2 * 3600_000L
+        if (currentTimestamp - cachedTimestamp > maxDurationMs) {
+            return false
+        }
+
+        return true
     }
 
     private fun JsonObject.getSafeDouble(key: String): Double {

@@ -58,11 +58,11 @@ class CalendarSyncManager(private val context: Context) {
 
     companion object {
         private const val TAG = "CalendarSyncManager"
-        private const val PRIMARY_RAW_BASE_URL = "https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/"
-        private const val BASE_CDN_URL = "https://cdn.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/"
+        private val PRIMARY_RAW_BASE_URL: String get() = AppSecurityConfig.PRIMARY_DATA_RAW_URL
+        private val BASE_CDN_URL: String get() = AppSecurityConfig.BASE_DATA_CDN_URL
         // थेट Raw GitHub व jsdelivr CDN (कोणतीही Rate Limit नाही)
-        private const val PRIMARY_VERSION_URL = "${PRIMARY_RAW_BASE_URL}version.json"
-        private const val FALLBACK_VERSION_URL = "${BASE_CDN_URL}version.json"
+        private val PRIMARY_VERSION_URL: String get() = "${PRIMARY_RAW_BASE_URL}version.json"
+        private val FALLBACK_VERSION_URL: String get() = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
 
         fun scheduleBackgroundSync(context: Context) {
@@ -302,7 +302,7 @@ class CalendarSyncManager(private val context: Context) {
                 downloadText("$FALLBACK_VERSION_URL?nocache=$timestamp")
             } catch (ex: Exception) {
                 Log.w(TAG, "CDN fetch failed (${ex.message}), trying fastly fallback...")
-                downloadText("https://fastly.jsdelivr.net/gh/rushikesh143143/VedDindarshikaData@main/version.json?nocache=$timestamp")
+                downloadText("${AppSecurityConfig.DATA_VERSION_CHECK_URL}$timestamp")
             }
         }
     }

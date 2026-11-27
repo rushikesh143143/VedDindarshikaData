@@ -166,33 +166,24 @@ fun SplashScreen(
                     startDownloadProcess()
                 }
             } else {
-                // Subsequent launch: Fast entry with live version check
-                android.util.Log.d("SplashScreen", "Entering subsequent launch branch")
-                loaderProgress = 0.5f
-                loadingStatusText = strLoading2
+                // Subsequent launch: Lightning-fast entry (< 350ms) using cached offline DB
+                loaderProgress = 0.85f
+                loadingStatusText = strLoading4
 
-                try {
-                    val hasUpdate = syncManager.hasNewDataVersion()
-                    android.util.Log.d("SplashScreen", "hasUpdate = $hasUpdate")
-                    if (hasUpdate) {
-                        loadingStatusText = "नवीन पंचांग अद्ययावत होत आहे..."
-                        loaderProgress = 0.7f
-                        // थेट आणि तात्काळ सिंक (फक्त ३०० KB, अवघ्या १ सेकंदात पूर्ण होते व युझरला लगेच फ्रेश डेटा मिळतो)
-                        syncManager.syncData(forceDownload = false) { prog, status ->
-                            loaderProgress = 0.7f + (prog * 0.25f)
-                            loadingStatusText = status
+                // Check for updates asynchronously in background without delaying user startup
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    try {
+                        if (syncManager.hasNewDataVersion()) {
+                            syncManager.syncData(forceDownload = false) { _, _ -> }
                         }
+                    } catch (_: Exception) {
+                        com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
                     }
-                } catch (e: Exception) {
-                    android.util.Log.e("SplashScreen", "Splash sync error", e)
-                    com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
                 }
 
-                loaderProgress = 0.95f
-                loadingStatusText = strLoading4
-                delay(100)
+                delay(120)
                 loaderProgress = 1f
-                delay(50)
+                delay(60)
                 onSplashFinished()
             }
         }

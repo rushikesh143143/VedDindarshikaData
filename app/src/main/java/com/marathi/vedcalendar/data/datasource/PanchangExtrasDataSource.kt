@@ -73,6 +73,24 @@ object PanchangExtrasDataSource {
         }
     }
 
+    /**
+     * ॲप सुरू होताना बॅकग्राउंड थ्रेडवर (IO Dispatcher) डेटा मेमरीमध्ये प्री-वॉर्म करणे
+     */
+    suspend fun prewarm(context: Context, years: List<Int> = listOf(2026, 2027)) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
+            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+            for (year in years) {
+                if (!cache.containsKey(year)) {
+                    val json = db.calendarDao().getPanchangExtrasJson(year)
+                    if (!json.isNullOrBlank()) {
+                        val extras = gson.fromJson(json, PanchangExtrasFile::class.java)
+                        cache[year] = extras
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     fun getExtrasForYear(context: Context, year: Int): PanchangExtrasFile {
         cache[year]?.let { return it }
 

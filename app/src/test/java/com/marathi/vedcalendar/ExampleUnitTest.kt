@@ -483,4 +483,90 @@ class ExampleUnitTest {
         val formattedSilver = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.formatIndianNumber(153275L)
         assertEquals("१,५३,२७५", formattedSilver)
     }
+
+    @Test
+    fun testAppSecurityConfigEndpointsDecryption() {
+        val rawUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.PRIMARY_DATA_RAW_URL
+        val cdnUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.BASE_DATA_CDN_URL
+        val verUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.DATA_VERSION_CHECK_URL
+        val ibjaGoldUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.IBJA_GOLD_URL
+        val ibjaSilverUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.IBJA_SILVER_URL
+        val spotGoldUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.GLOBAL_SPOT_GOLD_URL
+        val spotSilverUrl = com.marathi.vedcalendar.data.remote.AppSecurityConfig.GLOBAL_SPOT_SILVER_URL
+
+        assertTrue("All URLs must be HTTPS", rawUrl.startsWith("https://"))
+        assertTrue("All URLs must be HTTPS", cdnUrl.startsWith("https://"))
+        assertTrue("All URLs must be HTTPS", verUrl.startsWith("https://"))
+        assertTrue("All URLs must be HTTPS", ibjaGoldUrl.startsWith("https://"))
+        assertTrue("All URLs must be HTTPS", ibjaSilverUrl.startsWith("https://"))
+        assertTrue("All URLs must be HTTPS", spotGoldUrl.startsWith("https://"))
+        assertTrue("All URLs must be HTTPS", spotSilverUrl.startsWith("https://"))
+
+        assertTrue("Primary URL contains github", rawUrl.contains("githubusercontent.com"))
+        assertTrue("CDN URL contains jsdelivr", cdnUrl.contains("jsdelivr.net"))
+        assertTrue("IBJA Gold URL contains ibja", ibjaGoldUrl.contains("ibja"))
+        assertTrue("IBJA Silver URL contains ibja", ibjaSilverUrl.contains("ibja"))
+    }
+
+    @Test
+    fun testGoldSilverCacheTimingInvalidation() {
+        val cal = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.NOVEMBER, 27, 10, 0, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val morningPreCutoff = cal.timeInMillis // 10:00 AM
+
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 11)
+        cal.set(java.util.Calendar.MINUTE, 35)
+        val morningPostCutoff = cal.timeInMillis // 11:35 AM
+
+        // १. जर 10:00 AM ला सेव्ह केले आणि 11:35 AM ला चेक केले (IBJA सकाळचे 11:30 चे सत्र ओलांडले), तर कॅश invalid झाली पाहिजे
+        val validAfterMorningSession = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.isCacheValid(
+            cachedTimestamp = morningPreCutoff,
+            currentTimestamp = morningPostCutoff
+        )
+        assertFalse("Morning 11:30 cutoff must invalidate cache saved before 11:30", validAfterMorningSession)
+
+        // २. जर 11:35 AM ला सेव्ह केले आणि 12:05 PM ला चेक केले (त्याच सत्रात, < २ तास), तर कॅश valid राहिली पाहिजे
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 12)
+        cal.set(java.util.Calendar.MINUTE, 5)
+        val noonTime = cal.timeInMillis
+        val validInSameSession = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.isCacheValid(
+            cachedTimestamp = morningPostCutoff,
+            currentTimestamp = noonTime
+        )
+        assertTrue("Cache within same session (< 2 hours) should be valid", validInSameSession)
+
+        // ३. जर 2:00 PM ला सेव्ह केले आणि 4:35 PM ला चेक केले (IBJA दुपारचे 4:30 चे सत्र ओलांडले), तर कॅश invalid झाली पाहिजे
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 14)
+        cal.set(java.util.Calendar.MINUTE, 0)
+        val afternoonPreCutoff = cal.timeInMillis // 2:00 PM
+
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 16)
+        cal.set(java.util.Calendar.MINUTE, 35)
+        val eveningPostCutoff = cal.timeInMillis // 4:35 PM
+
+        val validAfterEveningSession = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.isCacheValid(
+            cachedTimestamp = afternoonPreCutoff,
+            currentTimestamp = eveningPostCutoff
+        )
+        assertFalse("Evening 4:30 cutoff must invalidate cache saved before 4:30", validAfterEveningSession)
+
+        // ४. कालची कॅश असेल तर थेट invalid झाली पाहिजे (दिवस बदलला)
+        cal.set(2026, java.util.Calendar.NOVEMBER, 26, 17, 0, 0)
+        val yesterday = cal.timeInMillis
+        val validYesterday = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.isCacheValid(
+            cachedTimestamp = yesterday,
+            currentTimestamp = morningPostCutoff
+        )
+        assertFalse("Yesterday cache must be invalid", validYesterday)
+
+        // ५. २ तासांपेक्षा जास्त जुनी कॅश असल्यास invalid झाली पाहिजे
+        val threeHoursAgo = eveningPostCutoff - (3 * 3600_000L)
+        val validOver2Hours = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.isCacheValid(
+            cachedTimestamp = threeHoursAgo,
+            currentTimestamp = eveningPostCutoff
+        )
+        assertFalse("Cache older than 2 hours must be invalid", validOver2Hours)
+    }
 }
