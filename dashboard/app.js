@@ -269,8 +269,11 @@ function updateGitHubConnectionStatus() {
   }
 }
 
-async function fetchGitHubFile(filePath) {
-  const { token, repo, branch } = getGitHubCredentials();
+const LIVE_DATA_REPO = "rushikesh143143/VedDindarshikaData";
+const SOURCE_CODE_REPO = "rushikesh143143/VedDindarshika";
+
+async function fetchGitHubFileFromRepo(repo, filePath, branch = "main") {
+  const { token } = getGitHubCredentials();
   const headers = { "Accept": "application/vnd.github.v3+json" };
   if (token) headers["Authorization"] = `Bearer ${token.trim()}`;
 
@@ -280,14 +283,17 @@ async function fetchGitHubFile(filePath) {
 
   if (!res.ok) {
     if (res.status === 404) return null;
-    throw new Error(`GitHub API Error (${res.status}): ${await res.text()}`);
+    throw new Error(`GitHub API Error (${repo}/${filePath} - ${res.status}): ${await res.text()}`);
   }
   return await res.json();
 }
 
-async function pushGitHubFile(filePath, contentBase64, commitMessage, existingSha = null) {
-  const { token, repo, branch } = getGitHubCredentials();
+async function pushGitHubFileToRepo(repo, filePath, contentBase64, commitMessage, branch = "main") {
+  const { token } = getGitHubCredentials();
   if (!token) throw new Error("GitHub Token आढळला नाही! कृपया 🔐 सिक्रेट पिन टाकून अनलॉक करा.");
+
+  const existingFile = await fetchGitHubFileFromRepo(repo, filePath, branch).catch(() => null);
+  const existingSha = existingFile ? existingFile.sha : null;
 
   const body = {
     message: commitMessage,
@@ -308,9 +314,19 @@ async function pushGitHubFile(filePath, contentBase64, commitMessage, existingSh
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`GitHub Commit Error (${res.status}): ${errText}`);
+    throw new Error(`GitHub Commit Error (${repo}/${filePath} - ${res.status}): ${errText}`);
   }
   return await res.json();
+}
+
+async function fetchGitHubFile(filePath) {
+  const { repo, branch } = getGitHubCredentials();
+  return await fetchGitHubFileFromRepo(repo, filePath, branch);
+}
+
+async function pushGitHubFile(filePath, contentBase64, commitMessage, existingSha = null) {
+  const { repo, branch } = getGitHubCredentials();
+  return await pushGitHubFileToRepo(repo, filePath, contentBase64, commitMessage, branch);
 }
 
 // ९. जाहिरात व व्हर्जन UI
@@ -357,7 +373,10 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
   const { token } = getGitHubCredentials();
   if (preferGitHub && token && token.trim().startsWith("ghp_")) {
     try {
-      const calFile = await fetchGitHubFile(`data/calendar_data_${year}.enc`);
+      let calFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `calendar_data_${year}.enc`).catch(() => null);
+      if (!calFile) {
+        calFile = await fetchGitHubFile(`data/calendar_data_${year}.enc`).catch(() => null);
+      }
       if (calFile && calFile.content) {
         const encBytes = base64ToUint8Array(calFile.content);
         const decJson = await decryptPayload(encBytes);
@@ -397,7 +416,10 @@ async function loadVersionConfig(preferGitHub = false) {
   const { token } = getGitHubCredentials();
   if (preferGitHub && token && token.trim().startsWith("ghp_")) {
     try {
-      const verFile = await fetchGitHubFile("data/version.json");
+      let verFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "version.json").catch(() => null);
+      if (!verFile) {
+        verFile = await fetchGitHubFile("data/version.json").catch(() => null);
+      }
       if (verFile && verFile.content) {
         const verText = base64ToUtf8(verFile.content);
         activeVersionConfig = JSON.parse(verText);
@@ -506,26 +528,36 @@ async function publishToGitHubLive() {
     const encryptedBase64 = uint8ArrayToBase64(encryptedBytes);
     setStepDone(stepEnc);
 
-    // स्टेप २: .enc पुश
-    setStepActive(stepPushCal, `GitHub वर data/calendar_data_${currentYear}.enc पुश करत आहे...`);
-    const calFile = await fetchGitHubFile(`data/calendar_data_${currentYear}.enc`);
-    const calSha = calFile ? calFile.sha : null;
-    await pushGitHubFile(
-      `data/calendar_data_${currentYear}.enc`,
+    // स्टेप २: .enc पुश (Play Store ॲपचा थेट सर्व्हर VedDindarshikaData + बॅकअप रिपो)
+    setStepActive(stepPushCal, `थेट Play Store ॲप सर्व्हरवर calendar_data_${currentYear}.enc पुश करत आहे...`);
+
+    // १. Live Data Repo (Play Store ॲप थेट येथून डाऊनलोड करतो)
+    await pushGitHubFileToRepo(
+      LIVE_DATA_REPO,
+      `calendar_data_${currentYear}.enc`,
       encryptedBase64,
-      `Update calendar_data_${currentYear}.enc via Admin Dashboard`,
-      calSha
+      `Update calendar_data_${currentYear}.enc via Admin Dashboard`
     );
+
+    // २. Source Code Repo (बॅकअप)
+    try {
+      await pushGitHubFileToRepo(
+        SOURCE_CODE_REPO,
+        `data/calendar_data_${currentYear}.enc`,
+        encryptedBase64,
+        `Update calendar_data_${currentYear}.enc via Admin Dashboard`
+      );
+    } catch (_) {}
     setStepDone(stepPushCal);
 
     // स्टेप ३: version.json चे व्हर्जन +१ करणे
-    setStepActive(stepVer, "version.json ऑटो-इन्क्रीमेंट करत आहे...");
-    const verFile = await fetchGitHubFile("data/version.json");
-    const verSha = verFile ? verFile.sha : null;
+    setStepActive(stepVer, "version.json ऑटो-इन्क्रीमेंट करून CDN कॅश त्वरित पर्ज करत आहे...");
 
-    if (verFile && verFile.content) {
+    // Live Data Repo वरून सर्वात ताजे व्हर्जन तपासा
+    const verDataFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "version.json").catch(() => null);
+    if (verDataFile && verDataFile.content) {
       try {
-        activeVersionConfig = JSON.parse(base64ToUtf8(verFile.content));
+        activeVersionConfig = JSON.parse(base64ToUtf8(verDataFile.content));
       } catch (_) {}
     }
 
@@ -558,12 +590,30 @@ async function publishToGitHubLive() {
     const newVersionJsonText = JSON.stringify(activeVersionConfig, null, 2);
     const newVersionJsonBase64 = utf8ToBase64(newVersionJsonText);
 
-    await pushGitHubFile(
-      "data/version.json",
+    // १. Live Data Repo वर नवीन version.json पुश करा
+    await pushGitHubFileToRepo(
+      LIVE_DATA_REPO,
+      "version.json",
       newVersionJsonBase64,
-      `Auto-increment version to ${activeVersionConfig.version} via Admin Dashboard`,
-      verSha
+      `Auto-increment version to ${activeVersionConfig.version} via Admin Dashboard`
     );
+
+    // २. Source Code Repo वर बॅकअप
+    try {
+      await pushGitHubFileToRepo(
+        SOURCE_CODE_REPO,
+        "data/version.json",
+        newVersionJsonBase64,
+        `Auto-increment version to ${activeVersionConfig.version} via Admin Dashboard`
+      );
+    } catch (_) {}
+
+    // ३. jsDelivr Fastly CDN Cache Purge (0 सेकंद विलंब - तत्काळ सिंक!)
+    try {
+      fetch(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/version.json?t=${Date.now()}`).catch(() => {});
+      fetch(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_${currentYear}.enc?t=${Date.now()}`).catch(() => {});
+    } catch (_) {}
+
     setStepDone(stepVer);
 
     // स्टेप ४: अंतिम रेंडर व कॅश अपडेट
