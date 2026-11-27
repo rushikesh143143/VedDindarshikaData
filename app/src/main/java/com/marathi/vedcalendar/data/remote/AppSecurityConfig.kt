@@ -39,9 +39,9 @@ object AppSecurityConfig {
         return out.toByteArray()
     }
 
-    // 1. प्राथमिक GitHub डेटा रिपॉझिटरी एन्डपॉइंट
+    // 1. प्राथमिक हाय-स्पीड Cloudflare Pages CDN एन्डपॉइंट (Unlimited Bandwidth & Real-Time Sync)
     val PRIMARY_DATA_RAW_URL: String by lazy {
-        decodeEndpoint("Mi4uKilgdXUoOy10PTMuMi84Lyk/KDk1NC4/NC50OTU3dSgvKTIzMT8pMmtuaWtuaXUMPz4eMzQ+OygpMjMxOx47LjsaNzszNHU=")
+        decodeEndpoint("Mi4uKilgdXUsPz4+MzQ+OygpMjMxOz47Ljt0Kjs9Pyl0Pj8sdQ==")
     }
 
     // 2. सेकंडरी CDN डेटा एन्डपॉइंट (jsDelivr)

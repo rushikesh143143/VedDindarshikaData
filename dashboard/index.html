@@ -82,21 +82,17 @@
           <span class="sm:hidden">GitHub लोड</span>
         </button>
 
-        <!-- One-Click Publish to GitHub Button -->
-        <button id="btnPublishGitHub" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-md border border-emerald-400" title="थेट GitHub वर एन्क्रिप्ट करून ऑटो-व्हर्जन वाढवून पब्लिश करा">
+        <!-- One-Click Publish to GitHub Button (Smart Enable/Disable) -->
+        <button id="btnPublishGitHub" disabled class="opacity-50 cursor-not-allowed bg-slate-600 text-slate-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-500" title="कोणतेही बदल शिल्लक नाहीत">
           <span>🚀</span>
           <span>लाईव्ह पब्लिश करा</span>
+          <span id="publishBadge" class="hidden bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">बदल शिल्लक</span>
         </button>
 
         <!-- Export Local .enc Button -->
         <button id="btnExportEnc" class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="स्थानिक फाईल डाउनलोड करा">
           <span>🔐</span>
           <span class="hidden md:inline">.enc डाऊनलोड</span>
-        </button>
-
-        <!-- Load Local File Button -->
-        <button id="btnLoadLocal" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-2.5 py-2 rounded-lg transition border border-white/20" title="स्थानिक फाईल लोड करा">
-          📂
         </button>
 
         <!-- Logout Button -->
@@ -154,12 +150,6 @@
         <div id="monthTabsContainer" class="flex gap-1.5">
           <!-- Month buttons generated via JS -->
         </div>
-      </div>
-
-      <!-- Quick Search -->
-      <div class="relative w-full md:w-64">
-        <input type="text" id="searchInput" placeholder="सण किंवा तारीख शोधा..." class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 pl-9 focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]">
-        <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
       </div>
     </div>
 

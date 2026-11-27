@@ -14,6 +14,7 @@ local.properties
 *.aab
 .kotlin
 app/data/
+dashboard/data/
 app/release/
 __pycache__/
 *.pyc

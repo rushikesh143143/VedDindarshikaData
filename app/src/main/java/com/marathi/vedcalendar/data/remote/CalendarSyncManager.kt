@@ -65,6 +65,10 @@ class CalendarSyncManager(private val context: Context) {
         private val FALLBACK_VERSION_URL: String get() = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
 
+        @Volatile private var cachedVersionResponse: VersionResponse? = null
+        @Volatile private var lastVersionFetchTime: Long = 0L
+        private const val VERSION_CACHE_TTL_MS = 20_000L // 20 सेकंद इन-मेमरी कॅश (वारंवार network calls टाळण्यासाठी)
+
         fun scheduleBackgroundSync(context: Context) {
             try {
                 val constraints = androidx.work.Constraints.Builder()
@@ -100,14 +104,25 @@ class CalendarSyncManager(private val context: Context) {
                 capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
+    private fun getOrFetchVersionResponse(force: Boolean = false): VersionResponse {
+        val now = System.currentTimeMillis()
+        val cached = cachedVersionResponse
+        if (!force && cached != null && (now - lastVersionFetchTime) < VERSION_CACHE_TTL_MS) {
+            return cached
+        }
+        val versionJsonString = fetchLatestVersionJson()
+        val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+        cachedVersionResponse = versionResponse
+        lastVersionFetchTime = now
+        return versionResponse
+    }
+
     suspend fun hasNewDataVersion(): Boolean = withContext(Dispatchers.IO) {
         try {
             val netAvailable = isNetworkAvailable()
             Log.d(TAG, "hasNewDataVersion check: netAvailable = $netAvailable")
             if (!netAvailable) return@withContext false
-            val versionJsonString = fetchLatestVersionJson()
-            Log.d(TAG, "hasNewDataVersion check: versionJson = $versionJsonString")
-            val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            val versionResponse = getOrFetchVersionResponse()
             applyFeatureFlags(versionResponse)
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
             Log.d(TAG, "hasNewDataVersion: local=$localVersion, remote=${versionResponse.version}")
@@ -136,8 +151,7 @@ class CalendarSyncManager(private val context: Context) {
             }
 
             onProgress(0.05f, "सर्व्हरवरून आवृत्ती तपासत आहे...")
-            val versionJsonString = fetchLatestVersionJson()
-            val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            val versionResponse = getOrFetchVersionResponse(force = forceDownload)
             applyFeatureFlags(versionResponse)
 
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
@@ -281,8 +295,7 @@ class CalendarSyncManager(private val context: Context) {
     suspend fun syncFeatureFlagsOnly(): Boolean = withContext(Dispatchers.IO) {
         try {
             if (!isNetworkAvailable()) return@withContext false
-            val versionJsonString = fetchLatestVersionJson()
-            val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+            val versionResponse = getOrFetchVersionResponse()
             applyFeatureFlags(versionResponse)
             Log.d(TAG, "syncFeatureFlagsOnly success: ads=${versionResponse.enableAds}, banner=${versionResponse.enableBannerAds}, forceTest=${versionResponse.forceTestAds}")
             true

@@ -355,9 +355,17 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
     return calendarDataCache[year];
   }
 
-  // २. sessionStorage तपासा (रिफ्रेश नंतरही बदल टिकून राहण्यासाठी)
+  // २. draft किंवा sessionStorage तपासा (रिफ्रेश, लॉगआउट किंवा १ तासाने परत आल्यावरही बदल टिकून राहण्यासाठी)
   if (!preferGitHub) {
     try {
+      const draft = localStorage.getItem(`ved_draft_cal_${year}`);
+      if (draft && getHasUnsavedChanges()) {
+        const parsedDraft = JSON.parse(draft);
+        if (Array.isArray(parsedDraft) && parsedDraft.length > 0) {
+          calendarDataCache[year] = parsedDraft;
+          return parsedDraft;
+        }
+      }
       const stored = sessionStorage.getItem(`ved_cal_${year}`);
       if (stored) {
         const parsed = JSON.parse(stored);
@@ -472,10 +480,56 @@ async function loadBothYears(preferGitHub = false) {
   }
 }
 
+// बदल ट्रॅकिंग व पब्लिश बटन व्यवस्थापन (Change Tracking & Publish Button State)
+function getHasUnsavedChanges() {
+  try {
+    return localStorage.getItem("ved_has_unsaved_changes") === "true";
+  } catch (_) {
+    return false;
+  }
+}
+
+function setHasUnsavedChanges(hasChanges) {
+  try {
+    if (hasChanges) {
+      localStorage.setItem("ved_has_unsaved_changes", "true");
+    } else {
+      localStorage.removeItem("ved_has_unsaved_changes");
+    }
+  } catch (_) {}
+  updatePublishButtonState();
+}
+
+function updatePublishButtonState() {
+  const btn = document.getElementById("btnPublishGitHub");
+  const badge = document.getElementById("publishBadge");
+  if (!btn) return;
+
+  const hasChanges = getHasUnsavedChanges();
+  if (hasChanges) {
+    btn.disabled = false;
+    btn.className = "bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-md border border-emerald-400 cursor-pointer";
+    btn.title = "नवीन बदल थेट GitHub वर पब्लिश करण्यासाठी क्लिक करा";
+    if (badge) badge.classList.remove("hidden");
+  } else {
+    btn.disabled = true;
+    btn.className = "opacity-50 cursor-not-allowed bg-slate-600 text-slate-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-500";
+    btn.title = "कोणतेही बदल शिल्लक नाहीत (सर्व डेटा आधीच पब्लिश झाला आहे)";
+    if (badge) badge.classList.add("hidden");
+  }
+}
+
 async function loadLiveDataFromGitHub() {
+  if (getHasUnsavedChanges()) {
+    const discard = confirm("⚠️ लक्ष द्या!\n\nतुमचे काही बदल अजून पब्लिश केलेले नाहीत!\nजर तुम्ही आता GitHub वरून नवीन डेटा लोड केला, तर तुमचे न पब्लिश केलेले बदल निघून जातील.\n\nतुम्हाला खरंच बदल रद्द करून GitHub चा डेटा लोड करायचा आहे का?");
+    if (!discard) return;
+    setHasUnsavedChanges(false);
+  }
+
   try {
     showAlert("GitHub वरून २०२६ व २०२७ चे अपडेट्स लोड करत आहे...", "blue");
     await loadBothYears(true);
+    setHasUnsavedChanges(false);
     showAlert(`✓ २०२६ (${calendarDataCache[2026]?.length || 0} दिवस) व २०२७ (${calendarDataCache[2027]?.length || 0} दिवस) चे खरेखुरे डेटा लोड झाले!`, "green");
   } catch (err) {
     console.warn("GitHub live load error:", err);
@@ -608,10 +662,14 @@ async function publishToGitHubLive() {
       );
     } catch (_) {}
 
-    // ३. jsDelivr Fastly CDN Cache Purge (0 सेकंद विलंब - तत्काळ सिंक!)
+    // ३. jsDelivr CDN Cache Purge (तातडीने कॅश क्लिअर करण्यासाठी अचूक URLs)
     try {
-      fetch(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/version.json?t=${Date.now()}`).catch(() => {});
-      fetch(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_${currentYear}.enc?t=${Date.now()}`).catch(() => {});
+      const purgeUrls = [
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/version.json`,
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_2026.enc`,
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_2027.enc`
+      ];
+      await Promise.allSettled(purgeUrls.map(u => fetch(u, { method: "GET" })));
     } catch (_) {}
 
     setStepDone(stepVer);
@@ -622,7 +680,9 @@ async function publishToGitHubLive() {
     try {
       sessionStorage.setItem(`ved_cal_${currentYear}`, JSON.stringify(activeCalendarData));
       sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig));
+      localStorage.removeItem(`ved_draft_cal_${currentYear}`);
     } catch (_) {}
+    setHasUnsavedChanges(false);
     updateVersionAndFlagsUI();
 
     titleEl.textContent = "🎉 यशस्वीरित्या लाईव्ह पब्लिश झाले!";
@@ -730,8 +790,14 @@ async function handleUnlockWithPin() {
       localStorage.removeItem("ved_github_token");
       document.getElementById("pinLockModal").classList.add("hidden");
       updateGitHubConnectionStatus();
-      loadLiveDataFromGitHub();
-      showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+      updatePublishButtonState();
+      ensureJsdelivrWebhook().catch(() => {});
+      if (!getHasUnsavedChanges()) {
+        loadLiveDataFromGitHub();
+        showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+      } else {
+        showAlert("✓ ॲडमिन प्रवेश यशस्वी! (तुमचे न पब्लिश केलेले बदल सुरक्षित आहेत)", "amber");
+      }
     } else {
       throw new Error("Invalid token decrypted");
     }
@@ -742,6 +808,47 @@ async function handleUnlockWithPin() {
     errorMsg.classList.remove("hidden");
     document.getElementById("inputPinCode").value = "";
     document.getElementById("inputPinCode").focus();
+  }
+}
+
+// १३. jsDelivr Webhook स्वयंचलित कॉन्फिगरेशन (Instant CDN sync on every push)
+async function ensureJsdelivrWebhook() {
+  const { token } = getGitHubCredentials();
+  if (!token || !token.trim().startsWith("ghp_")) return;
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${LIVE_DATA_REPO}/hooks`, {
+      headers: {
+        "Authorization": `Bearer ${token.trim()}`,
+        "Accept": "application/vnd.github.v3+json"
+      }
+    });
+    if (!res.ok) return;
+    const hooks = await res.json();
+    const hasJsdelivr = Array.isArray(hooks) && hooks.some(h => h.config && h.config.url && h.config.url.includes("purge.jsdelivr.net"));
+    if (!hasJsdelivr) {
+      await fetch(`https://api.github.com/repos/${LIVE_DATA_REPO}/hooks`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token.trim()}`,
+          "Accept": "application/vnd.github.v3+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: "web",
+          active: true,
+          events: ["push"],
+          config: {
+            url: "https://purge.jsdelivr.net/",
+            content_type: "json",
+            insecure_ssl: "0"
+          }
+        })
+      });
+      console.log("✓ jsDelivr webhook created on GitHub!");
+    }
+  } catch (e) {
+    console.warn("Webhook check failed:", e);
   }
 }
 
@@ -994,8 +1101,10 @@ function saveModalChanges() {
   calendarDataCache[currentYear] = activeCalendarData;
   try {
     sessionStorage.setItem(`ved_cal_${currentYear}`, JSON.stringify(activeCalendarData));
+    localStorage.setItem(`ved_draft_cal_${currentYear}`, JSON.stringify(activeCalendarData));
   } catch (_) {}
-  showAlert(`${toMarathiDigits(selectedDayData.day)} ${MARATHI_MONTHS_NAMES[selectedDayData.month - 1]} चे बदल जतन झाले आहेत!`, "green");
+  setHasUnsavedChanges(true);
+  showAlert(`${toMarathiDigits(selectedDayData.day)} ${MARATHI_MONTHS_NAMES[selectedDayData.month - 1]} चे बदल जतन झाले आहेत! (पब्लिश करणे शिल्लक)`, "green");
   closeEditModal();
 }
 
@@ -1187,29 +1296,18 @@ function setupEventListeners() {
     };
   }
 
-  const searchInput = document.getElementById("searchInput");
-  if (searchInput) {
-    searchInput.oninput = (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      if (!q) {
-        renderCalendarGrid();
-        return;
-      }
-      const filtered = activeCalendarData.filter(d =>
-        (d["festival 1"] || "").toLowerCase().includes(q) ||
-        (d["festival 2"] || "").toLowerCase().includes(q) ||
-        (d.tithi || "").toLowerCase().includes(q) ||
-        String(d.day).includes(q) ||
-        toMarathiDigits(d.day).includes(q)
-      );
-      if (filtered.length > 0) {
-        currentMonth = filtered[0].month;
-        currentYear = filtered[0].year;
-        setupMonthTabs();
-        renderCalendarGrid();
-      }
-    };
-  }
+  // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
+  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare"];
+  adFlagIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", () => {
+        setHasUnsavedChanges(true);
+      });
+    }
+  });
+
+  updatePublishButtonState();
 }
 
 // १७. ॲप इनिशिअलायझेशन & व्हॉल्ट ऑटो-डिटेक्ट
@@ -1250,8 +1348,11 @@ async function initApp() {
 
     if (isUnlocked && sessionToken) {
       document.getElementById("pinLockModal").classList.add("hidden");
-      // जर आधीच अनलॉक असेल तर GitHub वरून ताजे बदल बॅकग्राउंडमध्ये आणा
-      loadLiveDataFromGitHub().catch(e => console.warn(e));
+      updatePublishButtonState();
+      // जर आधीच अनलॉक असेल आणि न पब्लिश केलेले बदल नसतील तरच GitHub वरून ताजे बदल आणा
+      if (!getHasUnsavedChanges()) {
+        loadLiveDataFromGitHub().catch(e => console.warn(e));
+      }
     } else {
       // ALWAYS keep locked until PIN is entered
       document.getElementById("pinLockModal").classList.remove("hidden");

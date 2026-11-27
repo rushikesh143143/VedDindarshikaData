@@ -89,7 +89,6 @@ class MainActivity : ComponentActivity() {
                     delay(300_000L) // ५ मिनिटे (बॅटरी व डेटा वाचवण्यासाठी)
                     withContext(Dispatchers.IO) {
                         val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
-                        syncManager.syncFeatureFlagsOnly()
                         if (syncManager.hasNewDataVersion()) {
                             syncManager.syncData(forceDownload = false) { _, _ -> }
                         }
@@ -169,7 +168,6 @@ class MainActivity : ComponentActivity() {
         // रिमोट फिचर फ्लॅग्स व नवीन डेटा बॅकग्राउंडमध्ये तात्काळ तपासणे (युझर परत आल्यावर स्वयंचलित अपडेट)
         lifecycleScope.launch(Dispatchers.IO) {
             val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
-            syncManager.syncFeatureFlagsOnly()
             if (syncManager.hasNewDataVersion()) {
                 syncManager.syncData(forceDownload = false) { _, _ -> }
             }
