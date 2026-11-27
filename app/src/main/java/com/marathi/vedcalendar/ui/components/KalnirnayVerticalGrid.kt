@@ -127,13 +127,17 @@ private fun WeekdayRibbon(
 ) {
     val bgColor = if (isSunday) WeekdayRibbonSundayRed else WeekdayRibbonWeekday
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxHeight()
             .background(bgColor)
             .border(width = 0.5.dp, color = Color.White.copy(alpha = 0.3f)),
         contentAlignment = Alignment.Center
     ) {
+        val ribbonHeight = maxHeight
+        val shortLabelSize = if (ribbonHeight < 60.dp) 18.sp else 22.sp
+        val fullNameSize = if (ribbonHeight < 60.dp) 8.5.sp else 10.sp
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -141,15 +145,15 @@ private fun WeekdayRibbon(
         ) {
             Text(
                 text = shortLabel,
-                fontSize = 22.sp,
+                fontSize = shortLabelSize,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(if (ribbonHeight < 60.dp) 1.dp else 2.dp))
             Text(
                 text = fullName,
-                fontSize = 10.sp,
+                fontSize = fullNameSize,
                 fontWeight = FontWeight.Medium,
                 color = Color.White.copy(alpha = 0.95f),
                 textAlign = TextAlign.Center,
@@ -228,30 +232,46 @@ private fun CalendarDayCell(
 
         // तारीख क्रमांकाचा आकार (dateFontSize) सर्व सेल्ससाठी एकसमान (uniform) राहण्यासाठी केवळ स्क्रीन/सेल उंचीनुसार निश्चित केला जातो
         val uniformDateFontSize = when {
-            cellHeight < 74.dp -> 22.sp
-            cellHeight in 74.dp..88.dp -> 25.sp
+            cellHeight < 56.dp -> 18.sp
+            cellHeight in 56.dp..<68.dp -> 20.sp
+            cellHeight in 68.dp..88.dp -> 25.sp
             else -> 28.sp
         }
 
         // स्क्रीन व सेलच्या उंचीनुसार आणि अक्षरांच्या लांबीनुसार इव्हेंट्सचे स्वयंचलित स्केलिंग (Auto-Adaptive Scaling)
         val params = remember(cellHeight, totalChars) {
             when {
-                cellHeight < 74.dp -> {
-                    // लहान / कॉम्पॅक्ट स्क्रीन (उदा. 360x640dp किंवा छोट्या स्क्रीनचे फोन)
+                cellHeight < 56.dp -> {
+                    // अतिशय लहान / कॉम्पॅक्ट स्क्रीन (उदा. 360x640dp किंवा 720x1280 @ 320dpi)
                     val fSize = when {
-                        totalChars > 45 -> 6.0.sp
-                        totalChars > 25 -> 6.8.sp
-                        else -> 7.8.sp
+                        totalChars > 40 -> 5.4.sp
+                        totalChars > 22 -> 6.2.sp
+                        else -> 7.0.sp
+                    }
+                    CellScalingParams(
+                        festivalFontSize = fSize,
+                        festivalLineHeight = fSize * 1.12f,
+                        dateFontSize = uniformDateFontSize,
+                        shubhDivasFontSize = 6.4.sp,
+                        iconSize = 8.5.dp
+                    )
+                }
+                cellHeight in 56.dp..<68.dp -> {
+                    // मध्यम कॉम्पॅक्ट स्क्रीन
+                    val fSize = when {
+                        totalChars > 45 -> 5.8.sp
+                        totalChars > 25 -> 6.6.sp
+                        else -> 7.4.sp
                     }
                     CellScalingParams(
                         festivalFontSize = fSize,
                         festivalLineHeight = fSize * 1.14f,
                         dateFontSize = uniformDateFontSize,
-                        shubhDivasFontSize = 7.2.sp,
+                        shubhDivasFontSize = 7.0.sp,
                         iconSize = 9.5.dp
                     )
                 }
-                cellHeight in 74.dp..88.dp -> {
+                cellHeight in 68.dp..88.dp -> {
                     // मध्यम / प्रमाणित स्क्रीन (उदा. 390-411dp)
                     val fSize = when {
                         totalChars > 50 -> 6.6.sp
@@ -286,100 +306,96 @@ private fun CalendarDayCell(
 
         CornerFlourishOverlay(modifier = Modifier.fillMaxSize())
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 2.5.dp, vertical = 1.5.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            // १. वरचा भाग: डाव्या बाजूला "शुभ दिवस" आणि समोरासमोर उजव्या बाजूला धार्मिक चिन्हे (कॉर्नरपासून योग्य अंतरावर)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = params.iconSize),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // डावीकडे "शुभ दिवस"
-                if (day.isShubhDiwas) {
-                    Text(
-                        text = stringResource(R.string.shubh_divas),
-                        fontSize = params.shubhDivasFontSize,
-                        lineHeight = params.shubhDivasFontSize * 1.15f,
-                        fontWeight = FontWeight.Bold,
-                        color = VedShubhDivasRed,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                } else {
-                    Spacer(modifier = Modifier.width(1.dp))
-                }
-
-                // उजवीकडे धार्मिक चिन्हे (कॉर्नरला न चिकटता योग्य स्पेसिंगसह)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    modifier = Modifier.padding(top = 1.5.dp, end = 2.dp)
-                ) {
-                    if (isEkadashi) {
-                        BhagwaEkadashiFlag(modifier = Modifier.size(params.iconSize * 1.15f))
-                    }
-                    if (isSankashti) {
-                        RedModakIcon(modifier = Modifier.size(params.iconSize * 1.15f))
-                    }
-                    if (day.hasPurnima) {
-                        PournimaMoonIcon(modifier = Modifier.size(params.iconSize * 1.1f))
-                    }
-                    if (day.hasAmavasya) {
-                        AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
-                    }
-                }
-            }
-
-            // २. मध्यवर्ती भाग: जास्तीत जास्त २ इव्हेंट्स (f1 आणि f2) - कालनिर्णय स्टाईल ठळक फॉन्ट व कोणतीही कपात न होता (No ellipsis / wrap to new line)
-            if (f1.isNotEmpty() || f2.isNotEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(0.5.dp)
-                ) {
-                    if (f1.isNotEmpty()) {
-                        val isWeekdayHoliday = !isSunday && day.isHoliday
-                        val f1Color = if (isWeekdayHoliday) VedDateSundayRed else Color(0xFF0F172A)
-                        val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.SemiBold
-                        Text(
-                            text = f1,
-                            fontSize = params.festivalFontSize,
-                            lineHeight = params.festivalLineHeight,
-                            fontWeight = f1Weight,
-                            color = f1Color,
-                            softWrap = true,
-                            overflow = TextOverflow.Clip
-                        )
-                    }
-                    if (f2.isNotEmpty()) {
-                        Text(
-                            text = f2,
-                            fontSize = params.festivalFontSize,
-                            lineHeight = params.festivalLineHeight,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF1E293B),
-                            softWrap = true,
-                            overflow = TextOverflow.Clip
-                        )
-                    }
-                }
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
-            }
-
-            // ३. खालचा भाग: उजव्या तळाशी मराठी आकडा (पारंपारिक कालनिर्णय स्टाईल, मोठा व ठळक/बोल्ड)
+        if (cellHeight < 68.dp) {
+            // कॉम्पॅक्ट स्क्रीन (उदा. 360x640dp, लहान/जुने फोन): इव्हेंट्स आणि तारीख आकडा यांच्यात टक्कर होऊ नये म्हणून
+            // तारीख आकडा BottomEnd ला फ्लोट होतो आणि इव्हेंट्स डाव्या बाजूला पूर्ण उपलब्ध जागेत व्यवस्थित दिसतात
             Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.BottomEnd
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 2.dp, vertical = 1.dp)
             ) {
+                // १. वरचा पट्टा: शुभ दिवस + धार्मिक चिन्हे
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopStart)
+                        .heightIn(min = params.iconSize),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (day.isShubhDiwas) {
+                        Text(
+                            text = stringResource(R.string.shubh_divas),
+                            fontSize = params.shubhDivasFontSize,
+                            lineHeight = params.shubhDivasFontSize * 1.15f,
+                            fontWeight = FontWeight.Bold,
+                            color = VedShubhDivasRed,
+                            maxLines = 1,
+                            overflow = TextOverflow.Clip,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(1.5.dp),
+                        modifier = Modifier.padding(top = 1.dp, end = 1.5.dp)
+                    ) {
+                        if (isEkadashi) {
+                            BhagwaEkadashiFlag(modifier = Modifier.size(params.iconSize * 1.1f))
+                        }
+                        if (isSankashti) {
+                            RedModakIcon(modifier = Modifier.size(params.iconSize * 1.1f))
+                        }
+                        if (day.hasPurnima) {
+                            PournimaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
+                        }
+                        if (day.hasAmavasya) {
+                            AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize))
+                        }
+                    }
+                }
+
+                // २. मध्यवर्ती व डावा भाग: इव्हेंट्स (तारीख आकड्यासाठी उजवीकडे २१dp जागा सोडून)
+                if (f1.isNotEmpty() || f2.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(top = params.iconSize + 1.dp, end = 21.dp)
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(0.5.dp)
+                    ) {
+                        if (f1.isNotEmpty()) {
+                            val isWeekdayHoliday = !isSunday && day.isHoliday
+                            val f1Color = if (isWeekdayHoliday) VedDateSundayRed else Color(0xFF0F172A)
+                            val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.SemiBold
+                            Text(
+                                text = f1,
+                                fontSize = params.festivalFontSize,
+                                lineHeight = params.festivalLineHeight,
+                                fontWeight = f1Weight,
+                                color = f1Color,
+                                softWrap = true,
+                                overflow = TextOverflow.Clip
+                            )
+                        }
+                        if (f2.isNotEmpty()) {
+                            Text(
+                                text = f2,
+                                fontSize = params.festivalFontSize,
+                                lineHeight = params.festivalLineHeight,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1E293B),
+                                softWrap = true,
+                                overflow = TextOverflow.Clip
+                            )
+                        }
+                    }
+                }
+
+                // ३. उजव्या तळाशी मराठी आकडा
                 Text(
                     text = day.dayMarathi,
                     fontSize = params.dateFontSize,
@@ -387,8 +403,117 @@ private fun CalendarDayCell(
                     fontWeight = FontWeight.Bold,
                     color = if (isToday && !isRedNumber) VedPrimaryMaroon else dateColor,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.padding(end = 1.dp, bottom = 0.5.dp)
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 1.dp, bottom = 0.5.dp)
                 )
+            }
+        } else {
+            // प्रमाणित व उंच स्क्रीन (>= 68dp): पारंपारिक कालनिर्णय व्हर्टिकल कॉलम लेआउट
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 2.5.dp, vertical = 1.5.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                // १. वरचा भाग: डाव्या बाजूला "शुभ दिवस" आणि समोरासमोर उजव्या बाजूला धार्मिक चिन्हे (कॉर्नरपासून योग्य अंतरावर)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = params.iconSize),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // डावीकडे "शुभ दिवस"
+                    if (day.isShubhDiwas) {
+                        Text(
+                            text = stringResource(R.string.shubh_divas),
+                            fontSize = params.shubhDivasFontSize,
+                            lineHeight = params.shubhDivasFontSize * 1.15f,
+                            fontWeight = FontWeight.Bold,
+                            color = VedShubhDivasRed,
+                            maxLines = 1,
+                            overflow = TextOverflow.Clip,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
+                    }
+
+                    // उजवीकडे धार्मिक चिन्हे (कॉर्नरला न चिकटता योग्य स्पेसिंगसह)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.padding(top = 1.5.dp, end = 2.dp)
+                    ) {
+                        if (isEkadashi) {
+                            BhagwaEkadashiFlag(modifier = Modifier.size(params.iconSize * 1.15f))
+                        }
+                        if (isSankashti) {
+                            RedModakIcon(modifier = Modifier.size(params.iconSize * 1.15f))
+                        }
+                        if (day.hasPurnima) {
+                            PournimaMoonIcon(modifier = Modifier.size(params.iconSize * 1.1f))
+                        }
+                        if (day.hasAmavasya) {
+                            AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
+                        }
+                    }
+                }
+
+                // २. मध्यवर्ती भाग: जास्तीत जास्त २ इव्हेंट्स (f1 आणि f2) - कालनिर्णय स्टाईल ठळक फॉन्ट व कोणतीही कपात न होता (No ellipsis / wrap to new line)
+                if (f1.isNotEmpty() || f2.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(0.5.dp)
+                    ) {
+                        if (f1.isNotEmpty()) {
+                            val isWeekdayHoliday = !isSunday && day.isHoliday
+                            val f1Color = if (isWeekdayHoliday) VedDateSundayRed else Color(0xFF0F172A)
+                            val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.SemiBold
+                            Text(
+                                text = f1,
+                                fontSize = params.festivalFontSize,
+                                lineHeight = params.festivalLineHeight,
+                                fontWeight = f1Weight,
+                                color = f1Color,
+                                softWrap = true,
+                                overflow = TextOverflow.Clip
+                            )
+                        }
+                        if (f2.isNotEmpty()) {
+                            Text(
+                                text = f2,
+                                fontSize = params.festivalFontSize,
+                                lineHeight = params.festivalLineHeight,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1E293B),
+                                softWrap = true,
+                                overflow = TextOverflow.Clip
+                            )
+                        }
+                    }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+
+                // ३. खालचा भाग: उजव्या तळाशी मराठी आकडा (पारंपारिक कालनिर्णय स्टाईल, मोठा व ठळक/बोल्ड)
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.BottomEnd
+                ) {
+                    Text(
+                        text = day.dayMarathi,
+                        fontSize = params.dateFontSize,
+                        lineHeight = params.dateFontSize * 0.95f,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isToday && !isRedNumber) VedPrimaryMaroon else dateColor,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.padding(end = 1.dp, bottom = 0.5.dp)
+                    )
+                }
             }
         }
     }
