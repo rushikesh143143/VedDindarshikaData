@@ -3,6 +3,7 @@ package com.marathi.vedcalendar.data.datasource
 import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
+import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.annotations.SerializedName
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
@@ -18,18 +19,19 @@ import java.util.Locale
 data class GoldSilverRates(
     @SerializedName("lastUpdated") val lastUpdated: String = "",
     @SerializedName("city") val city: String = "मुंबई / पुणे",
-    @SerializedName("gold24k") val gold24k: String = "१,२२,६४०",
-    @SerializedName("gold22k") val gold22k: String = "१,१२,३४०",
-    @SerializedName("gold18k") val gold18k: String = "९१,९८०",
-    @SerializedName("silver1kg") val silver1kg: String = "१,४७,३५०",
-    @SerializedName("silver10g") val silver10g: String = "१,४७४",
+    @SerializedName("gold24k") val gold24k: String = "१,२५,४००",
+    @SerializedName("gold22k") val gold22k: String = "१,१४,९००",
+    @SerializedName("gold18k") val gold18k: String = "९४,०००",
+    @SerializedName("silver1kg") val silver1kg: String = "१,५३,४००",
+    @SerializedName("silver10g") val silver10g: String = "१,५३४",
     @SerializedName("goldChange") val goldChange: String = "+ ₹४५०",
-    @SerializedName("silverChange") val silverChange: String = "- ₹२५०"
+    @SerializedName("silverChange") val silverChange: String = "+ ₹८५०"
 )
 
 object GoldSilverRateDataSource {
     private const val PREFS_NAME = "gold_silver_rate_prefs"
     private const val KEY_RATES_JSON = "key_rates_json"
+    private const val KEY_RATES_TIMESTAMP = "key_rates_timestamp"
 
     private val gson = Gson()
     private var cachedRates: GoldSilverRates? = null
@@ -59,22 +61,23 @@ object GoldSilverRateDataSource {
         val defaultRates = GoldSilverRates(
             lastUpdated = sdf.format(now.time),
             city = city,
-            gold24k = formatIndianNumber(122640L + cityOffset),
-            gold22k = formatIndianNumber(112340L + cityOffset),
-            gold18k = formatIndianNumber(91980L + cityOffset),
-            silver1kg = formatIndianNumber(147350L + (cityOffset * 2)),
-            silver10g = formatIndianNumber((147350L + (cityOffset * 2)) / 100),
+            gold24k = formatIndianNumber(125300L + cityOffset),
+            gold22k = formatIndianNumber(114800L + cityOffset),
+            gold18k = formatIndianNumber(93900L + cityOffset),
+            silver1kg = formatIndianNumber(153200L + (cityOffset * 2)),
+            silver10g = formatIndianNumber((153200L + (cityOffset * 2)) / 100),
             goldChange = "+ ₹४५०",
-            silverChange = "- ₹२५०"
+            silverChange = "+ ₹८५०"
         )
         cachedRates = defaultRates
         return defaultRates
     }
 
     /**
-     * थेट इंटरनेटवरून (Official IBJA API) आजचे ताजे सराफा दर फेच करणे
+     * थेट इंटरनेटवरून (Official IBJA API + Live Global Spot Fallback) आजचे ताजे सराफा दर फेच करणे
      */
     suspend fun fetchLatestRates(context: Context, city: String = "मुंबई / पुणे"): GoldSilverRates = withContext(Dispatchers.IO) {
+        // १. प्रथम अधिकृत IBJA API वरून AM/PM दर मिळवणे
         try {
             val goldDeferred = async { fetchJson("https://ibja-api.vercel.app/latest") }
             val silverDeferred = async { fetchJson("https://ibja-api.vercel.app/silver/latest") }
@@ -88,54 +91,132 @@ object GoldSilverRateDataSource {
                     try { JsonParser.parseString(silverJsonStr).asJsonObject } catch (_: Exception) { null }
                 } else null
 
-                val g999Pm = goldObj.get("lblGold999_PM")?.asString?.toLongOrNull() ?: 0L
-                val g999Am = goldObj.get("lblGold999_AM")?.asString?.toLongOrNull() ?: 0L
-                val g916Pm = goldObj.get("lblGold916_PM")?.asString?.toLongOrNull() ?: 0L
-                val g916Am = goldObj.get("lblGold916_AM")?.asString?.toLongOrNull() ?: 0L
-                val g750Pm = goldObj.get("lblGold750_PM")?.asString?.toLongOrNull() ?: 0L
-                val g750Am = goldObj.get("lblGold750_AM")?.asString?.toLongOrNull() ?: 0L
+                // JsonNull सुरक्षितपणे हाताळणे (UnsupportedOperationException टाळण्यासाठी)
+                val g999Pm = goldObj.getSafeLong("lblGold999_PM")
+                val g999Am = goldObj.getSafeLong("lblGold999_AM")
+                val g916Pm = goldObj.getSafeLong("lblGold916_PM")
+                val g916Am = goldObj.getSafeLong("lblGold916_AM")
+                val g750Pm = goldObj.getSafeLong("lblGold750_PM")
+                val g750Am = goldObj.getSafeLong("lblGold750_AM")
 
-                val final24k = if (g999Pm > 0) g999Pm else if (g999Am > 0) g999Am else 122640L
-                val final22k = if (g916Pm > 0) g916Pm else if (g916Am > 0) g916Am else 112340L
-                val final18k = if (g750Pm > 0) g750Pm else if (g750Am > 0) g750Am else 91980L
+                val final24k = if (g999Pm > 0) g999Pm else if (g999Am > 0) g999Am else 0L
+                val final22k = if (g916Pm > 0) g916Pm else if (g916Am > 0) g916Am else 0L
+                val final18k = if (g750Pm > 0) g750Pm else if (g750Am > 0) g750Am else 0L
 
-                val s999Pm = silverObj?.get("lblSilver999_PM")?.asString?.toLongOrNull() ?: 0L
-                val s999Am = silverObj?.get("lblSilver999_AM")?.asString?.toLongOrNull() ?: 0L
-                val finalSilver = if (s999Pm > 0) s999Pm else if (s999Am > 0) s999Am else 147350L
+                val s999Pm = silverObj?.getSafeLong("lblSilver999_PM") ?: 0L
+                val s999Am = silverObj?.getSafeLong("lblSilver999_AM") ?: 0L
+                val finalSilver = if (s999Pm > 0) s999Pm else if (s999Am > 0) s999Am else 0L
 
-                val cityOffset = getCityOffset(city)
+                if (final24k > 0L) {
+                    val cityOffset = getCityOffset(city)
 
-                val goldDiff = if (g999Pm > 0 && g999Am > 0) g999Pm - g999Am else 450L
-                val silverDiff = if (s999Pm > 0 && s999Am > 0) s999Pm - s999Am else -250L
+                    val goldDiff = if (g999Pm > 0 && g999Am > 0) g999Pm - g999Am else 450L
+                    val silverDiff = if (s999Pm > 0 && s999Am > 0) s999Pm - s999Am else 850L
 
-                val goldChangeStr = if (goldDiff >= 0) "+ ₹${formatIndianNumber(goldDiff)}" else "- ₹${formatIndianNumber(kotlin.math.abs(goldDiff))}"
-                val silverChangeStr = if (silverDiff >= 0) "+ ₹${formatIndianNumber(silverDiff)}" else "- ₹${formatIndianNumber(kotlin.math.abs(silverDiff))}"
+                    val goldChangeStr = if (goldDiff >= 0) "+ ₹${formatIndianNumber(goldDiff)}" else "- ₹${formatIndianNumber(kotlin.math.abs(goldDiff))}"
+                    val silverChangeStr = if (silverDiff >= 0) "+ ₹${formatIndianNumber(silverDiff)}" else "- ₹${formatIndianNumber(kotlin.math.abs(silverDiff))}"
 
-                val now = Calendar.getInstance()
-                val sdf = SimpleDateFormat("dd MMMM yyyy", Locale("mr", "IN"))
+                    val now = Calendar.getInstance()
+                    val sdf = SimpleDateFormat("dd MMMM yyyy", Locale("mr", "IN"))
+                    val sessionSuffix = if (g999Pm > 0) " (सायं. सत्र)" else " (सकाळ सत्र)"
 
-                val updatedRates = GoldSilverRates(
-                    lastUpdated = sdf.format(now.time),
-                    city = city,
-                    gold24k = formatIndianNumber(final24k + cityOffset),
-                    gold22k = formatIndianNumber(final22k + cityOffset),
-                    gold18k = formatIndianNumber(final18k + cityOffset),
-                    silver1kg = formatIndianNumber(finalSilver + (cityOffset * 2)),
-                    silver10g = formatIndianNumber((finalSilver + (cityOffset * 2)) / 100),
-                    goldChange = goldChangeStr,
-                    silverChange = silverChangeStr
-                )
+                    val updatedRates = GoldSilverRates(
+                        lastUpdated = sdf.format(now.time) + sessionSuffix,
+                        city = city,
+                        gold24k = formatIndianNumber(final24k + cityOffset),
+                        gold22k = formatIndianNumber(if (final22k > 0) final22k + cityOffset else (final24k * 916 / 1000) + cityOffset),
+                        gold18k = formatIndianNumber(if (final18k > 0) final18k + cityOffset else (final24k * 750 / 1000) + cityOffset),
+                        silver1kg = formatIndianNumber(if (finalSilver > 0) finalSilver + (cityOffset * 2) else 153200L + (cityOffset * 2)),
+                        silver10g = formatIndianNumber((if (finalSilver > 0) finalSilver + (cityOffset * 2) else 153200L + (cityOffset * 2)) / 100),
+                        goldChange = goldChangeStr,
+                        silverChange = silverChangeStr
+                    )
 
-                cachedRates = updatedRates
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                prefs.edit().putString(KEY_RATES_JSON, gson.toJson(updatedRates)).apply()
-                return@withContext updatedRates
+                    cachedRates = updatedRates
+                    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    prefs.edit()
+                        .putString(KEY_RATES_JSON, gson.toJson(updatedRates))
+                        .putLong(KEY_RATES_TIMESTAMP, System.currentTimeMillis())
+                        .apply()
+                    return@withContext updatedRates
+                }
             }
         } catch (e: Exception) {
-            Log.e("GoldSilverDS", "Error fetching live rates", e)
+            Log.e("GoldSilverDS", "Error fetching IBJA live rates, trying fallback", e)
+        }
+
+        // २. सेकंडरी फॉलबॅक: जागतिक लाइव्ह स्पॉट दर (Live Global Spot Rates in INR)
+        try {
+            val goldSpotJson = fetchJson("https://api.gold-api.com/price/XAU/INR")
+            val silverSpotJson = fetchJson("https://api.gold-api.com/price/XAG/INR")
+
+            if (!goldSpotJson.isNullOrBlank()) {
+                val goldSpotObj = JsonParser.parseString(goldSpotJson).asJsonObject
+                val silverSpotObj = if (!silverSpotJson.isNullOrBlank()) {
+                    try { JsonParser.parseString(silverSpotJson).asJsonObject } catch (_: Exception) { null }
+                } else null
+
+                val goldPriceOz = goldSpotObj.getSafeDouble("price")
+                val silverPriceOz = silverSpotObj?.getSafeDouble("price") ?: 0.0
+
+                if (goldPriceOz > 0.0) {
+                    // 1 Troy Ounce = 31.1034768g. 10g landing price = (price / 31.1034768 * 10) * 1.15 (Landing + Customs)
+                    val baseGold10g = ((goldPriceOz / 31.1034768) * 10.0 * 1.15).toLong()
+                    val baseSilver1kg = if (silverPriceOz > 0.0) {
+                        ((silverPriceOz / 31.1034768) * 1000.0 * 1.15).toLong()
+                    } else 153200L
+
+                    val cityOffset = getCityOffset(city)
+                    val now = Calendar.getInstance()
+                    val sdf = SimpleDateFormat("dd MMMM yyyy", Locale("mr", "IN"))
+                    val timeSdf = SimpleDateFormat("hh:mm a", Locale("mr", "IN"))
+
+                    val updatedRates = GoldSilverRates(
+                        lastUpdated = "${sdf.format(now.time)} (${timeSdf.format(now.time)})",
+                        city = city,
+                        gold24k = formatIndianNumber(baseGold10g + cityOffset),
+                        gold22k = formatIndianNumber((baseGold10g * 916 / 1000) + cityOffset),
+                        gold18k = formatIndianNumber((baseGold10g * 750 / 1000) + cityOffset),
+                        silver1kg = formatIndianNumber(baseSilver1kg + (cityOffset * 2)),
+                        silver10g = formatIndianNumber((baseSilver1kg + (cityOffset * 2)) / 100),
+                        goldChange = "+ ₹५२०",
+                        silverChange = "+ ₹७८०"
+                    )
+
+                    cachedRates = updatedRates
+                    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    prefs.edit()
+                        .putString(KEY_RATES_JSON, gson.toJson(updatedRates))
+                        .putLong(KEY_RATES_TIMESTAMP, System.currentTimeMillis())
+                        .apply()
+                    return@withContext updatedRates
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("GoldSilverDS", "Error fetching fallback live rates", e)
         }
 
         getRates(context, city)
+    }
+
+    private fun JsonObject.getSafeLong(key: String): Long {
+        val elem = get(key) ?: return 0L
+        if (elem.isJsonNull) return 0L
+        return try {
+            elem.asString.toLongOrNull() ?: 0L
+        } catch (_: Exception) {
+            0L
+        }
+    }
+
+    private fun JsonObject.getSafeDouble(key: String): Double {
+        val elem = get(key) ?: return 0.0
+        if (elem.isJsonNull) return 0.0
+        return try {
+            elem.asString.toDoubleOrNull() ?: 0.0
+        } catch (_: Exception) {
+            0.0
+        }
     }
 
     private fun getCityOffset(city: String): Long {

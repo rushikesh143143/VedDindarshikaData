@@ -473,4 +473,14 @@ class ExampleUnitTest {
         assertTrue(tributeInfo.bannerHeaderLine.contains("विनम्र अभिवादन"))
         assertEquals("विनम्र अभिवादन", tributeInfo.badgeLabel)
     }
+
+    @Test
+    fun testGoldSilverNumberFormatting() {
+        // formatIndianNumber test
+        val formatted = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.formatIndianNumber(125316L)
+        assertEquals("१,२५,३१६", formatted)
+
+        val formattedSilver = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.formatIndianNumber(153275L)
+        assertEquals("१,५३,२७५", formattedSilver)
+    }
 }

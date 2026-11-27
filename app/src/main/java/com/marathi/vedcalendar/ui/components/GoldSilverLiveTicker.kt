@@ -14,10 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.GoldSilverRates
 import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 
@@ -73,7 +75,7 @@ fun GoldSilverLiveTicker(
                 Spacer(modifier = Modifier.width(6.dp))
 
                 Text(
-                    text = "LIVE",
+                    text = stringResource(R.string.gold_silver_live_badge),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFFDC2626)
@@ -82,7 +84,7 @@ fun GoldSilverLiveTicker(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "🪙 सोने: ₹${rates.gold24k} • ⚪ चांदी: ₹${rates.silver1kg}",
+                    text = stringResource(R.string.gold_silver_ticker_format, rates.gold24k, rates.silver1kg),
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = VedPrimaryDark,
@@ -93,7 +95,7 @@ fun GoldSilverLiveTicker(
 
             // उजवीकडे: लहान दिशादर्शक ॲरो (Arrow)
             Text(
-                text = "तपशील ❯",
+                text = stringResource(R.string.gold_silver_ticker_details),
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFFB45309),

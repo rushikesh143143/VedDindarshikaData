@@ -404,4 +404,81 @@
 
     <!-- Native Ad Label -->
     <string name="ad_badge_label">जाहिरात</string>
+
+    <!-- BackPage Tabs -->
+    <string name="backpage_tab_gold_silver">सराफा बाजार</string>
+    <string name="backpage_tab_aarti">आरती संग्रह</string>
+
+    <!-- Gold & Silver Live Rates -->
+    <string name="gold_silver_default_city">मुंबई / पुणे</string>
+    <string name="gold_silver_dialog_title">सोने-चांदीचे आजचे भाव</string>
+    <string name="gold_silver_bazaar_suffix">सराफा बाजार</string>
+    <string name="gold_silver_bazaar_update_format">%1$s • %2$s</string>
+    <string name="gold_silver_update_label">आजचे ताजे सोने व चांदीचे दर • अपडेट: %s</string>
+    <string name="gold_silver_live_section_title">थेट सराफा बाजार दर</string>
+    <string name="gold_silver_btn_refresh">दर रिफ्रेश करा</string>
+    <string name="gold_silver_btn_close">बंद करा</string>
+    <string name="gold_silver_btn_understood">समजले</string>
+    <string name="gold_silver_live_badge">LIVE</string>
+    <string name="gold_silver_ticker_format">🪙 सोने: ₹%1$s • ⚪ चांदी: ₹%2$s</string>
+    <string name="gold_silver_ticker_details">तपशील ❯</string>
+
+    <string name="gold_card_header">✨ सोने (Gold) प्रति १० ग्रॅम</string>
+    <string name="gold_rate_24k_label">२४ कॅरेट (शुद्ध सोने):</string>
+    <string name="gold_rate_22k_label">२२ कॅरेट (दागिने सोने):</string>
+    <string name="gold_rate_18k_label">१८ कॅरेट (हॉलमार्क):</string>
+    <string name="gold_rate_value_format">₹%s</string>
+
+    <string name="silver_card_header">⚪ चांदी (Silver)</string>
+    <string name="silver_rate_1kg_label">प्रति १ किलो (1 KG):</string>
+    <string name="silver_rate_10g_label">प्रति १० ग्रॅम (10 GM):</string>
+
+    <string name="gold_silver_disclaimer">* जीएसटी (३%) व घडणावळ शुल्क वेगळे असू शकते. दर सराफा असोसिएशनच्या अंदाजानुसार आहेत.</string>
+    <string name="gold_silver_session_morning"> (सकाळ सत्र)</string>
+    <string name="gold_silver_session_evening"> (सायं. सत्र)</string>
+
+    <!-- Gold Silver Cities -->
+    <string name="gold_city_mumbai_pune">मुंबई / पुणे</string>
+    <string name="gold_city_nagpur">नागपूर</string>
+    <string name="gold_city_nashik">नाशिक</string>
+    <string name="gold_city_kolhapur">कोल्हापूर</string>
+
+    <string name="gold_silver_share_title">सोने-चांदीचे दर शेअर करा</string>
+    <string name="gold_silver_share_template">✨ आजचे थेट सराफा बाजार दर (%1$s) ✨\n\n🥇 सोने (प्रति १० ग्रॅम):\n• २४ कॅरेट (शुद्ध): ₹%2$s\n• २२ कॅरेट (दागिने): ₹%3$s\n• १८ कॅरेट (हॉलमार्क): ₹%4$s\n\n🥈 चांदी:\n• प्रति १ किलो: ₹%5$s\n• प्रति १० ग्रॅम: ₹%6$s\n\n📅 अपडेट: %7$s\n\n📲 ताज्या पंचांग व सराफा दरांसाठी वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Aarti Sangrah -->
+    <string name="aarti_section_title">संपूर्ण आरती संग्रह</string>
+    <string name="aarti_search_hint">आरती शोधा (उदा. सुखकर्ता, दुर्गे दुर्घट...)</string>
+    <string name="aarti_empty_search">कोणतीही आरती आढळली नाही</string>
+    <string name="aarti_dialog_close">बंद करा</string>
+    <string name="aarti_btn_share">आरती शेअर करा</string>
+    <string name="aarti_share_template">🌺 %1$s 🌺\n\n%2$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Additional Gold Silver Rate strings -->
+    <string name="gold_silver_today_badge">%s आज</string>
+    <string name="gold_rate_24k_title">२४ कॅरेट शुद्ध सोने (९९.९%)</string>
+    <string name="gold_rate_24k_sub">नाणी / शुद्ध बार</string>
+    <string name="gold_rate_22k_title">२२ कॅरेट दागिने सोने (९१.६%)</string>
+    <string name="gold_rate_22k_sub">पारंपारिक दागिने</string>
+    <string name="gold_rate_18k_title">१८ कॅरेट हॉलमार्क सोने (७५.०%)</string>
+    <string name="gold_rate_18k_sub">डायमंड ज्वेलरी</string>
+
+    <string name="silver_card_header_backpage">चांदी दर (Silver Rates)</string>
+    <string name="silver_rate_1kg_title">१ किलो शुद्ध चांदी (९९.९%)</string>
+    <string name="silver_rate_1kg_sub">सिल्व्हर बार / भांडी</string>
+    <string name="silver_rate_10g_title">१० ग्रॅम चांदी</string>
+    <string name="silver_rate_10g_sub">नाणी व लहान वस्तू</string>
+
+    <string name="gold_silver_info_header">नोंद व माहिती</string>
+    <string name="gold_silver_info_desc">दर सकाळी १०:३० वाजता स्थानिक सराफा बाजारातील व्यवहारांनुसार अपडेट केले जातात. यामध्ये GST (३%) व घडणावळ (Making charges) अतिरिक्त असेल.</string>
+    <string name="gold_silver_share_btn_text">आजचे सराफा दर शेअर करा</string>
+
+    <!-- Additional Aarti Sangrah strings -->
+    <string name="aarti_section_subtitle">नित्य पठणासाठी प्रमुख देवतांच्या आरत्या व प्रार्थना</string>
+    <string name="aarti_count_badge">%d आरत्या</string>
+    <string name="aarti_empty_desc">कृपया वेगळा शब्द किंवा कॅटेगरी निवडून पुन्हा प्रयत्न करा.</string>
+    <string name="aarti_share_chooser_title">%s शेअर करा</string>
+    <string name="aarti_deity_format">देवता: %s</string>
+    <string name="aarti_ganesh_namah">॥ श्री गणेशाय नमः ॥</string>
+    <string name="aarti_footer_blessing">॥ शुभं भवतु • गणपती बाप्पा मोरया ॥</string>
 </resources>

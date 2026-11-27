@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
@@ -297,8 +298,20 @@ fun CalendarScreen(
 
             // सोने-चांदीचे थेट भाव डायलॉग
             if (showGoldSilverDialog) {
+                val coroutineScope = rememberCoroutineScope()
+                var isRefreshingRates by remember { mutableStateOf(false) }
+
                 com.marathi.vedcalendar.ui.components.GoldSilverDialog(
                     rates = goldSilverRates,
+                    isRefreshing = isRefreshingRates,
+                    onRefresh = {
+                        coroutineScope.launch {
+                            isRefreshingRates = true
+                            val updated = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.fetchLatestRates(context)
+                            goldSilverRates = updated
+                            isRefreshingRates = false
+                        }
+                    },
                     onDismiss = { showGoldSilverDialog = false }
                 )
             }

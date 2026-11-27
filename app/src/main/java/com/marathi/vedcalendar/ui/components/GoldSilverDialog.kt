@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,11 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.GoldSilverRates
 import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
@@ -30,7 +33,9 @@ import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 fun GoldSilverDialog(
     rates: GoldSilverRates,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isRefreshing: Boolean = false,
+    onRefresh: (() -> Unit)? = null
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -53,7 +58,10 @@ fun GoldSilverDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
@@ -70,29 +78,61 @@ fun GoldSilverDialog(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "सोने-चांदीचे आजचे भाव",
+                                text = stringResource(R.string.gold_silver_dialog_title),
                                 fontSize = 16.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryDark
                             )
+                            val subtitleText = if (rates.lastUpdated.isNotBlank()) {
+                                stringResource(R.string.gold_silver_bazaar_update_format, rates.city, rates.lastUpdated)
+                            } else {
+                                "${rates.city} ${stringResource(R.string.gold_silver_bazaar_suffix)}"
+                            }
                             Text(
-                                text = "${rates.city} सराफा बाजार",
-                                fontSize = 11.5.sp,
-                                color = Color(0xFF64748B)
+                                text = subtitleText,
+                                fontSize = 11.sp,
+                                color = Color(0xFF64748B),
+                                maxLines = 1
                             )
                         }
                     }
 
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "बंद करा",
-                            tint = Color(0xFF64748B),
-                            modifier = Modifier.size(20.dp)
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (onRefresh != null) {
+                            IconButton(
+                                onClick = onRefresh,
+                                enabled = !isRefreshing,
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                if (isRefreshing) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        color = VedPrimaryMaroon,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.Refresh,
+                                        contentDescription = stringResource(R.string.gold_silver_btn_refresh),
+                                        tint = Color(0xFFB45309),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
+
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.gold_silver_btn_close),
+                                tint = Color(0xFF64748B),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
 
@@ -112,7 +152,7 @@ fun GoldSilverDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "✨ सोने (Gold) प्रति १० ग्रॅम",
+                                text = stringResource(R.string.gold_card_header),
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFB45309)
@@ -132,9 +172,19 @@ fun GoldSilverDialog(
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
-                        RateRow(label = "२४ कॅरेट (शुद्ध सोने):", rate = "₹${rates.gold24k}", isHighlight = true)
-                        RateRow(label = "२२ कॅरेट (दागिने सोने):", rate = "₹${rates.gold22k}")
-                        RateRow(label = "१८ कॅरेट (हॉलमार्क):", rate = "₹${rates.gold18k}")
+                        RateRow(
+                            label = stringResource(R.string.gold_rate_24k_label),
+                            rate = stringResource(R.string.gold_rate_value_format, rates.gold24k),
+                            isHighlight = true
+                        )
+                        RateRow(
+                            label = stringResource(R.string.gold_rate_22k_label),
+                            rate = stringResource(R.string.gold_rate_value_format, rates.gold22k)
+                        )
+                        RateRow(
+                            label = stringResource(R.string.gold_rate_18k_label),
+                            rate = stringResource(R.string.gold_rate_value_format, rates.gold18k)
+                        )
                     }
                 }
 
@@ -154,7 +204,7 @@ fun GoldSilverDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "⚪ चांदी (Silver)",
+                                text = stringResource(R.string.silver_card_header),
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF334155)
@@ -174,8 +224,15 @@ fun GoldSilverDialog(
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
-                        RateRow(label = "प्रति १ किलो (1 KG):", rate = "₹${rates.silver1kg}", isHighlight = true)
-                        RateRow(label = "प्रति १० ग्रॅम (10 GM):", rate = "₹${rates.silver10g}")
+                        RateRow(
+                            label = stringResource(R.string.silver_rate_1kg_label),
+                            rate = stringResource(R.string.gold_rate_value_format, rates.silver1kg),
+                            isHighlight = true
+                        )
+                        RateRow(
+                            label = stringResource(R.string.silver_rate_10g_label),
+                            rate = stringResource(R.string.gold_rate_value_format, rates.silver10g)
+                        )
                     }
                 }
 
@@ -183,7 +240,7 @@ fun GoldSilverDialog(
 
                 // तळटीप
                 Text(
-                    text = "* जीएसटी (३%) व घडणावळ शुल्क वेगळे असू शकते. दर सराफा असोसिएशनच्या अंदाजानुसार आहेत.",
+                    text = stringResource(R.string.gold_silver_disclaimer),
                     fontSize = 10.5.sp,
                     color = Color(0xFF94A3B8),
                     textAlign = TextAlign.Center,
@@ -201,7 +258,11 @@ fun GoldSilverDialog(
                         .fillMaxWidth()
                         .height(44.dp)
                 ) {
-                    Text(text = "समजले", fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(
+                        text = stringResource(R.string.gold_silver_btn_understood),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
             }
         }

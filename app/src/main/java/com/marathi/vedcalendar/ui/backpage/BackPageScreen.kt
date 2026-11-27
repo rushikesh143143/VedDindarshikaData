@@ -78,8 +78,8 @@ enum class BackPageSection {
             CHATURTHI -> stringResource(R.string.backpage_tab_chaturthi)
             EKADASHI -> stringResource(R.string.backpage_tab_ekadashi)
             GOVT_HOLIDAYS -> stringResource(R.string.backpage_tab_holidays)
-            GOLD_SILVER -> "सोने-चांदी"
-            AARTI_SANGRAH -> "आरती संग्रह"
+            GOLD_SILVER -> stringResource(R.string.backpage_tab_gold_silver)
+            AARTI_SANGRAH -> stringResource(R.string.backpage_tab_aarti)
         }
     }
 }
@@ -1855,7 +1855,8 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
 @Composable
 private fun GoldSilverSection(isVisible: Boolean = true) {
     val context = LocalContext.current
-    var selectedCity by remember { mutableStateOf("मुंबई / पुणे") }
+    val defaultCity = stringResource(R.string.gold_silver_default_city)
+    var selectedCity by remember(defaultCity) { mutableStateOf(defaultCity) }
     var rates by remember(selectedCity) { mutableStateOf(GoldSilverRateDataSource.getRates(context, selectedCity)) }
 
     LaunchedEffect(selectedCity) {
@@ -1898,7 +1899,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                             Text(text = "🪙", fontSize = 22.sp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "थेट सराफा बाजार दर",
+                                text = stringResource(R.string.gold_silver_live_section_title),
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF92400E)
@@ -1923,7 +1924,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = "LIVE",
+                                    text = stringResource(R.string.gold_silver_live_badge),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color(0xFFDC2626)
@@ -1934,14 +1935,19 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "आजचे ताजे सोने व चांदीचे दर • अपडेट: ${rates.lastUpdated}",
+                        text = stringResource(R.string.gold_silver_update_label, rates.lastUpdated),
                         fontSize = 12.sp,
                         color = Color(0xFF78350F)
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    val cities = listOf("मुंबई / पुणे", "नागपूर", "नाशिक", "कोल्हापूर")
+                    val cities = listOf(
+                        stringResource(R.string.gold_city_mumbai_pune),
+                        stringResource(R.string.gold_city_nagpur),
+                        stringResource(R.string.gold_city_nashik),
+                        stringResource(R.string.gold_city_kolhapur)
+                    )
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -1991,7 +1997,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                             Text(text = "✨", fontSize = 18.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "सोने दर (१० ग्रॅम)",
+                                text = stringResource(R.string.gold_card_header),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFB45309)
@@ -2003,7 +2009,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                             border = BorderStroke(0.8.dp, Color(0xFFA7F3D0))
                         ) {
                             Text(
-                                text = "${rates.goldChange} आज",
+                                text = stringResource(R.string.gold_silver_today_badge, rates.goldChange),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF059669),
@@ -2015,27 +2021,27 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                     Spacer(modifier = Modifier.height(14.dp))
 
                     GoldPurityRow(
-                        title = "२४ कॅरेट शुद्ध सोने (९९.९%)",
-                        subtitle = "नाणी / शुद्ध बार",
-                        rate = "₹ ${rates.gold24k}",
+                        title = stringResource(R.string.gold_rate_24k_title),
+                        subtitle = stringResource(R.string.gold_rate_24k_sub),
+                        rate = stringResource(R.string.gold_rate_value_format, rates.gold24k),
                         highlight = true
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     GoldPurityRow(
-                        title = "२२ कॅरेट दागिने सोने (९१.६%)",
-                        subtitle = "पारंपारिक दागिने",
-                        rate = "₹ ${rates.gold22k}",
+                        title = stringResource(R.string.gold_rate_22k_title),
+                        subtitle = stringResource(R.string.gold_rate_22k_sub),
+                        rate = stringResource(R.string.gold_rate_value_format, rates.gold22k),
                         highlight = false
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     GoldPurityRow(
-                        title = "१८ कॅरेट हॉलमार्क सोने (७५.०%)",
-                        subtitle = "डायमंड ज्वेलरी",
-                        rate = "₹ ${rates.gold18k}",
+                        title = stringResource(R.string.gold_rate_18k_title),
+                        subtitle = stringResource(R.string.gold_rate_18k_sub),
+                        rate = stringResource(R.string.gold_rate_value_format, rates.gold18k),
                         highlight = false
                     )
                 }
@@ -2061,7 +2067,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                             Text(text = "⚪", fontSize = 18.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "चांदी दर (Silver Rates)",
+                                text = stringResource(R.string.silver_card_header_backpage),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF334155)
@@ -2073,7 +2079,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                             border = BorderStroke(0.8.dp, Color(0xFFFECACA))
                         ) {
                             Text(
-                                text = "${rates.silverChange} आज",
+                                text = stringResource(R.string.gold_silver_today_badge, rates.silverChange),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFDC2626),
@@ -2085,9 +2091,9 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                     Spacer(modifier = Modifier.height(14.dp))
 
                     GoldPurityRow(
-                        title = "१ किलो शुद्ध चांदी (९९.९%)",
-                        subtitle = "सिल्व्हर बार / भांडी",
-                        rate = "₹ ${rates.silver1kg}",
+                        title = stringResource(R.string.silver_rate_1kg_title),
+                        subtitle = stringResource(R.string.silver_rate_1kg_sub),
+                        rate = stringResource(R.string.gold_rate_value_format, rates.silver1kg),
                         highlight = true,
                         accentColor = Color(0xFF475569)
                     )
@@ -2095,9 +2101,9 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                     Spacer(modifier = Modifier.height(10.dp))
 
                     GoldPurityRow(
-                        title = "१० ग्रॅम चांदी",
-                        subtitle = "नाणी व लहान वस्तू",
-                        rate = "₹ ${rates.silver10g}",
+                        title = stringResource(R.string.silver_rate_10g_title),
+                        subtitle = stringResource(R.string.silver_rate_10g_sub),
+                        rate = stringResource(R.string.gold_rate_value_format, rates.silver10g),
                         highlight = false,
                         accentColor = Color(0xFF475569)
                     )
@@ -2116,6 +2122,17 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
 
         // ५. माहिती व शेअर बटन
         item {
+            val shareTitle = stringResource(R.string.gold_silver_share_title)
+            val shareTemplate = stringResource(
+                R.string.gold_silver_share_template,
+                rates.city,
+                rates.gold24k,
+                rates.gold22k,
+                rates.gold18k,
+                rates.silver1kg,
+                rates.silver10g,
+                rates.lastUpdated
+            )
             Card(
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFF8FAFC)),
@@ -2127,7 +2144,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                         Text(text = "ℹ️", fontSize = 14.sp)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "नोंद व माहिती",
+                            text = stringResource(R.string.gold_silver_info_header),
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF475569)
@@ -2135,7 +2152,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "दर सकाळी १०:३० वाजता स्थानिक सराफा बाजारातील व्यवहारांनुसार अपडेट केले जातात. यामध्ये GST (३%) व घडणावळ (Making charges) अतिरिक्त असेल.",
+                        text = stringResource(R.string.gold_silver_info_desc),
                         fontSize = 11.5.sp,
                         lineHeight = 17.sp,
                         color = Color(0xFF64748B)
@@ -2145,19 +2162,11 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
 
                     Button(
                         onClick = {
-                            val shareText = "✨ आजचे थेट सराफा बाजार दर (${rates.city}) ✨\n" +
-                                    "📅 तारीख: ${rates.lastUpdated}\n\n" +
-                                    "🥇 सोने २४ कॅरेट (१० ग्रॅम): ₹${rates.gold24k}\n" +
-                                    "🥇 सोने २२ कॅरेट (१० ग्रॅम): ₹${rates.gold22k}\n" +
-                                    "🥇 सोने १८ कॅरेट (१० ग्रॅम): ₹${rates.gold18k}\n" +
-                                    "🥈 चांदी (१ किलो): ₹${rates.silver1kg}\n" +
-                                    "🥈 चांदी (१० ग्रॅम): ₹${rates.silver10g}\n\n" +
-                                    "सौजन्य: मराठी कॅलेंडर"
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
+                                putExtra(Intent.EXTRA_TEXT, shareTemplate)
                             }
-                            context.startActivity(Intent.createChooser(intent, "सराफा दर शेअर करा"))
+                            context.startActivity(Intent.createChooser(intent, shareTitle))
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB45309)),
@@ -2171,7 +2180,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "आजचे सराफा दर शेअर करा",
+                            text = stringResource(R.string.gold_silver_share_btn_text),
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -2296,13 +2305,13 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "संपूर्ण आरती संग्रह",
+                            text = stringResource(R.string.aarti_section_title),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF9A3412)
                         )
                         Text(
-                            text = "नित्य पठणासाठी प्रमुख देवतांच्या आरत्या व प्रार्थना",
+                            text = stringResource(R.string.aarti_section_subtitle),
                             fontSize = 12.sp,
                             color = Color(0xFF78350F)
                         )
@@ -2314,7 +2323,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                         border = BorderStroke(0.8.dp, Color(0xFFFDBA74))
                     ) {
                         Text(
-                            text = "${filteredAartis.size} आरत्या",
+                            text = stringResource(R.string.aarti_count_badge, filteredAartis.size),
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFC2410C),
@@ -2332,7 +2341,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                 onValueChange = { searchQuery = it },
                 placeholder = {
                     Text(
-                        text = "आरती किंवा देवता शोधा (उदा. गणपती, सुखकर्ता, शंकर...)",
+                        text = stringResource(R.string.aarti_search_hint),
                         fontSize = 12.5.sp,
                         color = Color(0xFF94A3B8)
                     )
@@ -2340,7 +2349,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "शोधा",
+                        contentDescription = null,
                         tint = Color(0xFFEA580C),
                         modifier = Modifier.size(20.dp)
                     )
@@ -2350,7 +2359,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                         IconButton(onClick = { searchQuery = "" }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "हटवा",
+                                contentDescription = stringResource(R.string.notes_btn_delete),
                                 tint = Color(0xFF64748B),
                                 modifier = Modifier.size(18.dp)
                             )
@@ -2418,13 +2427,13 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                         Text(text = "🔍", fontSize = 32.sp)
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "आरती आढळली नाही",
+                            text = stringResource(R.string.aarti_empty_search),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF64748B)
                         )
                         Text(
-                            text = "कृपया वेगळा शब्द किंवा कॅटेगरी निवडून पुन्हा प्रयत्न करा.",
+                            text = stringResource(R.string.aarti_empty_desc),
                             fontSize = 12.sp,
                             color = Color(0xFF94A3B8)
                         )
@@ -2507,24 +2516,23 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
 
                         Spacer(modifier = Modifier.width(8.dp))
 
+                        val aartiShareTemplate = stringResource(R.string.aarti_share_template, aarti.title, aarti.lyrics)
+                        val aartiShareChooser = stringResource(R.string.aarti_share_chooser_title, aarti.title)
+
                         // Quick Share Button
                         IconButton(
                             onClick = {
-                                val shareText = "🪔 ${aarti.title} 🪔\n" +
-                                        "देवता: ${aarti.deity}\n\n" +
-                                        "${aarti.lyrics}\n\n" +
-                                        "सौजन्य: मराठी कॅलेंडर"
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                    putExtra(Intent.EXTRA_TEXT, aartiShareTemplate)
                                 }
-                                context.startActivity(Intent.createChooser(intent, "${aarti.title} शेअर करा"))
+                                context.startActivity(Intent.createChooser(intent, aartiShareChooser))
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "शेअर करा",
+                                contentDescription = stringResource(R.string.aarti_btn_share),
                                 tint = Color(0xFFEA580C),
                                 modifier = Modifier.size(16.dp)
                             )
@@ -2591,7 +2599,7 @@ private fun AartiReaderDialog(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "देवता: ${aarti.deity}",
+                                text = stringResource(R.string.aarti_deity_format, aarti.deity),
                                 fontSize = 11.sp,
                                 color = Color.White.copy(alpha = 0.85f)
                             )
@@ -2643,24 +2651,23 @@ private fun AartiReaderDialog(
 
                         Spacer(modifier = Modifier.width(4.dp))
 
+                        val aartiDialogShareTemplate = stringResource(R.string.aarti_share_template, aarti.title, aarti.lyrics)
+                        val aartiDialogShareChooser = stringResource(R.string.aarti_share_chooser_title, aarti.title)
+
                         // Share
                         IconButton(
                             onClick = {
-                                val shareText = "🪔 ${aarti.title} 🪔\n" +
-                                        "देवता: ${aarti.deity}\n\n" +
-                                        "${aarti.lyrics}\n\n" +
-                                        "सौजन्य: मराठी कॅलेंडर"
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                    putExtra(Intent.EXTRA_TEXT, aartiDialogShareTemplate)
                                 }
-                                context.startActivity(Intent.createChooser(intent, "${aarti.title} शेअर करा"))
+                                context.startActivity(Intent.createChooser(intent, aartiDialogShareChooser))
                             },
                             modifier = Modifier.size(28.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "शेअर करा",
+                                contentDescription = stringResource(R.string.aarti_btn_share),
                                 tint = Color.White,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -2673,7 +2680,7 @@ private fun AartiReaderDialog(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "बंद करा",
+                                contentDescription = stringResource(R.string.aarti_dialog_close),
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -2691,7 +2698,7 @@ private fun AartiReaderDialog(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "॥ श्री गणेशाय नमः ॥",
+                        text = stringResource(R.string.aarti_ganesh_namah),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFC2410C)
@@ -2719,7 +2726,7 @@ private fun AartiReaderDialog(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "॥ शुभं भवतु • गणपती बाप्पा मोरया ॥",
+                        text = stringResource(R.string.aarti_footer_blessing),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFEA580C)
