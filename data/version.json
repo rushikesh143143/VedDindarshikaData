@@ -1,11 +1,11 @@
 {
-  "version": 51,
+  "version": 52,
   "last_updated": "2026-11-28",
   "active_years": [
     2026,
     2027
   ],
-  "enable_status_share": true,
+  "enable_status_share": false,
   "enable_ads": false,
   "enable_banner_ads": false,
   "enable_interstitial_ads": false,
@@ -21,7 +21,7 @@
       "panchang_table_file": ""
     },
     "2027": {
-      "version": 23,
+      "version": 24,
       "calendar_file": "calendar_data_2027.enc",
       "extras_file": "panchang_extras_2027.enc",
       "rashi_file": "rashi_bhavishya_2027.enc",
