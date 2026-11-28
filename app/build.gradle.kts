@@ -20,10 +20,12 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            val projectKeystore = file("${rootDir}/keystore/veddindarshika.jks")
+            val desktopKeystore = file("C:/Users/chede appliances/Desktop/veddindarshika")
+            storeFile = if (projectKeystore.exists()) projectKeystore else desktopKeystore
+            storePassword = "veddindarshika"
+            keyAlias = "veddindarshika"
+            keyPassword = "veddindarshika"
         }
     }
 
