@@ -8,11 +8,19 @@ android {
     namespace = "com.marathi.vedcalendar"
     compileSdk = 37
 
+    // Auto-increment versionCode dynamically via Jenkins BUILD_NUMBER
+    val jenkinsBuildNumber = System.getenv("BUILD_NUMBER")?.toIntOrNull()
+    val computedVersionCode = if (jenkinsBuildNumber != null) {
+        8 + jenkinsBuildNumber // e.g. Jenkins Build #6 => versionCode 14, #7 => 15, etc.
+    } else {
+        14
+    }
+
     defaultConfig {
         applicationId = "com.marathi.vedcalendar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
+        versionCode = computedVersionCode
         versionName = "5.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
