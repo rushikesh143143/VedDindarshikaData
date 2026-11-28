@@ -164,8 +164,10 @@ private fun WeekdayRibbon(
 }
 
 private data class CellScalingParams(
-    val festivalFontSize: androidx.compose.ui.unit.TextUnit,
-    val festivalLineHeight: androidx.compose.ui.unit.TextUnit,
+    val f1FontSize: androidx.compose.ui.unit.TextUnit,
+    val f1LineHeight: androidx.compose.ui.unit.TextUnit,
+    val f2FontSize: androidx.compose.ui.unit.TextUnit,
+    val f2LineHeight: androidx.compose.ui.unit.TextUnit,
     val dateFontSize: androidx.compose.ui.unit.TextUnit,
     val shubhDivasFontSize: androidx.compose.ui.unit.TextUnit,
     val iconSize: androidx.compose.ui.unit.Dp
@@ -228,7 +230,7 @@ private fun CalendarDayCell(
         val cellHeight = maxHeight
         val f1 = day.festival1?.trim()?.replace(Regex("\\s+"), " ") ?: ""
         val f2 = day.festival2?.trim()?.replace(Regex("\\s+"), " ") ?: ""
-        val totalChars = f1.length + f2.length
+        var f1LineCount by remember(f1) { mutableIntStateOf(1) }
 
         // तारीख क्रमांकाचा आकार (dateFontSize) सर्व सेल्ससाठी एकसमान (uniform) राहण्यासाठी केवळ स्क्रीन/सेल उंचीनुसार निश्चित केला जातो
         val uniformDateFontSize = when {
@@ -238,19 +240,22 @@ private fun CalendarDayCell(
             else -> 28.sp
         }
 
-        // स्क्रीन व सेलच्या उंचीनुसार आणि अक्षरांच्या लांबीनुसार इव्हेंट्सचे स्वयंचलित स्केलिंग (Auto-Adaptive Scaling)
-        val params = remember(cellHeight, totalChars) {
+        // F1 मोठा व ठळक (Primary Festival) आणि F2 स्वयंचलित अति-कॉम्पॅक्ट (Auto-Scaled Extra-Compact Secondary Festival)
+        val params = remember(cellHeight, f1.length, f2.length) {
             when {
                 cellHeight < 56.dp -> {
                     // अतिशय लहान / कॉम्पॅक्ट स्क्रीन (उदा. 360x640dp किंवा 720x1280 @ 320dpi)
-                    val fSize = when {
-                        totalChars > 40 -> 5.4.sp
-                        totalChars > 22 -> 6.2.sp
-                        else -> 7.0.sp
+                    val f1Size = if (f1.length > 25) 5.4.sp else 6.0.sp
+                    val f2Size = when {
+                        f2.length > 25 -> 4.2.sp
+                        f2.length > 14 -> 4.6.sp
+                        else -> 5.0.sp
                     }
                     CellScalingParams(
-                        festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.12f,
+                        f1FontSize = f1Size,
+                        f1LineHeight = f1Size * 1.10f,
+                        f2FontSize = f2Size,
+                        f2LineHeight = f2Size * 1.04f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 6.4.sp,
                         iconSize = 8.5.dp
@@ -258,14 +263,17 @@ private fun CalendarDayCell(
                 }
                 cellHeight in 56.dp..<68.dp -> {
                     // मध्यम कॉम्पॅक्ट स्क्रीन
-                    val fSize = when {
-                        totalChars > 45 -> 5.8.sp
-                        totalChars > 25 -> 6.6.sp
-                        else -> 7.4.sp
+                    val f1Size = if (f1.length > 25) 5.8.sp else 6.6.sp
+                    val f2Size = when {
+                        f2.length > 25 -> 4.5.sp
+                        f2.length > 14 -> 5.0.sp
+                        else -> 5.4.sp
                     }
                     CellScalingParams(
-                        festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.14f,
+                        f1FontSize = f1Size,
+                        f1LineHeight = f1Size * 1.12f,
+                        f2FontSize = f2Size,
+                        f2LineHeight = f2Size * 1.05f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 7.0.sp,
                         iconSize = 9.5.dp
@@ -273,14 +281,21 @@ private fun CalendarDayCell(
                 }
                 cellHeight in 68.dp..88.dp -> {
                     // मध्यम / प्रमाणित स्क्रीन (उदा. 390-411dp)
-                    val fSize = when {
-                        totalChars > 50 -> 6.6.sp
-                        totalChars > 30 -> 7.6.sp
-                        else -> 8.5.sp
+                    val f1Size = when {
+                        f1.length > 30 -> 6.8.sp
+                        f1.length > 18 -> 7.4.sp
+                        else -> 8.0.sp
+                    }
+                    val f2Size = when {
+                        f2.length > 28 -> 4.8.sp
+                        f2.length > 16 -> 5.3.sp
+                        else -> 5.8.sp
                     }
                     CellScalingParams(
-                        festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.14f,
+                        f1FontSize = f1Size,
+                        f1LineHeight = f1Size * 1.12f,
+                        f2FontSize = f2Size,
+                        f2LineHeight = f2Size * 1.05f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 8.0.sp,
                         iconSize = 11.dp
@@ -288,14 +303,21 @@ private fun CalendarDayCell(
                 }
                 else -> {
                     // मोठी / उंच स्क्रीन (Pixel 7a, 8 Pro, Ultra, 890dp+)
-                    val fSize = when {
-                        totalChars > 55 -> 7.2.sp
-                        totalChars > 30 -> 8.2.sp
-                        else -> 9.2.sp
+                    val f1Size = when {
+                        f1.length > 30 -> 7.4.sp
+                        f1.length > 18 -> 8.2.sp
+                        else -> 8.8.sp
+                    }
+                    val f2Size = when {
+                        f2.length > 28 -> 5.2.sp
+                        f2.length > 16 -> 5.8.sp
+                        else -> 6.4.sp
                     }
                     CellScalingParams(
-                        festivalFontSize = fSize,
-                        festivalLineHeight = fSize * 1.15f,
+                        f1FontSize = f1Size,
+                        f1LineHeight = f1Size * 1.12f,
+                        f2FontSize = f2Size,
+                        f2LineHeight = f2Size * 1.05f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 8.8.sp,
                         iconSize = 12.5.dp
@@ -373,23 +395,28 @@ private fun CalendarDayCell(
                             val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.SemiBold
                             Text(
                                 text = f1,
-                                fontSize = params.festivalFontSize,
-                                lineHeight = params.festivalLineHeight,
+                                fontSize = params.f1FontSize,
+                                lineHeight = params.f1LineHeight,
                                 fontWeight = f1Weight,
                                 color = f1Color,
                                 softWrap = true,
-                                overflow = TextOverflow.Clip
+                                overflow = TextOverflow.Clip,
+                                onTextLayout = { textLayoutResult ->
+                                    f1LineCount = textLayoutResult.lineCount
+                                }
                             )
                         }
-                        if (f2.isNotEmpty()) {
+                        // जर पहिला इव्हेंट ३ किंवा त्यापेक्षा जास्त ओळींवर गेला, तर दुसरा इव्हेंट लपवला जातो जेणेकरून लेआउट कट होणार नाही
+                        if (f2.isNotEmpty() && f1LineCount < 3) {
                             Text(
                                 text = f2,
-                                fontSize = params.festivalFontSize,
-                                lineHeight = params.festivalLineHeight,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF1E293B),
+                                fontSize = params.f2FontSize,
+                                lineHeight = params.f2LineHeight,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF334155),
                                 softWrap = true,
-                                overflow = TextOverflow.Clip
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -475,23 +502,28 @@ private fun CalendarDayCell(
                             val f1Weight = if (isWeekdayHoliday) FontWeight.Bold else FontWeight.SemiBold
                             Text(
                                 text = f1,
-                                fontSize = params.festivalFontSize,
-                                lineHeight = params.festivalLineHeight,
+                                fontSize = params.f1FontSize,
+                                lineHeight = params.f1LineHeight,
                                 fontWeight = f1Weight,
                                 color = f1Color,
                                 softWrap = true,
-                                overflow = TextOverflow.Clip
+                                overflow = TextOverflow.Clip,
+                                onTextLayout = { textLayoutResult ->
+                                    f1LineCount = textLayoutResult.lineCount
+                                }
                             )
                         }
-                        if (f2.isNotEmpty()) {
+                        // जर पहिला इव्हेंट ३ किंवा त्यापेक्षा जास्त ओळींवर गेला, तर दुसरा इव्हेंट लपवला जातो जेणेकरून लेआउट कट होणार नाही
+                        if (f2.isNotEmpty() && f1LineCount < 3) {
                             Text(
                                 text = f2,
-                                fontSize = params.festivalFontSize,
-                                lineHeight = params.festivalLineHeight,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF1E293B),
+                                fontSize = params.f2FontSize,
+                                lineHeight = params.f2LineHeight,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF334155),
                                 softWrap = true,
-                                overflow = TextOverflow.Clip
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
