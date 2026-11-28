@@ -50,12 +50,17 @@ fun CalendarScreen(
     var showMonthYearPicker by remember { mutableStateOf(false) }
     var showSpotlight by remember { mutableStateOf(false) }
     var showExitDialog by remember { mutableStateOf(false) }
+    var showDisclaimerDialog by remember {
+        mutableStateOf(!com.marathi.vedcalendar.ui.components.DisclaimerPreferenceManager.hasAcceptedDisclaimer(context))
+    }
 
     // डिव्हाइस बॅक प्रेस हाताळणी:
     // जर आपण अधिक, नोटिफिकेशन किंवा सेटिंग्जवर असू तर पहिले होम टॅबवर येईल.
     // जर आधीच होम टॅबवर असू तर मटेरियल ३ एक्झिट डायलॉग उघडेल.
     BackHandler {
-        if (showSpotlight) {
+        if (showDisclaimerDialog) {
+            // डिस्क्लेमर स्वीकारल्याशिवाय बॅक प्रेसने बंद होऊ नये
+        } else if (showSpotlight) {
             showSpotlight = false
         } else if (showMonthYearPicker) {
             showMonthYearPicker = false
@@ -365,6 +370,16 @@ fun CalendarScreen(
                 onConfirmExit = {
                     showExitDialog = false
                     activity?.finish()
+                }
+            )
+        }
+
+        // ॲप पहिल्यांदा उघडल्यावर येणारा नॉन-कॅन्सेलेबल डिस्क्लेमर व गोपनीयता सहमती डायलॉग
+        if (showDisclaimerDialog) {
+            com.marathi.vedcalendar.ui.components.DisclaimerDialog(
+                onAccept = {
+                    com.marathi.vedcalendar.ui.components.DisclaimerPreferenceManager.setDisclaimerAccepted(context, true)
+                    showDisclaimerDialog = false
                 }
             )
         }
