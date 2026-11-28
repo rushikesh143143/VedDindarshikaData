@@ -132,40 +132,41 @@ fun DayDetailScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button)
-                    val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF25D366),
-                        shadowElevation = 3.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                showStatusDialog = true
-                            }
-                    ) {
-                        Row(
+                    // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button) - जर डॅशबोर्डवर enable_status_share ऑन असेल तरच दिसेल
+                    if (FeatureFlags.isStatusShareEnabled) {
+                        Spacer(modifier = Modifier.height(14.dp))
+                        val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFF25D366),
+                            shadowElevation = 3.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 12.dp, horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
+                                .clickable {
+                                    showStatusDialog = true
+                                }
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
                         }
                     }
 
@@ -311,12 +312,14 @@ private fun DayDetailTopBar(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onShareStatusClick) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
-                        tint = Color.White
-                    )
+                if (FeatureFlags.isStatusShareEnabled) {
+                    IconButton(onClick = onShareStatusClick) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
+                            tint = Color.White
+                        )
+                    }
                 }
                 IconButton(
                     onClick = onPreviousDate,
