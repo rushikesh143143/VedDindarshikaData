@@ -73,8 +73,8 @@ fun CalendarScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (!SpotlightPreferenceManager.hasSeenSearchSpotlight(context)) {
+    LaunchedEffect(showDisclaimerDialog) {
+        if (!showDisclaimerDialog && !SpotlightPreferenceManager.hasSeenSearchSpotlight(context)) {
             showSpotlight = true
         }
     }
@@ -349,7 +349,8 @@ fun CalendarScreen(
 
         // सर्च व ॲप परिचय स्पॉटलाइट (Feature Discovery / Showcase)
         // संपूर्ण स्क्रीनवर (TopBar आणि BottomBar सह) ओव्हरले होते!
-        if (showSpotlight && currentTab == CalendarTab.HOME) {
+        // डिस्क्लेमर स्वीकारल्यानंतरच सुरू होईल
+        if (showSpotlight && !showDisclaimerDialog && currentTab == CalendarTab.HOME) {
             val defaultMonthYear = "${stringResource(R.string.month_november_default)} ${stringResource(R.string.app_default_year)}"
             val currentMonthYear = if (monthData != null) {
                 "${monthData.monthNameMarathi} ${monthData.year.toMarathiDigits()}"
@@ -375,11 +376,15 @@ fun CalendarScreen(
         }
 
         // ॲप पहिल्यांदा उघडल्यावर येणारा नॉन-कॅन्सेलेबल डिस्क्लेमर व गोपनीयता सहमती डायलॉग
+        // युझरने सहमती दिल्यानंतरच स्पॉटलाइट व पुढील ॲप फ्लो सुरू होईल
         if (showDisclaimerDialog) {
             com.marathi.vedcalendar.ui.components.DisclaimerDialog(
                 onAccept = {
                     com.marathi.vedcalendar.ui.components.DisclaimerPreferenceManager.setDisclaimerAccepted(context, true)
                     showDisclaimerDialog = false
+                    if (!SpotlightPreferenceManager.hasSeenSearchSpotlight(context)) {
+                        showSpotlight = true
+                    }
                 }
             )
         }
