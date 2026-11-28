@@ -312,14 +312,12 @@ private fun DayDetailTopBar(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (FeatureFlags.isStatusShareEnabled) {
-                    IconButton(onClick = onShareStatusClick) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
-                            tint = Color.White
-                        )
-                    }
+                IconButton(onClick = onShareStatusClick) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
+                        tint = Color.White
+                    )
                 }
                 IconButton(
                     onClick = onPreviousDate,
