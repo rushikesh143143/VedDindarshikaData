@@ -75,6 +75,19 @@ fun CalendarScreen(
     }
 
     val monthData = uiState.monthData
+
+    // आजचा दिवस शोधणे (Today's Calendar Day for Event Marquee Ticker)
+    val todayCalendarDay = remember(monthData, uiState.allYearDays) {
+        val cal = java.util.Calendar.getInstance()
+        val curYear = cal.get(java.util.Calendar.YEAR)
+        val curMonth = cal.get(java.util.Calendar.MONTH) + 1
+        val curDay = cal.get(java.util.Calendar.DAY_OF_MONTH)
+        uiState.allYearDays.firstOrNull { it.year == curYear && it.month == curMonth && it.day == curDay }
+            ?: monthData?.allDays?.firstOrNull { it.year == curYear && it.month == curMonth && it.day == curDay }
+            ?: monthData?.allDays?.firstOrNull { it.day == curDay }
+            ?: monthData?.allDays?.firstOrNull()
+    }
+
     val shareText = stringResource(R.string.app_share_text)
     val shareChooserTitle = stringResource(R.string.app_share_chooser_title)
 
@@ -192,6 +205,17 @@ fun CalendarScreen(
                             com.marathi.vedcalendar.ui.components.GoldSilverLiveTicker(
                                 rates = goldSilverRates,
                                 onClick = { showGoldSilverDialog = true }
+                            )
+
+                            // आजचे सर्व सण, तिथी व उत्सव स्क्रोल करणारी मार्की पट्टी (Today Event Marquee Ticker)
+                            TodayEventMarqueeTicker(
+                                todayDay = todayCalendarDay,
+                                onClick = {
+                                    todayCalendarDay?.let {
+                                        viewModel.selectDay(it)
+                                        onDayClick(it)
+                                    }
+                                }
                             )
 
                             // पारंपारिक उभा ग्रिड

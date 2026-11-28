@@ -502,7 +502,7 @@ class ExampleUnitTest {
         assertTrue("All URLs must be HTTPS", spotGoldUrl.startsWith("https://"))
         assertTrue("All URLs must be HTTPS", spotSilverUrl.startsWith("https://"))
 
-        assertTrue("Primary URL contains github", rawUrl.contains("githubusercontent.com"))
+        assertTrue("Primary URL contains pages.dev or github", rawUrl.contains("pages.dev") || rawUrl.contains("githubusercontent.com"))
         assertTrue("CDN URL contains jsdelivr", cdnUrl.contains("jsdelivr.net"))
         assertTrue("IBJA Gold URL contains ibja", ibjaGoldUrl.contains("ibja"))
         assertTrue("IBJA Silver URL contains ibja", ibjaSilverUrl.contains("ibja"))
@@ -568,5 +568,71 @@ class ExampleUnitTest {
             currentTimestamp = eveningPostCutoff
         )
         assertFalse("Cache older than 2 hours must be invalid", validOver2Hours)
+    }
+
+    @Test
+    fun testTodayMarqueeTickerDataExtraction() {
+        val testDay = CalendarDay(
+            date = "2026-11-20",
+            day = 20,
+            month = 11,
+            year = 2026,
+            dayOfWeek = "शुक्रवार",
+            dayOfWeekIndex = 6,
+            tithi = "कार्तिक शु. ११",
+            nakshatra = "रेवती",
+            isEkadashi = true,
+            isShubhDiwas = true,
+            festival1 = "प्रबोधिनी एकादशी (कार्तिकी एकादशी)",
+            festival2 = "चातुर्मास समाप्ती",
+            sunrise = "०६:४५",
+            sunset = "१८:३०"
+        )
+
+        val items = mutableListOf<String>()
+        items.addAll(testDay.safeFestivals)
+        if (testDay.hasEkadashi && items.none { it.contains("एकादशी") }) {
+            items.add("एकादशी")
+        }
+        testDay.tithi?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            items.add("तिथी: $it")
+        }
+        if (testDay.isShubhDiwas && items.none { it.contains("शुभ दिवस") }) {
+            items.add("शुभ दिवस")
+        }
+        testDay.nakshatra?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            items.add("नक्षत्र: $it")
+        }
+        items.add("सूर्योदय: ${testDay.safeSunrise}")
+        items.add("सूर्यास्त: ${testDay.safeSunset}")
+
+        val tickerText = items.joinToString("   ✦   ")
+
+        assertTrue(tickerText.contains("प्रबोधिनी एकादशी"))
+        assertTrue(tickerText.contains("चातुर्मास समाप्ती"))
+        assertTrue(tickerText.contains("तिथी: कार्तिक शु. ११"))
+        assertTrue(tickerText.contains("शुभ दिवस"))
+        assertTrue(tickerText.contains("नक्षत्र: रेवती"))
+        assertTrue(tickerText.contains("सूर्योदय: ०६:४५"))
+        assertTrue(tickerText.contains("सूर्यास्त: १८:३०"))
+        assertTrue(tickerText.contains("✦"))
+    }
+
+    @Test
+    fun testCalendarDayFestivalIntegrity() {
+        val day = CalendarDay(
+            date = "2026-11-08",
+            day = 8,
+            month = 11,
+            year = 2026,
+            isAmavasya = true,
+            festival1 = "लक्ष्मीपूजन (दिवाळी अमावस्या)",
+            festival2 = "दर्श अमावस्या"
+        )
+
+        assertEquals(2, day.safeFestivals.size)
+        assertTrue(day.hasAmavasya)
+        assertEquals("लक्ष्मीपूजन (दिवाळी अमावस्या)", day.safeFestivals[0])
+        assertEquals("दर्श अमावस्या", day.safeFestivals[1])
     }
 }

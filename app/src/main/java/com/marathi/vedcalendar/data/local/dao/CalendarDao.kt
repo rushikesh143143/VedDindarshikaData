@@ -18,6 +18,9 @@ interface CalendarDao {
     @Query("SELECT * FROM calendar_days WHERE year = :year AND month = :month ORDER BY day ASC")
     suspend fun getDaysForMonthDirect(year: Int, month: Int): List<CalendarDayEntity>
 
+    @Query("SELECT * FROM calendar_days WHERE year = :year ORDER BY month ASC, day ASC")
+    suspend fun getDaysForYearDirect(year: Int): List<CalendarDayEntity>
+
     @Query("SELECT * FROM calendar_days WHERE date = :date LIMIT 1")
     suspend fun getDayByDate(date: String): CalendarDayEntity?
 

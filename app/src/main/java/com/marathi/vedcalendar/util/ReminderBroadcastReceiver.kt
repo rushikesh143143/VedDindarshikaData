@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import com.marathi.vedcalendar.MainActivity
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.UserNoteDataSource
+import kotlinx.coroutines.launch
 
 class ReminderBroadcastReceiver : BroadcastReceiver() {
 
@@ -29,12 +30,19 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
             }
             Intent.ACTION_BOOT_COMPLETED -> {
                 android.util.Log.d("ReminderReceiver", "BOOT_COMPLETED received, rescheduling alarms")
-                // फोन रीस्टार्ट झाल्यावर भविष्यातील सर्व रिमाइंडर्स पुन्हा शेड्युल करणे
-                val ds = UserNoteDataSource(context)
-                val manager = ReminderNotificationManager(context)
-                val allNotes = ds.getAllNotes()
-                allNotes.forEach { note ->
-                    manager.scheduleReminder(note)
+                // फोन रीस्टार्ट झाल्यावर भविष्यातील सर्व रिमाइंडर्स बॅकग्राउंड थ्रेडवर पुन्हा शेड्युल करणे
+                val pendingResult = goAsync()
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    try {
+                        val ds = UserNoteDataSource(context)
+                        val manager = ReminderNotificationManager(context)
+                        val allNotes = ds.getAllNotes()
+                        allNotes.forEach { note ->
+                            manager.scheduleReminder(note)
+                        }
+                    } finally {
+                        pendingResult.finish()
+                    }
                 }
             }
         }

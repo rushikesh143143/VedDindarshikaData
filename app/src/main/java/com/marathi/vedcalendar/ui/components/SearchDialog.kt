@@ -70,12 +70,25 @@ fun SearchDialog(
         }
     }
 
-    val filteredDays = remember(searchQuery, allDays) {
-        com.marathi.vedcalendar.util.FestivalSearchEngine.searchDays(
-            rawQuery = searchQuery,
-            allDays = allDays,
-            todayDateStr = todayDateStr
+    var filteredDays by remember {
+        mutableStateOf(
+            com.marathi.vedcalendar.util.FestivalSearchEngine.searchDays(
+                rawQuery = "",
+                allDays = allDays,
+                todayDateStr = todayDateStr
+            )
         )
+    }
+
+    // सर्च क्वेरी बॅकग्राउंड थ्रेडवर (Dispatchers.Default) चालवणे जेणेकरून टायपिंग करताना UI अडकणार नाही
+    LaunchedEffect(searchQuery, allDays) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            filteredDays = com.marathi.vedcalendar.util.FestivalSearchEngine.searchDays(
+                rawQuery = searchQuery,
+                allDays = allDays,
+                todayDateStr = todayDateStr
+            )
+        }
     }
 
     Dialog(onDismissRequest = onDismiss) {

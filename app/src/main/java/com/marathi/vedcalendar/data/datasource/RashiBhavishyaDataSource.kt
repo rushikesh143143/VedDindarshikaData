@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.marathi.vedcalendar.data.local.database.AppDatabase
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.InputStreamReader
 import java.util.concurrent.ConcurrentHashMap
@@ -93,31 +94,48 @@ object RashiBhavishyaDataSource {
         }
     }
 
-    fun getAvailableYears(context: Context): List<Int> {
-        // Try Room DB
+    private var cachedAvailableYears: List<Int>? = null
+
+    /**
+     * ॲप सुरू होताना बॅकग्राउंड थ्रेडवर (IO Dispatcher) राशी भविष्य डेटा मेमरीमध्ये प्री-वॉर्म करणे
+     */
+    suspend fun prewarm(context: Context, years: List<Int> = listOf(2026, 2027)) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         try {
             val db = AppDatabase.getInstance(context)
-            val yearsFromDb = runBlocking {
+            for (year in years) {
+                if (!cacheByYear.containsKey(year)) {
+                    val json = db.calendarDao().getRashiBhavishyaJson(year)
+                    if (!json.isNullOrBlank()) {
+                        val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
+                        if (file != null) {
+                            cacheByYear[year] = file
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    fun getAvailableYears(context: Context): List<Int> {
+        cachedAvailableYears?.let { return it }
+        val defaultYears = listOf(2026, 2027)
+        cachedAvailableYears = defaultYears
+
+        // Asynchronously check Room DB without blocking main thread
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val db = AppDatabase.getInstance(context)
                 val list = mutableListOf<Int>()
                 if (!db.calendarDao().getRashiBhavishyaJson(2026).isNullOrBlank()) list.add(2026)
                 if (!db.calendarDao().getRashiBhavishyaJson(2027).isNullOrBlank()) list.add(2027)
                 if (!db.calendarDao().getRashiBhavishyaJson(2028).isNullOrBlank()) list.add(2028)
-                list
-            }
-            if (yearsFromDb.isNotEmpty()) return yearsFromDb
-        } catch (_: Exception) {}
-
-        // Fallback to assets
-        return try {
-            val files = context.assets.list("") ?: emptyArray()
-            val years = files.mapNotNull { name ->
-                val match = Regex("""rashi_bhavishya_(\d{4})\.json""").matchEntire(name)
-                match?.groupValues?.get(1)?.toIntOrNull()
-            }.distinct().sorted()
-            if (years.isNotEmpty()) years else listOf(2026, 2027)
-        } catch (_: Exception) {
-            listOf(2026, 2027)
+                if (list.isNotEmpty()) {
+                    cachedAvailableYears = list
+                }
+            } catch (_: Exception) {}
         }
+
+        return defaultYears
     }
 
     private fun loadYearData(context: Context, year: Int): RashiBhavishyaFile {

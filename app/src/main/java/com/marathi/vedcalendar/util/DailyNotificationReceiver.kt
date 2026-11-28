@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import com.marathi.vedcalendar.MainActivity
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -23,15 +24,21 @@ class DailyNotificationReceiver : BroadcastReceiver() {
         val action = intent.action
         Log.d("DailyNotification", "onReceive triggered with action: $action")
 
-        val manager = DailyNotificationManager(context)
+        val pendingResult = goAsync()
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                val manager = DailyNotificationManager(context)
+                if (action == DailyNotificationManager.ACTION_DAILY_ALERT) {
+                    val slot = intent.getIntExtra(DailyNotificationManager.EXTRA_SLOT, DailyNotificationManager.SLOT_7AM)
+                    showDailyNotification(context, slot)
+                }
 
-        if (action == DailyNotificationManager.ACTION_DAILY_ALERT) {
-            val slot = intent.getIntExtra(DailyNotificationManager.EXTRA_SLOT, DailyNotificationManager.SLOT_7AM)
-            showDailyNotification(context, slot)
+                // पुढील स्लॉट तात्काळ शेड्युल करणे
+                manager.scheduleNextDailyNotification()
+            } finally {
+                pendingResult.finish()
+            }
         }
-
-        // पुढील स्लॉट तात्काळ शेड्युल करणे
-        manager.scheduleNextDailyNotification()
     }
 
     private fun showDailyNotification(context: Context, slot: Int) {

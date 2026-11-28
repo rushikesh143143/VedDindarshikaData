@@ -142,28 +142,36 @@ class CalendarLocalDataSource(private val context: Context) {
         }
     }
 
+    /**
+     * ॲप सुरू होताना बॅकग्राउंड थ्रेडवर (IO Dispatcher) सर्व दिवसांचा डेटा मेमरी कॅशमध्ये लोड करणे
+     */
+    suspend fun prewarm(years: List<Int> = listOf(2026, 2027)) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
+            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+            for (year in years) {
+                if (!daysCacheByYear.containsKey(year)) {
+                    val entities = db.calendarDao().getDaysForYearDirect(year)
+                    if (entities.isNotEmpty()) {
+                        daysCacheByYear[year] = entities.map { it.toDomainModel() }
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     fun getDaysForYear(year: Int): List<CalendarDay> {
         daysCacheByYear[year]?.let { return it }
 
-        // 1. Try Room Database first
+        // 1. Try Room Database first (1 single optimized indexed query)
         try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-            val entities = kotlinx.coroutines.runBlocking {
-                db.calendarDao().getDaysForMonthDirect(year, 1).let {
-                    // check if we have data in room
-                    db.calendarDao().getDayCountForYear(year)
-                }
+            val allYearEntities = kotlinx.coroutines.runBlocking {
+                db.calendarDao().getDaysForYearDirect(year)
             }
-            if (entities > 0) {
-                val allYearDays = kotlinx.coroutines.runBlocking {
-                    (1..12).flatMap { m ->
-                        db.calendarDao().getDaysForMonthDirect(year, m).map { it.toDomainModel() }
-                    }
-                }
-                if (allYearDays.isNotEmpty()) {
-                    daysCacheByYear[year] = allYearDays
-                    return allYearDays
-                }
+            if (allYearEntities.isNotEmpty()) {
+                val allYearDays = allYearEntities.map { it.toDomainModel() }
+                daysCacheByYear[year] = allYearDays
+                return allYearDays
             }
         } catch (e: Exception) {
             Log.e("CalendarLocalDS", "Room read failed, falling back to assets", e)

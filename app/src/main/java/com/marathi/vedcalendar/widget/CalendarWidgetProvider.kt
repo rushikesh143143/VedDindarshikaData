@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import com.marathi.vedcalendar.MainActivity
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -42,13 +43,14 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val views = RemoteViews(context.packageName, R.layout.widget_calendar_today)
-            val now = Calendar.getInstance()
-            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            val todayStr = sdf.format(now.time)
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                val views = RemoteViews(context.packageName, R.layout.widget_calendar_today)
+                val now = Calendar.getInstance()
+                val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                val todayStr = sdf.format(now.time)
 
-            val dataSource = CalendarLocalDataSource(context)
-            val day = dataSource.getDayDetail(todayStr)
+                val dataSource = CalendarLocalDataSource(context)
+                val day = dataSource.getDayDetail(todayStr)
 
             if (day != null) {
                 val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
@@ -86,7 +88,8 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+                appWidgetManager.updateAppWidget(appWidgetId, views)
+            }
         }
     }
 }

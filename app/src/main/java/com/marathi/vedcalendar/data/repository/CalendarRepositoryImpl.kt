@@ -8,6 +8,7 @@ import com.marathi.vedcalendar.domain.model.UserNote
 import com.marathi.vedcalendar.domain.repository.CalendarRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 class CalendarRepositoryImpl(
@@ -71,6 +72,6 @@ class CalendarRepositoryImpl(
     }
 
     override fun getPanchangTable(year: Int): Flow<com.marathi.vedcalendar.domain.model.PanchangDoc?> {
-        return localDataSource.getPanchangTable(year)
+        return localDataSource.getPanchangTable(year).flowOn(Dispatchers.IO)
     }
 }
