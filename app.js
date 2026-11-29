@@ -23,11 +23,20 @@ const calendarDataCache = {
   2027: null
 };
 
+// आरती संग्रह डेटा व व्यवस्थापन स्टेट
+let activeAartiData = [];
+let activeAartiCategory = "सर्व";
+let aartiSearchQuery = "";
+let hasAartiChanges = false;
+let editingAartiId = null;
+
 // रिमोट व्हर्जन व जाहिरात कॉन्फिगरेशन
 let activeVersionConfig = {
-  version: 31,
-  last_updated: "2026-11-27",
+  version: 55,
+  last_updated: "2026-11-29",
   active_years: [2026, 2027],
+  aarti_version: 1,
+  aarti_file: "aarti_data.enc",
   enable_status_share: false,
   enable_ads: true,
   enable_banner_ads: true,
@@ -37,14 +46,14 @@ let activeVersionConfig = {
   interstitial_interval: 4,
   years: {
     "2026": {
-      version: 11,
+      version: 22,
       calendar_file: "calendar_data_2026.enc",
       extras_file: "panchang_extras_2026.enc",
       rashi_file: "rashi_bhavishya_2026.enc",
-      panchang_table_file: ""
+      panchang_table_file: "panchang_data_2026.enc"
     },
     "2027": {
-      version: 12,
+      version: 26,
       calendar_file: "calendar_data_2027.enc",
       extras_file: "panchang_extras_2027.enc",
       rashi_file: "rashi_bhavishya_2027.enc",
@@ -338,6 +347,10 @@ function updateVersionAndFlagsUI() {
   if (activeVersionConfig.years && activeVersionConfig.years["2027"]) {
     document.getElementById("lbl2027Version").textContent = toMarathiDigits(activeVersionConfig.years["2027"].version || 12);
   }
+  const lblAarti = document.getElementById("lblAartiVersion");
+  if (lblAarti) {
+    lblAarti.textContent = toMarathiDigits(activeVersionConfig.aarti_version || 1);
+  }
 
   document.getElementById("cfgEnableAds").checked = (activeVersionConfig.enable_ads !== false);
   document.getElementById("cfgEnableNativeAds").checked = (activeVersionConfig.enable_native_ads !== false);
@@ -481,6 +494,9 @@ async function loadBothYears(preferGitHub = false) {
     activeCalendarData = calendarDataCache[currentYear] || (currentYear === 2026 ? data2026 : data2027);
     renderCalendarGrid();
     console.log(`✓ दोन्ही वर्षांचा डेटा यशस्वी लोड झाला: २०२६ (${data2026.length} दिवस), २०२७ (${data2027.length} दिवस)`);
+
+    // आरती संग्रह डेटा लोड करणे
+    await loadAartiData(preferGitHub);
   } catch (err) {
     console.error("वर्ष लोड त्रुटी:", err);
   }
@@ -608,6 +624,45 @@ async function publishToGitHubLive() {
         `Update calendar_data_${currentYear}.enc via Admin Dashboard`
       );
     } catch (_) {}
+
+    // २.१ आरती संग्रह .enc पुश करणे (Live Data Repo + Source Repo)
+    if (activeAartiData && activeAartiData.length > 0) {
+      setStepActive(stepPushCal, "थेट सर्व्हरवर aarti_data.enc कूटबद्ध करून पुश करत आहे...");
+      const aartiJsonStr = JSON.stringify(activeAartiData, null, 2);
+      const encAartiBytes = await encryptPayload(aartiJsonStr);
+      const encAartiBase64 = uint8ArrayToBase64(encAartiBytes);
+
+      // १. Live Data Repo
+      await pushGitHubFileToRepo(
+        LIVE_DATA_REPO,
+        "aarti_data.enc",
+        encAartiBase64,
+        "Update aarti_data.enc via Admin Dashboard"
+      ).catch(e => console.warn("Live aarti_data.enc push error:", e));
+
+      // २. Source Code Repo Backup (.enc व .json)
+      try {
+        await pushGitHubFileToRepo(
+          SOURCE_CODE_REPO,
+          "data/aarti_data.enc",
+          encAartiBase64,
+          "Update aarti_data.enc via Admin Dashboard"
+        );
+        await pushGitHubFileToRepo(
+          SOURCE_CODE_REPO,
+          "data/aarti_data.json",
+          utf8ToBase64(aartiJsonStr),
+          "Update aarti_data.json via Admin Dashboard"
+        );
+      } catch (_) {}
+
+      if (hasAartiChanges) {
+        activeVersionConfig.aarti_version = (activeVersionConfig.aarti_version || 1) + 1;
+        hasAartiChanges = false;
+      }
+      activeVersionConfig.aarti_file = "aarti_data.enc";
+    }
+
     setStepDone(stepPushCal);
 
     // स्टेप ३: version.json चे व्हर्जन +१ करणे
@@ -673,7 +728,8 @@ async function publishToGitHubLive() {
       const purgeUrls = [
         `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/version.json`,
         `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_2026.enc`,
-        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_2027.enc`
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/calendar_data_2027.enc`,
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/aarti_data.enc`
       ];
       await Promise.allSettled(purgeUrls.map(u => fetch(u, { method: "GET" })));
     } catch (_) {}
@@ -1330,7 +1386,425 @@ function setupEventListeners() {
     }
   });
 
+  // मुख्य नेव्हिगेशन टॅब्स (कॅलेंडर vs आरती संग्रह)
+  const navTabCal = document.getElementById("navTabCalendar");
+  const navTabAar = document.getElementById("navTabAarti");
+  const secCal = document.getElementById("sectionCalendar");
+  const secAar = document.getElementById("sectionAarti");
+
+  if (navTabCal && navTabAar && secCal && secAar) {
+    navTabCal.onclick = () => {
+      secCal.classList.remove("hidden");
+      secAar.classList.add("hidden");
+      navTabCal.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabAar.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+    };
+
+    navTabAar.onclick = () => {
+      secCal.classList.add("hidden");
+      secAar.classList.remove("hidden");
+      navTabAar.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabCal.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      renderAartiSection();
+    };
+  }
+
+  // आरती इव्हेंट्स
+  const btnAddAarti = document.getElementById("btnAddNewAarti");
+  if (btnAddAarti) btnAddAarti.onclick = () => openAartiModal();
+
+  const btnCloseAarti = document.getElementById("aartiModalCloseBtn");
+  if (btnCloseAarti) btnCloseAarti.onclick = closeAartiModal;
+
+  const btnCancelAarti = document.getElementById("btnCancelAartiModal");
+  if (btnCancelAarti) btnCancelAarti.onclick = closeAartiModal;
+
+  const btnSaveAarti = document.getElementById("btnSaveAartiModal");
+  if (btnSaveAarti) btnSaveAarti.onclick = saveAartiFromModal;
+
+  const aartiSearch = document.getElementById("aartiSearchInput");
+  if (aartiSearch) {
+    aartiSearch.oninput = (e) => {
+      aartiSearchQuery = e.target.value;
+      renderAartiCards();
+    };
+  }
+
+  document.querySelectorAll(".aarti-quick-emoji").forEach(btn => {
+    btn.onclick = () => {
+      const emojiInput = document.getElementById("aartiInputEmoji");
+      const preview = document.getElementById("aartiModalEmojiPreview");
+      if (emojiInput) emojiInput.value = btn.textContent;
+      if (preview) preview.textContent = btn.textContent;
+    };
+  });
+
+  const emojiInput = document.getElementById("aartiInputEmoji");
+  if (emojiInput) {
+    emojiInput.oninput = () => {
+      const preview = document.getElementById("aartiModalEmojiPreview");
+      if (preview) preview.textContent = emojiInput.value || "🪔";
+    };
+  }
+
+  const categorySelect = document.getElementById("aartiInputCategory");
+  const categoryCustom = document.getElementById("aartiInputCategoryCustom");
+  if (categorySelect && categoryCustom) {
+    categorySelect.onchange = () => {
+      if (categorySelect.value === "__custom__") {
+        categoryCustom.classList.remove("hidden");
+        categoryCustom.focus();
+      } else {
+        categoryCustom.classList.add("hidden");
+      }
+    };
+  }
+
   updatePublishButtonState();
+}
+
+// ==========================================
+// १८. आरती संग्रह व्यवस्थापन (Aarti Management)
+// ==========================================
+
+async function loadAartiData(preferGitHub = false) {
+  // १. सेशन किंवा मेमरी कॅश
+  if (activeAartiData && activeAartiData.length > 0 && !preferGitHub) {
+    renderAartiSection();
+    return activeAartiData;
+  }
+
+  // २. GitHub वरून
+  const { token } = getGitHubCredentials();
+  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+    try {
+      let aartiFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "aarti_data.enc").catch(() => null);
+      if (!aartiFile) {
+        aartiFile = await fetchGitHubFile("data/aarti_data.enc").catch(() => null);
+      }
+      if (aartiFile && aartiFile.content) {
+        const encBytes = base64ToUint8Array(aartiFile.content);
+        const decJson = await decryptPayload(encBytes);
+        activeAartiData = JSON.parse(decJson);
+        renderAartiSection();
+        return activeAartiData;
+      }
+    } catch (e) {
+      console.warn("GitHub वरून आरती डेटा लोड करताना अडचण:", e);
+    }
+  }
+
+  // ३. स्थानिक data/aarti_data.json किंवा .enc वरून
+  try {
+    let res = await fetch(`data/aarti_data.json?t=${Date.now()}`);
+    if (!res.ok) {
+      res = await fetch(`aarti_data.json?t=${Date.now()}`);
+    }
+    if (res.ok) {
+      activeAartiData = await res.json();
+      renderAartiSection();
+      return activeAartiData;
+    }
+  } catch (e) {
+    console.warn("स्थानिक aarti_data.json लोड करताना अडचण, enc तपासत आहे:", e);
+  }
+
+  try {
+    let res = await fetch(`data/aarti_data.enc?t=${Date.now()}`);
+    if (!res.ok) {
+      res = await fetch(`aarti_data.enc?t=${Date.now()}`);
+    }
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const encBytes = new Uint8Array(buf);
+      const decJson = await decryptPayload(encBytes);
+      activeAartiData = JSON.parse(decJson);
+      renderAartiSection();
+      return activeAartiData;
+    }
+  } catch (e) {
+    console.warn("स्थानिक aarti_data.enc लोड करताना अडचण:", e);
+  }
+
+  renderAartiSection();
+  return activeAartiData;
+}
+
+function renderAartiSection() {
+  if (!activeAartiData) activeAartiData = [];
+
+  // १. आकडेवारी बॅजेस अपडेट करा
+  const badge = document.getElementById("aartiCountBadge");
+  if (badge) badge.textContent = toMarathiDigits(activeAartiData.length);
+
+  const headerCount = document.getElementById("aartiHeaderCount");
+  if (headerCount) headerCount.textContent = `(एकूण ${toMarathiDigits(activeAartiData.length)} आरत्या)`;
+
+  const lblAarti = document.getElementById("lblAartiVersion");
+  if (lblAarti) lblAarti.textContent = toMarathiDigits(activeVersionConfig.aarti_version || 1);
+
+  // २. वर्गवारी फिल्टर्स रेंडर करा
+  const defaultCats = ["सर्व", "गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना"];
+  const catSet = new Set(defaultCats);
+  activeAartiData.forEach(a => {
+    if (a.category && a.category.trim()) catSet.add(a.category.trim());
+  });
+  renderAartiCategories(Array.from(catSet));
+
+  // ३. आरत्यांचे कार्ड्स रेंडर करा
+  renderAartiCards();
+}
+
+function renderAartiCategories(categories) {
+  const container = document.getElementById("aartiCategoryFilterContainer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  categories.forEach(cat => {
+    const isSelected = activeAartiCategory === cat;
+    const btn = document.createElement("button");
+    btn.className = `px-3.5 py-1.5 text-xs font-bold rounded-xl transition whitespace-nowrap cursor-pointer ${
+      isSelected
+        ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-sm"
+        : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+    }`;
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeAartiCategory = cat;
+      renderAartiCategories(categories);
+      renderAartiCards();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function renderAartiCards() {
+  const container = document.getElementById("aartiCardsGrid");
+  if (!container) return;
+  container.innerHTML = "";
+
+  const query = (aartiSearchQuery || "").trim().toLowerCase();
+  const filtered = activeAartiData.filter(item => {
+    const matchesCat = activeAartiCategory === "सर्व" || item.category === activeAartiCategory;
+    const matchesQ = !query ||
+      (item.title && item.title.toLowerCase().includes(query)) ||
+      (item.deity && item.deity.toLowerCase().includes(query)) ||
+      (item.lyrics && item.lyrics.toLowerCase().includes(query));
+    return matchesCat && matchesQ;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-full py-12 text-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">
+        <span class="text-3xl">🪔</span>
+        <p class="text-sm font-semibold mt-2">कोणतीही आरती आढळली नाही.</p>
+        <p class="text-xs text-slate-400 mt-1">नवीन आरती जोडण्यासाठी वरील "+ नवीन आरती जोडा" बटण दाबा.</p>
+      </div>
+    `;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between";
+
+    const lyricsSnippet = (item.lyrics || "").split("\n").filter(l => l.trim()).slice(0, 3).join("\n");
+
+    card.innerHTML = `
+      <div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${item.emoji || "🪔"}</span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm leading-tight">${item.title}</h3>
+              <p class="text-xs text-orange-600 font-semibold mt-0.5">${item.deity || "देवता"}</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap">
+            ${item.category || "इतर"}
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-500 italic mt-2.5 line-clamp-1 border-b border-slate-100 pb-1.5 font-medium">
+          ${item.firstLine || "..."}
+        </p>
+
+        <div class="mt-2 text-xs text-slate-600 whitespace-pre-line leading-relaxed font-normal bg-slate-50 p-2.5 rounded-xl border border-slate-100 max-h-24 overflow-hidden text-ellipsis">
+          ${lyricsSnippet}...
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
+        <button class="btn-edit-aarti px-3 py-1.5 text-xs font-bold rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 transition flex items-center gap-1 cursor-pointer">
+          <span>✏️</span>
+          <span>संपादित करा</span>
+        </button>
+        <button class="btn-delete-aarti px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition flex items-center gap-1 cursor-pointer">
+          <span>🗑️</span>
+          <span>हटवा</span>
+        </button>
+      </div>
+    `;
+
+    // Event listeners
+    card.querySelector(".btn-edit-aarti").onclick = () => openAartiModal(item);
+    card.querySelector(".btn-delete-aarti").onclick = () => deleteAarti(item.id);
+
+    container.appendChild(card);
+  });
+}
+
+function openAartiModal(item = null) {
+  const modal = document.getElementById("aartiEditModal");
+  if (!modal) return;
+
+  editingAartiId = item ? item.id : null;
+
+  const titleEl = document.getElementById("aartiModalTitle");
+  const emojiPreview = document.getElementById("aartiModalEmojiPreview");
+  const inputEmoji = document.getElementById("aartiInputEmoji");
+  const inputCategory = document.getElementById("aartiInputCategory");
+  const inputCategoryCustom = document.getElementById("aartiInputCategoryCustom");
+  const inputTitle = document.getElementById("aartiInputTitle");
+  const inputDeity = document.getElementById("aartiInputDeity");
+  const inputFirstLine = document.getElementById("aartiInputFirstLine");
+  const inputLyrics = document.getElementById("aartiInputLyrics");
+
+  if (item) {
+    if (titleEl) titleEl.textContent = "आरती संपादन करा";
+    if (emojiPreview) emojiPreview.textContent = item.emoji || "🪔";
+    if (inputEmoji) inputEmoji.value = item.emoji || "🪔";
+
+    // Category handling
+    const standardCats = ["गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना"];
+    if (standardCats.includes(item.category)) {
+      if (inputCategory) inputCategory.value = item.category;
+      if (inputCategoryCustom) {
+        inputCategoryCustom.classList.add("hidden");
+        inputCategoryCustom.value = "";
+      }
+    } else {
+      if (inputCategory) inputCategory.value = "__custom__";
+      if (inputCategoryCustom) {
+        inputCategoryCustom.classList.remove("hidden");
+        inputCategoryCustom.value = item.category || "";
+      }
+    }
+
+    if (inputTitle) inputTitle.value = item.title || "";
+    if (inputDeity) inputDeity.value = item.deity || "";
+    if (inputFirstLine) inputFirstLine.value = item.firstLine || "";
+    if (inputLyrics) inputLyrics.value = item.lyrics || "";
+  } else {
+    if (titleEl) titleEl.textContent = "नवीन आरती जोडा";
+    if (emojiPreview) emojiPreview.textContent = "🪔";
+    if (inputEmoji) inputEmoji.value = "🪔";
+    if (inputCategory) inputCategory.value = "गणपती";
+    if (inputCategoryCustom) {
+      inputCategoryCustom.classList.add("hidden");
+      inputCategoryCustom.value = "";
+    }
+    if (inputTitle) inputTitle.value = "";
+    if (inputDeity) inputDeity.value = "";
+    if (inputFirstLine) inputFirstLine.value = "";
+    if (inputLyrics) inputLyrics.value = "";
+  }
+
+  modal.classList.remove("hidden");
+  if (inputTitle) inputTitle.focus();
+}
+
+function closeAartiModal() {
+  const modal = document.getElementById("aartiEditModal");
+  if (modal) modal.classList.add("hidden");
+  editingAartiId = null;
+}
+
+function saveAartiFromModal() {
+  const inputEmoji = document.getElementById("aartiInputEmoji");
+  const inputCategory = document.getElementById("aartiInputCategory");
+  const inputCategoryCustom = document.getElementById("aartiInputCategoryCustom");
+  const inputTitle = document.getElementById("aartiInputTitle");
+  const inputDeity = document.getElementById("aartiInputDeity");
+  const inputFirstLine = document.getElementById("aartiInputFirstLine");
+  const inputLyrics = document.getElementById("aartiInputLyrics");
+
+  const title = (inputTitle ? inputTitle.value : "").trim();
+  const deity = (inputDeity ? inputDeity.value : "").trim();
+  const lyrics = (inputLyrics ? inputLyrics.value : "").trim();
+  const emoji = (inputEmoji ? inputEmoji.value : "").trim() || "🪔";
+
+  let category = inputCategory ? inputCategory.value : "इतर";
+  if (category === "__custom__") {
+    category = (inputCategoryCustom ? inputCategoryCustom.value : "").trim() || "इतर";
+  }
+
+  if (!title) {
+    alert("कृपया आरतीचे शीर्षक प्रविष्ट करा!");
+    if (inputTitle) inputTitle.focus();
+    return;
+  }
+
+  if (!lyrics) {
+    alert("कृपया आरतीचे शब्द (Lyrics) प्रविष्ट करा!");
+    if (inputLyrics) inputLyrics.focus();
+    return;
+  }
+
+  let firstLine = (inputFirstLine ? inputFirstLine.value : "").trim();
+  if (!firstLine) {
+    const lines = lyrics.split("\n").filter(l => l.trim());
+    firstLine = lines.length > 0 ? (lines[0].length > 40 ? lines[0].substring(0, 40) + "..." : lines[0]) : "";
+  }
+
+  if (editingAartiId) {
+    // Existing update
+    const idx = activeAartiData.findIndex(a => a.id === editingAartiId);
+    if (idx !== -1) {
+      activeAartiData[idx] = {
+        id: editingAartiId,
+        title,
+        deity,
+        category,
+        emoji,
+        firstLine,
+        lyrics
+      };
+    }
+  } else {
+    // Add new
+    const newId = `aarti_${Date.now()}`;
+    activeAartiData.push({
+      id: newId,
+      title,
+      deity,
+      category,
+      emoji,
+      firstLine,
+      lyrics
+    });
+  }
+
+  hasAartiChanges = true;
+  setHasUnsavedChanges(true);
+  closeAartiModal();
+  renderAartiSection();
+  showAlert(`✓ '${title}' आरती सेव्ह झाली! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "green");
+}
+
+function deleteAarti(id) {
+  const item = activeAartiData.find(a => a.id === id);
+  if (!item) return;
+
+  if (!confirm(`तुम्हाला '${item.title}' ही आरती नक्की काढून टाकायची आहे का?`)) {
+    return;
+  }
+
+  activeAartiData = activeAartiData.filter(a => a.id !== id);
+  hasAartiChanges = true;
+  setHasUnsavedChanges(true);
+  renderAartiSection();
+  showAlert(`✓ '${item.title}' आरती काढून टाकली आहे. पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "orange");
 }
 
 // १७. ॲप इनिशिअलायझेशन & व्हॉल्ट ऑटो-डिटेक्ट
