@@ -383,6 +383,22 @@ private fun MainDateDisplayCard(
                         fontWeight = FontWeight.Bold,
                         color = KalnirnayPrimaryBlue
                     )
+                    if (day.marathiMonth?.contains("श्रावण") == true || day.tithi?.contains("श्रावण") == true) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = ShravanHeaderBadgeBg,
+                            border = BorderStroke(0.8.dp, ShravanHeaderBorder)
+                        ) {
+                            Text(
+                                text = "🌿 श्रावण मास",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ShravanSacredGreen,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     if (day.isShubhDiwas) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
@@ -513,6 +529,12 @@ private fun MainDateDisplayCard(
                         }
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(22.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        val isShravan = day.marathiMonth?.contains("श्रावण") == true || day.tithi?.contains("श्रावण") == true
+                        val isShravaniSomwar = isShravan && day.dayOfWeekIndex == 2
+                        if (isShravaniSomwar && !day.hasChaturthi && !day.hasEkadashi && !day.hasPurnima && !day.hasAmavasya) {
+                            Text(text = "🌿", fontSize = 24.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                         }
 
