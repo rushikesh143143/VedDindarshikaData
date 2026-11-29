@@ -383,7 +383,7 @@ private fun MainDateDisplayCard(
                         fontWeight = FontWeight.Bold,
                         color = KalnirnayPrimaryBlue
                     )
-                    if (day.marathiMonth?.contains("श्रावण") == true || day.tithi?.contains("श्रावण") == true) {
+                    if (day.isShravan) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Surface(
                             shape = RoundedCornerShape(6.dp),
@@ -395,6 +395,22 @@ private fun MainDateDisplayCard(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = ShravanSacredGreen,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    if (day.isShravaniSomwar) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFF15803D),
+                            border = BorderStroke(0.8.dp, Color(0xFFFDE68A))
+                        ) {
+                            Text(
+                                text = "🕉️ श्रावणी सोमवार",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                             )
                         }
@@ -531,9 +547,7 @@ private fun MainDateDisplayCard(
                             AmavasyaMoonIcon(modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                         }
-                        val isShravan = day.marathiMonth?.contains("श्रावण") == true || day.tithi?.contains("श्रावण") == true
-                        val isShravaniSomwar = isShravan && day.dayOfWeekIndex == 2
-                        if (isShravaniSomwar && !day.hasChaturthi && !day.hasEkadashi && !day.hasPurnima && !day.hasAmavasya) {
+                        if (day.isShravaniSomwar && !day.hasChaturthi && !day.hasEkadashi && !day.hasPurnima && !day.hasAmavasya) {
                             Text(text = "🌿", fontSize = 24.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                         }

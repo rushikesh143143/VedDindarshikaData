@@ -147,6 +147,24 @@ data class CalendarDay(
         get() = isAmavasya
 
     /**
+     * पवित्र श्रावण मास डिटेक्शन (श्रावण मासारंभ ते श्रावण/पिठोरी अमावस्या)
+     * २०२६: १३ ऑगस्ट २०२६ (श्रावण मासारंभ) ते ११ सप्टेंबर २०२६ (पिठोरी अमावस्या)
+     * २०२७: ३ ऑगस्ट २०२७ (श्रावण मासारंभ) ते ३१ ऑगस्ट २०२७ (पिठोरी अमावस्या)
+     */
+    val isShravan: Boolean
+        get() = when {
+            date in "2026-08-13".."2026-09-11" -> true
+            date in "2027-08-03".."2027-08-31" -> true
+            else -> false
+        }
+
+    /**
+     * श्रावणी सोमवार डिटेक्शन (श्रावणातील सर्व सोमवार)
+     */
+    val isShravaniSomwar: Boolean
+        get() = isShravan && dayOfWeekIndex == 2
+
+    /**
      * सर्व उपलब्ध सण व उत्सवांची यादी (festival 1 ते festival 8 पैकी जे रिक्त नाहीत ते)
      */
     val safeFestivals: List<String>

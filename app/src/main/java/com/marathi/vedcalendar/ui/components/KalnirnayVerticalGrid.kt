@@ -1,6 +1,7 @@
 package com.marathi.vedcalendar.ui.components
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -9,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -205,8 +207,8 @@ private fun CalendarDayCell(
     val isEkadashi = day.hasEkadashi
     val isPournima = day.hasPurnima
     val isAmavasya = day.hasAmavasya
-    val isShravan = day.marathiMonth?.contains("श्रावण") == true || day.tithi?.contains("श्रावण") == true
-    val isShravaniSomwar = isShravan && day.dayOfWeekIndex == 2
+    val isShravan = day.isShravan
+    val isShravaniSomwar = day.isShravaniSomwar
 
     val cellBackgroundColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = 0.08f + (0.16f * blinkAlpha))
@@ -411,8 +413,8 @@ private fun CalendarDayCell(
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize))
                         }
-                        if (isShravaniSomwar && !isEkadashi && !isSankashti && !day.hasPurnima && !day.hasAmavasya) {
-                            Text(text = "🌿", fontSize = (params.iconSize.value * 0.85f).sp)
+                        if (isShravaniSomwar) {
+                            ShravaniSomwarBadge()
                         }
                     }
                 }
@@ -522,8 +524,8 @@ private fun CalendarDayCell(
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
                         }
-                        if (isShravaniSomwar && !isEkadashi && !isSankashti && !day.hasPurnima && !day.hasAmavasya) {
-                            Text(text = "🌿", fontSize = (params.iconSize.value * 0.85f).sp)
+                        if (isShravaniSomwar) {
+                            ShravaniSomwarBadge()
                         }
                     }
                 }
@@ -643,6 +645,35 @@ fun AmavasyaMoonIcon(modifier: Modifier = Modifier) {
         contentDescription = "अमावास्या",
         modifier = modifier
     )
+}
+
+/**
+ * श्रावणी सोमवारसाठी विशेष पवित्र बॅज (Shravani Somwar Badge)
+ */
+@Composable
+fun ShravaniSomwarBadge(modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(3.dp),
+        color = Color(0xFF15803D),
+        border = BorderStroke(0.6.dp, Color(0xFFFDE68A)),
+        shadowElevation = 0.5.dp,
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 0.5.dp)
+        ) {
+            Text(
+                text = "🌿 सोमवार",
+                fontSize = 7.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                lineHeight = 8.sp,
+                maxLines = 1
+            )
+        }
+    }
 }
 
 @Composable
