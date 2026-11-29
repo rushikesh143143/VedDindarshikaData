@@ -150,6 +150,20 @@ data class CalendarDay(
         get() = isAmavasya
 
     /**
+     * श्रावण मास डिटेक्शन (JSON मधील isShravan फ्लॅग किंवा अधिकृत श्रावण तारखा)
+     * २०२६: १३ ऑगस्ट २०२६ ते १० सप्टेंबर २०२६
+     * २०२७: ३ ऑगस्ट २०२७ ते ३० ऑगस्ट २०२७
+     */
+    val isShravanDay: Boolean
+        get() = isShravan || (date in "2026-08-13".."2026-09-10") || (date in "2027-08-03".."2027-08-30")
+
+    /**
+     * श्रावणी सोमवार डिटेक्शन (श्रावणातील सर्व सोमवार)
+     */
+    val isShravaniSomwar: Boolean
+        get() = isShravanDay && dayOfWeekIndex == 2
+
+    /**
      * सर्व उपलब्ध सण व उत्सवांची यादी (festival 1 ते festival 8 पैकी जे रिक्त नाहीत ते)
      */
     val safeFestivals: List<String>

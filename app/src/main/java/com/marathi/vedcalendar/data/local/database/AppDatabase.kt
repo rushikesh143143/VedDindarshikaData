@@ -139,6 +139,8 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `calendar_days` ADD COLUMN `isShravan` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE `calendar_days` SET `isShravan` = 1 WHERE `date` >= '2026-08-13' AND `date` <= '2026-09-10'")
+                db.execSQL("UPDATE `calendar_days` SET `isShravan` = 1 WHERE `date` >= '2027-08-03' AND `date` <= '2027-08-30'")
             }
         }
 
@@ -150,6 +152,15 @@ abstract class AppDatabase : RoomDatabase() {
                     "ved_calendar_database"
                 )
                     .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addCallback(object : RoomDatabase.Callback() {
+                        override fun onOpen(db: SupportSQLiteDatabase) {
+                            super.onOpen(db)
+                            try {
+                                db.execSQL("UPDATE `calendar_days` SET `isShravan` = 1 WHERE `date` >= '2026-08-13' AND `date` <= '2026-09-10'")
+                                db.execSQL("UPDATE `calendar_days` SET `isShravan` = 1 WHERE `date` >= '2027-08-03' AND `date` <= '2027-08-30'")
+                            } catch (_: Exception) {}
+                        }
+                    })
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
