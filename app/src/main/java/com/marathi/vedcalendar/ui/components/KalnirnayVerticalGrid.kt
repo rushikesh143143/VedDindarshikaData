@@ -240,22 +240,25 @@ private fun CalendarDayCell(
             else -> 28.sp
         }
 
-        // F1 मोठा व ठळक (Primary Festival) आणि F2 स्वयंचलित अति-कॉम्पॅक्ट (Auto-Scaled Extra-Compact Secondary Festival)
-        val params = remember(cellHeight, f1.length, f2.length) {
+        // F1 (Primary Festival) आणि F2 (Secondary Festival) चे फॉन्ट स्केलिंग
+        // जर F1 लहान असेल किंवा 1 ओळीत बसत असेल (उपलब्ध जागा जास्त असेल), तर F2 चा आकार वाढवला जातो (मोठा व स्पष्ट)
+        // जर F1 मोठा असेल किंवा 2 ओळींवर गेला असेल (जागा कमी असेल), तर F2 कॉम्पॅक्ट होऊन व्यवस्थित बसतो
+        val isF1SingleLine = f1LineCount <= 1 && f1.length <= 18
+        val params = remember(cellHeight, f1.length, f2.length, isF1SingleLine) {
             when {
                 cellHeight < 56.dp -> {
                     // अतिशय लहान / कॉम्पॅक्ट स्क्रीन (उदा. 360x640dp किंवा 720x1280 @ 320dpi)
                     val f1Size = if (f1.length > 25) 5.4.sp else 6.0.sp
                     val f2Size = when {
-                        f2.length > 25 -> 4.2.sp
-                        f2.length > 14 -> 4.6.sp
-                        else -> 5.0.sp
+                        !isF1SingleLine || f2.length > 24 -> 4.8.sp
+                        f2.length > 14 -> 5.4.sp
+                        else -> 6.0.sp
                     }
                     CellScalingParams(
                         f1FontSize = f1Size,
                         f1LineHeight = f1Size * 1.10f,
                         f2FontSize = f2Size,
-                        f2LineHeight = f2Size * 1.04f,
+                        f2LineHeight = f2Size * 1.12f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 6.4.sp,
                         iconSize = 8.5.dp
@@ -265,15 +268,15 @@ private fun CalendarDayCell(
                     // मध्यम कॉम्पॅक्ट स्क्रीन
                     val f1Size = if (f1.length > 25) 5.8.sp else 6.6.sp
                     val f2Size = when {
-                        f2.length > 25 -> 4.5.sp
-                        f2.length > 14 -> 5.0.sp
-                        else -> 5.4.sp
+                        !isF1SingleLine || f2.length > 24 -> 5.4.sp
+                        f2.length > 14 -> 6.0.sp
+                        else -> 6.6.sp
                     }
                     CellScalingParams(
                         f1FontSize = f1Size,
                         f1LineHeight = f1Size * 1.12f,
                         f2FontSize = f2Size,
-                        f2LineHeight = f2Size * 1.05f,
+                        f2LineHeight = f2Size * 1.12f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 7.0.sp,
                         iconSize = 9.5.dp
@@ -287,15 +290,28 @@ private fun CalendarDayCell(
                         else -> 8.0.sp
                     }
                     val f2Size = when {
-                        f2.length > 28 -> 4.8.sp
-                        f2.length > 16 -> 5.3.sp
-                        else -> 5.8.sp
+                        !isF1SingleLine -> {
+                            // F1 ने २ ओळी घेतल्या आहेत -> जागा मर्यादित असल्याने कॉम्पॅक्ट
+                            when {
+                                f2.length > 24 -> 5.8.sp
+                                f2.length > 14 -> 6.2.sp
+                                else -> 6.8.sp
+                            }
+                        }
+                        else -> {
+                            // F1 फक्त १ ओळीत आहे -> मुबलक जागा उपलब्ध असल्याने F2 स्पष्ट व मोठा
+                            when {
+                                f2.length > 24 -> 6.4.sp
+                                f2.length > 14 -> 7.0.sp
+                                else -> 7.5.sp
+                            }
+                        }
                     }
                     CellScalingParams(
                         f1FontSize = f1Size,
                         f1LineHeight = f1Size * 1.12f,
                         f2FontSize = f2Size,
-                        f2LineHeight = f2Size * 1.05f,
+                        f2LineHeight = f2Size * 1.12f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 8.0.sp,
                         iconSize = 11.dp
@@ -309,15 +325,28 @@ private fun CalendarDayCell(
                         else -> 8.8.sp
                     }
                     val f2Size = when {
-                        f2.length > 28 -> 5.2.sp
-                        f2.length > 16 -> 5.8.sp
-                        else -> 6.4.sp
+                        !isF1SingleLine -> {
+                            // F1 ने २ ओळी घेतल्या आहेत -> जागा मर्यादित
+                            when {
+                                f2.length > 26 -> 6.4.sp
+                                f2.length > 16 -> 7.0.sp
+                                else -> 7.6.sp
+                            }
+                        }
+                        else -> {
+                            // F1 फक्त १ ओळीत आहे -> मुबलक जागा उपलब्ध असल्याने F2 छान मोठा व स्पष्ट
+                            when {
+                                f2.length > 26 -> 7.0.sp
+                                f2.length > 16 -> 7.6.sp
+                                else -> 8.2.sp
+                            }
+                        }
                     }
                     CellScalingParams(
                         f1FontSize = f1Size,
                         f1LineHeight = f1Size * 1.12f,
                         f2FontSize = f2Size,
-                        f2LineHeight = f2Size * 1.05f,
+                        f2LineHeight = f2Size * 1.12f,
                         dateFontSize = uniformDateFontSize,
                         shubhDivasFontSize = 8.8.sp,
                         iconSize = 12.5.dp
@@ -413,7 +442,7 @@ private fun CalendarDayCell(
                                 fontSize = params.f2FontSize,
                                 lineHeight = params.f2LineHeight,
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF334155),
+                                color = Color(0xFF1E293B),
                                 softWrap = true,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
@@ -520,7 +549,7 @@ private fun CalendarDayCell(
                                 fontSize = params.f2FontSize,
                                 lineHeight = params.f2LineHeight,
                                 fontWeight = FontWeight.Medium,
-                                color = Color(0xFF334155),
+                                color = Color(0xFF1E293B),
                                 softWrap = true,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
