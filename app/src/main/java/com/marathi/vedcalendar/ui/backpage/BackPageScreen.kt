@@ -23,6 +23,7 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -102,6 +103,8 @@ fun BackPageScreen(
         val initial = if (currentYear in availableYears) currentYear else (availableYears.lastOrNull() ?: 2026)
         mutableIntStateOf(initial)
     }
+    // दैनिक राशीभविष्य बाय डिफॉल्ट निवडलेले असणे
+    var isDailyRashiMode by remember { mutableStateOf(true) }
 
     Column(
         modifier = modifier
@@ -144,9 +147,13 @@ fun BackPageScreen(
             }
         }
 
-        // वर्ष निवड बार (केवळ राशीभविष्य, विवाह मुहूर्त, चतुर्थी, एकादशी, सुट्ट्या यांसाठी - सोने-चांदी व आरती संग्रहासाठी लपवणे)
+        // वर्ष निवड बार (केवळ मासिक राशीभविष्य, विवाह मुहूर्त, चतुर्थी, एकादशी, सुट्ट्या यांसाठी - दैनिक राशीभविष्य, सोने-चांदी व आरती संग्रहासाठी लपवणे)
         val currentSection = sections.getOrNull(pagerState.currentPage)
-        val showYearPicker = currentSection != BackPageSection.GOLD_SILVER && currentSection != BackPageSection.AARTI_SANGRAH
+        val showYearPicker = when (currentSection) {
+            BackPageSection.RASHI_BHAVISHYA -> !isDailyRashiMode
+            BackPageSection.GOLD_SILVER, BackPageSection.AARTI_SANGRAH -> false
+            else -> true
+        }
         if (showYearPicker) {
             Row(
                 modifier = Modifier
@@ -194,7 +201,13 @@ fun BackPageScreen(
         ) { page ->
             val isPageVisible = pagerState.currentPage == page
             when (sections[page]) {
-                BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(monthName = currentMonthName, year = selectedYear, isVisible = isPageVisible)
+                BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(
+                    monthName = currentMonthName,
+                    year = selectedYear,
+                    isVisible = isPageVisible,
+                    isDailyMode = isDailyRashiMode,
+                    onDailyModeChange = { isDailyRashiMode = it }
+                )
                 BackPageSection.VIVAH_MUHURTA -> VivahMuhurtaSection(year = selectedYear, isVisible = isPageVisible)
                 BackPageSection.CHATURTHI -> ChaturthiTimingsSection(year = selectedYear, isVisible = isPageVisible)
                 BackPageSection.EKADASHI -> EkadashiSection(year = selectedYear, isVisible = isPageVisible)
@@ -222,14 +235,18 @@ fun GaneshaSymbol(
 }
 
 @Composable
-private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible: Boolean = true) {
+private fun RashiBhavishyaSection(
+    monthName: String,
+    year: Int = 2026,
+    isVisible: Boolean = true,
+    isDailyMode: Boolean = true,
+    onDailyModeChange: (Boolean) -> Unit = {}
+) {
     val defaultMonth = stringResource(R.string.month_november_default)
     var selectedMonth by remember(monthName, defaultMonth) {
         val clean = RashiBhavishyaDataSource.allMonths.firstOrNull { monthName.contains(it) } ?: defaultMonth
         mutableStateOf(clean)
     }
-    // दैनिक (केवळ २०२६) vs मासिक (२०२६ व २०२७) टॉगल
-    var isDailyMode by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val monthlyRashis = remember(selectedMonth, year) {
@@ -273,7 +290,7 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible
                             color = if (isDailyMode) VedPrimaryMaroon else Color.Transparent,
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { isDailyMode = true }
+                                .clickable { onDailyModeChange(true) }
                         ) {
                             Text(
                                 text = "आजचे दैनिक (२०२६)",
@@ -290,7 +307,7 @@ private fun RashiBhavishyaSection(monthName: String, year: Int = 2026, isVisible
                             color = if (!isDailyMode) VedPrimaryMaroon else Color.Transparent,
                             modifier = Modifier
                                 .weight(1f)
-                                .clickable { isDailyMode = false }
+                                .clickable { onDailyModeChange(false) }
                         ) {
                             Text(
                                 text = "मासिक राशीभविष्य",
@@ -1075,12 +1092,41 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
     }
 }
 
+private fun parseMarathiDateToInt(dateStr: String): Int {
+    val marathiDigits = mapOf(
+        '०' to '0', '१' to '1', '२' to '2', '३' to '3', '४' to '4',
+        '५' to '5', '६' to '6', '७' to '7', '८' to '8', '९' to '9'
+    )
+    val normalized = dateStr.map { marathiDigits[it] ?: it }.joinToString("")
+    val parts = normalized.trim().split(Regex("\\s+"))
+    if (parts.size < 3) return 0
+    val day = parts[0].toIntOrNull() ?: 1
+    val monthName = parts[1]
+    val year = parts[2].toIntOrNull() ?: 2026
+    val month = when {
+        monthName.contains("जानेवारी") -> 1
+        monthName.contains("फेब्रुवारी") -> 2
+        monthName.contains("मार्च") -> 3
+        monthName.contains("एप्रिल") -> 4
+        monthName.contains("मे") -> 5
+        monthName.contains("जून") -> 6
+        monthName.contains("जुलै") -> 7
+        monthName.contains("ऑगस्ट") -> 8
+        monthName.contains("सप्टेंबर") -> 9
+        monthName.contains("ऑक्टोबर") -> 10
+        monthName.contains("नोव्हेंबर") -> 11
+        monthName.contains("डिसेंबर") -> 12
+        else -> 1
+    }
+    return year * 10000 + month * 100 + day
+}
+
 private enum class ChaturthiFilter { ALL, SANKASHTI, VINAYAK }
 private enum class EkadashiFilter { ALL, SHUKLA, KRISHNA, MAHA }
 
 /**
  * चतुर्थी विभाग (संकष्टी, अंगारकी व विनायक चतुर्थी)
- * गणपती चिन्ह + चंद्रोदय वेळेसमोर लहान चंद्र चिन्ह
+ * आगामी चतुर्थी सर्वात वर हायलाइट करून दाखवणे व झालेल्या चतुर्थी ब्लर करणे
  */
 @Composable
 private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true) {
@@ -1088,7 +1134,6 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     val sankashtiCount = remember(extras) { extras.sankashtiTimings.count { it.isSankashti } }
-    val angarkiCount = remember(extras) { extras.sankashtiTimings.count { it.isAngarki } }
     val vinayakCount = remember(extras) { extras.sankashtiTimings.count { !it.isSankashti } }
 
     var selectedFilter by remember { mutableStateOf(ChaturthiFilter.ALL) }
@@ -1098,6 +1143,24 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
             ChaturthiFilter.SANKASHTI -> extras.sankashtiTimings.filter { it.isSankashti }
             ChaturthiFilter.VINAYAK -> extras.sankashtiTimings.filter { !it.isSankashti }
             ChaturthiFilter.ALL -> extras.sankashtiTimings
+        }
+    }
+
+    val todayCalendar = remember { Calendar.getInstance() }
+    val todayInt = remember {
+        todayCalendar.get(Calendar.YEAR) * 10000 +
+        (todayCalendar.get(Calendar.MONTH) + 1) * 100 +
+        todayCalendar.get(Calendar.DAY_OF_MONTH)
+    }
+
+    val upcomingItem = remember(filteredList, todayInt) {
+        filteredList.firstOrNull { parseMarathiDateToInt(it.date) >= todayInt }
+    }
+    val remainingItems = remember(filteredList, upcomingItem) {
+        if (upcomingItem != null) {
+            filteredList.filter { it != upcomingItem }
+        } else {
+            filteredList
         }
     }
 
@@ -1201,7 +1264,69 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
             }
         }
 
-        itemsIndexed(filteredList) { index, item ->
+        // १. सर्वात वर येणारी आगामी चतुर्थी (Upcoming Hero Card)
+        if (upcomingItem != null) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val upcomingTitle = when (selectedFilter) {
+                            ChaturthiFilter.SANKASHTI -> "⭐ पुढील आगामी संकष्टी चतुर्थी"
+                            ChaturthiFilter.VINAYAK -> "⭐ पुढील आगामी विनायक चतुर्थी"
+                            ChaturthiFilter.ALL -> "⭐ पुढील आगामी चतुर्थी"
+                        }
+                        Text(
+                            text = upcomingTitle,
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = VedPrimaryMaroon
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = VedPrimaryMaroon
+                        ) {
+                            Text(
+                                text = "आगामी",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    ChaturthiCardView(
+                        item = upcomingItem,
+                        year = year,
+                        isUpcoming = true,
+                        isPast = false
+                    )
+                }
+            }
+        }
+
+        // २. खाली इतर सर्व चतुर्थींची यादी (Remaining Items)
+        if (remainingItems.isNotEmpty()) {
+            item {
+                Text(
+                    text = "सर्व चतुर्थी यादी (${year.toMarathiDigits()}):",
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF475569),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                )
+            }
+        }
+
+        itemsIndexed(remainingItems) { index, item ->
             if (index == 3) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
@@ -1209,199 +1334,288 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
                     enabled = isVisible
                 )
             }
-            val isAngarki = item.isAngarki || item.hinduMonth.contains("अंगारकी")
-            val isVinayak = !item.isSankashti
-            val chaturthiShareTitle = stringResource(R.string.backpage_chaturthi_share_title)
-            val chaturthiTemplate = stringResource(R.string.backpage_share_chaturthi_template)
-            val timeLabel = if (item.isSankashti) {
-                stringResource(R.string.backpage_moonrise_time_label)
-            } else {
-                stringResource(R.string.backpage_pooja_time_label)
-            }
+            val isPast = parseMarathiDateToInt(item.date) < todayInt
+            ChaturthiCardView(
+                item = item,
+                year = year,
+                isUpcoming = false,
+                isPast = isPast
+            )
+        }
+    }
+}
 
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isAngarki) Color(0xFFFFFBEB) else Color.White
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, if (isAngarki) Color(0xFFFDE68A) else Color(0xFFE2E8F0)),
-                modifier = Modifier.fillMaxWidth()
+@Composable
+private fun ChaturthiCardView(
+    item: SankashtiTimingItem,
+    year: Int,
+    isUpcoming: Boolean,
+    isPast: Boolean
+) {
+    val context = LocalContext.current
+    val isAngarki = item.isAngarki || item.hinduMonth.contains("अंगारकी")
+    val isVinayak = !item.isSankashti
+    val chaturthiShareTitle = stringResource(R.string.backpage_chaturthi_share_title)
+    val chaturthiTemplate = stringResource(R.string.backpage_share_chaturthi_template)
+    val timeLabel = if (item.isSankashti) {
+        stringResource(R.string.backpage_moonrise_time_label)
+    } else {
+        stringResource(R.string.backpage_pooja_time_label)
+    }
+
+    val containerColor = when {
+        isUpcoming -> if (isAngarki) Color(0xFFFEF2F2) else Color(0xFFFFFBEB)
+        isPast -> Color(0xFFF8FAFC)
+        isAngarki -> Color(0xFFFFFBEB)
+        else -> Color.White
+    }
+
+    val borderColor = when {
+        isUpcoming -> if (isAngarki) Color(0xFFDC2626) else VedPrimaryMaroon
+        isPast -> Color(0xFFE2E8F0)
+        isAngarki -> Color(0xFFFDE68A)
+        else -> Color(0xFFE2E8F0)
+    }
+
+    val borderWidth = if (isUpcoming) 1.5.dp else 1.dp
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isUpcoming) 5.dp else if (isPast) 1.dp else 3.dp),
+        border = BorderStroke(borderWidth, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isPast) Modifier.alpha(0.48f) else Modifier)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(15.dp)
+        ) {
+            // १. वरचा भाग: डावीकडे गणपती चिन्ह + चतुर्थी प्रकार आणि उजवीकडे बॅज व शेअर बटण
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(15.dp)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // १. वरचा भाग: डावीकडे गणपती चिन्ह + चतुर्थी प्रकार आणि उजवीकडे बॅज व शेअर बटण
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .background(
+                                color = if (isUpcoming) Color(0xFFFEF3C7)
+                                else if (isPast) Color(0xFFF1F5F9)
+                                else if (isAngarki) Color(0xFFFEF3C7)
+                                else if (isVinayak) Color(0xFFFFF7ED)
+                                else Color(0xFFEFF6FF),
+                                shape = CircleShape
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (isUpcoming) Color(0xFFF59E0B)
+                                else if (isPast) Color(0xFFCBD5E1)
+                                else if (isAngarki) Color(0xFFF59E0B)
+                                else if (isVinayak) Color(0xFFFDBA74)
+                                else Color(0xFFBFDBFE),
+                                shape = CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // गणपती चिन्ह (Ganesha Icon Badge)
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .background(
-                                        color = if (isAngarki) Color(0xFFFEF3C7) else if (isVinayak) Color(0xFFFFF7ED) else Color(0xFFEFF6FF),
-                                        shape = CircleShape
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (isAngarki) Color(0xFFF59E0B) else if (isVinayak) Color(0xFFFDBA74) else Color(0xFFBFDBFE),
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                GaneshaSymbol(
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(10.dp))
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        text = item.type,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isAngarki) VedPrimaryRed else if (isVinayak) Color(0xFFC2410C) else KalnirnayDarkBlue,
-                                        maxLines = 2,
-                                        lineHeight = 20.sp,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-
-                                    if (isAngarki) {
-                                        Surface(
-                                            shape = RoundedCornerShape(4.dp),
-                                            color = Color(0xFFDC2626)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.backpage_badge_mahaparva),
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    } else if (isVinayak) {
-                                        Surface(
-                                            shape = RoundedCornerShape(4.dp),
-                                            color = Color(0xFFF97316)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.backpage_badge_vinayak),
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(2.dp))
-
-                                Text(
-                                    text = "${item.date} (${item.day}) • ${item.hinduMonth}",
-                                    fontSize = 12.sp,
-                                    color = Color(0xFF64748B),
-                                    maxLines = 2,
-                                    lineHeight = 16.sp
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        // शेअर बटण
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFFF8FAFC),
-                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    val shareText = String.format(
-                                        chaturthiTemplate,
-                                        item.type,
-                                        item.date,
-                                        item.day,
-                                        item.hinduMonth,
-                                        timeLabel,
-                                        item.moonriseTime,
-                                        year.toMarathiDigits()
-                                    )
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, shareText)
-                                    }
-                                    context.startActivity(Intent.createChooser(intent, chaturthiShareTitle))
-                                },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = stringResource(R.string.top_bar_share_desc),
-                                    tint = if (isAngarki) Color(0xFFDC2626) else if (isVinayak) Color(0xFFEA580C) else KalnirnayPrimaryBlue,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
+                        GaneshaSymbol(modifier = Modifier.size(28.dp))
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
 
-                    // २. खालचा भाग: चंद्रोदय किंवा पूजा वेळ स्पष्ट व सुटसुटीत पट्टी (Timing Pill)
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (isAngarki) Color(0xFFFEE2E2) else if (isVinayak) Color(0xFFFFF7ED) else Color(0xFFEFF6FF),
-                        border = BorderStroke(
-                            0.8.dp,
-                            if (isAngarki) Color(0xFFFECACA) else if (isVinayak) Color(0xFFFED7AA) else Color(0xFFBFDBFE)
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = if (item.isSankashti) "🌙" else "☀️",
-                                    fontSize = 12.sp
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = timeLabel,
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (isAngarki) Color(0xFF991B1B) else if (isVinayak) Color(0xFF9A3412) else Color(0xFF1E40AF)
-                                )
-                            }
-
                             Text(
-                                text = item.moonriseTime,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = if (isAngarki) VedPrimaryRed else if (isVinayak) Color(0xFFC2410C) else KalnirnayDarkBlue
+                                text = item.type,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isPast) Color(0xFF64748B)
+                                else if (isAngarki) VedPrimaryRed
+                                else if (isVinayak) Color(0xFFC2410C)
+                                else KalnirnayDarkBlue,
+                                maxLines = 2,
+                                lineHeight = 20.sp,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+
+                            if (isUpcoming) {
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = VedPrimaryMaroon
+                                ) {
+                                    Text(
+                                        text = "⭐ आगामी",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            } else if (isAngarki) {
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = Color(0xFFDC2626)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.backpage_badge_mahaparva),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            } else if (isVinayak) {
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = Color(0xFFF97316)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.backpage_badge_vinayak),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = "${item.date} (${item.day}) • ${item.hinduMonth}",
+                            fontSize = 12.sp,
+                            color = Color(0xFF64748B),
+                            maxLines = 2,
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // शेअर बटण किंवा 'झालेली' बॅज
+                if (isPast) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = Color(0xFFF1F5F9),
+                        border = BorderStroke(0.8.dp, Color(0xFFE2E8F0))
+                    ) {
+                        Text(
+                            text = "झालेली",
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF94A3B8),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                } else {
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isUpcoming) Color(0xFFFEF2F2) else Color(0xFFF8FAFC),
+                        border = BorderStroke(0.8.dp, if (isUpcoming) VedPrimaryMaroon else Color(0xFFE2E8F0)),
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                val shareText = String.format(
+                                    chaturthiTemplate,
+                                    item.type,
+                                    item.date,
+                                    item.day,
+                                    item.hinduMonth,
+                                    timeLabel,
+                                    item.moonriseTime,
+                                    year.toMarathiDigits()
+                                )
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                }
+                                context.startActivity(Intent.createChooser(intent, chaturthiShareTitle))
+                            },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = stringResource(R.string.top_bar_share_desc),
+                                tint = if (isUpcoming) VedPrimaryMaroon
+                                else if (isAngarki) Color(0xFFDC2626)
+                                else if (isVinayak) Color(0xFFEA580C)
+                                else KalnirnayPrimaryBlue,
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // २. खालचा भाग: चंद्रोदय किंवा पूजा वेळ स्पष्ट व सुटसुटीत पट्टी (Timing Pill)
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (isUpcoming) Color(0xFFFEF3C7)
+                else if (isPast) Color(0xFFF1F5F9)
+                else if (isAngarki) Color(0xFFFEE2E2)
+                else if (isVinayak) Color(0xFFFFF7ED)
+                else Color(0xFFEFF6FF),
+                border = BorderStroke(
+                    0.8.dp,
+                    if (isUpcoming) Color(0xFFFDE68A)
+                    else if (isPast) Color(0xFFE2E8F0)
+                    else if (isAngarki) Color(0xFFFECACA)
+                    else if (isVinayak) Color(0xFFFED7AA)
+                    else Color(0xFFBFDBFE)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = if (item.isSankashti) "🌙" else "☀️",
+                            fontSize = 12.sp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = timeLabel,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isUpcoming) Color(0xFF92400E)
+                            else if (isPast) Color(0xFF64748B)
+                            else if (isAngarki) Color(0xFF991B1B)
+                            else if (isVinayak) Color(0xFF9A3412)
+                            else Color(0xFF1E40AF)
+                        )
+                    }
+
+                    Text(
+                        text = item.moonriseTime,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (isUpcoming) VedPrimaryMaroon
+                        else if (isPast) Color(0xFF64748B)
+                        else if (isAngarki) VedPrimaryRed
+                        else if (isVinayak) Color(0xFFC2410C)
+                        else KalnirnayDarkBlue
+                    )
                 }
             }
         }
@@ -1410,6 +1624,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
 
 /**
  * नवीन 'एकादशी' विभाग (सर्व २४ एकादशी, आषाढी व कार्तिकी महाएकादशी)
+ * आगामी एकादशी सर्वात वर हायलाइट करून दाखवणे व झालेल्या एकादशी ब्लर करणे
  */
 @Composable
 private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
@@ -1425,6 +1640,24 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
             EkadashiFilter.KRISHNA -> ekadashis.filter { it.paksha.contains("कृष्ण") }
             EkadashiFilter.MAHA -> ekadashis.filter { it.isMahaEkadashi }
             EkadashiFilter.ALL -> ekadashis
+        }
+    }
+
+    val todayCalendar = remember { Calendar.getInstance() }
+    val todayInt = remember {
+        todayCalendar.get(Calendar.YEAR) * 10000 +
+        (todayCalendar.get(Calendar.MONTH) + 1) * 100 +
+        todayCalendar.get(Calendar.DAY_OF_MONTH)
+    }
+
+    val upcomingEkadashi = remember(filteredList, todayInt) {
+        filteredList.firstOrNull { parseMarathiDateToInt(it.date) >= todayInt }
+    }
+    val remainingEkadashis = remember(filteredList, upcomingEkadashi) {
+        if (upcomingEkadashi != null) {
+            filteredList.filter { it != upcomingEkadashi }
+        } else {
+            filteredList
         }
     }
 
@@ -1532,7 +1765,64 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
-        itemsIndexed(filteredList) { index, item ->
+        // १. सर्वात वर येणारी आगामी एकादशी (Upcoming Hero Card)
+        if (upcomingEkadashi != null) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "🚩 पुढील आगामी एकादशी",
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF9A3412)
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFFEA580C)
+                        ) {
+                            Text(
+                                text = "आगामी",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    EkadashiCardView(
+                        item = upcomingEkadashi,
+                        year = year,
+                        isUpcoming = true,
+                        isPast = false
+                    )
+                }
+            }
+        }
+
+        // २. खाली इतर सर्व एकादशींची यादी (Remaining Items)
+        if (remainingEkadashis.isNotEmpty()) {
+            item {
+                Text(
+                    text = "सर्व एकादशी यादी (${year.toMarathiDigits()}):",
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF475569),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                )
+            }
+        }
+
+        itemsIndexed(remainingEkadashis) { index, item ->
             if (index == 3) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
@@ -1540,150 +1830,13 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
                     enabled = isVisible
                 )
             }
-            val isMaha = item.isMahaEkadashi
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isMaha) Color(0xFFFFF7ED) else Color.White
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, if (isMaha) Color(0xFFFED7AA) else Color(0xFFE2E8F0)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(15.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .background(
-                                        color = if (isMaha) Color(0xFFFFEDD5) else Color(0xFFFFFBEB),
-                                        shape = CircleShape
-                                    )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (isMaha) Color(0xFFF97316) else Color(0xFFFDE68A),
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(R.drawable.ic_ekadashi_flag),
-                                    contentDescription = "एकादशी",
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(10.dp))
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        text = item.name,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isMaha) Color(0xFFC2410C) else KalnirnayDarkBlue,
-                                        maxLines = 2,
-                                        lineHeight = 20.sp,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    if (isMaha) {
-                                        Surface(
-                                            shape = RoundedCornerShape(4.dp),
-                                            color = Color(0xFFDC2626)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.backpage_badge_maha_ekadashi),
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(2.dp))
-
-                                Text(
-                                    text = "${item.date} (${item.day}) • ${item.hinduMonth}",
-                                    fontSize = 12.sp,
-                                    color = Color(0xFF64748B),
-                                    maxLines = 2,
-                                    lineHeight = 16.sp
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        val ekadashiShareTitle = stringResource(R.string.backpage_ekadashi_share_title)
-                        val ekadashiTemplate = stringResource(R.string.backpage_share_ekadashi_template)
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFFF8FAFC),
-                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    val shareText = String.format(
-                                        ekadashiTemplate,
-                                        item.name,
-                                        item.date,
-                                        item.day,
-                                        item.hinduMonth,
-                                        item.significance,
-                                        year.toMarathiDigits()
-                                    )
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, shareText)
-                                    }
-                                    context.startActivity(Intent.createChooser(intent, ekadashiShareTitle))
-                                },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = stringResource(R.string.top_bar_share_desc),
-                                    tint = if (isMaha) Color(0xFFEA580C) else Color(0xFF64748B),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    if (item.significance.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isMaha) Color(0xFFFFEDD5) else Color(0xFFF8FAFC),
-                            border = BorderStroke(0.8.dp, if (isMaha) Color(0xFFFED7AA) else Color(0xFFE2E8F0)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = item.significance,
-                                fontSize = 12.sp,
-                                lineHeight = 17.sp,
-                                color = if (isMaha) Color(0xFF9A3412) else Color(0xFF475569),
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
-            }
+            val isPast = parseMarathiDateToInt(item.date) < todayInt
+            EkadashiCardView(
+                item = item,
+                year = year,
+                isUpcoming = false,
+                isPast = isPast
+            )
         }
 
         if (selectedFilter == EkadashiFilter.MAHA) {
@@ -1717,6 +1870,214 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EkadashiCardView(
+    item: EkadashiItem,
+    year: Int,
+    isUpcoming: Boolean,
+    isPast: Boolean
+) {
+    val context = LocalContext.current
+    val isMaha = item.isMahaEkadashi
+
+    val containerColor = when {
+        isUpcoming -> Color(0xFFFFF7ED)
+        isPast -> Color(0xFFF8FAFC)
+        isMaha -> Color(0xFFFFF7ED)
+        else -> Color.White
+    }
+
+    val borderColor = when {
+        isUpcoming -> Color(0xFFEA580C)
+        isPast -> Color(0xFFE2E8F0)
+        isMaha -> Color(0xFFFED7AA)
+        else -> Color(0xFFE2E8F0)
+    }
+
+    val borderWidth = if (isUpcoming) 1.5.dp else 1.dp
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isUpcoming) 5.dp else if (isPast) 1.dp else 3.dp),
+        border = BorderStroke(borderWidth, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isPast) Modifier.alpha(0.48f) else Modifier)
+    ) {
+        Column(modifier = Modifier.padding(15.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .background(
+                                color = if (isUpcoming) Color(0xFFFFEDD5)
+                                else if (isPast) Color(0xFFF1F5F9)
+                                else if (isMaha) Color(0xFFFFEDD5)
+                                else Color(0xFFFFFBEB),
+                                shape = CircleShape
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (isUpcoming) Color(0xFFEA580C)
+                                else if (isPast) Color(0xFFCBD5E1)
+                                else if (isMaha) Color(0xFFF97316)
+                                else Color(0xFFFDE68A),
+                                shape = CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_ekadashi_flag),
+                            contentDescription = "एकादशी",
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = item.name,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isPast) Color(0xFF64748B)
+                                else if (isMaha) Color(0xFFC2410C)
+                                else KalnirnayDarkBlue,
+                                maxLines = 2,
+                                lineHeight = 20.sp,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (isUpcoming) {
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = Color(0xFFEA580C)
+                                ) {
+                                    Text(
+                                        text = "🚩 आगामी",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            } else if (isMaha) {
+                                Surface(
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = Color(0xFFDC2626)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.backpage_badge_maha_ekadashi),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = "${item.date} (${item.day}) • ${item.hinduMonth}",
+                            fontSize = 12.sp,
+                            color = Color(0xFF64748B),
+                            maxLines = 2,
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                if (isPast) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = Color(0xFFF1F5F9),
+                        border = BorderStroke(0.8.dp, Color(0xFFE2E8F0))
+                    ) {
+                        Text(
+                            text = "झालेली",
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF94A3B8),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                } else {
+                    val ekadashiShareTitle = stringResource(R.string.backpage_ekadashi_share_title)
+                    val ekadashiTemplate = stringResource(R.string.backpage_share_ekadashi_template)
+                    Surface(
+                        shape = CircleShape,
+                        color = if (isUpcoming) Color(0xFFFFF7ED) else Color(0xFFF8FAFC),
+                        border = BorderStroke(0.8.dp, if (isUpcoming) Color(0xFFEA580C) else Color(0xFFE2E8F0)),
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                val shareText = String.format(
+                                    ekadashiTemplate,
+                                    item.name,
+                                    item.date,
+                                    item.day,
+                                    item.hinduMonth,
+                                    item.significance,
+                                    year.toMarathiDigits()
+                                )
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                }
+                                context.startActivity(Intent.createChooser(intent, ekadashiShareTitle))
+                            },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = stringResource(R.string.top_bar_share_desc),
+                                tint = if (isUpcoming || isMaha) Color(0xFFEA580C) else Color(0xFF64748B),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (item.significance.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isUpcoming || isMaha) Color(0xFFFFEDD5) else if (isPast) Color(0xFFF1F5F9) else Color(0xFFF8FAFC),
+                    border = BorderStroke(0.8.dp, if (isUpcoming || isMaha) Color(0xFFFED7AA) else Color(0xFFE2E8F0)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = item.significance,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = if (isUpcoming || isMaha) Color(0xFF9A3412) else Color(0xFF475569),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
                 }
             }
         }
