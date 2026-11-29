@@ -111,7 +111,10 @@ data class CalendarDay(
     val isPournima: Boolean = false,
 
     @SerializedName("isAmavasya")
-    val isAmavasya: Boolean = false
+    val isAmavasya: Boolean = false,
+
+    @SerializedName("isShravan")
+    val isShravan: Boolean = false
 ) {
     val dayMarathi: String
         get() = day.toMarathiDigits()

@@ -28,7 +28,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-02",
@@ -59,7 +60,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-03",
@@ -90,7 +92,8 @@
     "isSankashti": false,
     "isEkadashi": true,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-04",
@@ -121,7 +124,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-05",
@@ -152,7 +156,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-06",
@@ -183,7 +188,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-07",
@@ -214,7 +220,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": true
+    "isAmavasya": true,
+    "isShravan": false
   },
   {
     "date": "2027-01-08",
@@ -245,7 +252,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-09",
@@ -276,7 +284,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-10",
@@ -307,7 +316,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-11",
@@ -338,7 +348,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-12",
@@ -369,7 +380,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-13",
@@ -400,7 +412,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-14",
@@ -431,7 +444,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-15",
@@ -462,7 +476,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-16",
@@ -493,7 +508,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-17",
@@ -524,7 +540,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-18",
@@ -555,7 +572,8 @@
     "isSankashti": false,
     "isEkadashi": true,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-19",
@@ -586,7 +604,8 @@
     "isSankashti": false,
     "isEkadashi": true,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-20",
@@ -617,7 +636,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-21",
@@ -648,7 +668,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-22",
@@ -679,7 +700,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": true,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-23",
@@ -710,7 +732,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-24",
@@ -741,7 +764,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-25",
@@ -772,7 +796,8 @@
     "isSankashti": true,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-26",
@@ -803,7 +828,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-27",
@@ -834,7 +860,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-28",
@@ -865,7 +892,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-29",
@@ -896,7 +924,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-30",
@@ -927,7 +956,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-01-31",
@@ -958,7 +988,8 @@
     "isSankashti": false,
     "isEkadashi": false,
     "isPournima": false,
-    "isAmavasya": false
+    "isAmavasya": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-01",
@@ -990,7 +1021,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-02",
@@ -1022,7 +1054,8 @@
     "isEkadashi": true,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-03",
@@ -1054,7 +1087,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-04",
@@ -1086,7 +1120,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-05",
@@ -1118,7 +1153,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-06",
@@ -1150,7 +1186,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-07",
@@ -1182,7 +1219,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-02-08",
@@ -1214,7 +1252,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-09",
@@ -1246,7 +1285,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-10",
@@ -1278,7 +1318,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-11",
@@ -1310,7 +1351,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-12",
@@ -1342,7 +1384,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-13",
@@ -1374,7 +1417,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-14",
@@ -1406,7 +1450,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-02-15",
@@ -1438,7 +1483,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-16",
@@ -1470,7 +1516,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-17",
@@ -1502,7 +1549,8 @@
     "isEkadashi": true,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-18",
@@ -1534,7 +1582,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-19",
@@ -1566,7 +1615,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-20",
@@ -1598,7 +1648,8 @@
     "isEkadashi": false,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-21",
@@ -1630,7 +1681,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-02-22",
@@ -1662,7 +1714,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-23",
@@ -1694,7 +1747,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-24",
@@ -1726,7 +1780,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-25",
@@ -1758,7 +1813,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-26",
@@ -1790,7 +1846,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-27",
@@ -1822,7 +1879,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-02-28",
@@ -1854,7 +1912,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-03-01",
@@ -1886,7 +1945,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-02",
@@ -1918,7 +1978,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-03",
@@ -1950,7 +2011,8 @@
     "isEkadashi": true,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-04",
@@ -1982,7 +2044,8 @@
     "isEkadashi": true,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-05",
@@ -2014,7 +2077,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-06",
@@ -2046,7 +2110,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-07",
@@ -2078,7 +2143,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-03-08",
@@ -2110,7 +2176,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-09",
@@ -2142,7 +2209,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-10",
@@ -2174,7 +2242,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-11",
@@ -2206,7 +2275,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-12",
@@ -2238,7 +2308,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-13",
@@ -2270,7 +2341,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-14",
@@ -2302,7 +2374,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-03-15",
@@ -2334,7 +2407,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-16",
@@ -2366,7 +2440,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-17",
@@ -2398,7 +2473,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-18",
@@ -2430,7 +2506,8 @@
     "isEkadashi": true,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-19",
@@ -2462,7 +2539,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-20",
@@ -2494,7 +2572,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-21",
@@ -2526,7 +2605,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-03-22",
@@ -2558,7 +2638,8 @@
     "isEkadashi": false,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-23",
@@ -2590,7 +2671,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-24",
@@ -2622,7 +2704,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-25",
@@ -2654,7 +2737,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-26",
@@ -2686,7 +2770,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-27",
@@ -2718,7 +2803,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-28",
@@ -2750,7 +2836,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-03-29",
@@ -2782,7 +2869,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-30",
@@ -2814,7 +2902,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-03-31",
@@ -2846,7 +2935,8 @@
     "isEkadashi": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-01",
@@ -2879,7 +2969,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-02",
@@ -2912,7 +3003,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-03",
@@ -2945,7 +3037,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-04",
@@ -2978,7 +3071,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-04-05",
@@ -3011,7 +3105,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-06",
@@ -3044,7 +3139,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-07",
@@ -3077,7 +3173,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-08",
@@ -3110,7 +3207,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-09",
@@ -3143,7 +3241,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-10",
@@ -3176,7 +3275,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-11",
@@ -3209,7 +3309,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-04-12",
@@ -3242,7 +3343,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-13",
@@ -3275,7 +3377,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-14",
@@ -3308,7 +3411,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-15",
@@ -3341,7 +3445,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-16",
@@ -3374,7 +3479,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-17",
@@ -3407,7 +3513,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-18",
@@ -3440,7 +3547,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-04-19",
@@ -3473,7 +3581,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-20",
@@ -3506,7 +3615,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-21",
@@ -3539,7 +3649,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-22",
@@ -3572,7 +3683,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-23",
@@ -3605,7 +3717,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-24",
@@ -3638,7 +3751,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-25",
@@ -3671,7 +3785,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-04-26",
@@ -3704,7 +3819,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-27",
@@ -3737,7 +3853,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-28",
@@ -3770,7 +3887,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-29",
@@ -3803,7 +3921,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-04-30",
@@ -3836,7 +3955,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-01",
@@ -3869,7 +3989,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-02",
@@ -3902,7 +4023,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-05-03",
@@ -3935,7 +4057,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-04",
@@ -3968,7 +4091,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-05",
@@ -4001,7 +4125,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-06",
@@ -4034,7 +4159,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-07",
@@ -4067,7 +4193,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-08",
@@ -4100,7 +4227,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-09",
@@ -4133,7 +4261,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-05-10",
@@ -4166,7 +4295,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-11",
@@ -4199,7 +4329,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-12",
@@ -4232,7 +4363,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-13",
@@ -4265,7 +4397,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-14",
@@ -4298,7 +4431,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-15",
@@ -4331,7 +4465,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-16",
@@ -4364,7 +4499,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-05-17",
@@ -4397,7 +4533,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-18",
@@ -4430,7 +4567,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-19",
@@ -4463,7 +4601,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-20",
@@ -4496,7 +4635,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-21",
@@ -4529,7 +4669,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-22",
@@ -4562,7 +4703,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-23",
@@ -4595,7 +4737,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-05-24",
@@ -4628,7 +4771,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-25",
@@ -4661,7 +4805,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-26",
@@ -4694,7 +4839,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-27",
@@ -4727,7 +4873,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-28",
@@ -4760,7 +4907,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-29",
@@ -4793,7 +4941,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-05-30",
@@ -4826,7 +4975,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-05-31",
@@ -4859,7 +5009,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-01",
@@ -4892,7 +5043,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-02",
@@ -4925,7 +5077,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-03",
@@ -4958,7 +5111,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-04",
@@ -4991,7 +5145,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-05",
@@ -5024,7 +5179,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-06",
@@ -5057,7 +5213,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-06-07",
@@ -5090,7 +5247,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-08",
@@ -5123,7 +5281,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-09",
@@ -5156,7 +5315,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-10",
@@ -5189,7 +5349,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-11",
@@ -5222,7 +5383,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-12",
@@ -5255,7 +5417,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-13",
@@ -5288,7 +5451,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-06-14",
@@ -5321,7 +5485,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-15",
@@ -5354,7 +5519,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-16",
@@ -5387,7 +5553,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-17",
@@ -5420,7 +5587,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-18",
@@ -5453,7 +5621,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-19",
@@ -5486,7 +5655,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-20",
@@ -5519,7 +5689,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-06-21",
@@ -5552,7 +5723,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-22",
@@ -5585,7 +5757,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-23",
@@ -5618,7 +5791,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-24",
@@ -5651,7 +5825,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-25",
@@ -5684,7 +5859,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-26",
@@ -5717,7 +5893,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-27",
@@ -5750,7 +5927,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-06-28",
@@ -5783,7 +5961,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-29",
@@ -5816,7 +5995,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-06-30",
@@ -5849,7 +6029,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-01",
@@ -5882,7 +6063,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-02",
@@ -5915,7 +6097,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-03",
@@ -5948,7 +6131,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-04",
@@ -5981,7 +6165,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-07-05",
@@ -6014,7 +6199,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-06",
@@ -6047,7 +6233,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-07",
@@ -6080,7 +6267,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-08",
@@ -6113,7 +6301,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-09",
@@ -6146,7 +6335,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-10",
@@ -6179,7 +6369,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-11",
@@ -6212,7 +6403,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-07-12",
@@ -6245,7 +6437,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-13",
@@ -6278,7 +6471,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-14",
@@ -6311,7 +6505,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-15",
@@ -6344,7 +6539,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-16",
@@ -6377,7 +6573,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-17",
@@ -6410,7 +6607,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-18",
@@ -6443,7 +6641,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-07-19",
@@ -6476,7 +6675,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-20",
@@ -6509,7 +6709,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-21",
@@ -6542,7 +6743,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-22",
@@ -6575,7 +6777,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-23",
@@ -6608,7 +6811,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-24",
@@ -6641,7 +6845,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-25",
@@ -6674,7 +6879,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-07-26",
@@ -6707,7 +6913,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-27",
@@ -6740,7 +6947,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-28",
@@ -6773,7 +6981,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-29",
@@ -6806,7 +7015,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-30",
@@ -6839,7 +7049,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-07-31",
@@ -6872,7 +7083,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-08-01",
@@ -6905,7 +7117,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-08-02",
@@ -6938,7 +7151,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-08-03",
@@ -6971,7 +7185,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-04",
@@ -7004,7 +7219,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-05",
@@ -7037,7 +7253,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-06",
@@ -7070,7 +7287,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-07",
@@ -7103,7 +7321,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-08",
@@ -7136,7 +7355,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": true
   },
   {
     "date": "2027-08-09",
@@ -7169,7 +7389,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-10",
@@ -7202,7 +7423,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-11",
@@ -7235,7 +7457,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-12",
@@ -7268,7 +7491,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-13",
@@ -7301,7 +7525,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-14",
@@ -7334,7 +7559,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-15",
@@ -7367,7 +7593,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": true
   },
   {
     "date": "2027-08-16",
@@ -7400,7 +7627,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-17",
@@ -7433,7 +7661,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-18",
@@ -7466,7 +7695,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-19",
@@ -7499,7 +7729,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-20",
@@ -7532,7 +7763,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-21",
@@ -7565,7 +7797,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-22",
@@ -7598,7 +7831,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": true
   },
   {
     "date": "2027-08-23",
@@ -7631,7 +7865,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-24",
@@ -7664,7 +7899,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-25",
@@ -7697,7 +7933,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-26",
@@ -7730,7 +7967,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-27",
@@ -7763,7 +8001,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-28",
@@ -7796,7 +8035,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-29",
@@ -7829,7 +8069,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": true
   },
   {
     "date": "2027-08-30",
@@ -7862,7 +8103,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": true
   },
   {
     "date": "2027-08-31",
@@ -7895,7 +8137,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-01",
@@ -7928,7 +8171,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-02",
@@ -7961,7 +8205,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-03",
@@ -7994,7 +8239,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-04",
@@ -8027,7 +8273,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-05",
@@ -8060,7 +8307,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-09-06",
@@ -8093,7 +8341,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-07",
@@ -8126,7 +8375,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-08",
@@ -8159,7 +8409,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-09",
@@ -8192,7 +8443,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-10",
@@ -8225,7 +8477,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-11",
@@ -8258,7 +8511,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-12",
@@ -8291,7 +8545,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-09-13",
@@ -8324,7 +8579,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-14",
@@ -8357,7 +8613,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-15",
@@ -8390,7 +8647,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-16",
@@ -8423,7 +8681,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-17",
@@ -8456,7 +8715,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-18",
@@ -8489,7 +8749,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-19",
@@ -8522,7 +8783,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-09-20",
@@ -8555,7 +8817,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-21",
@@ -8588,7 +8851,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-22",
@@ -8621,7 +8885,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-23",
@@ -8654,7 +8919,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-24",
@@ -8687,7 +8953,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-25",
@@ -8720,7 +8987,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-26",
@@ -8753,7 +9021,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-09-27",
@@ -8786,7 +9055,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-28",
@@ -8819,7 +9089,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-29",
@@ -8852,7 +9123,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-09-30",
@@ -8885,7 +9157,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-01",
@@ -8918,7 +9191,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-02",
@@ -8951,7 +9225,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-03",
@@ -8984,7 +9259,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-10-04",
@@ -9017,7 +9293,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-05",
@@ -9050,7 +9327,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-06",
@@ -9083,7 +9361,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-07",
@@ -9116,7 +9395,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-08",
@@ -9149,7 +9429,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-09",
@@ -9182,7 +9463,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-10",
@@ -9215,7 +9497,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-10-11",
@@ -9248,7 +9531,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-12",
@@ -9281,7 +9565,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-13",
@@ -9314,7 +9599,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-14",
@@ -9347,7 +9633,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-15",
@@ -9380,7 +9667,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-16",
@@ -9413,7 +9701,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-17",
@@ -9446,7 +9735,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-10-18",
@@ -9479,7 +9769,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-19",
@@ -9512,7 +9803,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-20",
@@ -9545,7 +9837,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-21",
@@ -9578,7 +9871,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-22",
@@ -9611,7 +9905,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-23",
@@ -9644,7 +9939,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-24",
@@ -9677,7 +9973,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-10-25",
@@ -9710,7 +10007,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-26",
@@ -9743,7 +10041,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-27",
@@ -9776,7 +10075,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-28",
@@ -9809,7 +10109,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-29",
@@ -9842,7 +10143,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-30",
@@ -9875,7 +10177,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-10-31",
@@ -9908,7 +10211,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-11-01",
@@ -9941,7 +10245,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-02",
@@ -9974,7 +10279,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-03",
@@ -10007,7 +10313,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-04",
@@ -10040,7 +10347,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-05",
@@ -10073,7 +10381,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-06",
@@ -10106,7 +10415,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-07",
@@ -10139,7 +10449,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-11-08",
@@ -10172,7 +10483,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-09",
@@ -10205,7 +10517,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-10",
@@ -10238,7 +10551,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-11",
@@ -10271,7 +10585,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-12",
@@ -10304,7 +10619,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-13",
@@ -10337,7 +10653,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-14",
@@ -10370,7 +10687,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-11-15",
@@ -10403,7 +10721,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-16",
@@ -10436,7 +10755,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-17",
@@ -10469,7 +10789,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-18",
@@ -10502,7 +10823,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-19",
@@ -10535,7 +10857,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-20",
@@ -10568,7 +10891,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-21",
@@ -10601,7 +10925,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-11-22",
@@ -10634,7 +10959,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-23",
@@ -10667,7 +10993,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-24",
@@ -10700,7 +11027,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-25",
@@ -10733,7 +11061,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-26",
@@ -10766,7 +11095,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-27",
@@ -10799,7 +11129,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-28",
@@ -10832,7 +11163,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-11-29",
@@ -10865,7 +11197,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-11-30",
@@ -10898,7 +11231,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-01",
@@ -10931,7 +11265,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-02",
@@ -10964,7 +11299,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-03",
@@ -10997,7 +11333,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-04",
@@ -11030,7 +11367,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-05",
@@ -11063,7 +11401,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-12-06",
@@ -11096,7 +11435,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-07",
@@ -11129,7 +11469,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-08",
@@ -11162,7 +11503,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-09",
@@ -11195,7 +11537,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-10",
@@ -11228,7 +11571,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-11",
@@ -11261,7 +11605,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-12",
@@ -11294,7 +11639,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-12-13",
@@ -11327,7 +11673,8 @@
     "isPurnima": true,
     "isPournima": true,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-14",
@@ -11360,7 +11707,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-15",
@@ -11393,7 +11741,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-16",
@@ -11426,7 +11775,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-17",
@@ -11459,7 +11809,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-18",
@@ -11492,7 +11843,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-19",
@@ -11525,7 +11877,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-12-20",
@@ -11558,7 +11911,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-21",
@@ -11591,7 +11945,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-22",
@@ -11624,7 +11979,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-23",
@@ -11657,7 +12013,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-24",
@@ -11690,7 +12047,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-25",
@@ -11723,7 +12081,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-26",
@@ -11756,7 +12115,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": true
+    "isSunday": true,
+    "isShravan": false
   },
   {
     "date": "2027-12-27",
@@ -11789,7 +12149,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": true,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-28",
@@ -11822,7 +12183,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-29",
@@ -11855,7 +12217,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-30",
@@ -11888,7 +12251,8 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   },
   {
     "date": "2027-12-31",
@@ -11921,6 +12285,7 @@
     "isPurnima": false,
     "isPournima": false,
     "isAmavasya": false,
-    "isSunday": false
+    "isSunday": false,
+    "isShravan": false
   }
 ]

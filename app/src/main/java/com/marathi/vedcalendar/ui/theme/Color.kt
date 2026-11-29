@@ -37,6 +37,7 @@ val KalnirnaySankashtiCellBg = Color(0xFFFFF0A6) // चतुर्थी (स�
 val KalnirnayEkadashiCellBg = Color(0xFFFFDEC9)  // एकादशी सौम्य भगवा/पीच रंग (Soft visible pastel saffron/peach)
 val KalnirnayPournimaCellBg = Color(0xFFEDE9FE)  // पौर्णिमा सौम्य लव्हेंडर/जांभळट रंग (सोनेरी चंद्रासाठी उत्तम कॉन्ट्रास्ट)
 val KalnirnayAmavasyaCellBg = Color(0xFFDDF4FF)  // अमावस्या सौम्य आकाशी/निळसर रंग (Soft visible pastel cyan/ice blue)
+val KalnirnayShravanCellBg = Color(0xFFFEF3C7)   // श्रावण मास सौम्य केशरी/सुवर्ण-पिवळा रंग (Soft warm amber/yellow-orange)
 val KalnirnaySelectedCellBorder = Color(0xFF143474)// निवडलेल्या सेलची बॉर्डर
 
 // डाव्या बाजूची वारांची रिबन (Weekday Ribbons)

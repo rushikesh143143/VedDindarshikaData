@@ -383,6 +383,38 @@ private fun MainDateDisplayCard(
                         fontWeight = FontWeight.Bold,
                         color = KalnirnayPrimaryBlue
                     )
+                    if (day.isShravan) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFFEF3C7),
+                            border = BorderStroke(0.8.dp, Color(0xFFFDE68A))
+                        ) {
+                            Text(
+                                text = "🌿 श्रावण मास",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFB45309),
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    if (day.isShravan && day.dayOfWeekIndex == 2) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFDCFCE7),
+                            border = BorderStroke(0.8.dp, Color(0xFF86EFAC))
+                        ) {
+                            Text(
+                                text = "🕉️ श्रावणी सोमवार",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF15803D),
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                     if (day.isShubhDiwas) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(

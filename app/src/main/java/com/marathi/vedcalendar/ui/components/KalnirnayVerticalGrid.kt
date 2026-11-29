@@ -212,11 +212,13 @@ private fun CalendarDayCell(
         isPournima -> KalnirnayPournimaCellBg
         isEkadashi -> KalnirnayEkadashiCellBg
         isSankashti -> KalnirnaySankashtiCellBg
+        day.isShravan -> KalnirnayShravanCellBg
         else -> VedCellBg
     }
 
     val cellBorderColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = blinkAlpha)
+        day.isShravan -> Color(0xFFFDE68A)
         else -> VedGridLine
     }
     val cellBorderWidth = if (isToday) 2.dp else 0.5.dp
@@ -406,6 +408,9 @@ private fun CalendarDayCell(
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize))
                         }
+                        if (day.isShravan && day.dayOfWeekIndex == 2 && !isEkadashi && !isSankashti && !day.hasPurnima && !day.hasAmavasya) {
+                            Text(text = "🌿", fontSize = (params.iconSize.value * 0.85f).sp)
+                        }
                     }
                 }
 
@@ -513,6 +518,9 @@ private fun CalendarDayCell(
                         }
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
+                        }
+                        if (day.isShravan && day.dayOfWeekIndex == 2 && !isEkadashi && !isSankashti && !day.hasPurnima && !day.hasAmavasya) {
+                            Text(text = "🌿", fontSize = (params.iconSize.value * 0.85f).sp)
                         }
                     }
                 }
