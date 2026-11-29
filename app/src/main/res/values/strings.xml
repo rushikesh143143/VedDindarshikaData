@@ -3,7 +3,7 @@
     <string name="app_name">वेद दिनदर्शिका २०२७</string>
     <string name="app_tagline">मराठी पंचांग व दिनदर्शिका २०२६</string>
     <string name="app_sub_tagline">शुभ दिवस • सण • वार • तिथी • विवाह मुहूर्त</string>
-    <string name="app_share_text">🚩 *वेद दिनदर्शिका २०२६ - २०२७* 🚩\n\nअस्सल पारंपरिक मराठी कॅलेंडर व पंचांग ॲप - दररोजचे अचूक पंचांग, सण-उत्सव, तिथी, एकादशी, शुभ विवाह मुहूर्त आणि सुविचार एकाच ठिकाणी!\n\n📲 *आत्ताच मोफत डाऊनलोड करा:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="app_share_text">🚩 *वेद मराठी दिनदर्शिका २०२६ - २०२७* 🚩\n\nअस्सल पारंपरिक मराठी कॅलेंडर व पंचांग ॲप!\n\n✨ दररोजचे अचूक पंचांग व शुभ-अशुभ वेळा\n🎉 सण, उत्सव व शासकीय सुट्ट्यांची यादी\n🌙 संकष्टी चतुर्थीच्या सर्व शहरांतील चंद्रोदय वेळा\n🚩 सर्व एकादशी, पौर्णिमा व अमावस्या निर्णय\n💍 २०२६-२०२७ चे सर्व शुभ विवाह मुहूर्त\n🔮 १२ राशींचे संपूर्ण राशीभविष्य\n🪔 नित्य पठणासाठी संपूर्ण आरती संग्रह\n\n📲 *आत्ताच मोफत डाऊनलोड करा (Offline चालते):*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="app_share_chooser_title">वेद दिनदर्शिका शेअर करा</string>
     <string name="copyright_text">सर्व अधिकार सुरक्षित • वेद दिनदर्शिका</string>
     <string name="month_november_default">नोव्हेंबर</string>
@@ -228,7 +228,7 @@
     <string name="backpage_maha_ekadashi_info_title">॥ आषाढी व कार्तिकी महाएकादशी महात्म्य ॥</string>
     <string name="backpage_maha_ekadashi_info_desc">आषाढी एकादशी (देवशयनी) आणि कार्तिकी एकादशी (प्रबोधिनी) या वर्षातील दोन सर्वात महत्त्वाच्या महाएकादशी मानल्या जातात. या मंगल पर्वावर पंढरपूर येथे भव्य वारी सोहळा व विठू माऊलींचे महापर्व संपन्न होते.</string>
     <string name="backpage_share_ekadashi_template">🚩 %1$s (%2$s)\n\n📅 तारीख: %2$s (%3$s)\n🌙 पक्ष: %4$s\n✨ महात्म्य: %5$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
-    <string name="status_share_template">🚩 वेद दिनदर्शिका 🚩\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथी: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n🙏 शुभ प्रभात!\n\n📲 मोफत ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_share_template">🚩 वेद मराठी दिनदर्शिका 🚩\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथी: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n🙏 शुभ प्रभात! आपला दिवस आनंदाचा जावो.\n\n📲 *अस्सल मराठी कॅलेंडर डाऊनलोड करा:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="status_festival_line">🎉 सण: %s</string>
     <string name="backpage_holidays_header">शासकीय व सार्वजनिक सुट्ट्या • %s</string>
     <string name="backpage_holidays_subtitle">केंद्र व महाराष्ट्र शासन अधिकृत सुट्ट्यांची यादी</string>
