@@ -982,6 +982,7 @@ function renderCalendarGrid() {
     else if (day.isPournima || day.isPurnima) bgClass = "bg-amber-50/40 hover:bg-amber-100/50";
     else if (day.isEkadashi) bgClass = "bg-orange-50/40 hover:bg-orange-100/50";
     else if (day.isSankashti) bgClass = "bg-rose-50/30 hover:bg-rose-100/40";
+    else if (day.isShravan) bgClass = "bg-emerald-100/60 hover:bg-emerald-200/60 border-emerald-300";
 
     cell.className = `${bgClass} min-h-[95px] sm:min-h-[105px] p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer border-b border-r border-slate-200 transition relative group`;
     cell.onclick = () => openEditModal(day);
@@ -1002,6 +1003,7 @@ function renderCalendarGrid() {
     if (day.isSankashti) iconsRow.innerHTML += `<span>🕉️</span>`;
     if (day.isPournima || day.isPurnima) iconsRow.innerHTML += `<span>🌕</span>`;
     if (day.isAmavasya) iconsRow.innerHTML += `<span>🌑</span>`;
+    if (day.isShravan && day.dayOfWeekIndex === 2) iconsRow.innerHTML += `<span title="श्रावणी सोमवार" class="text-[9px] bg-amber-200 text-amber-900 font-bold px-1 rounded">सोमवार</span>`;
     topRow.appendChild(iconsRow);
 
     cell.appendChild(topRow);
@@ -1065,6 +1067,7 @@ function openEditModal(day) {
   document.getElementById("checkIsSankashti").checked = !!day.isSankashti;
   document.getElementById("checkIsPournima").checked = !!(day.isPournima || day.isPurnima);
   document.getElementById("checkIsAmavasya").checked = !!day.isAmavasya;
+  if (document.getElementById("checkIsShravan")) document.getElementById("checkIsShravan").checked = !!day.isShravan;
 
   document.getElementById("inputMarathiMonth").value = day.marathiMonth || "";
   document.getElementById("inputTithi").value = day.tithi || "";
@@ -1105,6 +1108,7 @@ function saveModalChanges() {
   selectedDayData.isPournima = isPurnimaVal;
   selectedDayData.isPurnima = isPurnimaVal;
   selectedDayData.isAmavasya = document.getElementById("checkIsAmavasya").checked;
+  if (document.getElementById("checkIsShravan")) selectedDayData.isShravan = document.getElementById("checkIsShravan").checked;
 
   selectedDayData.marathiMonth = document.getElementById("inputMarathiMonth").value.trim();
   selectedDayData.tithi = document.getElementById("inputTithi").value.trim();
