@@ -3293,22 +3293,7 @@ private fun AartiReaderDialog(
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    HorizontalDivider(
-                        color = Color(0xFFFED7AA),
-                        thickness = 1.dp,
-                        modifier = Modifier.fillMaxWidth(0.6f)
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = stringResource(R.string.aarti_footer_blessing),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFEA580C)
-                    )
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
         }
