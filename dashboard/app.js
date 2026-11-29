@@ -982,7 +982,7 @@ function renderCalendarGrid() {
     else if (day.isPournima || day.isPurnima) bgClass = "bg-amber-50/40 hover:bg-amber-100/50";
     else if (day.isEkadashi) bgClass = "bg-orange-50/40 hover:bg-orange-100/50";
     else if (day.isSankashti) bgClass = "bg-rose-50/30 hover:bg-rose-100/40";
-    else if (day.isShravan) bgClass = "bg-amber-100/60 hover:bg-amber-200/60 border-amber-300";
+    else if (day.isShravan) bgClass = "bg-emerald-100/60 hover:bg-emerald-200/60 border-emerald-300";
 
     cell.className = `${bgClass} min-h-[95px] sm:min-h-[105px] p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer border-b border-r border-slate-200 transition relative group`;
     cell.onclick = () => openEditModal(day);

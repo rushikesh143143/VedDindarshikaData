@@ -218,10 +218,10 @@ private fun CalendarDayCell(
 
     val cellBorderColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = blinkAlpha)
-        day.isShravan -> Color(0xFFFDE68A)
+        day.isShravan -> Color(0xFF86EFAC)
         else -> VedGridLine
     }
-    val cellBorderWidth = if (isToday) 2.dp else 0.5.dp
+    val cellBorderWidth = if (isToday) 2.dp else if (day.isShravan) 1.dp else 0.5.dp
 
     BoxWithConstraints(
         modifier = modifier
