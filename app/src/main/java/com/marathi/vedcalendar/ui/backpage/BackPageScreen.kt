@@ -2089,6 +2089,19 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
+    val todayInt = remember {
+        val cal = Calendar.getInstance()
+        cal.get(Calendar.YEAR) * 10000 + (cal.get(Calendar.MONTH) + 1) * 100 + cal.get(Calendar.DAY_OF_MONTH)
+    }
+
+    // चालू वर्ष व तारखेनंतर येणारी सर्वात पहिली आगामी सुट्टी
+    val upcomingHoliday = remember(extras, todayInt) {
+        extras.govtHolidays.firstOrNull { parseMarathiDateToInt(it.date) >= todayInt }
+    }
+    val remainingHolidays = remember(extras, upcomingHoliday) {
+        if (upcomingHoliday != null) extras.govtHolidays.filter { it != upcomingHoliday } else extras.govtHolidays
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -2154,54 +2167,256 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
-        itemsIndexed(extras.govtHolidays) { index, item ->
-            if (index == 4) {
-                com.marathi.vedcalendar.util.NativeAdCardView(
-                    modifier = Modifier.fillMaxWidth(),
-                    slotKey = "holiday_slot",
-                    enabled = isVisible
-                )
-            }
-            val nationalLabel = stringResource(R.string.backpage_holiday_national)
-            val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(15.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+        // १. पुढील आगामी शासकीय सुट्टी (Hero Card)
+        if (upcomingHoliday != null) {
+            item(key = "upcoming_holiday_${upcomingHoliday.date}") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 4.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                    ) {
+                        Text(text = "⭐", fontSize = 14.sp)
                         Text(
-                            text = item.name,
-                            fontSize = 15.sp,
+                            text = "पुढील आगामी शासकीय सुट्टी",
+                            fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isNational) Color(0xFF15803D) else VedDateSundayRed
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "${item.date} (${item.day})",
-                            fontSize = 12.sp,
-                            color = Color(0xFF64748B)
+                            color = Color(0xFF15803D)
                         )
                     }
+                    HolidayCardView(
+                        item = upcomingHoliday,
+                        year = year,
+                        isUpcoming = true,
+                        isPast = false
+                    )
+                }
+            }
+        }
 
+        // २. उर्वरित सर्व सुट्ट्यांची यादी
+        if (remainingHolidays.isNotEmpty()) {
+            if (upcomingHoliday != null) {
+                item(key = "all_holidays_header") {
+                    Text(
+                        text = "सर्व शासकीय व सार्वजनिक सुट्ट्या (${year.toMarathiDigits()})",
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = VedPrimaryMaroon,
+                        modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
+                    )
+                }
+            }
+
+            itemsIndexed(remainingHolidays, key = { _, h -> "${h.date}_${h.name}" }) { index, item ->
+                if (index == 4) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        slotKey = "holiday_slot",
+                        enabled = isVisible
+                    )
+                }
+                val isPast = parseMarathiDateToInt(item.date) < todayInt
+                HolidayCardView(
+                    item = item,
+                    year = year,
+                    isUpcoming = false,
+                    isPast = isPast
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HolidayCardView(
+    item: GovtHolidayItem,
+    year: Int,
+    isUpcoming: Boolean,
+    isPast: Boolean
+) {
+    val context = LocalContext.current
+    val nationalLabel = stringResource(R.string.backpage_holiday_national)
+    val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel
+
+    val containerColor = when {
+        isUpcoming -> Color(0xFFF0FDF4)
+        isPast -> Color(0xFFF8FAFC)
+        else -> Color.White
+    }
+
+    val borderColor = when {
+        isUpcoming -> Color(0xFF16A34A)
+        isPast -> Color(0xFFE2E8F0)
+        else -> Color(0xFFE2E8F0)
+    }
+
+    val borderWidth = if (isUpcoming) 1.5.dp else 1.dp
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isUpcoming) 5.dp else if (isPast) 1.dp else 3.dp),
+        border = BorderStroke(borderWidth, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isPast) Modifier.alpha(0.48f) else Modifier)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(15.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // डावीकडे आयकॉन + नाव आणि तारीख
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .background(
+                            color = when {
+                                isUpcoming -> Color(0xFFDCFCE7)
+                                isPast -> Color(0xFFF1F5F9)
+                                isNational -> Color(0xFFDCFCE7)
+                                else -> Color(0xFFFEF2F2)
+                            },
+                            shape = CircleShape
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = when {
+                                isUpcoming -> Color(0xFF86EFAC)
+                                isPast -> Color(0xFFCBD5E1)
+                                isNational -> Color(0xFF86EFAC)
+                                else -> Color(0xFFFECACA)
+                            },
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (isNational) "🇮🇳" else "🚩",
+                        fontSize = 18.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(10.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.name,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = when {
+                            isPast -> Color(0xFF64748B)
+                            isNational -> Color(0xFF15803D)
+                            else -> VedDateSundayRed
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${item.date} (${item.day})",
+                        fontSize = 12.sp,
+                        fontWeight = if (isUpcoming) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (isUpcoming) Color(0xFF1E293B) else Color(0xFF64748B)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // उजवीकडे बॅजेस व शेअर बटण
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (isUpcoming) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (isNational) Color(0xFFDCFCE7) else VedPrimaryRed.copy(alpha = 0.1f),
-                        border = BorderStroke(0.6.dp, if (isNational) Color(0xFF86EFAC) else VedPrimaryRed.copy(alpha = 0.25f))
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFFDCFCE7),
+                        border = BorderStroke(1.dp, Color(0xFF16A34A))
                     ) {
                         Text(
-                            text = item.type,
+                            text = "⭐ आगामी",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isNational) Color(0xFF15803D) else VedDateSundayRed,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = Color(0xFF15803D),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
+                        )
+                    }
+                } else if (isPast) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = Color(0xFFF1F5F9),
+                        border = BorderStroke(0.6.dp, Color(0xFFCBD5E1))
+                    ) {
+                        Text(
+                            text = "झालेली",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF94A3B8),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = when {
+                        isPast -> Color(0xFFF1F5F9)
+                        isNational -> Color(0xFFDCFCE7)
+                        else -> VedPrimaryRed.copy(alpha = 0.1f)
+                    },
+                    border = BorderStroke(
+                        0.6.dp,
+                        when {
+                            isPast -> Color(0xFFCBD5E1)
+                            isNational -> Color(0xFF86EFAC)
+                            else -> VedPrimaryRed.copy(alpha = 0.25f)
+                        }
+                    )
+                ) {
+                    Text(
+                        text = item.type,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = when {
+                            isPast -> Color(0xFF94A3B8)
+                            isNational -> Color(0xFF15803D)
+                            else -> VedDateSundayRed
+                        },
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                    )
+                }
+
+                if (!isPast) {
+                    IconButton(
+                        onClick = {
+                            val shareText = "🇮🇳 *${item.name}* (${item.type})\n📅 दिनांक: ${item.date} (${item.day})\n\nअधिक सण, पंचांग व सुट्ट्या पाहण्यासाठी डाऊनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar"
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(intent, "सुट्टी शेअर करा"))
+                        },
+                        modifier = Modifier
+                            .size(34.dp)
+                            .background(Color(0xFFEFF6FF), CircleShape)
+                            .border(0.8.dp, Color(0xFFBFDBFE), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share",
+                            tint = KalnirnayPrimaryBlue,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
