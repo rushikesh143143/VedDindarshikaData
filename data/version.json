@@ -1,6 +1,6 @@
 {
-  "version": 52,
-  "last_updated": "2026-11-28",
+  "version": 53,
+  "last_updated": "2026-11-29",
   "active_years": [
     2026,
     2027
@@ -14,14 +14,14 @@
   "interstitial_interval": 1,
   "years": {
     "2026": {
-      "version": 20,
+      "version": 21,
       "calendar_file": "calendar_data_2026.enc",
       "extras_file": "panchang_extras_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
-      "panchang_table_file": ""
+      "panchang_table_file": "panchang_data_2026.enc"
     },
     "2027": {
-      "version": 24,
+      "version": 25,
       "calendar_file": "calendar_data_2027.enc",
       "extras_file": "panchang_extras_2027.enc",
       "rashi_file": "rashi_bhavishya_2027.enc",

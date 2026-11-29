@@ -286,26 +286,13 @@ class CalendarLocalDataSource(private val context: Context) {
                     try {
                         gson.fromJson(json, com.marathi.vedcalendar.domain.model.PanchangDoc::class.java)
                     } catch (e: Exception) {
-                        loadPanchangTableFromLocal(year)
+                        null
                     }
                 } else {
-                    loadPanchangTableFromLocal(year)
+                    null
                 }
                 emit(doc)
             }
-        }
-    }
-
-    private fun loadPanchangTableFromLocal(year: Int): com.marathi.vedcalendar.domain.model.PanchangDoc? {
-        return try {
-            val assetName = "panchang_data_$year.json"
-            context.assets.open(assetName).use { stream ->
-                InputStreamReader(stream, Charsets.UTF_8).use { reader ->
-                    gson.fromJson(reader, com.marathi.vedcalendar.domain.model.PanchangDoc::class.java)
-                }
-            }
-        } catch (_: Exception) {
-            null
         }
     }
 
