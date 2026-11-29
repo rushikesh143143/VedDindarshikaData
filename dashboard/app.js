@@ -1396,15 +1396,15 @@ function setupEventListeners() {
     navTabCal.onclick = () => {
       secCal.classList.remove("hidden");
       secAar.classList.add("hidden");
-      navTabCal.className = "px-5 py-2.5 text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow-sm flex items-center gap-2 transition";
-      navTabAar.className = "px-5 py-2.5 text-sm font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition";
+      navTabCal.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabAar.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
     };
 
     navTabAar.onclick = () => {
       secCal.classList.add("hidden");
       secAar.classList.remove("hidden");
-      navTabAar.className = "px-5 py-2.5 text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-sm flex items-center gap-2 transition";
-      navTabCal.className = "px-5 py-2.5 text-sm font-bold rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition";
+      navTabAar.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabCal.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
       renderAartiSection();
     };
   }
