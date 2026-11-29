@@ -27,7 +27,6 @@ import com.marathi.vedcalendar.ui.theme.*
 /**
  * महिना हेडर पट्टा
  * (क्लिक केल्यावर वर्ष / महिना निवड डायलॉग उघडतो)
- * श्रावण महिन्यासाठी विशेष पवित्र बिल्वपत्र हिरवी व सोनेरी थीम
  */
 @Composable
 fun MonthHeaderBanner(
@@ -38,13 +37,11 @@ fun MonthHeaderBanner(
     onHeaderClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isShravanMonth = shakaSamvat.contains("श्रावण")
-
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = Color.White,
         shadowElevation = 2.dp,
-        border = BorderStroke(width = 1.dp, color = if (isShravanMonth) ShravanHeaderBorder else Color(0xFFE2E8F0))
+        border = BorderStroke(width = 1.dp, color = Color(0xFFE2E8F0))
     ) {
         Row(
             modifier = Modifier
@@ -60,13 +57,13 @@ fun MonthHeaderBanner(
                     .clickable { onHeaderClick() },
                 contentAlignment = Alignment.Center
             ) {
-                // ओव्हल / कॅप्सूल आकाराचा महिना क्रमांक बॅज (श्रावणात पवित्र हिरवा, एरवी रॉयल नेव्ही + सोनेरी बॉर्डर व आकडा)
+                // ओव्हल / कॅप्सूल आकाराचा महिना क्रमांक बॅज (रॉयल नेव्ही + सोनेरी बॉर्डर व आकडा)
                 Box(
                     modifier = Modifier
                         .height(28.dp)
                         .width(36.dp)
                         .background(
-                            color = if (isShravanMonth) ShravanSacredGreen else KalnirnayPrimaryBlue,
+                            color = KalnirnayPrimaryBlue,
                             shape = RoundedCornerShape(50)
                         )
                         .border(
@@ -100,42 +97,26 @@ fun MonthHeaderBanner(
                     text = "$monthNameMarathi ${year.toMarathiDigits()}",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isShravanMonth) Color(0xFF14532D) else KalnirnayDarkBlue,
+                    color = KalnirnayDarkBlue,
                     textAlign = TextAlign.Center,
                     maxLines = 1
                 )
-                if (isShravanMonth) {
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = ShravanHeaderBadgeBg,
-                        border = BorderStroke(0.8.dp, ShravanHeaderBorder)
-                    ) {
-                        Text(
-                            text = "🌿 श्रावण",
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ShravanSacredGreen,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.5.dp)
-                        )
-                    }
-                }
                 Spacer(modifier = Modifier.width(2.dp))
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = stringResource(R.string.select_month_year_dialog_title),
-                    tint = if (isShravanMonth) ShravanSacredGreen else KalnirnayPrimaryBlue,
+                    tint = KalnirnayPrimaryBlue,
                     modifier = Modifier.size(22.dp)
                 )
             }
 
             Spacer(modifier = Modifier.weight(1f, fill = true))
 
-            // ३. उजवीकडे: हिंदू चांद्रमास / शके संवत तपशील (श्रावणात पवित्र हिरव्या बॅजमध्ये)
+            // ३. उजवीकडे: हिंदू चांद्रमास / शके संवत तपशील (स्टायलिश सौम्य बॅजमध्ये, लहान स्क्रीनवर कट न होता सुरक्षित बसेल)
             Surface(
                 shape = RoundedCornerShape(50),
-                color = if (isShravanMonth) ShravanHeaderBadgeBg else Color(0xFFFEF2F2),
-                border = BorderStroke(0.8.dp, if (isShravanMonth) ShravanHeaderBorder else Color(0xFFFECACA)),
+                color = Color(0xFFFEF2F2),
+                border = BorderStroke(0.8.dp, Color(0xFFFECACA)),
                 modifier = Modifier
                     .padding(end = 8.dp)
                     .widthIn(max = 165.dp)
@@ -145,7 +126,7 @@ fun MonthHeaderBanner(
                     fontSize = 10.5.sp,
                     lineHeight = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isShravanMonth) ShravanSacredGreen else KalnirnayCrimsonRed,
+                    color = KalnirnayCrimsonRed,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

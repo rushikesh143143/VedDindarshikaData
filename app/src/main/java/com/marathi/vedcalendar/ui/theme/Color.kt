@@ -39,13 +39,6 @@ val KalnirnayPournimaCellBg = Color(0xFFEDE9FE)  // पौर्णिमा स
 val KalnirnayAmavasyaCellBg = Color(0xFFDDF4FF)  // अमावस्या सौम्य आकाशी/निळसर रंग (Soft visible pastel cyan/ice blue)
 val KalnirnaySelectedCellBorder = Color(0xFF143474)// निवडलेल्या सेलची बॉर्डर
 
-// श्रावण महिना विशेष पवित्र रंगसंगती (Shravan Sacred Green & Auspicious Colors)
-val KalnirnayShravanCellBg = Color(0xFFF2FBF5)       // श्रावण मास सौम्य पवित्र बिल्वपत्र हिरवा (Soft holy pastel green)
-val KalnirnayShravanSomwarCellBg = Color(0xFFDCFCE7) // श्रावणी सोमवार विशेष पवित्र हिरवा (Fresh auspicious mint/sage)
-val ShravanSacredGreen = Color(0xFF15803D)           // श्रावण पवित्र हिरवा
-val ShravanHeaderBadgeBg = Color(0xFFDCFCE7)         // श्रावण हेडर बॅज पार्श्वभूमी
-val ShravanHeaderBorder = Color(0xFF86EFAC)          // श्रावण हेडर बॉर्डर
-
 // डाव्या बाजूची वारांची रिबन (Weekday Ribbons)
 val WeekdayRibbonSundayRed = Color(0xFFD32F2F)     // रविवार रिबन (ठळक लाल)
 val WeekdayRibbonWeekday = Color(0xFF143474)       // सोमवार ते शनिवार रिबन (कालनिर्णय रॉयल नेव्ही ब्लू)

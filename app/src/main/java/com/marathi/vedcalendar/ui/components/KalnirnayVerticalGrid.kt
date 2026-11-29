@@ -205,8 +205,6 @@ private fun CalendarDayCell(
     val isEkadashi = day.hasEkadashi
     val isPournima = day.hasPurnima
     val isAmavasya = day.hasAmavasya
-    val isShravan = day.marathiMonth?.contains("श्रावण") == true || day.tithi?.contains("श्रावण") == true
-    val isShravaniSomwar = isShravan && day.dayOfWeekIndex == 2
 
     val cellBackgroundColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = 0.08f + (0.16f * blinkAlpha))
@@ -214,17 +212,14 @@ private fun CalendarDayCell(
         isPournima -> KalnirnayPournimaCellBg
         isEkadashi -> KalnirnayEkadashiCellBg
         isSankashti -> KalnirnaySankashtiCellBg
-        isShravaniSomwar -> KalnirnayShravanSomwarCellBg
-        isShravan -> KalnirnayShravanCellBg
         else -> VedCellBg
     }
 
     val cellBorderColor = when {
         isToday -> VedPrimaryMaroon.copy(alpha = blinkAlpha)
-        isShravaniSomwar -> Color(0xFF16A34A).copy(alpha = 0.5f)
         else -> VedGridLine
     }
-    val cellBorderWidth = if (isToday) 2.dp else if (isShravaniSomwar) 1.dp else 0.5.dp
+    val cellBorderWidth = if (isToday) 2.dp else 0.5.dp
 
     BoxWithConstraints(
         modifier = modifier
@@ -411,9 +406,6 @@ private fun CalendarDayCell(
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize))
                         }
-                        if (isShravaniSomwar && !isEkadashi && !isSankashti && !day.hasPurnima && !day.hasAmavasya) {
-                            Text(text = "🌿", fontSize = (params.iconSize.value * 0.85f).sp)
-                        }
                     }
                 }
 
@@ -521,9 +513,6 @@ private fun CalendarDayCell(
                         }
                         if (day.hasAmavasya) {
                             AmavasyaMoonIcon(modifier = Modifier.size(params.iconSize * 1.05f))
-                        }
-                        if (isShravaniSomwar && !isEkadashi && !isSankashti && !day.hasPurnima && !day.hasAmavasya) {
-                            Text(text = "🌿", fontSize = (params.iconSize.value * 0.85f).sp)
                         }
                     }
                 }
