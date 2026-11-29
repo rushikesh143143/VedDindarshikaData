@@ -3185,13 +3185,14 @@ private fun AartiReaderDialog(
                     // Font size controls (+ / -)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.2f),
+                            color = Color.White.copy(alpha = 0.25f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
                             modifier = Modifier
-                                .size(28.dp)
+                                .size(36.dp)
                                 .clickable {
                                     if (fontSizeSp > 13f) fontSizeSp -= 1.5f
                                 }
@@ -3199,7 +3200,7 @@ private fun AartiReaderDialog(
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     text = "A-",
-                                    fontSize = 11.sp,
+                                    fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
@@ -3208,9 +3209,10 @@ private fun AartiReaderDialog(
 
                         Surface(
                             shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.2f),
+                            color = Color.White.copy(alpha = 0.25f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.45f)),
                             modifier = Modifier
-                                .size(28.dp)
+                                .size(36.dp)
                                 .clickable {
                                     if (fontSizeSp < 24f) fontSizeSp += 1.5f
                                 }
@@ -3218,14 +3220,14 @@ private fun AartiReaderDialog(
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     text = "A+",
-                                    fontSize = 11.sp,
+                                    fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(2.dp))
 
                         val aartiDialogShareTemplate = stringResource(R.string.aarti_share_template, aarti.title, aarti.lyrics)
                         val aartiDialogShareChooser = stringResource(R.string.aarti_share_chooser_title, aarti.title)
@@ -3239,26 +3241,26 @@ private fun AartiReaderDialog(
                                 }
                                 context.startActivity(Intent.createChooser(intent, aartiDialogShareChooser))
                             },
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = stringResource(R.string.aarti_btn_share),
                                 tint = Color.White,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(19.dp)
                             )
                         }
 
                         // Close Button
                         IconButton(
                             onClick = onDismiss,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.aarti_dialog_close),
                                 tint = Color.White,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
                     }
