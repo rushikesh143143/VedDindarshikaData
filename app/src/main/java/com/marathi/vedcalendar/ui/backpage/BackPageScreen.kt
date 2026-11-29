@@ -2825,7 +2825,8 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedAartiForReading by remember { mutableStateOf<AartiItem?>(null) }
 
-    val allAartis = remember { AartiDataSource.aartis }
+    val allAartis = remember { AartiDataSource.getAartis(context) }
+    val categories = remember { AartiDataSource.getCategories(context) }
     val filteredAartis = remember(selectedCategory, searchQuery) {
         allAartis.filter { item ->
             val matchesCategory = if (selectedCategory == "सर्व") true else item.category == selectedCategory
@@ -2961,7 +2962,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 2.dp)
             ) {
-                items(AartiDataSource.categories) { cat ->
+                items(categories) { cat ->
                     val isSelected = selectedCategory == cat
                     val bg = if (isSelected) Color(0xFFEA580C) else Color.White
                     val txtColor = if (isSelected) Color.White else Color(0xFF475569)

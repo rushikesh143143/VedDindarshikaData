@@ -1,10 +1,12 @@
 {
-  "version": 54,
+  "version": 55,
   "last_updated": "2026-11-29",
   "active_years": [
     2026,
     2027
   ],
+  "aarti_version": 1,
+  "aarti_file": "aarti_data.enc",
   "enable_status_share": false,
   "enable_ads": false,
   "enable_banner_ads": false,

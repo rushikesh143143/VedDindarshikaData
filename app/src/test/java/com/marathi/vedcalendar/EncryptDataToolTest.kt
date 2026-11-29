@@ -43,5 +43,25 @@ class EncryptDataToolTest {
                 }
             }
         }
+
+        // आरती डेटा एन्क्रिप्ट करणे
+        val aartiJsonFile = File(dataDir, "aarti_data.json")
+        if (aartiJsonFile.exists()) {
+            val aartiText = aartiJsonFile.readText()
+            val encBytes = CryptoManager.encrypt(aartiText)
+            val encFile = File(dataDir, "aarti_data.enc")
+            encFile.writeBytes(encBytes)
+            println("Successfully generated: ${encFile.name} (${encBytes.size} bytes)")
+
+            val dashDataDir = File("../dashboard/data").takeIf { it.exists() } ?: File("dashboard/data").takeIf { it.exists() } ?: File("D:/MyProjects/MarathiCalendar/dashboard/data")
+            if (dashDataDir.exists()) {
+                File(dashDataDir, "aarti_data.enc").writeBytes(encBytes)
+                println("Copied ${encFile.name} to dashboard/data")
+            }
+            if (vedRepoDir.exists()) {
+                File(vedRepoDir, "aarti_data.enc").writeBytes(encBytes)
+                println("Copied secure ${encFile.name} to VedDindarshikaData")
+            }
+        }
     }
 }

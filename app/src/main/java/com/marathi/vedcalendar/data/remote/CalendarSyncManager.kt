@@ -25,6 +25,8 @@ data class VersionResponse(
     @SerializedName("version") val version: Int = 1,
     @SerializedName("last_updated") val lastUpdated: String = "",
     @SerializedName("active_years") val activeYears: List<Int> = listOf(2026, 2027),
+    @SerializedName("aarti_version") val aartiVersion: Int = 1,
+    @SerializedName("aarti_file") val aartiFile: String = "aarti_data.enc",
     @SerializedName("enable_status_share") val enableStatusShare: Boolean = true,
     @SerializedName("enable_ads") val enableAds: Boolean = true,
     @SerializedName("enable_banner_ads") val enableBannerAds: Boolean = true,
@@ -64,6 +66,8 @@ class CalendarSyncManager(private val context: Context) {
         private val PRIMARY_VERSION_URL: String get() = "${PRIMARY_RAW_BASE_URL}version.json"
         private val FALLBACK_VERSION_URL: String get() = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
+        const val PREF_LOCAL_AARTI_VERSION = "pref_local_aarti_version"
+        const val AARTI_DATA_FILE_NAME = "aarti_data_synced.json"
 
         @Volatile private var cachedVersionResponse: VersionResponse? = null
         @Volatile private var lastVersionFetchTime: Long = 0L
@@ -259,6 +263,31 @@ class CalendarSyncManager(private val context: Context) {
             calendarDao.deletePanchangExtrasNotInYears(activeYears)
             calendarDao.deleteRashiBhavishyaNotInYears(activeYears)
             calendarDao.deletePanchangTablesNotInYears(activeYears)
+
+            // 2.5 आरती संग्रह सिंक (Aarti Sync)
+            val remoteAartiVersion = versionResponse.aartiVersion
+            val localAartiVersion = prefs.getInt(PREF_LOCAL_AARTI_VERSION, 0)
+            val aartiLocalFile = java.io.File(context.filesDir, AARTI_DATA_FILE_NAME)
+
+            if (forceDownload || !aartiLocalFile.exists() || remoteAartiVersion > localAartiVersion) {
+                try {
+                    val aartiFileName = versionResponse.aartiFile.ifBlank { "aarti_data.enc" }
+                    onProgress(0.95f, "आरती संग्रह डाऊनलोड होत आहे...")
+                    val aartiJson = if (aartiFileName.endsWith(".enc")) {
+                        val encryptedBytes = downloadFileBytesWithFallback(aartiFileName, versionResponse.version)
+                        CryptoManager.decrypt(encryptedBytes)
+                    } else {
+                        downloadFileTextWithFallback(aartiFileName, versionResponse.version)
+                    }
+                    if (aartiJson.isNotBlank()) {
+                        aartiLocalFile.writeText(aartiJson)
+                        prefs.edit().putInt(PREF_LOCAL_AARTI_VERSION, remoteAartiVersion).apply()
+                        Log.d(TAG, "Aarti data synced successfully! Version $remoteAartiVersion saved to ${aartiLocalFile.name}")
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to sync aarti data: ${e.message}", e)
+                }
+            }
 
             // 3. Save local version
             prefs.edit().putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version).apply()

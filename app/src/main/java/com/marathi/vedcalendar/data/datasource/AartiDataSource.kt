@@ -1,10 +1,16 @@
 package com.marathi.vedcalendar.data.datasource
 
+import android.content.Context
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.marathi.vedcalendar.data.remote.CalendarSyncManager
+import java.io.File
+
 data class AartiItem(
     val id: String,
     val title: String,
     val deity: String,
-    val category: String, // गणपती, शंकर, देवी, विठ्ठल, दत्त, मारुती, इतर
+    val category: String, // गणपती, शंकर, देवी, विठ्ठल, दत्त, मारुती, इतर, प्रार्थना
     val emoji: String,
     val firstLine: String,
     val lyrics: String
@@ -14,7 +20,32 @@ object AartiDataSource {
 
     val categories = listOf("सर्व", "गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना")
 
-    val aartis: List<AartiItem> = listOf(
+    fun getAartis(context: Context?): List<AartiItem> {
+        if (context != null) {
+            try {
+                val syncedFile = File(context.filesDir, CalendarSyncManager.AARTI_DATA_FILE_NAME)
+                if (syncedFile.exists() && syncedFile.length() > 0) {
+                    val type = object : TypeToken<List<AartiItem>>() {}.type
+                    val list: List<AartiItem>? = Gson().fromJson(syncedFile.readText(), type)
+                    if (!list.isNullOrEmpty()) {
+                        return list
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+        return defaultAartis
+    }
+
+    fun getCategories(context: Context?): List<String> {
+        val list = getAartis(context)
+        val catSet = linkedSetOf("सर्व")
+        list.forEach { if (it.category.isNotBlank()) catSet.add(it.category) }
+        return catSet.toList()
+    }
+
+    val aartis: List<AartiItem> get() = defaultAartis
+
+    val defaultAartis: List<AartiItem> = listOf(
         AartiItem(
             id = "ganpati_sukhkarta",
             title = "श्री गणपतीची आरती",
