@@ -114,7 +114,10 @@ data class CalendarDay(
     val isAmavasya: Boolean = false,
 
     @SerializedName("isShravan")
-    val isShravan: Boolean = false
+    val isShravan: Boolean = false,
+
+    @SerializedName("shareableFestivals")
+    val shareableFestivals: List<String>? = null
 ) {
     val dayMarathi: String
         get() = day.toMarathiDigits()
@@ -171,6 +174,17 @@ data class CalendarDay(
             festival1, festival2, festival3, festival4,
             festival5, festival6, festival7, festival8
         ).map { it.trim() }.filter { it.isNotEmpty() }
+
+    /**
+     * व्हॉट्सॲप स्टेटस / सण शुभेच्छा बॅनरसाठी डॅशबोर्डवरून निवडलेले सण
+     * जर डॅशबोर्डवरून shareableFestivals सेट केले असतील तर तेच, अन्यथा सर्व उपलब्ध safeFestivals
+     */
+    val statusShareFestivals: List<String>
+        get() = if (shareableFestivals != null) {
+            shareableFestivals.map { it.trim() }.filter { it.isNotEmpty() }
+        } else {
+            safeFestivals
+        }
 
     /**
      * मेन कॅलेंडर सेलसाठी फक्त festival 1 आणि festival 2

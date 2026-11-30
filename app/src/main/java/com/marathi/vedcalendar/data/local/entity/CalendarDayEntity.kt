@@ -37,7 +37,8 @@ data class CalendarDayEntity(
     val isPurnima: Boolean,
     val isPournima: Boolean,
     val isAmavasya: Boolean,
-    val isShravan: Boolean = false
+    val isShravan: Boolean = false,
+    val shareableFestivals: String? = null
 ) {
     fun toDomainModel(): CalendarDay {
         return CalendarDay(
@@ -71,7 +72,8 @@ data class CalendarDayEntity(
             isPurnima = isPurnima,
             isPournima = isPournima,
             isAmavasya = isAmavasya,
-            isShravan = isShravan
+            isShravan = isShravan,
+            shareableFestivals = shareableFestivals?.split("|||")?.map { it.trim() }?.filter { it.isNotEmpty() }
         )
     }
 
@@ -108,7 +110,8 @@ data class CalendarDayEntity(
                 isPurnima = model.isPurnima,
                 isPournima = model.isPournima,
                 isAmavasya = model.isAmavasya,
-                isShravan = model.isShravan
+                isShravan = model.isShravan,
+                shareableFestivals = model.shareableFestivals?.joinToString("|||")
             )
         }
     }

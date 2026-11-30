@@ -635,4 +635,41 @@ class ExampleUnitTest {
         assertEquals("लक्ष्मीपूजन (दिवाळी अमावस्या)", day.safeFestivals[0])
         assertEquals("दर्श अमावस्या", day.safeFestivals[1])
     }
+
+    @Test
+    fun testShareableFestivalsFiltering() {
+        // ५ सण असलेला दिवस
+        val dayWith5Festivals = CalendarDay(
+            date = "2026-01-01",
+            day = 1,
+            month = 1,
+            year = 2026,
+            festival1 = "नवीन वर्षारंभ",
+            festival2 = "स्थानिक उत्सव १",
+            festival3 = "स्थानिक उत्सव २",
+            festival4 = "सावित्रीबाई फुले जयंती पूर्वसंध्या",
+            festival5 = "विशेष दिवस",
+            shareableFestivals = listOf("नवीन वर्षारंभ", "सावित्रीबाई फुले जयंती पूर्वसंध्या") // फक्त २ सण चेक केले
+        )
+
+        // १. कॅलेंडरवर सर्व ५ सण सुरक्षित राहतील
+        assertEquals(5, dayWith5Festivals.safeFestivals.size)
+
+        // २. स्टेटससाठी फक्त २ निवडलेले सण मिळतील
+        assertEquals(2, dayWith5Festivals.statusShareFestivals.size)
+        assertTrue(dayWith5Festivals.statusShareFestivals.contains("नवीन वर्षारंभ"))
+        assertTrue(dayWith5Festivals.statusShareFestivals.contains("सावित्रीबाई फुले जयंती पूर्वसंध्या"))
+        assertFalse(dayWith5Festivals.statusShareFestivals.contains("स्थानिक उत्सव १"))
+        assertFalse(dayWith5Festivals.statusShareFestivals.contains("स्थानिक उत्सव २"))
+        assertFalse(dayWith5Festivals.statusShareFestivals.contains("विशेष दिवस"))
+
+        // ३. जर shareableFestivals रिकामे ठेवले (सर्व अनचेक केले)
+        val dayAllUnchecked = dayWith5Festivals.copy(shareableFestivals = emptyList())
+        assertEquals(5, dayAllUnchecked.safeFestivals.size)
+        assertTrue(dayAllUnchecked.statusShareFestivals.isEmpty())
+
+        // ४. जर shareableFestivals सेट केले नसेल (null - जुना डेटा) तर सर्व सण उपलब्ध राहतील
+        val dayDefaultOldData = dayWith5Festivals.copy(shareableFestivals = null)
+        assertEquals(5, dayDefaultOldData.statusShareFestivals.size)
+    }
 }

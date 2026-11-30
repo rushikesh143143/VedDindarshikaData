@@ -58,9 +58,14 @@ fun StatusMakerDialog(
     val prefs = remember { context.getSharedPreferences("status_maker_prefs", Context.MODE_PRIVATE) }
     var senderName by remember { mutableStateOf(prefs.getString("saved_sender_name", "") ?: "") }
     
-    // १. अमावस्या, साधी पौर्णिमा व खगोलीय नोंदी वगळून केवळ शुभेच्छा देण्याजोगे सण/उत्सव
+    // १. जर डॅशबोर्डवरून सण निवडलेले असतील तर तेच, अन्यथा सुरक्षित डिफॉल्ट सण/उत्सव
     val greetableFestivals = remember(day) {
-        EventHonorificEngine.filterGreetableFestivals(day.safeFestivals)
+        val candidates = if (day.shareableFestivals != null) {
+            day.statusShareFestivals
+        } else {
+            day.safeFestivals
+        }
+        EventHonorificEngine.filterGreetableFestivals(candidates)
     }
     val hasFestivals = greetableFestivals.isNotEmpty()
 

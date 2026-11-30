@@ -1135,7 +1135,83 @@ function openEditModal(day) {
   document.getElementById("inputSunset").value = day.sunset || "१८:३०";
   document.getElementById("inputMoonrise").value = day.moonrise || "";
 
+  renderStatusFestivalCheckboxes(day.shareableFestivals);
+
+  for (let i = 1; i <= 8; i++) {
+    const el = document.getElementById(`inputFestival${i}`);
+    if (el) {
+      el.oninput = () => renderStatusFestivalCheckboxes();
+    }
+  }
+
   document.getElementById("editModal").classList.remove("hidden");
+}
+
+function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
+  const container = document.getElementById("statusFestivalsContainer");
+  if (!container) return;
+
+  const currentFestivals = [];
+  for (let i = 1; i <= 8; i++) {
+    const el = document.getElementById(`inputFestival${i}`);
+    const val = el ? el.value.trim() : "";
+    if (val && !currentFestivals.includes(val)) {
+      currentFestivals.push(val);
+    }
+  }
+
+  if (currentFestivals.length === 0) {
+    container.innerHTML = `
+      <div class="py-2 text-xs text-slate-400 italic">
+        या दिवसासाठी अजून कोणतेही सण भरलेले नाहीत. वरील सण बॉक्समध्ये सण टाईप करा.
+      </div>
+    `;
+    return;
+  }
+
+  const prevCheckedMap = {};
+  container.querySelectorAll("input.status-fest-checkbox").forEach(cb => {
+    prevCheckedMap[cb.value] = cb.checked;
+  });
+
+  container.innerHTML = "";
+
+  currentFestivals.forEach(fest => {
+    let isChecked = true;
+    if (Array.isArray(existingShareFestivals)) {
+      isChecked = existingShareFestivals.includes(fest);
+    } else if (prevCheckedMap[fest] !== undefined) {
+      isChecked = prevCheckedMap[fest];
+    } else if (selectedDayData && Array.isArray(selectedDayData.shareableFestivals)) {
+      isChecked = selectedDayData.shareableFestivals.includes(fest);
+    }
+
+    const wrapper = document.createElement("label");
+    wrapper.className = `flex items-center justify-between p-2.5 rounded-xl border transition cursor-pointer select-none ${
+      isChecked
+        ? "bg-amber-50/90 border-amber-300 shadow-xs"
+        : "bg-slate-50 border-slate-200 opacity-60 hover:opacity-100"
+    }`;
+
+    wrapper.innerHTML = `
+      <div class="flex items-center gap-2.5 flex-1 min-w-0 pr-2">
+        <input type="checkbox" value="${fest}" class="status-fest-checkbox w-4 h-4 text-orange-600 rounded focus:ring-orange-500 cursor-pointer" ${isChecked ? "checked" : ""}>
+        <span class="text-xs font-bold text-slate-800 truncate">${fest}</span>
+      </div>
+      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
+        isChecked ? "bg-orange-100 text-orange-800" : "bg-slate-200 text-slate-600"
+      }">
+        ${isChecked ? "✓ स्टेटसमध्ये दिसेल" : "✗ स्टेटसमध्ये लपवले जाईल"}
+      </span>
+    `;
+
+    const cb = wrapper.querySelector("input[type='checkbox']");
+    cb.onchange = () => {
+      renderStatusFestivalCheckboxes();
+    };
+
+    container.appendChild(wrapper);
+  });
 }
 
 function closeEditModal() {
@@ -1155,6 +1231,16 @@ function saveModalChanges() {
   selectedDayData["festival 6"] = document.getElementById("inputFestival6").value.trim();
   if (document.getElementById("inputFestival7")) selectedDayData["festival 7"] = document.getElementById("inputFestival7").value.trim();
   if (document.getElementById("inputFestival8")) selectedDayData["festival 8"] = document.getElementById("inputFestival8").value.trim();
+
+  // स्टेटसमध्ये दाखवायचे सण गोळा करा
+  const statusCheckboxes = document.querySelectorAll("#statusFestivalsContainer .status-fest-checkbox");
+  const selectedShareFestivals = [];
+  statusCheckboxes.forEach(cb => {
+    if (cb.checked && cb.value) {
+      selectedShareFestivals.push(cb.value);
+    }
+  });
+  selectedDayData.shareableFestivals = selectedShareFestivals;
 
   selectedDayData.isHoliday = document.getElementById("checkIsHoliday").checked;
   selectedDayData.isShubhDiwas = document.getElementById("checkIsShubhDiwas").checked;
