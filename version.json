@@ -1,5 +1,5 @@
 {
-  "version": 58,
+  "version": 59,
   "last_updated": "2026-11-30",
   "active_years": [
     2026,
@@ -16,7 +16,7 @@
   "interstitial_interval": 1,
   "years": {
     "2026": {
-      "version": 25,
+      "version": 26,
       "calendar_file": "calendar_data_2026.enc",
       "extras_file": "panchang_extras_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
