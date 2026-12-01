@@ -479,11 +479,55 @@ async function loadVersionConfig(preferGitHub = false) {
   } catch (_) {}
 }
 
+function showLoadingProgress(statusMsg, percent, isError = false) {
+  const container = document.getElementById("globalLoadingProgress");
+  const txtStatus = document.getElementById("loadingProgressStatus");
+  const txtPercent = document.getElementById("loadingProgressPercent");
+  const fill = document.getElementById("loadingProgressBarFill");
+
+  if (!container) return;
+  container.classList.remove("hidden");
+
+  if (isError) {
+    container.className = "bg-red-50 p-3.5 rounded-2xl border border-red-200 shadow-sm space-y-2.5 transition-all";
+    if (txtStatus) txtStatus.innerHTML = `<span class="text-base">❌</span> <span class="text-red-900 font-bold">${statusMsg}</span>`;
+    if (txtPercent) txtPercent.innerHTML = `<span class="text-red-900 font-extrabold">त्रुटी</span>`;
+    if (fill) {
+      fill.className = "bg-red-600 h-2.5 rounded-full transition-all duration-300";
+      fill.style.width = "100%";
+    }
+  } else if (percent >= 100) {
+    container.className = "bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-sm space-y-2.5 transition-all";
+    if (txtStatus) txtStatus.innerHTML = `<span class="text-base">✅</span> <span class="text-emerald-900 font-bold">${statusMsg}</span>`;
+    if (txtPercent) txtPercent.innerHTML = `<span class="text-emerald-900 font-extrabold">100%</span>`;
+    if (fill) {
+      fill.className = "bg-emerald-600 h-2.5 rounded-full transition-all duration-300";
+      fill.style.width = "100%";
+    }
+  } else {
+    container.className = "bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm space-y-2.5 transition-all";
+    if (txtStatus) txtStatus.innerHTML = `<span class="animate-spin text-base">⌛</span> <span class="text-amber-900">${statusMsg}</span>`;
+    if (txtPercent) txtPercent.textContent = `${Math.min(100, Math.max(0, percent))}%`;
+    if (fill) {
+      fill.className = "bg-gradient-to-r from-amber-500 via-orange-500 to-[#800000] h-2.5 rounded-full transition-all duration-300";
+      fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+    }
+  }
+}
+
+function hideLoadingProgress(delayMs = 1200) {
+  setTimeout(() => {
+    const container = document.getElementById("globalLoadingProgress");
+    if (container) container.classList.add("hidden");
+  }, delayMs);
+}
+
 async function loadBothYears(preferGitHub = false) {
   try {
+    showLoadingProgress("सर्व्हरवरून व्हर्जन कॉन्फिगरेशन तपासत आहे...", 15);
     await loadVersionConfig(preferGitHub);
 
-    // एकाच वेळी २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड व डिक्रिप्ट करणे
+    showLoadingProgress("२०२६ व २०२७ पंचांग डेटा डिक्रिप्ट होत आहे...", 45);
     const [data2026, data2027] = await Promise.all([
       loadCalendarDataForYear(2026, preferGitHub),
       loadCalendarDataForYear(2027, preferGitHub)
@@ -494,12 +538,17 @@ async function loadBothYears(preferGitHub = false) {
 
     activeCalendarData = calendarDataCache[currentYear] || (currentYear === 2026 ? data2026 : data2027);
     renderCalendarGrid();
-    console.log(`✓ दोन्ही वर्षांचा डेटा यशस्वी लोड झाला: २०२६ (${data2026.length} दिवस), २०२७ (${data2027.length} दिवस)`);
 
-    // आरती संग्रह डेटा लोड करणे
+    showLoadingProgress("आरती संग्रह डेटा लोड होत आहे...", 80);
     await loadAartiData(preferGitHub);
+
+    showLoadingProgress("✓ सर्व डेटा यशस्वीरीत्या लोड झाला!", 100);
+    hideLoadingProgress(1500);
+
   } catch (err) {
     console.error("वर्ष लोड त्रुटी:", err);
+    showLoadingProgress("डेटा लोड करताना त्रुटी आली: " + err.message, 100, true);
+    hideLoadingProgress(4000);
   }
 }
 
