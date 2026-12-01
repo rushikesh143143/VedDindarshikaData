@@ -125,6 +125,52 @@ let activeRashiData = {
 };
 let hasRashiChanges = false;
 
+function buildFullRashiJson(year) {
+  const selectedMonth = document.getElementById("selRashiMonth")?.value || "डिसेंबर";
+
+  if (!activeRashiData.daily) activeRashiData.daily = {};
+  if (!activeRashiData.monthly) activeRashiData.monthly = {};
+
+  const monthsList = [
+    "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
+    "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
+  ];
+
+  const rashisList = RASHI_LIST.map(r => {
+    const monthlyPreds = {};
+    monthsList.forEach(m => {
+      const savedMonthly = activeRashiData.monthly?.[m]?.[r.name];
+      if (savedMonthly && savedMonthly.pred) {
+        monthlyPreds[m] = savedMonthly.pred;
+      } else {
+        monthlyPreds[m] = `${m} ${year} महिन्यात ${r.name} राशीसाठी ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल.`;
+      }
+    });
+
+    const currentMonthlyForRashi = activeRashiData.monthly?.[selectedMonth]?.[r.name] || {};
+
+    return {
+      id: r.english.toLowerCase(),
+      nameMarathi: r.name,
+      nameEnglish: r.english,
+      symbol: r.symbol,
+      rashiSymbolName: r.rashiSymbolName,
+      swami: currentMonthlyForRashi.swami || r.swami,
+      tatva: currentMonthlyForRashi.tatva || r.tatva,
+      shubhAnk: currentMonthlyForRashi.shubhAnk || r.ank,
+      shubhRang: currentMonthlyForRashi.shubhRang || r.rang,
+      monthlyPredictions: monthlyPreds
+    };
+  });
+
+  return {
+    year: year,
+    rashis: rashisList,
+    daily: activeRashiData.daily || {},
+    monthly: activeRashiData.monthly || {}
+  };
+}
+
 function renderRashiSection() {
   const grid = document.getElementById("rashiEditorGrid");
   const monthlySel = document.getElementById("rashiMonthlySelectorContainer");
@@ -944,7 +990,8 @@ async function publishToGitHubLive() {
     // २.२ राशीभविष्य .enc पुश करणे (Live Data Repo + Source Repo)
     if (activeRashiData && (activeRashiData.daily || activeRashiData.monthly)) {
       setStepActive(stepPushCal, "थेट सर्व्हरवर राशीभविष्य डेटा कूटबद्ध करून पुश करत आहे...");
-      const rashiJsonStr = JSON.stringify(activeRashiData, null, 2);
+      const fullRashiObj = buildFullRashiJson(currentYear);
+      const rashiJsonStr = JSON.stringify(fullRashiObj, null, 2);
       const encRashiBytes = await encryptPayload(rashiJsonStr);
       const encRashiBase64 = uint8ArrayToBase64(encRashiBytes);
 
