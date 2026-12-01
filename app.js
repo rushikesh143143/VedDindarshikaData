@@ -862,14 +862,23 @@ function normalizePinInput(inputStr) {
 
 async function loadVaultBytes() {
   const isValidVaultBytes = (bytes) => {
-    return bytes && bytes.length > 20 && bytes.length < 2000 && bytes[0] !== 60; // 60 is '<'
+    return bytes && bytes.length >= 60 && bytes.length <= 500 && bytes[0] !== 60; // 60 is '<'
   };
 
   if (isValidVaultBytes(cachedVaultBytes)) {
     return cachedVaultBytes;
   }
 
-  // १. स्थानिक/सर्वरवरून fetch
+  // १. Embedded Vault First (100% Instant & Offline for PIN 5209)
+  try {
+    const bytes = base64ToUint8Array(DEFAULT_EMBEDDED_VAULT_B64);
+    if (isValidVaultBytes(bytes)) {
+      cachedVaultBytes = bytes;
+      return bytes;
+    }
+  } catch (_) {}
+
+  // २. स्थानिक/सर्वरवरून fetch
   try {
     const res = await fetch(`admin_vault.enc?t=${Date.now()}`);
     if (res.ok) {
@@ -882,7 +891,7 @@ async function loadVaultBytes() {
     }
   } catch (_) {}
 
-  // २. GitHub Raw / CDN वरून थेट fetch (Cloudflare Pages fallback)
+  // ३. GitHub Raw / CDN वरून थेट fetch
   try {
     const res = await fetch(`https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/admin_vault.enc?t=${Date.now()}`);
     if (res.ok) {
@@ -895,9 +904,8 @@ async function loadVaultBytes() {
     }
   } catch (_) {}
 
-  // ३. In-memory embedded fallback (Instant offline unlock)
-  try {
-    const bytes = base64ToUint8Array(DEFAULT_EMBEDDED_VAULT_B64);
+  return null;
+}
     if (isValidVaultBytes(bytes)) {
       cachedVaultBytes = bytes;
       return bytes;
