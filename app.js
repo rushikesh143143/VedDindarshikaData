@@ -942,7 +942,13 @@ async function handleUnlockWithPin() {
     sessionStorage.setItem("ved_github_token", decryptedToken);
     sessionStorage.setItem("ved_admin_unlocked", "true");
     localStorage.removeItem("ved_github_token");
-    document.getElementById("pinLockModal").classList.add("hidden");
+
+    const pinModal = document.getElementById("pinLockModal");
+    if (pinModal) {
+      pinModal.classList.add("hidden");
+      pinModal.style.display = "none";
+    }
+
     updateGitHubConnectionStatus();
     updatePublishButtonState();
     ensureJsdelivrWebhook().catch(() => {});
@@ -957,23 +963,11 @@ async function handleUnlockWithPin() {
       errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
       errorMsg.classList.remove("hidden");
     }
-    document.getElementById("inputPinCode").value = "";
-    document.getElementById("inputPinCode").focus();
-  }
-}
-  }
-    document.getElementById("inputPinCode").focus();
-  }
-    } else {
-      throw new Error("Invalid token decrypted");
+    const pinInputEl = document.getElementById("inputPinCode");
+    if (pinInputEl) {
+      pinInputEl.value = "";
+      pinInputEl.focus();
     }
-
-  } catch (err) {
-    console.error("PIN unlock error:", err);
-    errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा किंवा खाली टोकनने अनलॉक करा.";
-    errorMsg.classList.remove("hidden");
-    document.getElementById("inputPinCode").value = "";
-    document.getElementById("inputPinCode").focus();
   }
 }
 

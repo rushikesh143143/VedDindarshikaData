@@ -41,15 +41,17 @@
         <p class="text-xs text-slate-500 mt-1">सण एडिट करण्यासाठी व ॲप अपडेट करण्यासाठी ४-अंकी गुप्त पिन टाका:</p>
       </div>
 
-      <div class="space-y-2">
-        <input type="password" id="inputPinCode" maxlength="8" placeholder="• • • •" class="w-full text-center tracking-[0.5em] text-2xl font-black bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 focus:outline-none focus:border-[#800000] focus:ring-4 focus:ring-[#800000]/10">
-        <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.</p>
-      </div>
+      <form id="pinUnlockForm" onsubmit="handleUnlockWithPin(); return false;" class="space-y-4">
+        <div class="space-y-2">
+          <input type="password" id="inputPinCode" maxlength="8" placeholder="• • • •" autocomplete="current-password" class="w-full text-center tracking-[0.5em] text-2xl font-black bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 focus:outline-none focus:border-[#800000] focus:ring-4 focus:ring-[#800000]/10">
+          <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.</p>
+        </div>
 
-      <button id="btnUnlockWithPin" class="w-full py-3 bg-[#800000] hover:bg-[#600000] text-white font-bold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
-        <span>अनलॉक करा</span>
-        <span>➔</span>
-      </button>
+        <button type="submit" id="btnUnlockWithPin" class="w-full py-3 bg-[#800000] hover:bg-[#600000] text-white font-bold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+          <span>अनलॉक करा</span>
+          <span>➔</span>
+        </button>
+      </form>
 
       <!-- Direct GitHub Token Fallback Option -->
       <details class="text-left text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -913,6 +915,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=60"></script>
+  <script src="app.js?v=65"></script>
 </body>
 </html>
