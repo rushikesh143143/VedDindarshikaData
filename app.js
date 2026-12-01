@@ -33,18 +33,89 @@ let editingAartiId = null;
 
 // राशीभविष्य व्यवस्थापन स्टेट
 const RASHI_LIST = [
-  { name: "मेष", symbol: "♈", english: "Aries", color: "from-red-500/10 to-rose-500/10 border-red-200 text-red-900" },
-  { name: "वृषभ", symbol: "♉", english: "Taurus", color: "from-emerald-500/10 to-teal-500/10 border-emerald-200 text-emerald-900" },
-  { name: "मिथुन", symbol: "♊", english: "Gemini", color: "from-amber-500/10 to-yellow-500/10 border-amber-200 text-amber-900" },
-  { name: "कर्क", symbol: "♋", english: "Cancer", color: "from-sky-500/10 to-blue-500/10 border-sky-200 text-sky-900" },
-  { name: "सिंह", symbol: "♌", english: "Leo", color: "from-orange-500/10 to-amber-500/10 border-orange-200 text-orange-900" },
-  { name: "कन्या", symbol: "♍", english: "Virgo", color: "from-teal-500/10 to-emerald-500/10 border-teal-200 text-teal-900" },
-  { name: "तुळ", symbol: "♎", english: "Libra", color: "from-pink-500/10 to-rose-500/10 border-pink-200 text-pink-900" },
-  { name: "वृश्चिक", symbol: "♏", english: "Scorpio", color: "from-purple-500/10 to-indigo-500/10 border-purple-200 text-purple-900" },
-  { name: "धनु", symbol: "♐", english: "Sagittarius", color: "from-indigo-500/10 to-blue-500/10 border-indigo-200 text-indigo-900" },
-  { name: "मकर", symbol: "♑", english: "Capricorn", color: "from-slate-500/10 to-zinc-500/10 border-slate-200 text-slate-900" },
-  { name: "कुंभ", symbol: "♒", english: "Aquarius", color: "from-cyan-500/10 to-sky-500/10 border-cyan-200 text-cyan-900" },
-  { name: "मीन", symbol: "♓", english: "Pisces", color: "from-violet-500/10 to-purple-500/10 border-violet-200 text-violet-900" }
+  { name: "मेष", symbol: "♈", english: "Aries", rashiSymbolName: "मेंढा", swami: "मंगळ", tatva: "अग्नी", ank: "९", rang: "लाल", disha: "पूर्व",
+    pred: "आजचा दिवस ऊर्जा आणि आत्मविश्वासाने भरलेला असेल. अडकलेली कामे गती घेतील. सहकाऱ्यांचे उत्तम सहकार्य लाभेल.",
+    career: "नोकरीत नवीन जबाबदारीचे योग आहेत. व्यावसायिकांना चांगला नफा मिळेल.",
+    finance: "आर्थिक बाजू भक्कम राहील. अचानक धनलाभाची शक्यता आहे.",
+    family: "कुटुंबात आनंदाचे वातावरण राहील. जोडीदाराची उत्तम साथ लाभेल.",
+    color: "from-red-500/10 to-rose-500/10 border-red-200 text-red-900" },
+
+  { name: "वृषभ", symbol: "♉", english: "Taurus", rashiSymbolName: "बैल", swami: "शुक्र", tatva: "पृथ्वी", ank: "६", rang: "पांढरा/गुलाबी", disha: "आग्नेय",
+    pred: "आज मन प्रसन्न व शांत राहील. कला, संगीत किंवा सर्जनशील क्षेत्रात यश लाभेल.",
+    career: "कामात संयम ठेवा, कामाचे कौतुक होईल.",
+    finance: "स्थिर उत्पन्नाचे नवीन स्रोत सापडतील.",
+    family: "दांपत्य जीवनात गोडवा वाढेल. मानसिक समाधान लाभेल.",
+    color: "from-emerald-500/10 to-teal-500/10 border-emerald-200 text-emerald-900" },
+
+  { name: "मिथुन", symbol: "♊", english: "Gemini", rashiSymbolName: "जुळे", swami: "बुध", tatva: "वायू", ank: "५", rang: "हिरवा", disha: "उत्तर",
+    pred: "आज तुमच्या संवाद कौशल्याने अवघड कामे सोपी होतील. बौद्धिक चर्चेत मान-सन्मान मिळेल.",
+    career: "नवीन व्यावसायिक करारांवर स्वाक्षरी होऊ शकते.",
+    finance: "आर्थिक स्थिती चांगली राहील. गुंतवणूक विचारपूर्वक करा.",
+    family: "कुटुंबासोबत प्रवासाचे नियोजन ठरेल. मुलांच्या प्रगतीमुळे मन समाधानी राहील.",
+    color: "from-amber-500/10 to-yellow-500/10 border-amber-200 text-amber-900" },
+
+  { name: "कर्क", symbol: "♋", english: "Cancer", rashiSymbolName: "खेकडा", swami: "चंद्र", tatva: "जल", ank: "२", rang: "पांढरा/मोती", disha: "वायव्य",
+    pred: "आज भावूक निर्णय घेणे टाळा. आध्यात्मिक कार्याकडे ओढ राहील.",
+    career: "कामात एकाग्रता ठेवा, कामाचा ताण कमी होईल.",
+    finance: "आर्थिक लाभाचे योग जुळून येत आहेत.",
+    family: "जुन्या मित्रांची भेट आनंददायी ठरेल. कुटुंबाचे सहकार्य मिळेल.",
+    color: "from-sky-500/10 to-blue-500/10 border-sky-200 text-sky-900" },
+
+  { name: "सिंह", symbol: "♌", english: "Leo", rashiSymbolName: "सिंह", swami: "सूर्य", tatva: "अग्नी", ank: "१", rang: "केशरी/पिवळा", disha: "पूर्व",
+    pred: "नेतृत्व गुणांना वाव मिळेल. समाजात आणि कामाच्या ठिकाणी तुमची प्रतिष्ठा वाढेल.",
+    career: "वरिष्ठांचे मार्गदर्शन मोलाचे ठरेल. नवीन प्रकल्पात यश मिळेल.",
+    finance: "उत्पन्नात वाढ होईल, जुनी येणी वसूल होतील.",
+    family: "घरातील शुभकार्याचे नियोजन ठरेल. आरोग्य उत्तम राहील.",
+    color: "from-orange-500/10 to-amber-500/10 border-orange-200 text-orange-900" },
+
+  { name: "कन्या", symbol: "♍", english: "Virgo", rashiSymbolName: "देवकन्या", swami: "बुध", tatva: "पृथ्वी", ank: "५", rang: "हिरवा/पिवळा", disha: "उत्तर",
+    pred: "सूक्ष्म नियोजन करून काम केल्यास मोठे यश मिळेल. अभ्यासात आणि कौशल्यात प्रगती होईल.",
+    career: "व्यावसायिकांसाठी नवीन संधी उपलब्ध होतील.",
+    finance: "बचतीवर भर द्या. अनावश्यक खर्च नियंत्रणात ठेवा.",
+    family: "नातेसंबंधात स्पष्टता ठेवा. आरोग्य निरोगी राहील.",
+    color: "from-teal-500/10 to-emerald-500/10 border-teal-200 text-teal-900" },
+
+  { name: "तुळ", symbol: "♎", english: "Libra", rashiSymbolName: "तराजू", swami: "शुक्र", tatva: "वायू", ank: "६", rang: "गुलाबी/पांढरा", disha: "पश्चिम",
+    pred: "जीवनशैलीत संतुलन राखणे फायदेशीर ठरेल. सौंदर्य व कलात्मक कामात रुची वाढेल.",
+    career: "भागीदारीच्या व्यवसायात नफा होईल.",
+    finance: "आर्थिक व्यवहार पारदर्शक ठेवा. शुभ योगांचा लाभ होईल.",
+    family: "जोडीदारासोबत मधुर संबंध राहतील. घरातील वातावरण प्रसन्न राहील.",
+    color: "from-pink-500/10 to-rose-500/10 border-pink-200 text-pink-900" },
+
+  { name: "वृश्चिक", symbol: "♏", english: "Scorpio", rashiSymbolName: "विंचू", swami: "मंगळ", tatva: "जल", ank: "९", rang: "तांबडा/लाल", disha: "उत्तर",
+    pred: "आत्मविश्वास आणि जिद्दीने कठीण कामेही पूर्ण कराल. गूढ शास्त्रांकडे आकर्षण वाढेल.",
+    career: "स्पर्धकांवर मात कराल. कामातील अचूकतेचे कौतुक होईल.",
+    finance: "गुंतवणुकीतून चांगला परतावा मिळण्याची शक्यता आहे.",
+    family: "कुटुंबाचे रक्षण व संगोपन यावर भर राहील. आरोग्य चांगले राहील.",
+    color: "from-purple-500/10 to-indigo-500/10 border-purple-200 text-purple-900" },
+
+  { name: "धनु", symbol: "♐", english: "Sagittarius", rashiSymbolName: "धनुष्य", swami: "गुरु", tatva: "अग्नी", ank: "३", rang: "पिवळा/सोनेरी", disha: "ईशान्य",
+    pred: "सकारात्मक दृष्टिकोन आणि अभ्यासू वृत्तीमुळे प्रगतीचे मार्ग मोकळे होतील.",
+    career: "उच्च शिक्षण व संशोधनात उत्तम यश. प्रवासाचे योग आहेत.",
+    finance: "भागीदारी व गुंतवणुकीतून आर्थिक लाभ होईल.",
+    family: "धार्मिक व सांस्कृतिक कार्यात सहभाग वाढेल.",
+    color: "from-indigo-500/10 to-blue-500/10 border-indigo-200 text-indigo-900" },
+
+  { name: "मकर", symbol: "♑", english: "Capricorn", rashiSymbolName: "मासा/मकर", swami: "शनी", tatva: "पृथ्वी", ank: "८", rang: "निळा/काळा", disha: "दक्षिण",
+    pred: "शिस्तबद्ध दिनचर्या आणि कठोर परिश्रमाचे गोड फळ मिळेल.",
+    career: "दीर्घकालीन प्रकल्पांमध्ये मोठे यश मिळण्याचे योग आहेत.",
+    finance: "मालमत्ता व रिअल इस्टेट व्यवहारात फायदा होईल.",
+    family: "वडिलधाऱ्यांचा आशीर्वाद व मार्गदर्शन लाभेल.",
+    color: "from-slate-500/10 to-zinc-500/10 border-slate-200 text-slate-900" },
+
+  { name: "कुंभ", symbol: "♒", english: "Aquarius", rashiSymbolName: "कळस", swami: "शनी", tatva: "वायू", ank: "८", rang: "आकाशी/निळा", disha: "पश्चिम",
+    pred: "नवीन विचार आणि तंत्रज्ञानाच्या वापराने कामाला गती मिळेल.",
+    career: "सोशल मीडिया व इनोव्हेशन क्षेत्रातील लोकांना विशेष यश.",
+    finance: "नवीन उत्पन्नाचे मार्ग उघडतील. आर्थिक आव्हाने दूर होतील.",
+    family: "मित्रांचे व समाजाचे सहकार्य लाभेल. वातावरण आनंदी राहील.",
+    color: "from-cyan-500/10 to-sky-500/10 border-cyan-200 text-cyan-900" },
+
+  { name: "मीन", symbol: "♓", english: "Pisces", rashiSymbolName: "मासे", swami: "गुरु", tatva: "जल", ank: "३", rang: "पिवळा", disha: "ईशान्य",
+    pred: "सहानुभूती व सेवाभावी वृत्तीमुळे लोकांचे प्रेम लाभेल. अध्यात्मात प्रगती होईल.",
+    career: "कलेच्या व सेवा क्षेत्रातील कामात मोठे यश.",
+    finance: "आर्थिक आवक चांगली राहील. दानधर्मावर खर्च होईल.",
+    family: "कुटुंबात शांती व समाधान राहील. मानसिक प्रसन्नता लाभेल.",
+    color: "from-violet-500/10 to-purple-500/10 border-violet-200 text-violet-900" }
 ];
 
 let activeRashiMode = "daily";
@@ -56,31 +127,133 @@ let hasRashiChanges = false;
 
 function renderRashiSection() {
   const grid = document.getElementById("rashiEditorGrid");
+  const monthlySel = document.getElementById("rashiMonthlySelectorContainer");
   if (!grid) return;
   grid.innerHTML = "";
 
+  if (monthlySel) {
+    if (activeRashiMode === "monthly") {
+      monthlySel.classList.remove("hidden");
+    } else {
+      monthlySel.classList.add("hidden");
+    }
+  }
+
+  const selectedMonth = document.getElementById("selRashiMonth")?.value || "डिसेंबर";
+
   RASHI_LIST.forEach(r => {
     const card = document.createElement("div");
-    card.className = `bg-gradient-to-br ${r.color} rounded-2xl p-4 border shadow-sm space-y-2.5`;
+    card.className = `bg-gradient-to-br ${r.color} rounded-2xl p-4 border shadow-sm space-y-3`;
 
-    const val = activeRashiData[activeRashiMode]?.[r.name] || "";
+    if (activeRashiMode === "daily") {
+      // 📅 DAILY RASHI EDITOR
+      const currPred = activeRashiData.daily?.[r.name]?.pred || r.pred;
+      const currCareer = activeRashiData.daily?.[r.name]?.career || r.career;
+      const currFinance = activeRashiData.daily?.[r.name]?.finance || r.finance;
+      const currFamily = activeRashiData.daily?.[r.name]?.family || r.family;
+      const currAnk = activeRashiData.daily?.[r.name]?.shubhAnk || r.ank;
+      const currRang = activeRashiData.daily?.[r.name]?.shubhRang || r.rang;
+      const currDisha = activeRashiData.daily?.[r.name]?.shubhDisha || r.disha;
 
-    card.innerHTML = `
-      <div class="flex items-center justify-between border-b border-black/10 pb-2">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">${r.symbol}</span>
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-black/10 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${r.symbol}</span>
+            <div>
+              <h4 class="font-extrabold text-base leading-tight">${r.name} (${r.rashiSymbolName})</h4>
+              <span class="text-[10px] opacity-75 uppercase font-semibold">स्वामी: ${r.swami} • तत्त्व: ${r.tatva}</span>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full shadow-sm">📅 दैनिक</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
           <div>
-            <h4 class="font-extrabold text-base leading-tight">${r.name} राशी</h4>
-            <span class="text-[10px] opacity-70 uppercase font-semibold">${r.english}</span>
+            <label class="block font-bold text-slate-700 mb-0.5">⭐ आजचे मुख्य भविष्य:</label>
+            <textarea id="txtRashi_pred_${r.name}" rows="2" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner resize-y">${currPred}</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 gap-1.5">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">💼 नोकरी/व्यवसाय (Career):</label>
+              <input type="text" id="txtRashi_career_${r.name}" value="${currCareer}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">💰 आर्थिक स्थिती (Finance):</label>
+              <input type="text" id="txtRashi_finance_${r.name}" value="${currFinance}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">👨‍👩‍👧 कुटुंब व आरोग्य (Family):</label>
+              <input type="text" id="txtRashi_family_${r.name}" value="${currFamily}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">शुभ अंक:</label>
+              <input type="text" id="txtRashi_ank_${r.name}" value="${currAnk}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">शुभ रंग:</label>
+              <input type="text" id="txtRashi_rang_${r.name}" value="${currRang}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">शुभ दिशा:</label>
+              <input type="text" id="txtRashi_disha_${r.name}" value="${currDisha}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+            </div>
           </div>
         </div>
-        <span class="text-xs font-bold opacity-60 bg-white/60 px-2.5 py-0.5 rounded-full border border-black/5">${activeRashiMode === 'daily' ? 'दैनिक' : 'मासिक'}</span>
-      </div>
+      `;
+    } else {
+      // 🌙 MONTHLY RASHI EDITOR
+      const currPred = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.pred || `${selectedMonth} महिन्यात ${r.name} राशीसाठी शुभ योग जुळून येतील...`;
+      const currSwami = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.swami || r.swami;
+      const currTatva = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.tatva || r.tatva;
+      const currAnk = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.shubhAnk || r.ank;
+      const currRang = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.shubhRang || r.rang;
 
-      <div>
-        <textarea id="txtRashi_${r.name}" rows="3" placeholder="${r.name} राशीचे भविष्यवाणी लिहा..." class="w-full text-xs font-medium bg-white/90 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner resize-y">${val}</textarea>
-      </div>
-    `;
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-black/10 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${r.symbol}</span>
+            <div>
+              <h4 class="font-extrabold text-base leading-tight">${r.name} (${r.rashiSymbolName})</h4>
+              <span class="text-[10px] opacity-75 uppercase font-semibold">${selectedMonth} महिना</span>
+            </div>
+          </div>
+          <span class="text-[10px] font-extrabold bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-full shadow-sm">🌙 मासिक</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-0.5">🔮 ${selectedMonth} महिन्याचे भविष्य:</label>
+            <textarea id="txtRashi_m_pred_${r.name}" rows="3" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner resize-y">${currPred}</textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">स्वामी (Swami):</label>
+              <input type="text" id="txtRashi_m_swami_${r.name}" value="${currSwami}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">तत्त्व (Tatva):</label>
+              <input type="text" id="txtRashi_m_tatva_${r.name}" value="${currTatva}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">शुभ अंक:</label>
+              <input type="text" id="txtRashi_m_ank_${r.name}" value="${currAnk}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-0.5">शुभ रंग:</label>
+              <input type="text" id="txtRashi_m_rang_${r.name}" value="${currRang}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     grid.appendChild(card);
   });
