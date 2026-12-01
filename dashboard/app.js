@@ -31,6 +31,61 @@ let aartiSearchQuery = "";
 let hasAartiChanges = false;
 let editingAartiId = null;
 
+// राशीभविष्य व्यवस्थापन स्टेट
+const RASHI_LIST = [
+  { name: "मेष", symbol: "♈", english: "Aries", color: "from-red-500/10 to-rose-500/10 border-red-200 text-red-900" },
+  { name: "वृषभ", symbol: "♉", english: "Taurus", color: "from-emerald-500/10 to-teal-500/10 border-emerald-200 text-emerald-900" },
+  { name: "मिथुन", symbol: "♊", english: "Gemini", color: "from-amber-500/10 to-yellow-500/10 border-amber-200 text-amber-900" },
+  { name: "कर्क", symbol: "♋", english: "Cancer", color: "from-sky-500/10 to-blue-500/10 border-sky-200 text-sky-900" },
+  { name: "सिंह", symbol: "♌", english: "Leo", color: "from-orange-500/10 to-amber-500/10 border-orange-200 text-orange-900" },
+  { name: "कन्या", symbol: "♍", english: "Virgo", color: "from-teal-500/10 to-emerald-500/10 border-teal-200 text-teal-900" },
+  { name: "तुळ", symbol: "♎", english: "Libra", color: "from-pink-500/10 to-rose-500/10 border-pink-200 text-pink-900" },
+  { name: "वृश्चिक", symbol: "♏", english: "Scorpio", color: "from-purple-500/10 to-indigo-500/10 border-purple-200 text-purple-900" },
+  { name: "धनु", symbol: "♐", english: "Sagittarius", color: "from-indigo-500/10 to-blue-500/10 border-indigo-200 text-indigo-900" },
+  { name: "मकर", symbol: "♑", english: "Capricorn", color: "from-slate-500/10 to-zinc-500/10 border-slate-200 text-slate-900" },
+  { name: "कुंभ", symbol: "♒", english: "Aquarius", color: "from-cyan-500/10 to-sky-500/10 border-cyan-200 text-cyan-900" },
+  { name: "मीन", symbol: "♓", english: "Pisces", color: "from-violet-500/10 to-purple-500/10 border-violet-200 text-violet-900" }
+];
+
+let activeRashiMode = "daily";
+let activeRashiData = {
+  daily: {},
+  monthly: {}
+};
+let hasRashiChanges = false;
+
+function renderRashiSection() {
+  const grid = document.getElementById("rashiEditorGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  RASHI_LIST.forEach(r => {
+    const card = document.createElement("div");
+    card.className = `bg-gradient-to-br ${r.color} rounded-2xl p-4 border shadow-sm space-y-2.5`;
+
+    const val = activeRashiData[activeRashiMode]?.[r.name] || "";
+
+    card.innerHTML = `
+      <div class="flex items-center justify-between border-b border-black/10 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">${r.symbol}</span>
+          <div>
+            <h4 class="font-extrabold text-base leading-tight">${r.name} राशी</h4>
+            <span class="text-[10px] opacity-70 uppercase font-semibold">${r.english}</span>
+          </div>
+        </div>
+        <span class="text-xs font-bold opacity-60 bg-white/60 px-2.5 py-0.5 rounded-full border border-black/5">${activeRashiMode === 'daily' ? 'दैनिक' : 'मासिक'}</span>
+      </div>
+
+      <div>
+        <textarea id="txtRashi_${r.name}" rows="3" placeholder="${r.name} राशीचे भविष्यवाणी लिहा..." class="w-full text-xs font-medium bg-white/90 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner resize-y">${val}</textarea>
+      </div>
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
 // रिमोट व्हर्जन व जाहिरात कॉन्फिगरेशन
 let activeVersionConfig = {
   version: 55,
@@ -1580,26 +1635,82 @@ function setupEventListeners() {
     }
   });
 
-  // मुख्य नेव्हिगेशन टॅब्स (कॅलेंडर vs आरती संग्रह)
+  // मुख्य नेव्हिगेशन टॅब्स (कॅलेंडर vs राशीभविष्य vs आरती संग्रह)
   const navTabCal = document.getElementById("navTabCalendar");
+  const navTabRas = document.getElementById("navTabRashi");
   const navTabAar = document.getElementById("navTabAarti");
+
   const secCal = document.getElementById("sectionCalendar");
+  const secRas = document.getElementById("sectionRashi");
   const secAar = document.getElementById("sectionAarti");
 
-  if (navTabCal && navTabAar && secCal && secAar) {
+  if (navTabCal && navTabRas && navTabAar && secCal && secRas && secAar) {
     navTabCal.onclick = () => {
       secCal.classList.remove("hidden");
+      secRas.classList.add("hidden");
       secAar.classList.add("hidden");
-      navTabCal.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer";
-      navTabAar.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+
+      navTabCal.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+      navTabRas.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+      navTabAar.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+    };
+
+    navTabRas.onclick = () => {
+      secCal.classList.add("hidden");
+      secRas.classList.remove("hidden");
+      secAar.classList.add("hidden");
+
+      navTabRas.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-purple-700 text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+      navTabCal.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+      navTabAar.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+
+      renderRashiSection();
     };
 
     navTabAar.onclick = () => {
       secCal.classList.add("hidden");
+      secRas.classList.add("hidden");
       secAar.classList.remove("hidden");
-      navTabAar.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow flex items-center gap-2 transition cursor-pointer";
-      navTabCal.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+
+      navTabAar.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+      navTabCal.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+      navTabRas.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
+
       renderAartiSection();
+    };
+  }
+
+  // राशीभविष्य सब-टॅब्स (दैनिक vs मासिक)
+  const subDaily = document.getElementById("rashiSubTabDaily");
+  const subMonthly = document.getElementById("rashiSubTabMonthly");
+
+  if (subDaily && subMonthly) {
+    subDaily.onclick = () => {
+      activeRashiMode = "daily";
+      subDaily.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-purple-700 text-white shadow flex items-center gap-2 transition cursor-pointer";
+      subMonthly.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      renderRashiSection();
+    };
+
+    subMonthly.onclick = () => {
+      activeRashiMode = "monthly";
+      subMonthly.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-purple-700 text-white shadow flex items-center gap-2 transition cursor-pointer";
+      subDaily.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      renderRashiSection();
+    };
+  }
+
+  const btnSaveRashi = document.getElementById("btnSaveRashiData");
+  if (btnSaveRashi) {
+    btnSaveRashi.onclick = () => {
+      RASHI_LIST.forEach(r => {
+        const txt = document.getElementById(`txtRashi_${r.name}`)?.value || "";
+        if (!activeRashiData[activeRashiMode]) activeRashiData[activeRashiMode] = {};
+        activeRashiData[activeRashiMode][r.name] = txt.trim();
+      });
+      hasRashiChanges = true;
+      setHasUnsavedChanges(true);
+      showAlert("✓ राशीभविष्य बदल सेव्ह झाले! बदल थेट पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "green");
     };
   }
 
