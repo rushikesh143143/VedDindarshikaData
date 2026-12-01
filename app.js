@@ -1072,13 +1072,20 @@ function renderCalendarGrid() {
     container.appendChild(emptyCell);
   }
 
+  const todayNow = new Date();
+  const todayD = todayNow.getDate();
+  const todayM = todayNow.getMonth() + 1;
+  const todayY = todayNow.getFullYear();
+
   monthDays.forEach(day => {
     const cell = document.createElement("div");
     const isSun = day.dayOfWeekIndex === 1;
     const isRedNumber = isSun || day.isHoliday;
+    const isToday = (day.day === todayD) && (day.month === todayM) && (day.year === todayY);
 
     let bgClass = "bg-white hover:bg-amber-50/60";
-    if (day.isAmavasya) bgClass = "bg-slate-50/80 hover:bg-slate-100";
+    if (isToday) bgClass = "bg-amber-100/90 hover:bg-amber-200/90 ring-2 ring-amber-500 ring-offset-1 z-10 font-bold shadow-md";
+    else if (day.isAmavasya) bgClass = "bg-slate-50/80 hover:bg-slate-100";
     else if (day.isPournima || day.isPurnima) bgClass = "bg-amber-50/40 hover:bg-amber-100/50";
     else if (day.isEkadashi) bgClass = "bg-orange-50/40 hover:bg-orange-100/50";
     else if (day.isSankashti) bgClass = "bg-rose-50/30 hover:bg-rose-100/40";
@@ -1091,7 +1098,10 @@ function renderCalendarGrid() {
     topRow.className = "flex items-center justify-between gap-1 leading-none";
 
     const leftBadge = document.createElement("div");
-    if (day.isShubhDiwas) {
+    if (isToday) {
+      leftBadge.className = "text-[9px] sm:text-[10px] font-extrabold text-amber-950 bg-amber-300 border border-amber-500 px-1.5 py-0.5 rounded-full shadow-sm animate-pulse";
+      leftBadge.textContent = "★ आज";
+    } else if (day.isShubhDiwas) {
       leftBadge.className = "text-[9px] sm:text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1 py-0.5 rounded";
       leftBadge.textContent = "शुभ";
     }
@@ -1137,7 +1147,7 @@ function renderCalendarGrid() {
     bottomRow.appendChild(tithiEl);
 
     const dateNum = document.createElement("span");
-    dateNum.className = `text-xl sm:text-2xl font-black ${isRedNumber ? 'text-red-600' : 'text-slate-900'}`;
+    dateNum.className = `text-xl sm:text-2xl font-black ${isToday ? 'text-[#800000] scale-110 drop-shadow-sm' : (isRedNumber ? 'text-red-600' : 'text-slate-900')}`;
     dateNum.textContent = toMarathiDigits(day.day);
     bottomRow.appendChild(dateNum);
 
