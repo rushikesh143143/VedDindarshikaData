@@ -113,7 +113,7 @@ object RashiBhavishyaDataSource {
         }
 
         val dataFile = loadYearData(context, year)
-        val defaultList = if (dataFile.rashis.isNotEmpty()) dataFile.rashis else defaultRashiItems
+        val defaultList = if (!dataFile.rashis.isNullOrEmpty()) dataFile.rashis else defaultRashiItems
 
         return defaultList.map { rashiJson ->
             @Suppress("UNCHECKED_CAST")
@@ -220,7 +220,7 @@ object RashiBhavishyaDataSource {
             if (!json.isNullOrBlank()) {
                 rawJsonCacheByYear[year] = json
                 val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
-                if (file != null) {
+                if (file != null && !file.rashis.isNullOrEmpty()) {
                     cacheByYear[year] = file
                     return file
                 }
