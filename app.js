@@ -1942,37 +1942,31 @@ async function initApp() {
 
     updateGitHubConnectionStatus();
 
-    // २. पेज उघडताच २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड करा!
-    await loadBothYears(false);
+    // २. व्हॉल्ट फाईल लोड करणे
+    await loadVaultBytes().catch(() => null);
 
     // ३. सेशन लॉक स्थिती तपासा
     const isUnlocked = sessionStorage.getItem("ved_admin_unlocked") === "true";
     const sessionToken = sessionStorage.getItem("ved_github_token");
 
-    // Fetch admin_vault.enc
-    try {
-      const res = await fetch(`admin_vault.enc?t=${Date.now()}`);
-      if (res.ok) {
-        const buf = await res.arrayBuffer();
-        cachedVaultBytes = new Uint8Array(buf);
-      }
-    } catch (_) {}
-
     if (isUnlocked && sessionToken) {
       document.getElementById("pinLockModal").classList.add("hidden");
+      document.getElementById("pinLockModal").style.display = "none";
       updatePublishButtonState();
-      // जर आधीच अनलॉक असेल आणि न पब्लिश केलेले बदल नसतील तरच GitHub वरून ताजे बदल आणा
       if (!getHasUnsavedChanges()) {
         loadLiveDataFromGitHub().catch(e => console.warn(e));
       }
     } else {
-      // ALWAYS keep locked until PIN is entered
       document.getElementById("pinLockModal").classList.remove("hidden");
+      document.getElementById("pinLockModal").style.display = "flex";
       setTimeout(() => {
         const inp = document.getElementById("inputPinCode");
         if (inp) inp.focus();
       }, 200);
     }
+
+    // ४. पार्श्वभूमीत कॅलेंडर डेटा लोड करा
+    loadBothYears(false).catch(e => console.warn(e));
 
   } catch (err) {
     console.error("Dashboard init error:", err);
