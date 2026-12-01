@@ -216,6 +216,88 @@
           <!-- Cells generated via JS -->
         </div>
       </div>
+
+      <!-- 🚩 वेद दिनदर्शिका महत्वाचे फ्लॅग्स (Container Section) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🚩</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">वेद दिनदर्शिका महत्वाचे फ्लॅग्स</h3>
+              <p class="text-xs text-slate-500">ॲपच्या लाईव्ह फीचर्स व जाहिरातींचे नियंत्रण (Live Remote Flags)</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 bg-amber-100 text-amber-900 rounded-full border border-amber-300">
+            ⚡ रिअल-टाईम सिंक
+          </span>
+        </div>
+
+        <!-- Flags Grid Container -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Master Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl cursor-pointer transition shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-slate-800 block">सर्व जाहिराती चालू/बंद</span>
+              <span class="text-[11px] text-slate-500 block mt-0.5">enable_ads (Master Switch)</span>
+            </div>
+            <input type="checkbox" id="cfgEnableAds" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000] cursor-pointer">
+          </label>
+
+          <!-- Native Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-purple-50/70 hover:bg-purple-100/80 border border-purple-200 rounded-xl cursor-pointer transition shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-purple-900 block">नेटिव्ह जाहिराती</span>
+              <span class="text-[11px] text-purple-700 block mt-0.5">enable_native_ads</span>
+            </div>
+            <input type="checkbox" id="cfgEnableNativeAds" checked class="w-5 h-5 text-purple-600 rounded focus:ring-purple-500 cursor-pointer">
+          </label>
+
+          <!-- Banner Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl cursor-pointer transition shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-slate-800 block">बॅनर जाहिराती</span>
+              <span class="text-[11px] text-slate-500 block mt-0.5">enable_banner_ads</span>
+            </div>
+            <input type="checkbox" id="cfgEnableBanner" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000] cursor-pointer">
+          </label>
+
+          <!-- Interstitial Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl cursor-pointer transition shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-slate-800 block">इंटरस्टिशिअल जाहिराती</span>
+              <span class="text-[11px] text-slate-500 block mt-0.5">enable_interstitial_ads</span>
+            </div>
+            <input type="checkbox" id="cfgEnableInterstitial" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000] cursor-pointer">
+          </label>
+
+          <!-- Interstitial Interval -->
+          <div class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-slate-800 block">इंटरस्टिशिअल फ्रिक्वेन्सी</span>
+              <span class="text-[11px] text-slate-500 block mt-0.5">interstitial_interval (क्लिक्स)</span>
+            </div>
+            <input type="number" id="cfgInterstitialInterval" value="4" min="1" max="20" class="w-16 text-center text-sm font-bold border border-slate-300 rounded-lg p-1.5 focus:ring-2 focus:ring-[#800000]/20">
+          </div>
+
+          <!-- Force Test Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200 rounded-xl cursor-pointer transition shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-amber-900 block">गुगल टेस्ट जाहिराती</span>
+              <span class="text-[11px] text-amber-700 block mt-0.5">force_test_ads</span>
+            </div>
+            <input type="checkbox" id="cfgForceTestAds" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500 cursor-pointer">
+          </label>
+
+          <!-- Status Share Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl cursor-pointer transition shadow-xs">
+            <div>
+              <span class="text-sm font-bold text-slate-800 block">व्हॉट्सॲप स्टेटस शेअरिंग</span>
+              <span class="text-[11px] text-slate-500 block mt-0.5">enable_status_share</span>
+            </div>
+            <input type="checkbox" id="cfgEnableStatusShare" class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000] cursor-pointer">
+          </label>
+        </div>
+      </div>
     </div> <!-- END OF sectionCalendar -->
 
     <!-- AARTI SANGRAH SECTION -->
@@ -636,79 +718,7 @@
           </div>
         </div>
 
-        <!-- भाग ३: सर्वच्या सर्व जाहिरात फ्लॅग्ज (All Ad Flags) -->
-        <div class="space-y-3">
-          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <span>📢</span> जाहिरात व ॲप फीचर्स (Live Remote Flags)
-          </h4>
-
-          <div class="space-y-2">
-            <!-- Master Ads Toggle -->
-            <label class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
-              <div>
-                <span class="text-sm font-bold text-slate-800">सर्व जाहिराती चालू/बंद (enable_ads)</span>
-                <p class="text-xs text-slate-500">ॲपमधील संपूर्ण जाहिरातींचा मुख्य स्विच (Master Kill Switch)</p>
-              </div>
-              <input type="checkbox" id="cfgEnableAds" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
-            </label>
-
-            <!-- Native Ads Toggle (Special!) -->
-            <label class="flex items-center justify-between p-3 bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 rounded-xl cursor-pointer transition">
-              <div>
-                <span class="text-sm font-bold text-purple-900">नेटिव्ह जाहिराती (enable_native_ads)</span>
-                <p class="text-xs text-purple-700">कॅलेंडर लिस्ट आणि तपशील स्क्रीनमधील नेटिव्ह जाहिराती</p>
-              </div>
-              <input type="checkbox" id="cfgEnableNativeAds" checked class="w-5 h-5 text-purple-600 rounded focus:ring-purple-500">
-            </label>
-
-            <!-- Banner Ads Toggle -->
-            <label class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
-              <div>
-                <span class="text-sm font-bold text-slate-800">बॅनर जाहिराती (enable_banner_ads)</span>
-                <p class="text-xs text-slate-500">स्क्रीनच्या खाली येणाऱ्या अडॅप्टिव्ह बॅनर जाहिराती</p>
-              </div>
-              <input type="checkbox" id="cfgEnableBanner" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
-            </label>
-
-            <!-- Interstitial Ads Toggle -->
-            <label class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
-              <div>
-                <span class="text-sm font-bold text-slate-800">इंटरस्टिशिअल जाहिराती (enable_interstitial_ads)</span>
-                <p class="text-xs text-slate-500">फुल स्क्रीन जाहिराती</p>
-              </div>
-              <input type="checkbox" id="cfgEnableInterstitial" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
-            </label>
-
-            <!-- Interstitial Interval -->
-            <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
-              <div>
-                <span class="text-sm font-bold text-slate-800">इंटरस्टिशिअल फ्रिक्वेन्सी (interstitial_interval)</span>
-                <p class="text-xs text-slate-500">युझरने किती क्लिक्स केल्यावर जाहिरात दिसावी (उदा. 4)</p>
-              </div>
-              <input type="number" id="cfgInterstitialInterval" value="4" min="1" max="20" class="w-16 text-center text-sm font-bold border border-slate-300 rounded-lg p-1.5">
-            </div>
-
-            <!-- Force Test Ads Toggle -->
-            <label class="flex items-center justify-between p-3 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl cursor-pointer transition">
-              <div>
-                <span class="text-sm font-bold text-amber-900">गुगल टेस्ट जाहिराती (force_test_ads)</span>
-                <p class="text-xs text-amber-700">डेव्हलपमेंटसाठी AdMob टेस्ट युनिट्स सक्तीने चालू करा</p>
-              </div>
-              <input type="checkbox" id="cfgForceTestAds" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500">
-            </label>
-
-            <!-- Status Share Toggle -->
-            <label class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
-              <div>
-                <span class="text-sm font-bold text-slate-800">व्हॉट्सॲप स्टेटस शेअरिंग (enable_status_share)</span>
-                <p class="text-xs text-slate-500">सण शेअरिंग बटन चालू/बंद</p>
-              </div>
-              <input type="checkbox" id="cfgEnableStatusShare" class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
-            </label>
-          </div>
-        </div>
-
-        <!-- भाग ४: व्हर्जन माहिती (Auto Version Info) -->
+        <!-- भाग ३: व्हर्जन माहिती (Auto Version Info) -->
         <div class="space-y-3 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 text-xs">
           <h4 class="font-bold text-emerald-900 flex items-center gap-1.5 text-sm">
             <span>📈</span> ऑटो-व्हर्जनिंग सिस्टीम (Auto Increment)
