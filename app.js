@@ -848,6 +848,18 @@ async function handleCreateVaultWithPin() {
     showAlert("व्हॉल्ट तयार करताना त्रुटी: " + err.message, "red");
   }
 }
+const DEFAULT_EMBEDDED_VAULT_B64 = "1lncuMrywmt68InV6Im7WLOQ+iYwJci7pb93lt53gDVK+KmPlrUuCh6Oaku9RRWd3/72DyjPDPGXneoW8xxLdjfUohU=";
+
+function normalizePinInput(inputStr) {
+  if (!inputStr) return "";
+  const marathiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  let normalized = String(inputStr).trim();
+  marathiDigits.forEach((mDigit, idx) => {
+    normalized = normalized.replaceAll(mDigit, String(idx));
+  });
+  return normalized;
+}
+
 async function loadVaultBytes() {
   const isValidVaultBytes = (bytes) => {
     return bytes && bytes.length > 20 && bytes.length < 2000 && bytes[0] !== 60; // 60 is '<'
@@ -883,18 +895,30 @@ async function loadVaultBytes() {
     }
   } catch (_) {}
 
+  // ३. In-memory embedded fallback (Instant offline unlock)
+  try {
+    const bytes = base64ToUint8Array(DEFAULT_EMBEDDED_VAULT_B64);
+    if (isValidVaultBytes(bytes)) {
+      cachedVaultBytes = bytes;
+      return bytes;
+    }
+  } catch (_) {}
+
   return null;
 }
 
 // १३. पिन द्वारे अनलॉक करणे (Unlock with PIN)
 async function handleUnlockWithPin() {
-  const pinInput = document.getElementById("inputPinCode").value.trim();
+  const rawPin = document.getElementById("inputPinCode").value;
+  const pinInput = normalizePinInput(rawPin);
   const errorMsg = document.getElementById("pinErrorMsg");
-  errorMsg.classList.add("hidden");
+  if (errorMsg) errorMsg.classList.add("hidden");
 
   if (!pinInput) {
-    errorMsg.textContent = "कृपया पिन टाका!";
-    errorMsg.classList.remove("hidden");
+    if (errorMsg) {
+      errorMsg.textContent = "कृपया पिन टाका!";
+      errorMsg.classList.remove("hidden");
+    }
     return;
   }
 
@@ -902,12 +926,24 @@ async function handleUnlockWithPin() {
     const vaultBytes = await loadVaultBytes();
 
     if (!vaultBytes) {
-      errorMsg.textContent = "व्हॉल्ट फाईल आढळली नाही! आधी ⚙️ सेटिंग्जमध्ये टोकन सेव्ह करा.";
-      errorMsg.classList.remove("hidden");
+      if (errorMsg) {
+        errorMsg.textContent = "व्हॉल्ट फाईल आढळली नाही! कृपया ⚙️ सेटिंग्ज तपासा.";
+        errorMsg.classList.remove("hidden");
+      }
       return;
     }
 
-    const decryptedToken = (await decryptTokenWithPin(vaultBytes, pinInput)).trim();
+    let decryptedToken = null;
+    try {
+      decryptedToken = (await decryptTokenWithPin(vaultBytes, pinInput)).trim();
+    } catch (_) {
+      if (rawPin && rawPin !== pinInput) {
+        try {
+          decryptedToken = (await decryptTokenWithPin(vaultBytes, rawPin.trim())).trim();
+        } catch (_) {}
+      }
+    }
+
     if (isValidGitHubToken(decryptedToken)) {
       sessionStorage.setItem("ved_github_token", decryptedToken);
       sessionStorage.setItem("ved_admin_unlocked", "true");
@@ -918,10 +954,21 @@ async function handleUnlockWithPin() {
       ensureJsdelivrWebhook().catch(() => {});
       if (!getHasUnsavedChanges()) {
         loadLiveDataFromGitHub();
-        showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
-      } else {
-        showAlert("✓ ॲडमिन प्रवेश यशस्वी! (तुमचे न पब्लिश केलेले बदल सुरक्षित आहेत)", "amber");
       }
+      showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+    } else {
+      throw new Error("Invalid token decrypted");
+    }
+
+  } catch (err) {
+    console.error("PIN unlock error:", err);
+    if (errorMsg) {
+      errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
+      errorMsg.classList.remove("hidden");
+    }
+    document.getElementById("inputPinCode").value = "";
+    document.getElementById("inputPinCode").focus();
+  }
     } else {
       throw new Error("Invalid token decrypted");
     }
