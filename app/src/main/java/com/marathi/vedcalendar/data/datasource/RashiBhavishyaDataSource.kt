@@ -259,7 +259,7 @@ object RashiBhavishyaDataSource {
         val year = calendar.get(java.util.Calendar.YEAR)
 
         @Suppress("UNCHECKED_CAST")
-        var dbDailyJson: Map<String, Map<String, Any>>? = null
+        var dbDailyJson: Map<String, Any>? = null
         try {
             val jsonStr = rawJsonCacheByYear[year] ?: rawJsonCacheByYear[2026] ?: run {
                 if (appContext != null) {
@@ -272,7 +272,8 @@ object RashiBhavishyaDataSource {
             if (!jsonStr.isNullOrBlank()) {
                 rawJsonCacheByYear[year] = jsonStr
                 val rootMap = gson.fromJson(jsonStr, Map::class.java)
-                dbDailyJson = rootMap["daily"] as? Map<String, Map<String, Any>>
+                @Suppress("UNCHECKED_CAST")
+                dbDailyJson = rootMap["daily"] as? Map<String, Any>
             }
         } catch (e: Exception) {
             Log.w("RashiBhavishyaDS", "Error reading daily rashi JSON from DB", e)
@@ -407,21 +408,28 @@ object RashiBhavishyaDataSource {
             val fIndex = (dayOfYear + 2) % config.financeList.size
             val famIndex = (dayOfYear + 3) % config.familyList.size
 
-            val rashiOverride = dbDailyJson?.get(config.nameMarathi)
+            val rawOverride = dbDailyJson?.get(config.nameMarathi)
+                ?: dbDailyJson?.get(config.id)
+                ?: dbDailyJson?.get(config.nameEnglish)
 
-            val finalPred = rashiOverride?.get("pred")?.toString()?.takeIf { it.isNotBlank() }
+            @Suppress("UNCHECKED_CAST")
+            val rashiOverrideMap = rawOverride as? Map<String, Any>
+            val rashiOverrideStr = rawOverride as? String
+
+            val finalPred = rashiOverrideMap?.get("pred")?.toString()?.takeIf { it.isNotBlank() }
+                ?: rashiOverrideStr?.takeIf { it.isNotBlank() }
                 ?: config.predictions[kotlin.math.abs(pIndex)]
-            val finalCareer = rashiOverride?.get("career")?.toString()?.takeIf { it.isNotBlank() }
+            val finalCareer = rashiOverrideMap?.get("career")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.careerList[kotlin.math.abs(cIndex)]
-            val finalFinance = rashiOverride?.get("finance")?.toString()?.takeIf { it.isNotBlank() }
+            val finalFinance = rashiOverrideMap?.get("finance")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.financeList[kotlin.math.abs(fIndex)]
-            val finalFamily = rashiOverride?.get("family")?.toString()?.takeIf { it.isNotBlank() }
+            val finalFamily = rashiOverrideMap?.get("family")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.familyList[kotlin.math.abs(famIndex)]
-            val finalAnk = rashiOverride?.get("shubhAnk")?.toString()?.takeIf { it.isNotBlank() }
+            val finalAnk = rashiOverrideMap?.get("shubhAnk")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.shubhAnk
-            val finalRang = rashiOverride?.get("shubhRang")?.toString()?.takeIf { it.isNotBlank() }
+            val finalRang = rashiOverrideMap?.get("shubhRang")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.shubhRang
-            val finalDisha = rashiOverride?.get("shubhDisha")?.toString()?.takeIf { it.isNotBlank() }
+            val finalDisha = rashiOverrideMap?.get("shubhDisha")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.shubhDisha
 
             DailyRashiDetail(
