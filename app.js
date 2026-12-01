@@ -480,24 +480,42 @@ async function loadVersionConfig(preferGitHub = false) {
 
 async function loadBothYears(preferGitHub = false) {
   try {
+    showLoadingProgress("सर्व्हरवरून व्हर्जन तपासत आहे...", 15);
     await loadVersionConfig(preferGitHub);
 
-    // एकाच वेळी २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड व डिक्रिप्ट करणे
-    const [data2026, data2027] = await Promise.all([
-      loadCalendarDataForYear(2026, preferGitHub),
-      loadCalendarDataForYear(2027, preferGitHub)
-    ]);
+    showLoadingProgress("कॅलेंडर पंचांग व सण डेटा डिक्रिप्ट होत आहे...", 35);
+    let activeYears = (activeVersionConfig && Array.isArray(activeVersionConfig.active_years))
+      ? activeVersionConfig.active_years
+      : [2026, 2027];
 
-    calendarDataCache[2026] = data2026;
-    calendarDataCache[2027] = data2027;
+    if (!activeYears.includes(currentYear)) {
+      activeYears.push(currentYear);
+      activeYears.sort((a, b) => a - b);
+    }
 
-    activeCalendarData = calendarDataCache[currentYear] || (currentYear === 2026 ? data2026 : data2027);
+    renderYearButtons();
+
+    // सर्व वर्षांचा डेटा समांतर (Parallel) लोड व डिक्रिप्ट करणे
+    const promises = activeYears.map(yr => loadCalendarDataForYear(yr, preferGitHub));
+    const results = await Promise.all(promises);
+
+    activeYears.forEach((yr, idx) => {
+      calendarDataCache[yr] = results[idx];
+    });
+
+    activeCalendarData = calendarDataCache[currentYear] || results[0] || [];
     renderCalendarGrid();
-    console.log(`✓ दोन्ही वर्षांचा डेटा यशस्वी लोड झाला: २०२६ (${data2026.length} दिवस), २०२७ (${data2027.length} दिवस)`);
 
-    // आरती संग्रह डेटा लोड करणे
+    showLoadingProgress("आरती संग्रह डेटा लोड होत आहे...", 75);
     await loadAartiData(preferGitHub);
+
+    showLoadingProgress("डेटा यशस्वीरीत्या लोड झाला!", 100);
+    setTimeout(() => hideLoadingProgress(), 600);
   } catch (err) {
+    console.error("वर्ष लोड त्रुटी:", err);
+    hideLoadingProgress();
+  }
+}
     console.error("वर्ष लोड त्रुटी:", err);
   }
 }
@@ -1319,17 +1337,47 @@ function setupMonthTabs() {
   });
 }
 
-function updateYearButtonStyles() {
-  const btn2026 = document.getElementById("btnYear2026");
-  const btn2027 = document.getElementById("btnYear2027");
-  if (!btn2026 || !btn2027) return;
+function renderYearButtons() {
+  const container = document.getElementById("yearButtonsContainer");
+  if (!container) return;
 
-  if (currentYear === 2026) {
-    btn2026.className = "px-4 py-1.5 text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition";
-    btn2027.className = "px-4 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
+  let activeYears = (activeVersionConfig && Array.isArray(activeVersionConfig.active_years))
+    ? activeVersionConfig.active_years
+    : [2026, 2027];
+
+  if (!activeYears.includes(currentYear)) {
+    activeYears.push(currentYear);
+    activeYears.sort((a, b) => a - b);
+  }
+
+  container.innerHTML = "";
+  activeYears.forEach(yr => {
+    const btn = document.createElement("button");
+    const isSelected = yr === currentYear;
+    btn.className = `px-4 py-1.5 text-sm font-bold rounded-lg transition cursor-pointer ${
+      isSelected
+        ? "bg-[#800000] text-white shadow-sm"
+        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+    }`;
+    btn.textContent = toMarathiDigits(yr);
+    btn.onclick = () => selectYear(yr);
+    container.appendChild(btn);
+  });
+}
+
+function selectYear(year) {
+  currentYear = year;
+  renderYearButtons();
+  if (calendarDataCache[year]) {
+    activeCalendarData = calendarDataCache[year];
+    renderCalendarGrid();
   } else {
-    btn2027.className = "px-4 py-1.5 text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition";
-    btn2026.className = "px-4 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition";
+    showLoadingProgress(`वर्ष ${toMarathiDigits(year)} चा डेटा लोड करत आहे...`, 40);
+    loadCalendarDataForYear(year, false).then(data => {
+      activeCalendarData = data;
+      renderCalendarGrid();
+      hideLoadingProgress();
+    }).catch(() => hideLoadingProgress());
   }
 }
 
@@ -1368,20 +1416,17 @@ function setupEventListeners() {
   const btnLogout = document.getElementById("btnLogoutDashboard") || document.getElementById("btnLockDashboard");
   if (btnLogout) {
     btnLogout.onclick = () => {
-      // १. सर्व सेशन व तात्पुरती मेमरी पूर्ण साफ करणे
       sessionStorage.clear();
       localStorage.removeItem("ved_github_token");
       localStorage.removeItem("ved_admin_unlocked");
       cachedVaultBytes = null;
       cryptoKey = null;
 
-      // २. इनपुट बॉक्स क्लिअर करणे
       const pinInput = document.getElementById("inputPinCode");
       if (pinInput) pinInput.value = "";
       const errEl = document.getElementById("pinErrorMsg");
       if (errEl) errEl.classList.add("hidden");
 
-      // ३. स्क्रीन त्वरित पिन-लॉक करणे
       const modal = document.getElementById("pinLockModal");
       if (modal) modal.classList.remove("hidden");
 
@@ -1432,34 +1477,7 @@ function setupEventListeners() {
     };
   }
 
-  const btn2026 = document.getElementById("btnYear2026");
-  const btn2027 = document.getElementById("btnYear2027");
-
-  if (btn2026) {
-    btn2026.onclick = async () => {
-      currentYear = 2026;
-      updateYearButtonStyles();
-      if (!calendarDataCache[2026] || calendarDataCache[2026].length === 0) {
-        await loadCalendarDataForYear(2026);
-      }
-      activeCalendarData = calendarDataCache[2026];
-      setupMonthTabs();
-      renderCalendarGrid();
-    };
-  }
-
-  if (btn2027) {
-    btn2027.onclick = async () => {
-      currentYear = 2027;
-      updateYearButtonStyles();
-      if (!calendarDataCache[2027] || calendarDataCache[2027].length === 0) {
-        await loadCalendarDataForYear(2027);
-      }
-      activeCalendarData = calendarDataCache[2027];
-      setupMonthTabs();
-      renderCalendarGrid();
-    };
-  }
+  renderYearButtons();
 
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
   const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare"];
@@ -1472,26 +1490,46 @@ function setupEventListeners() {
     }
   });
 
-  // मुख्य नेव्हिगेशन टॅब्स (कॅलेंडर vs आरती संग्रह)
+  // मुख्य नेव्हिगेशन टॅब्स (कॅलेंडर vs आरती संग्रह vs राशीभविष्य)
   const navTabCal = document.getElementById("navTabCalendar");
   const navTabAar = document.getElementById("navTabAarti");
+  const navTabRas = document.getElementById("navTabRashi");
+
   const secCal = document.getElementById("sectionCalendar");
   const secAar = document.getElementById("sectionAarti");
+  const secRas = document.getElementById("sectionRashi");
 
-  if (navTabCal && navTabAar && secCal && secAar) {
+  if (navTabCal && navTabAar && navTabRas && secCal && secAar && secRas) {
     navTabCal.onclick = () => {
       secCal.classList.remove("hidden");
       secAar.classList.add("hidden");
-      navTabCal.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer";
-      navTabAar.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      secRas.classList.add("hidden");
+
+      navTabCal.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabAar.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      navTabRas.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
     };
 
     navTabAar.onclick = () => {
       secCal.classList.add("hidden");
       secAar.classList.remove("hidden");
-      navTabAar.className = "px-6 py-3 text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow flex items-center gap-2 transition cursor-pointer";
-      navTabCal.className = "px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      secRas.classList.add("hidden");
+
+      navTabAar.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabCal.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      navTabRas.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
       renderAartiSection();
+    };
+
+    navTabRas.onclick = () => {
+      secCal.classList.add("hidden");
+      secAar.classList.add("hidden");
+      secRas.classList.remove("hidden");
+
+      navTabRas.className = "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-purple-700 to-indigo-800 text-white shadow flex items-center gap-2 transition cursor-pointer";
+      navTabCal.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      navTabAar.className = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer";
+      setupRashiSection();
     };
   }
 
@@ -1893,6 +1931,214 @@ function deleteAarti(id) {
   showAlert(`✓ '${item.title}' आरती काढून टाकली आहे. पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "orange");
 }
 
+// ==========================================
+// १९. राशीभविष्य व्यवस्थापन (Rashi Management)
+// ==========================================
+
+const RASHI_LIST = [
+  { id: "mesha", name: "मेष", engName: "Aries", symbol: "♈", swami: "मंगळ", tatva: "अग्नी" },
+  { id: "vrishabha", name: "वृषभ", engName: "Taurus", symbol: "♉", swami: "शुक्र", tatva: "पृथ्वी" },
+  { id: "mithuna", name: "मिथुन", engName: "Gemini", symbol: "♊", swami: "बुध", tatva: "वायूं" },
+  { id: "karka", name: "कर्क", engName: "Cancer", symbol: "♋", swami: "चंद्र", tatva: "जल" },
+  { id: "simha", name: "सिंह", engName: "Leo", symbol: "♌", swami: "सूर्य", tatva: "अग्नी" },
+  { id: "kanya", name: "कन्या", engName: "Virgo", symbol: "♍", swami: "बुध", tatva: "पृथ्वी" },
+  { id: "tula", name: "तूळ", engName: "Libra", symbol: "♎", swami: "शुक्र", tatva: "वायूं" },
+  { id: "vrischika", name: "वृश्चिक", engName: "Scorpio", symbol: "♏", swami: "मंगळ", tatva: "जल" },
+  { id: "dhanu", name: "धनु", engName: "Sagittarius", symbol: "♐", swami: "गुरू", tatva: "अग्नी" },
+  { id: "makara", name: "मकर", engName: "Capricorn", symbol: "♑", swami: "शनी", tatva: "पृथ्वी" },
+  { id: "kumbha", name: "कुंभ", engName: "Aquarius", symbol: "♒", swami: "शनी", tatva: "वायूं" },
+  { id: "meena", name: "मीन", engName: "Pisces", symbol: "♓", swami: "गुरू", tatva: "जल" }
+];
+
+let selectedDailyRashiId = "mesha";
+let selectedRashiSubMode = "daily";
+let selectedMonthlyRashiYear = currentYear;
+let selectedMonthlyRashiMonth = currentMonth;
+
+let dailyRashiData = {
+  "mesha": { prediction: "कामाच्या ठिकाणी तुमचा प्रभाव वाढेल. वरिष्ठांचे मार्गदर्शन फायदेशीर ठरेल.", career: "व्यावसायिकांना नवीन ग्राहक व चांगला नफा मिळेल.", finance: "आर्थिक बाजू भक्कम राहील.", family: "कुटुंबात आनंदी वातावरण राहील.", shubhAnk: "९", shubhRang: "लाल", shubhDisha: "पूर्व" },
+  "vrishabha": { prediction: "महत्त्वाच्या कामांमध्ये यश मिळेल. मित्रमंडळींचे सहकार्य लाभेल.", career: "नोकरीत पदोन्नती किंवा नवीन जबाबदारी मिळेल.", finance: "नवीन गुंतवणुकीसाठी उत्तम दिवस.", family: "नातेसंबंधात गोडवा वाढेल.", shubhAnk: "६", shubhRang: "पांढरा", shubhDisha: "दक्षिण" },
+  "mithuna": { prediction: "प्रवासाचे योग येतील. बौद्धिक क्षेत्रात विशेष यश मिळेल.", career: "व्यापारात प्रगती होईल. नवीन करार होतील.", finance: "अचानक धनलाभाची शक्यता.", family: "कुटुंबासोबत चांगला वेळ व्यतीत कराल.", shubhAnk: "५", shubhRang: "हिरवा", shubhDisha: "उत्तर" },
+  "karka": { prediction: "मनःशांती लाभेल. कला व धार्मिक कार्यात रुची वाढेल.", career: "सहकाऱ्यांचे उत्तम सहकार्य लाभेल.", finance: "खर्चावर नियंत्रण ठेवणे गरजेचे ठरेल.", family: "घरात मांगल्य व उत्साह राहील.", shubhAnk: "२", shubhRang: "रुपेरी", shubhDisha: "वायव्य" },
+  "simha": { prediction: "आत्मविश्वास व पराक्रम वाढेल. रखडलेली कामे मार्गी लागतील.", career: "नेतेत्व गुणांचे कौतुक होईल.", finance: "आर्थिक स्थिरता लाभेल.", family: "ज्येष्ठांचे आशीर्वाद मिळतील.", shubhAnk: "१", shubhRang: "केशरी", shubhDisha: "पूर्व" },
+  "kanya": { prediction: "कामाचे अचूक नियोजन कराल. आरोग्यात सुधारणा होईल.", career: "परदेशी व्यवहारात यश मिळेल.", finance: "उत्पन्नाचे नवीन मार्ग सापडतील.", family: "शुभ बातम्या मिळतील.", shubhAnk: "५", shubhRang: "हिरवा", shubhDisha: "ईशान्य" },
+  "tula": { prediction: "सामाजिक क्षेत्रात मानसन्मान वाढेल. नवीन संपर्क फायदेशीर ठरतील.", career: "भागीदारी व्यवसायात फायदा होईल.", finance: "आर्थिक व्यवहार सुरळीत होतील.", family: "जोडीदाराची उत्तम साथ लाभेल.", shubhAnk: "६", shubhRang: "गुलाबी", shubhDisha: "पश्चिम" },
+  "vrischika": { prediction: "कठिन प्रसंगातून मार्ग काढाल. जिद्द व चिकाटी कामी येईल.", career: "स्पर्धकांवर मात कराल.", finance: "अडकलेला पैसा परत मिळण्याची शक्यता.", family: "कुटुंबातील मतभेद मिटतील.", shubhAnk: "९", shubhRang: "लाल", shubhDisha: "उत्तर" },
+  "dhanu": { prediction: "धार्मिक व अध्यात्मिक आवड वाढेल. नवीन शिकण्याची संधी मिळेल.", career: "उच्च शिक्षणात यश मिळेल.", finance: "आर्थिक लाभाचे योग आहेत.", family: "आनंदाचे वातावरण राहील.", shubhAnk: "३", shubhRang: "पिवळा", shubhDisha: "ईशान्य" },
+  "makara": { prediction: "कष्टाचे योग्य फळ मिळेल. संयमाने कामे पूर्ण करा.", career: "वरिष्ठ अधिकाऱ्यांचे सहकार्य लाभेल.", finance: "मालमत्ता खरेदीचे योग.", family: "कौटुंबिक जबाबदाऱ्या पार पाडाल.", shubhAnk: "८", shubhRang: "निळा", shubhDisha: "दक्षिण" },
+  "kumbha": { prediction: "नवीन विचारांची अंमलबजावणी कराल. मित्रांचे सहकार्य मिळेल.", career: "तांत्रिक क्षेत्रात विशेष यश.", finance: "गुंतवणुकीतून चांगला परतावा.", family: "नातेवाईकांच्या गाठीभेटी होतील.", shubhAnk: "८", shubhRang: "काळा/निळा", shubhDisha: "पश्चिम" },
+  "meena": { prediction: "सर्जनशीलता वाढेल. आध्यात्मिक कार्यात सहभागी व्हाल.", career: "कामाचे कौतुक होईल.", finance: "धार्मिक कार्यासाठी खर्च होईल.", family: "कुटुंबात गोडवा राहील.", shubhAnk: "३", shubhRang: "पिवळा", shubhDisha: "आग्नेय" }
+};
+
+function setupRashiSection() {
+  const btnSubDaily = document.getElementById("btnRashiSubDaily");
+  const btnSubMonthly = document.getElementById("btnRashiSubMonthly");
+  const secDaily = document.getElementById("subSectionRashiDaily");
+  const secMonthly = document.getElementById("subSectionRashiMonthly");
+
+  if (btnSubDaily && btnSubMonthly) {
+    btnSubDaily.onclick = () => {
+      selectedRashiSubMode = "daily";
+      secDaily.classList.remove("hidden");
+      secMonthly.classList.add("hidden");
+      btnSubDaily.className = "flex-1 md:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition cursor-pointer";
+      btnSubMonthly.className = "flex-1 md:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      renderDailyRashiPills();
+      renderDailyRashiEditor();
+    };
+
+    btnSubMonthly.onclick = () => {
+      selectedRashiSubMode = "monthly";
+      secDaily.classList.add("hidden");
+      secMonthly.classList.remove("hidden");
+      btnSubMonthly.className = "flex-1 md:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition cursor-pointer";
+      btnSubDaily.className = "flex-1 md:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      renderMonthlyRashiSection();
+    };
+  }
+
+  renderDailyRashiPills();
+  renderDailyRashiEditor();
+
+  const btnSaveDaily = document.getElementById("btnSaveDailyRashi");
+  if (btnSaveDaily) {
+    btnSaveDaily.onclick = saveDailyRashiFromForm;
+  }
+}
+
+function renderDailyRashiPills() {
+  const container = document.getElementById("dailyRashiPillsContainer");
+  if (!container) return;
+  container.innerHTML = "";
+
+  RASHI_LIST.forEach(rashi => {
+    const isSelected = rashi.id === selectedDailyRashiId;
+    const btn = document.createElement("button");
+    btn.className = `px-3.5 py-1.5 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer ${
+      isSelected
+        ? "bg-[#800000] text-white shadow"
+        : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+    }`;
+    btn.innerHTML = `<span>${rashi.symbol}</span> <span>${rashi.name}</span>`;
+    btn.onclick = () => {
+      saveDailyRashiFromForm();
+      selectedDailyRashiId = rashi.id;
+      renderDailyRashiPills();
+      renderDailyRashiEditor();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function renderDailyRashiEditor() {
+  const rashi = RASHI_LIST.find(r => r.id === selectedDailyRashiId) || RASHI_LIST[0];
+  const data = dailyRashiData[rashi.id] || {};
+
+  const symEl = document.getElementById("dailyRashiSymbol");
+  const nameEl = document.getElementById("dailyRashiName");
+  if (symEl) symEl.textContent = rashi.symbol;
+  if (nameEl) nameEl.textContent = `${rashi.name} (${rashi.engName}) - स्वामी: ${rashi.swami} | तत्व: ${rashi.tatva}`;
+
+  const pEl = document.getElementById("inputDailyRashiPrediction");
+  const cEl = document.getElementById("inputDailyRashiCareer");
+  const fEl = document.getElementById("inputDailyRashiFinance");
+  const fmEl = document.getElementById("inputDailyRashiFamily");
+  const aEl = document.getElementById("inputDailyRashiShubhAnk");
+  const rEl = document.getElementById("inputDailyRashiShubhRang");
+  const dEl = document.getElementById("inputDailyRashiShubhDisha");
+
+  if (pEl) pEl.value = data.prediction || "";
+  if (cEl) cEl.value = data.career || "";
+  if (fEl) fEl.value = data.finance || "";
+  if (fmEl) fmEl.value = data.family || "";
+  if (aEl) aEl.value = data.shubhAnk || "";
+  if (rEl) rEl.value = data.shubhRang || "";
+  if (dEl) dEl.value = data.shubhDisha || "";
+}
+
+function saveDailyRashiFromForm() {
+  const rashiId = selectedDailyRashiId;
+  if (!dailyRashiData[rashiId]) dailyRashiData[rashiId] = {};
+
+  const pEl = document.getElementById("inputDailyRashiPrediction");
+  const cEl = document.getElementById("inputDailyRashiCareer");
+  const fEl = document.getElementById("inputDailyRashiFinance");
+  const fmEl = document.getElementById("inputDailyRashiFamily");
+  const aEl = document.getElementById("inputDailyRashiShubhAnk");
+  const rEl = document.getElementById("inputDailyRashiShubhRang");
+  const dEl = document.getElementById("inputDailyRashiShubhDisha");
+
+  if (pEl) dailyRashiData[rashiId].prediction = pEl.value.trim();
+  if (cEl) dailyRashiData[rashiId].career = cEl.value.trim();
+  if (fEl) dailyRashiData[rashiId].finance = fEl.value.trim();
+  if (fmEl) dailyRashiData[rashiId].family = fmEl.value.trim();
+  if (aEl) dailyRashiData[rashiId].shubhAnk = aEl.value.trim();
+  if (rEl) dailyRashiData[rashiId].shubhRang = rEl.value.trim();
+  if (dEl) dailyRashiData[rashiId].shubhDisha = dEl.value.trim();
+
+  try { localStorage.setItem("ved_daily_rashi_data", JSON.stringify(dailyRashiData)); } catch (_) {}
+  setHasUnsavedChanges(true);
+  showAlert(`✓ ${RASHI_LIST.find(r => r.id === rashiId)?.name} राशीचे दैनिक भविष्य सेव्ह झाले!`, "green");
+}
+
+function renderMonthlyRashiSection() {
+  const yearContainer = document.getElementById("monthlyRashiYearBtns");
+  const monthSelect = document.getElementById("monthlyRashiMonthSelect");
+  const gridContainer = document.getElementById("monthlyRashiCardsGrid");
+  if (!yearContainer || !monthSelect || !gridContainer) return;
+
+  let activeYears = (activeVersionConfig && Array.isArray(activeVersionConfig.active_years))
+    ? activeVersionConfig.active_years
+    : [2026, 2027];
+
+  yearContainer.innerHTML = "";
+  activeYears.forEach(yr => {
+    const btn = document.createElement("button");
+    const isSelected = yr === selectedMonthlyRashiYear;
+    btn.className = `px-3.5 py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
+      isSelected ? "bg-[#800000] text-white shadow-xs" : "text-slate-600 hover:bg-slate-200"
+    }`;
+    btn.textContent = toMarathiDigits(yr);
+    btn.onclick = () => {
+      selectedMonthlyRashiYear = yr;
+      renderMonthlyRashiSection();
+    };
+    yearContainer.appendChild(btn);
+  });
+
+  monthSelect.innerHTML = "";
+  MARATHI_MONTHS_NAMES.forEach((mName, idx) => {
+    const mNum = idx + 1;
+    const opt = document.createElement("option");
+    opt.value = mNum;
+    opt.textContent = `${toMarathiDigits(mNum)}. ${mName}`;
+    if (mNum === selectedMonthlyRashiMonth) opt.selected = true;
+    monthSelect.appendChild(opt);
+  });
+
+  monthSelect.onchange = () => {
+    selectedMonthlyRashiMonth = parseInt(monthSelect.value, 10);
+    renderMonthlyRashiSection();
+  };
+
+  gridContainer.innerHTML = "";
+  RASHI_LIST.forEach(rashi => {
+    const card = document.createElement("div");
+    card.className = "bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2";
+    card.innerHTML = `
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">${rashi.symbol}</span>
+          <span class="text-sm font-bold text-slate-800">${rashi.name} (${rashi.engName})</span>
+        </div>
+        <span class="text-[10.5px] font-semibold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">${MARATHI_MONTHS_NAMES[selectedMonthlyRashiMonth - 1]}</span>
+      </div>
+      <textarea rows="3" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-medium focus:outline-none focus:border-[#800000]" placeholder="${rashi.name} राशीचे ${MARATHI_MONTHS_NAMES[selectedMonthlyRashiMonth - 1]} महिन्याचे भविष्य टाईप करा..."></textarea>
+    `;
+    gridContainer.appendChild(card);
+  });
+}
+
 // १७. ॲप इनिशिअलायझेशन & व्हॉल्ट ऑटो-डिटेक्ट
 async function initApp() {
   try {
@@ -1901,6 +2147,12 @@ async function initApp() {
 
     // १. WebCrypto की त्वरित तयार करा जेणेकरून डेटा तात्काळ डिक्रिप्ट करता येईल
     await initCryptoKey();
+
+    // आजच्या तारखेनुसार चालू महिना व वर्ष ऑटो-सेट करणे
+    const todayNow = new Date();
+    currentYear = todayNow.getFullYear();
+    currentMonth = todayNow.getMonth() + 1;
+    if (currentYear < 2026) currentYear = 2026;
 
     setupMonthTabs();
     setupEventListeners();
@@ -1913,7 +2165,7 @@ async function initApp() {
 
     updateGitHubConnectionStatus();
 
-    // २. पेज उघडताच २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड करा!
+    // २. रिअल-टाईम प्रोग्रेस बारसह सर्व डेटा लोड करा
     await loadBothYears(false);
 
     // ३. सेशन लॉक स्थिती तपासा

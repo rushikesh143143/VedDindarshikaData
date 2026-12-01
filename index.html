@@ -135,21 +135,36 @@
       </div>
     </div>
 
-    <!-- Main Section Tabs Switcher (Calendar vs Aarti Sangrah) -->
+    <!-- Global Loading Progress Bar Overlay -->
+    <div id="globalLoadingProgress" class="hidden bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-sm space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+        <span id="loadingProgressStatus" class="flex items-center gap-2 text-amber-900">
+          <span class="animate-spin text-base">⌛</span>
+          <span>GitHub वरून डेटा लोड होत आहे...</span>
+        </span>
+        <span id="loadingProgressPercent" class="text-amber-900 font-black text-sm">0%</span>
+      </div>
+      <div class="w-full bg-amber-100 rounded-full h-2.5 overflow-hidden border border-amber-200">
+        <div id="loadingProgressBarFill" class="bg-gradient-to-r from-amber-500 to-[#800000] h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Main Section Tabs Switcher (Calendar vs Aarti Sangrah vs Rashi Bhavishya) -->
     <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <button id="navTabCalendar" class="px-6 py-3 text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="navTabCalendar" class="px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer">
           <span class="text-base">📅</span>
           <span>कॅलेंडर पंचांग व्यवस्थापन</span>
         </button>
-        <button id="navTabAarti" class="px-6 py-3 text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer">
+        <button id="navTabAarti" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer">
           <span class="text-base">🪔</span>
-          <span>आरती संग्रह व्यवस्थापन</span>
-          <span id="aartiCountBadge" class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full font-extrabold shadow-sm">१३</span>
+          <span>आरती संग्रह</span>
+          <span id="aartiCountBadge" class="bg-orange-500 text-white text-[11px] px-2 py-0.5 rounded-full font-extrabold shadow-xs">१३</span>
         </button>
-      </div>
-      <div class="text-xs text-slate-500 font-medium px-2">
-        👉 <strong>आरती पाहण्यासाठी किंवा नवीन आरती जोडण्यासाठी वरील '🪔 आरती संग्रह व्यवस्थापन' टॅबवर क्लिक करा!</strong>
+        <button id="navTabRashi" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer">
+          <span class="text-base">🔮</span>
+          <span>राशीभविष्य व्यवस्थापन</span>
+        </button>
       </div>
     </div>
 
@@ -157,12 +172,11 @@
     <div id="sectionCalendar" class="space-y-5">
       <!-- Year & Month Selector Strip -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <!-- Year Selector -->
+        <!-- Dynamic Year Selector -->
         <div class="flex items-center gap-2">
           <span class="text-sm font-semibold text-slate-500">वर्ष निवडा:</span>
-          <div class="flex bg-slate-100 p-1 rounded-xl">
-            <button id="btnYear2026" class="px-4 py-1.5 text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition">२०२६</button>
-            <button id="btnYear2027" class="px-4 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">२०२७</button>
+          <div id="yearButtonsContainer" class="flex bg-slate-100 p-1 rounded-xl gap-1">
+            <!-- Dynamic Year Buttons generated via JS -->
           </div>
         </div>
 
@@ -340,6 +354,116 @@
         <!-- Rendered by JS -->
       </div>
     </div> <!-- END OF sectionAarti -->
+
+    <!-- RASHI BHAVISHYA MANAGEMENT SECTION -->
+    <div id="sectionRashi" class="space-y-5 hidden">
+      <!-- Rashi Header & Mode Switcher -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <span>🔮</span>
+            <span>राशीभविष्य व्यवस्थापन</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">१२ राशींचे दैनिक व मासिक राशीभविष्य संपादीत करा. बदल जतन केल्यावर थेट ॲपमध्ये सिंक होतील.</p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <div class="flex bg-slate-100 p-1 rounded-xl w-full md:w-auto">
+            <button id="btnRashiSubDaily" class="flex-1 md:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition">
+              ☀️ आजचे दैनिक राशीभविष्य
+            </button>
+            <button id="btnRashiSubMonthly" class="flex-1 md:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+              🌙 मासिक राशीभविष्य
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAILY RASHI SECTION -->
+      <div id="subSectionRashiDaily" class="space-y-4">
+        <!-- 12 Rashi Selection Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <label class="block text-xs font-bold text-slate-500 mb-2">राशी निवडा (१२ राशी):</label>
+          <div id="dailyRashiPillsContainer" class="flex flex-wrap gap-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Daily Rashi Editor Form Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 id="dailyRashiEditorTitle" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span id="dailyRashiSymbol" class="text-2xl">♈</span>
+              <span id="dailyRashiName">मेष (Aries) - दैनिक राशीभविष्य</span>
+            </h3>
+            <button id="btnSaveDailyRashi" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+              💾 राशीभविष्य सेव्ह करा
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">⭐ आजचे मुख्य भविष्य (General Prediction)</label>
+              <textarea id="inputDailyRashiPrediction" rows="3" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl p-3 font-medium focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]" placeholder="आजचे सविस्तर राशीभविष्य टाईप करा..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">💼 नोकरी / व्यवसाय (Career)</label>
+                <input type="text" id="inputDailyRashiCareer" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-medium" placeholder="उदा. कामाच्या ठिकाणी प्रभाव वाढेल">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">💰 आर्थिक स्थिती (Finance)</label>
+                <input type="text" id="inputDailyRashiFinance" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-medium" placeholder="उदा. आर्थिक बाजू भक्कम राहील">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">👨‍👩‍👧 कुटुंब व आरोग्य (Family & Health)</label>
+                <input type="text" id="inputDailyRashiFamily" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-medium" placeholder="उदा. कुटुंबात आनंदी वातावरण राहील">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">🔢 शुभ अंक</label>
+                <input type="text" id="inputDailyRashiShubhAnk" class="w-full text-xs text-center font-bold bg-amber-50 border border-amber-200 rounded-xl p-2" placeholder="उदा. ९">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">🎨 शुभ रंग</label>
+                <input type="text" id="inputDailyRashiShubhRang" class="w-full text-xs text-center font-bold bg-amber-50 border border-amber-200 rounded-xl p-2" placeholder="उदा. लाल">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">🧭 शुभ दिशा</label>
+                <input type="text" id="inputDailyRashiShubhDisha" class="w-full text-xs text-center font-bold bg-amber-50 border border-amber-200 rounded-xl p-2" placeholder="उदा. पूर्व">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MONTHLY RASHI SECTION -->
+      <div id="subSectionRashiMonthly" class="space-y-4 hidden">
+        <!-- Monthly Year & Month Selector Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">वर्ष निवडा:</span>
+            <div id="monthlyRashiYearBtns" class="flex bg-slate-100 p-1 rounded-xl gap-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full md:w-auto">
+            <span class="text-xs font-bold text-slate-500">महिना निवडा:</span>
+            <select id="monthlyRashiMonthSelect" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none">
+              <!-- Months 1 to 12 -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Monthly 12 Rashi Cards Grid -->
+        <div id="monthlyRashiCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div> <!-- END OF sectionRashi -->
 
   </main>
 
