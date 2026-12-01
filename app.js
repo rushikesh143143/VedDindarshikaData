@@ -1951,6 +1951,12 @@ async function initApp() {
     // १. WebCrypto की त्वरित तयार करा जेणेकरून डेटा तात्काळ डिक्रिप्ट करता येईल
     await initCryptoKey();
 
+    // आजच्या तारखेनुसार चालू महिना व वर्ष ऑटो-सेट करणे
+    const todayNow = new Date();
+    currentYear = todayNow.getFullYear();
+    currentMonth = todayNow.getMonth() + 1;
+    if (currentYear < 2026) currentYear = 2026;
+
     setupMonthTabs();
     setupEventListeners();
 
