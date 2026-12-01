@@ -837,16 +837,42 @@ async function handleCreateVaultWithPin() {
     a.download = "admin_vault.enc";
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+async function loadVaultBytes() {
+  const isValidVaultBytes = (bytes) => {
+    return bytes && bytes.length > 20 && bytes.length < 2000 && bytes[0] !== 60; // 60 is '<'
+  };
 
-    showAlert("✓ सिक्रेट व्हॉल्ट यशस्वीरित्या तयार होऊन GitHub वर सेव्ह झाला!", "green");
-    updateGitHubConnectionStatus();
-
-  } catch (err) {
-    console.error("Vault creation error:", err);
-    showAlert("व्हॉल्ट तयार करताना त्रुटी: " + err.message, "red");
+  if (isValidVaultBytes(cachedVaultBytes)) {
+    return cachedVaultBytes;
   }
+
+  // १. स्थानिक/सर्वरवरून fetch
+  try {
+    const res = await fetch(`admin_vault.enc?t=${Date.now()}`);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      if (isValidVaultBytes(bytes)) {
+        cachedVaultBytes = bytes;
+        return bytes;
+      }
+    }
+  } catch (_) {}
+
+  // २. GitHub Raw / CDN वरून थेट fetch (Cloudflare Pages fallback)
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/rushikesh143143/VedDindarshikaData/main/admin_vault.enc?t=${Date.now()}`);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      if (isValidVaultBytes(bytes)) {
+        cachedVaultBytes = bytes;
+        return bytes;
+      }
+    }
+  } catch (_) {}
+
+  return null;
 }
 
 // १३. पिन द्वारे अनलॉक करणे (Unlock with PIN)
@@ -862,33 +888,10 @@ async function handleUnlockWithPin() {
   }
 
   try {
-    let vaultBytes = cachedVaultBytes;
-
-    // Fetch admin_vault.enc if not in memory
-    if (!vaultBytes) {
-      try {
-        const localRes = await fetch(`admin_vault.enc?t=${Date.now()}`);
-        if (localRes.ok) {
-          const buf = await localRes.arrayBuffer();
-          vaultBytes = new Uint8Array(buf);
-          cachedVaultBytes = vaultBytes;
-        }
-      } catch (_) {}
-    }
+    const vaultBytes = await loadVaultBytes();
 
     if (!vaultBytes) {
-      // Fallback: try GitHub API
-      try {
-        const file = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "admin_vault.enc").catch(() => null);
-        if (file && file.content) {
-          vaultBytes = base64ToUint8Array(file.content);
-          cachedVaultBytes = vaultBytes;
-        }
-      } catch (_) {}
-    }
-
-    if (!vaultBytes) {
-      errorMsg.textContent = "व्हॉल्ट फाईल आढळली नाही! खालीलपर्यायाने GitHub टोकन टाका.";
+      errorMsg.textContent = "व्हॉल्ट फाईल आढळली नाही! आधी ⚙️ सेटिंग्जमध्ये टोकन सेव्ह करा.";
       errorMsg.classList.remove("hidden");
       return;
     }
@@ -908,6 +911,17 @@ async function handleUnlockWithPin() {
       } else {
         showAlert("✓ ॲडमिन प्रवेश यशस्वी! (तुमचे न पब्लिश केलेले बदल सुरक्षित आहेत)", "amber");
       }
+    } else {
+      throw new Error("Invalid token decrypted");
+    }
+
+  } catch (err) {
+    console.error("PIN unlock error:", err);
+    errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
+    errorMsg.classList.remove("hidden");
+    document.getElementById("inputPinCode").value = "";
+    document.getElementById("inputPinCode").focus();
+  }
     } else {
       throw new Error("Invalid token decrypted");
     }
@@ -2217,14 +2231,8 @@ async function initApp() {
     const isUnlocked = sessionStorage.getItem("ved_admin_unlocked") === "true";
     const sessionToken = sessionStorage.getItem("ved_github_token");
 
-    // Fetch admin_vault.enc
-    try {
-      const res = await fetch(`admin_vault.enc?t=${Date.now()}`);
-      if (res.ok) {
-        const buf = await res.arrayBuffer();
-        cachedVaultBytes = new Uint8Array(buf);
-      }
-    } catch (_) {}
+    // Fetch admin_vault.enc via loadVaultBytes
+    await loadVaultBytes().catch(() => null);
 
     if (isUnlocked && sessionToken) {
       document.getElementById("pinLockModal").classList.add("hidden");
