@@ -1900,14 +1900,39 @@ function setupEventListeners() {
   const btnSaveRashi = document.getElementById("btnSaveRashiData");
   if (btnSaveRashi) {
     btnSaveRashi.onclick = () => {
-      RASHI_LIST.forEach(r => {
-        const txt = document.getElementById(`txtRashi_${r.name}`)?.value || "";
-        if (!activeRashiData[activeRashiMode]) activeRashiData[activeRashiMode] = {};
-        activeRashiData[activeRashiMode][r.name] = txt.trim();
-      });
+      const selectedMonth = document.getElementById("selRashiMonth")?.value || "डिसेंबर";
+
+      if (activeRashiMode === "daily") {
+        if (!activeRashiData.daily) activeRashiData.daily = {};
+        RASHI_LIST.forEach(r => {
+          activeRashiData.daily[r.name] = {
+            pred: document.getElementById(`txtRashi_pred_${r.name}`)?.value.trim() || r.pred,
+            career: document.getElementById(`txtRashi_career_${r.name}`)?.value.trim() || r.career,
+            finance: document.getElementById(`txtRashi_finance_${r.name}`)?.value.trim() || r.finance,
+            family: document.getElementById(`txtRashi_family_${r.name}`)?.value.trim() || r.family,
+            shubhAnk: document.getElementById(`txtRashi_ank_${r.name}`)?.value.trim() || r.ank,
+            shubhRang: document.getElementById(`txtRashi_rang_${r.name}`)?.value.trim() || r.rang,
+            shubhDisha: document.getElementById(`txtRashi_disha_${r.name}`)?.value.trim() || r.disha
+          };
+        });
+      } else {
+        if (!activeRashiData.monthly) activeRashiData.monthly = {};
+        if (!activeRashiData.monthly[selectedMonth]) activeRashiData.monthly[selectedMonth] = {};
+
+        RASHI_LIST.forEach(r => {
+          activeRashiData.monthly[selectedMonth][r.name] = {
+            pred: document.getElementById(`txtRashi_m_pred_${r.name}`)?.value.trim() || "",
+            swami: document.getElementById(`txtRashi_m_swami_${r.name}`)?.value.trim() || r.swami,
+            tatva: document.getElementById(`txtRashi_m_tatva_${r.name}`)?.value.trim() || r.tatva,
+            shubhAnk: document.getElementById(`txtRashi_m_ank_${r.name}`)?.value.trim() || r.ank,
+            shubhRang: document.getElementById(`txtRashi_m_rang_${r.name}`)?.value.trim() || r.rang
+          };
+        });
+      }
+
       hasRashiChanges = true;
       setHasUnsavedChanges(true);
-      showAlert("✓ राशीभविष्य बदल सेव्ह झाले! बदल थेट पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "green");
+      showAlert(`✓ ${activeRashiMode === 'daily' ? 'दैनिक' : selectedMonth + ' महिन्याचे'} राशीभविष्य बदल सेव्ह झाले! बदल थेट पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "green");
     };
   }
 
