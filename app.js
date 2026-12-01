@@ -941,6 +941,30 @@ async function publishToGitHubLive() {
       activeVersionConfig.aarti_file = "aarti_data.enc";
     }
 
+    // २.२ राशीभविष्य .enc पुश करणे (Live Data Repo + Source Repo)
+    if (activeRashiData && (activeRashiData.daily || activeRashiData.monthly)) {
+      setStepActive(stepPushCal, "थेट सर्व्हरवर राशीभविष्य डेटा कूटबद्ध करून पुश करत आहे...");
+      const rashiJsonStr = JSON.stringify(activeRashiData, null, 2);
+      const encRashiBytes = await encryptPayload(rashiJsonStr);
+      const encRashiBase64 = uint8ArrayToBase64(encRashiBytes);
+
+      await pushGitHubFileToRepo(
+        LIVE_DATA_REPO,
+        `rashi_bhavishya_${currentYear}.enc`,
+        encRashiBase64,
+        `Update rashi_bhavishya_${currentYear}.enc via Admin Dashboard`
+      ).catch(e => console.warn("Live rashi_bhavishya.enc push error:", e));
+
+      try {
+        await pushGitHubFileToRepo(
+          SOURCE_CODE_REPO,
+          `data/rashi_bhavishya_${currentYear}.enc`,
+          encRashiBase64,
+          `Update rashi_bhavishya_${currentYear}.enc via Admin Dashboard`
+        );
+      } catch (_) {}
+    }
+
     setStepDone(stepPushCal);
 
     // स्टेप ३: version.json चे व्हर्जन +१ करणे
