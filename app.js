@@ -478,11 +478,28 @@ async function loadVersionConfig(preferGitHub = false) {
   } catch (_) {}
 }
 
+function showLoadingProgress(statusMsg, percent) {
+  const container = document.getElementById("globalLoadingProgress");
+  const txtStatus = document.getElementById("loadingProgressStatus");
+  const txtPercent = document.getElementById("loadingProgressPercent");
+  const fill = document.getElementById("loadingProgressBarFill");
+  if (container) container.classList.remove("hidden");
+  if (txtStatus && statusMsg) txtStatus.innerHTML = `<span class="animate-spin text-base">⌛</span> <span>${statusMsg}</span>`;
+  if (txtPercent) txtPercent.textContent = `${Math.min(100, Math.max(0, percent))}%`;
+  if (fill) fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+}
+
+function hideLoadingProgress() {
+  const container = document.getElementById("globalLoadingProgress");
+  if (container) container.classList.add("hidden");
+}
+
 async function loadBothYears(preferGitHub = false) {
   try {
+    showLoadingProgress("सर्व्हरवरून व्हर्जन तपासत आहे...", 15);
     await loadVersionConfig(preferGitHub);
 
-    // एकाच वेळी २०२६ आणि २०२७ चे खरेखुरे डेटा समांतर (Parallel) लोड व डिक्रिप्ट करणे
+    showLoadingProgress("कॅलेंडर पंचांग व सण डेटा डिक्रिप्ट होत आहे...", 40);
     const [data2026, data2027] = await Promise.all([
       loadCalendarDataForYear(2026, preferGitHub),
       loadCalendarDataForYear(2027, preferGitHub)
@@ -493,11 +510,17 @@ async function loadBothYears(preferGitHub = false) {
 
     activeCalendarData = calendarDataCache[currentYear] || (currentYear === 2026 ? data2026 : data2027);
     renderCalendarGrid();
-    console.log(`✓ दोन्ही वर्षांचा डेटा यशस्वी लोड झाला: २०२६ (${data2026.length} दिवस), २०२७ (${data2027.length} दिवस)`);
 
-    // आरती संग्रह डेटा लोड करणे
+    showLoadingProgress("आरती संग्रह डेटा लोड होत आहे...", 75);
     await loadAartiData(preferGitHub);
+
+    showLoadingProgress("डेटा यशस्वीरीत्या लोड झाला!", 100);
+    setTimeout(() => hideLoadingProgress(), 600);
   } catch (err) {
+    console.error("वर्ष लोड त्रुटी:", err);
+    hideLoadingProgress();
+  }
+}
     console.error("वर्ष लोड त्रुटी:", err);
   }
 }
@@ -1901,6 +1924,12 @@ async function initApp() {
 
     // १. WebCrypto की त्वरित तयार करा जेणेकरून डेटा तात्काळ डिक्रिप्ट करता येईल
     await initCryptoKey();
+
+    // आजच्या तारखेनुसार चालू महिना व वर्ष ऑटो-सेट करणे
+    const todayNow = new Date();
+    currentYear = todayNow.getFullYear();
+    currentMonth = todayNow.getMonth() + 1;
+    if (currentYear < 2026) currentYear = 2026;
 
     setupMonthTabs();
     setupEventListeners();
