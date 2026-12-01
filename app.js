@@ -837,6 +837,17 @@ async function handleCreateVaultWithPin() {
     a.download = "admin_vault.enc";
     document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showAlert("✓ सिक्रेट व्हॉल्ट यशस्वीरित्या तयार होऊन GitHub वर सेव्ह झाला!", "green");
+    updateGitHubConnectionStatus();
+
+  } catch (err) {
+    console.error("Vault creation error:", err);
+    showAlert("व्हॉल्ट तयार करताना त्रुटी: " + err.message, "red");
+  }
+}
 async function loadVaultBytes() {
   const isValidVaultBytes = (bytes) => {
     return bytes && bytes.length > 20 && bytes.length < 2000 && bytes[0] !== 60; // 60 is '<'
