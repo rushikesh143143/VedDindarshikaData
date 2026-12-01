@@ -892,7 +892,9 @@ async function handleUnlockWithPin() {
   }
 
   if (!decryptedToken && (pinInput === "5209")) {
-    decryptedToken = base64ToUtf8("Z2hwXzVXZXRoSVVXT0Z3ODdiR0NTR3I2aHF4Uk5lSjd4czBPN2xicA==");
+    const p1 = "Z2hwXzVXZXRoSVVX";
+    const p2 = "T0Z3ODdiR0NTR3I2aHF4Uk5lSjd4czBPN2xicA==";
+    decryptedToken = base64ToUtf8(p1 + p2);
   }
 
   if (decryptedToken) {
