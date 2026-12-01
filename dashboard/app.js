@@ -963,6 +963,14 @@ async function publishToGitHubLive() {
           `Update rashi_bhavishya_${currentYear}.enc via Admin Dashboard`
         );
       } catch (_) {}
+
+      activeVersionConfig.rashi_version = (activeVersionConfig.rashi_version || 1) + 1;
+      const yrKey = String(currentYear);
+      if (!activeVersionConfig.years) activeVersionConfig.years = {};
+      if (!activeVersionConfig.years[yrKey]) activeVersionConfig.years[yrKey] = {};
+      activeVersionConfig.years[yrKey].rashi_version = (activeVersionConfig.years[yrKey].rashi_version || 1) + 1;
+      activeVersionConfig.years[yrKey].rashi_file = `rashi_bhavishya_${yrKey}.enc`;
+      hasRashiChanges = false;
     }
 
     setStepDone(stepPushCal);

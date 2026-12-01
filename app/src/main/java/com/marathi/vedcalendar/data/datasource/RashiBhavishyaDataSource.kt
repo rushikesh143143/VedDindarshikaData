@@ -119,17 +119,17 @@ object RashiBhavishyaDataSource {
             @Suppress("UNCHECKED_CAST")
             val rashiOverride = dbMonthlyJson?.get(rashiJson.nameMarathi) as? Map<String, Any>
 
-            val pred = (rashiOverride?.get("pred") as? String)?.takeIf { it.isNotBlank() }
+            val pred = rashiOverride?.get("pred")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.monthlyPredictions?.get(cleanMonth)
                 ?: "${cleanMonth} $year महिन्यात ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल. आर्थिक नियोजन व्यवस्थित ठेवावे."
 
-            val finalSwami = (rashiOverride?.get("swami") as? String)?.takeIf { it.isNotBlank() }
+            val finalSwami = rashiOverride?.get("swami")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.swami
-            val finalTatva = (rashiOverride?.get("tatva") as? String)?.takeIf { it.isNotBlank() }
+            val finalTatva = rashiOverride?.get("tatva")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.tatva
-            val finalAnk = (rashiOverride?.get("shubhAnk") as? String)?.takeIf { it.isNotBlank() }
+            val finalAnk = rashiOverride?.get("shubhAnk")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.shubhAnk
-            val finalRang = (rashiOverride?.get("shubhRang") as? String)?.takeIf { it.isNotBlank() }
+            val finalRang = rashiOverride?.get("shubhRang")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.shubhRang
 
             RashiDetail(
@@ -409,19 +409,19 @@ object RashiBhavishyaDataSource {
 
             val rashiOverride = dbDailyJson?.get(config.nameMarathi)
 
-            val finalPred = (rashiOverride?.get("pred") as? String)?.takeIf { it.isNotBlank() }
+            val finalPred = rashiOverride?.get("pred")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.predictions[kotlin.math.abs(pIndex)]
-            val finalCareer = (rashiOverride?.get("career") as? String)?.takeIf { it.isNotBlank() }
+            val finalCareer = rashiOverride?.get("career")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.careerList[kotlin.math.abs(cIndex)]
-            val finalFinance = (rashiOverride?.get("finance") as? String)?.takeIf { it.isNotBlank() }
+            val finalFinance = rashiOverride?.get("finance")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.financeList[kotlin.math.abs(fIndex)]
-            val finalFamily = (rashiOverride?.get("family") as? String)?.takeIf { it.isNotBlank() }
+            val finalFamily = rashiOverride?.get("family")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.familyList[kotlin.math.abs(famIndex)]
-            val finalAnk = (rashiOverride?.get("shubhAnk") as? String)?.takeIf { it.isNotBlank() }
+            val finalAnk = rashiOverride?.get("shubhAnk")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.shubhAnk
-            val finalRang = (rashiOverride?.get("shubhRang") as? String)?.takeIf { it.isNotBlank() }
+            val finalRang = rashiOverride?.get("shubhRang")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.shubhRang
-            val finalDisha = (rashiOverride?.get("shubhDisha") as? String)?.takeIf { it.isNotBlank() }
+            val finalDisha = rashiOverride?.get("shubhDisha")?.toString()?.takeIf { it.isNotBlank() }
                 ?: config.shubhDisha
 
             DailyRashiDetail(
