@@ -68,31 +68,82 @@ object RashiBhavishyaDataSource {
     private val gson = Gson()
     private val cacheByYear = ConcurrentHashMap<Int, RashiBhavishyaFile>()
 
+    private var appContext: Context? = null
+
     /**
      * Loads Rashi Bhavishya for the given month and year.
      * Tries Room Database first (populated from encrypted CDN), fallback to assets if available.
      */
     fun getRashiBhavishya(context: Context, monthName: String, year: Int = 2026): List<RashiDetail> {
+        appContext = context.applicationContext
         val cleanMonth = allMonths.firstOrNull { monthName.contains(it) } ?: "नोव्हेंबर"
-        val dataFile = loadYearData(context, year)
 
-        return dataFile.rashis.map { rashiJson ->
-            val pred = rashiJson.monthlyPredictions?.get(cleanMonth)
+        var dbMonthlyJson: Map<String, Any>? = null
+        try {
+            val db = AppDatabase.getInstance(context)
+            val jsonStr = runBlocking {
+                db.calendarDao().getRashiBhavishyaJson(year) ?: db.calendarDao().getRashiBhavishyaJson(2026)
+            }
+            if (!jsonStr.isNullOrBlank()) {
+                val rootMap = gson.fromJson(jsonStr, Map::class.java)
+                @Suppress("UNCHECKED_CAST")
+                val monthlyMap = rootMap["monthly"] as? Map<String, Any>
+                @Suppress("UNCHECKED_CAST")
+                dbMonthlyJson = monthlyMap?.get(cleanMonth) as? Map<String, Any>
+            }
+        } catch (e: Exception) {
+            Log.w("RashiBhavishyaDS", "Error reading monthly rashi JSON from DB", e)
+        }
+
+        val dataFile = loadYearData(context, year)
+        val defaultList = if (dataFile.rashis.isNotEmpty()) dataFile.rashis else defaultRashiItems
+
+        return defaultList.map { rashiJson ->
+            @Suppress("UNCHECKED_CAST")
+            val rashiOverride = dbMonthlyJson?.get(rashiJson.nameMarathi) as? Map<String, Any>
+
+            val pred = (rashiOverride?.get("pred") as? String)?.takeIf { it.isNotBlank() }
+                ?: rashiJson.monthlyPredictions?.get(cleanMonth)
                 ?: "${cleanMonth} $year महिन्यात ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल. आर्थिक नियोजन व्यवस्थित ठेवावे."
+
+            val finalSwami = (rashiOverride?.get("swami") as? String)?.takeIf { it.isNotBlank() }
+                ?: rashiJson.swami
+            val finalTatva = (rashiOverride?.get("tatva") as? String)?.takeIf { it.isNotBlank() }
+                ?: rashiJson.tatva
+            val finalAnk = (rashiOverride?.get("shubhAnk") as? String)?.takeIf { it.isNotBlank() }
+                ?: rashiJson.shubhAnk
+            val finalRang = (rashiOverride?.get("shubhRang") as? String)?.takeIf { it.isNotBlank() }
+                ?: rashiJson.shubhRang
+
             RashiDetail(
                 id = rashiJson.id,
                 nameMarathi = rashiJson.nameMarathi,
                 nameEnglish = rashiJson.nameEnglish,
                 symbol = rashiJson.symbol,
                 rashiSymbolName = rashiJson.rashiSymbolName,
-                swami = rashiJson.swami,
-                tatva = rashiJson.tatva,
-                shubhAnk = rashiJson.shubhAnk,
-                shubhRang = rashiJson.shubhRang,
+                swami = finalSwami,
+                tatva = finalTatva,
+                shubhAnk = finalAnk,
+                shubhRang = finalRang,
                 prediction = pred
             )
         }
     }
+
+    private val defaultRashiItems = listOf(
+        RashiItemJson("mesh", "मेष", "Aries", "♈", "मेंढा", "मंगळ", "अग्नी", "९", "लाल", null),
+        RashiItemJson("vrushabh", "वृषभ", "Taurus", "♉", "बैल", "शुक्र", "पृथ्वी", "६", "पांढरा/गुलाबी", null),
+        RashiItemJson("mithun", "मिथुन", "Gemini", "♊", "जुळे", "बुध", "वायू", "५", "हिरवा", null),
+        RashiItemJson("kark", "कर्क", "Cancer", "♋", "खेकडा", "चंद्र", "जल", "२", "पांढरा/मोती", null),
+        RashiItemJson("simha", "सिंह", "Leo", "♌", "सिंह", "सूर्य", "अग्नी", "१", "केशरी/सोनेरी", null),
+        RashiItemJson("kanya", "कन्या", "Virgo", "♍", "देवकन्या", "बुध", "पृथ्वी", "५", "हिरवा/पिवळा", null),
+        RashiItemJson("tula", "तूळ", "Libra", "♎", "तराजू", "शुक्र", "वायू", "६", "गुलाबी/पांढरा", null),
+        RashiItemJson("vrushchik", "वृश्चिक", "Scorpio", "♏", "विंचू", "मंगळ", "जल", "९", "गडद लाल", null),
+        RashiItemJson("dhanu", "धनु", "Sagittarius", "♐", "धनुर्धारी", "गुरू", "अग्नी", "३", "पिवळा", null),
+        RashiItemJson("makar", "मकर", "Capricorn", "♑", "मकर", "शनी", "पृथ्वी", "८", "काळा/गडद निळा", null),
+        RashiItemJson("kumbh", "कुंभ", "Aquarius", "♒", "कळस", "शनी", "वायू", "८", "जांभळा/आसमानी", null),
+        RashiItemJson("meen", "मीन", "Pisces", "♓", "मासे", "गुरू", "जल", "३", "हळदी पिवळा", null)
+    )
 
     private var cachedAvailableYears: List<Int>? = null
 
@@ -179,9 +230,30 @@ object RashiBhavishyaDataSource {
      * आजचे दैनिक राशीभविष्य (केवळ २०२६ साठी अधिकृत व शुभ ग्रहाधारित मार्गदर्शक)
      */
     fun getDailyRashiBhavishya(
+        context: Context? = null,
         calendar: java.util.Calendar = java.util.Calendar.getInstance()
     ): List<DailyRashiDetail> {
+        if (context != null) appContext = context.applicationContext
+
         val dayOfYear = calendar.get(java.util.Calendar.DAY_OF_YEAR)
+        val year = calendar.get(java.util.Calendar.YEAR)
+
+        @Suppress("UNCHECKED_CAST")
+        var dbDailyJson: Map<String, Map<String, Any>>? = null
+        try {
+            if (appContext != null) {
+                val db = AppDatabase.getInstance(appContext!!)
+                val jsonStr = runBlocking {
+                    db.calendarDao().getRashiBhavishyaJson(year) ?: db.calendarDao().getRashiBhavishyaJson(2026)
+                }
+                if (!jsonStr.isNullOrBlank()) {
+                    val rootMap = gson.fromJson(jsonStr, Map::class.java)
+                    dbDailyJson = rootMap["daily"] as? Map<String, Map<String, Any>>
+                }
+            }
+        } catch (e: Exception) {
+            Log.w("RashiBhavishyaDS", "Error reading daily rashi JSON from DB", e)
+        }
 
         val rashiConfigs = listOf(
             DailyConfig("mesh", "मेष", "Aries", "♈", "मेंढा", "मंगळ", "अग्नी", "९", "लाल", "पूर्व",
@@ -312,6 +384,23 @@ object RashiBhavishyaDataSource {
             val fIndex = (dayOfYear + 2) % config.financeList.size
             val famIndex = (dayOfYear + 3) % config.familyList.size
 
+            val rashiOverride = dbDailyJson?.get(config.nameMarathi)
+
+            val finalPred = (rashiOverride?.get("pred") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.predictions[kotlin.math.abs(pIndex)]
+            val finalCareer = (rashiOverride?.get("career") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.careerList[kotlin.math.abs(cIndex)]
+            val finalFinance = (rashiOverride?.get("finance") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.financeList[kotlin.math.abs(fIndex)]
+            val finalFamily = (rashiOverride?.get("family") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.familyList[kotlin.math.abs(famIndex)]
+            val finalAnk = (rashiOverride?.get("shubhAnk") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.shubhAnk
+            val finalRang = (rashiOverride?.get("shubhRang") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.shubhRang
+            val finalDisha = (rashiOverride?.get("shubhDisha") as? String)?.takeIf { it.isNotBlank() }
+                ?: config.shubhDisha
+
             DailyRashiDetail(
                 id = config.id,
                 nameMarathi = config.nameMarathi,
@@ -320,13 +409,13 @@ object RashiBhavishyaDataSource {
                 rashiSymbolName = config.rashiSymbolName,
                 swami = config.swami,
                 tatva = config.tatva,
-                shubhAnk = config.shubhAnk,
-                shubhRang = config.shubhRang,
-                shubhDisha = config.shubhDisha,
-                prediction = config.predictions[kotlin.math.abs(pIndex)],
-                career = config.careerList[kotlin.math.abs(cIndex)],
-                finance = config.financeList[kotlin.math.abs(fIndex)],
-                family = config.familyList[kotlin.math.abs(famIndex)]
+                shubhAnk = finalAnk,
+                shubhRang = finalRang,
+                shubhDisha = finalDisha,
+                prediction = finalPred,
+                career = finalCareer,
+                finance = finalFinance,
+                family = finalFamily
             )
         }
     }

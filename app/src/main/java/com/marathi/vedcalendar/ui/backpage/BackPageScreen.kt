@@ -253,7 +253,7 @@ private fun RashiBhavishyaSection(
         RashiBhavishyaDataSource.getRashiBhavishya(context, selectedMonth, year)
     }
     val dailyRashis = remember {
-        RashiBhavishyaDataSource.getDailyRashiBhavishya()
+        RashiBhavishyaDataSource.getDailyRashiBhavishya(context)
     }
 
     val todayCalendar = remember { Calendar.getInstance() }
