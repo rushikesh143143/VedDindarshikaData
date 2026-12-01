@@ -70,6 +70,20 @@ object RashiBhavishyaDataSource {
 
     private var appContext: Context? = null
 
+    private val rawJsonCacheByYear = ConcurrentHashMap<Int, String>()
+
+    fun updateRashiJson(year: Int, jsonStr: String) {
+        if (jsonStr.isNotBlank()) {
+            rawJsonCacheByYear[year] = jsonStr
+            try {
+                val file = gson.fromJson(jsonStr, RashiBhavishyaFile::class.java)
+                if (file != null) {
+                    cacheByYear[year] = file
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
     /**
      * Loads Rashi Bhavishya for the given month and year.
      * Tries Room Database first (populated from encrypted CDN), fallback to assets if available.
@@ -80,11 +94,14 @@ object RashiBhavishyaDataSource {
 
         var dbMonthlyJson: Map<String, Any>? = null
         try {
-            val db = AppDatabase.getInstance(context)
-            val jsonStr = runBlocking {
-                db.calendarDao().getRashiBhavishyaJson(year) ?: db.calendarDao().getRashiBhavishyaJson(2026)
+            val jsonStr = rawJsonCacheByYear[year] ?: rawJsonCacheByYear[2026] ?: run {
+                val db = AppDatabase.getInstance(context)
+                runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                    db.calendarDao().getRashiBhavishyaJson(year) ?: db.calendarDao().getRashiBhavishyaJson(2026)
+                }
             }
             if (!jsonStr.isNullOrBlank()) {
+                rawJsonCacheByYear[year] = jsonStr
                 val rootMap = gson.fromJson(jsonStr, Map::class.java)
                 @Suppress("UNCHECKED_CAST")
                 val monthlyMap = rootMap["monthly"] as? Map<String, Any>
@@ -194,11 +211,14 @@ object RashiBhavishyaDataSource {
 
         // 1. Try Room Database first
         try {
-            val db = AppDatabase.getInstance(context)
-            val json = runBlocking {
-                db.calendarDao().getRashiBhavishyaJson(year)
+            val json = rawJsonCacheByYear[year] ?: run {
+                val db = AppDatabase.getInstance(context)
+                runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                    db.calendarDao().getRashiBhavishyaJson(year)
+                }
             }
             if (!json.isNullOrBlank()) {
+                rawJsonCacheByYear[year] = json
                 val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
                 if (file != null) {
                     cacheByYear[year] = file
@@ -241,15 +261,18 @@ object RashiBhavishyaDataSource {
         @Suppress("UNCHECKED_CAST")
         var dbDailyJson: Map<String, Map<String, Any>>? = null
         try {
-            if (appContext != null) {
-                val db = AppDatabase.getInstance(appContext!!)
-                val jsonStr = runBlocking {
-                    db.calendarDao().getRashiBhavishyaJson(year) ?: db.calendarDao().getRashiBhavishyaJson(2026)
-                }
-                if (!jsonStr.isNullOrBlank()) {
-                    val rootMap = gson.fromJson(jsonStr, Map::class.java)
-                    dbDailyJson = rootMap["daily"] as? Map<String, Map<String, Any>>
-                }
+            val jsonStr = rawJsonCacheByYear[year] ?: rawJsonCacheByYear[2026] ?: run {
+                if (appContext != null) {
+                    val db = AppDatabase.getInstance(appContext!!)
+                    runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                        db.calendarDao().getRashiBhavishyaJson(year) ?: db.calendarDao().getRashiBhavishyaJson(2026)
+                    }
+                } else null
+            }
+            if (!jsonStr.isNullOrBlank()) {
+                rawJsonCacheByYear[year] = jsonStr
+                val rootMap = gson.fromJson(jsonStr, Map::class.java)
+                dbDailyJson = rootMap["daily"] as? Map<String, Map<String, Any>>
             }
         } catch (e: Exception) {
             Log.w("RashiBhavishyaDS", "Error reading daily rashi JSON from DB", e)

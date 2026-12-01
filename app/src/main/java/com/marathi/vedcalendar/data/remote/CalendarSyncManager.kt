@@ -234,6 +234,7 @@ class CalendarSyncManager(private val context: Context) {
                         }
 
                         calendarDao.insertRashiBhavishya(RashiBhavishyaEntity(year = year, jsonContent = rashiJson))
+                        com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.updateRashiJson(year, rashiJson)
                         currentStep++
                     }
 
