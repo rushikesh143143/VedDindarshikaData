@@ -112,20 +112,6 @@
   <!-- Main Content Layout -->
   <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full flex flex-col gap-5">
 
-    <!-- Global Loading Progress Bar -->
-    <div id="globalLoadingProgress" class="hidden bg-amber-50 p-3.5 rounded-xl border border-amber-200 shadow-sm space-y-2">
-      <div class="flex items-center justify-between text-xs font-bold text-slate-700">
-        <span id="loadingProgressStatus" class="flex items-center gap-2 text-amber-900">
-          <span class="animate-spin text-base">⌛</span>
-          <span>डेटा लोड होत आहे...</span>
-        </span>
-        <span id="loadingProgressPercent" class="text-amber-900 font-black text-sm">0%</span>
-      </div>
-      <div class="w-full bg-amber-100 rounded-full h-2 rounded-full overflow-hidden border border-amber-200">
-        <div id="loadingProgressBarFill" class="bg-gradient-to-r from-amber-500 to-[#800000] h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-      </div>
-    </div>
-
     <!-- Notification Bar -->
     <div id="statusAlert" class="hidden p-3.5 rounded-xl text-sm font-medium flex items-center justify-between shadow-sm">
       <span id="statusAlertText"></span>
@@ -779,6 +765,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=70"></script>
+  <script src="app.js?v=55"></script>
 </body>
 </html>
