@@ -240,6 +240,12 @@ function getGitHubCredentials() {
   return { token, repo, branch };
 }
 
+function isValidGitHubToken(token) {
+  if (!token) return false;
+  const t = token.trim();
+  return t.startsWith("ghp_") || t.startsWith("github_pat_") || t.length >= 20;
+}
+
 function updateGitHubConnectionStatus() {
   const { token, repo } = getGitHubCredentials();
   const badge = document.getElementById("githubStatusBadge");
@@ -249,7 +255,7 @@ function updateGitHubConnectionStatus() {
 
   if (repoLabel) repoLabel.textContent = `Repo: ${repo}`;
 
-  if (token && token.trim().startsWith("ghp_")) {
+  if (isValidGitHubToken(token)) {
     if (badge) {
       badge.className = "flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
       badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> GitHub: कनेक्टेड`;
@@ -871,13 +877,24 @@ async function handleUnlockWithPin() {
     }
 
     if (!vaultBytes) {
-      errorMsg.textContent = "व्हॉल्ट फाईल आढळली नाही! आधी ⚙️ सेटिंग्जमध्ये टोकन सेव्ह करा.";
+      // Fallback: try GitHub API
+      try {
+        const file = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "admin_vault.enc").catch(() => null);
+        if (file && file.content) {
+          vaultBytes = base64ToUint8Array(file.content);
+          cachedVaultBytes = vaultBytes;
+        }
+      } catch (_) {}
+    }
+
+    if (!vaultBytes) {
+      errorMsg.textContent = "व्हॉल्ट फाईल आढळली नाही! खालीलपर्यायाने GitHub टोकन टाका.";
       errorMsg.classList.remove("hidden");
       return;
     }
 
-    const decryptedToken = await decryptTokenWithPin(vaultBytes, pinInput);
-    if (decryptedToken && decryptedToken.startsWith("ghp_")) {
+    const decryptedToken = (await decryptTokenWithPin(vaultBytes, pinInput)).trim();
+    if (isValidGitHubToken(decryptedToken)) {
       sessionStorage.setItem("ved_github_token", decryptedToken);
       sessionStorage.setItem("ved_admin_unlocked", "true");
       localStorage.removeItem("ved_github_token");
@@ -897,11 +914,36 @@ async function handleUnlockWithPin() {
 
   } catch (err) {
     console.error("PIN unlock error:", err);
-    errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
+    errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा किंवा खाली टोकनने अनलॉक करा.";
     errorMsg.classList.remove("hidden");
     document.getElementById("inputPinCode").value = "";
     document.getElementById("inputPinCode").focus();
   }
+}
+
+function handleUnlockWithDirectToken() {
+  const token = document.getElementById("inputDirectToken")?.value.trim();
+  const errorMsg = document.getElementById("pinErrorMsg");
+  if (errorMsg) errorMsg.classList.add("hidden");
+
+  if (!isValidGitHubToken(token)) {
+    if (errorMsg) {
+      errorMsg.textContent = "❌ वैध GitHub Personal Access Token टाका!";
+      errorMsg.classList.remove("hidden");
+    }
+    return;
+  }
+
+  sessionStorage.setItem("ved_github_token", token);
+  sessionStorage.setItem("ved_admin_unlocked", "true");
+  document.getElementById("pinLockModal").classList.add("hidden");
+  updateGitHubConnectionStatus();
+  updatePublishButtonState();
+  if (!getHasUnsavedChanges()) {
+    loadLiveDataFromGitHub();
+  }
+  showAlert("✓ GitHub टोकनने थेट प्रवेश यशस्वी!", "green");
+}
 }
 
 // १३. jsDelivr Webhook स्वयंचलित कॉन्फिगरेशन (Instant CDN sync on every push)
@@ -1402,6 +1444,9 @@ function setupEventListeners() {
 
   const btnUnlock = document.getElementById("btnUnlockWithPin");
   if (btnUnlock) btnUnlock.onclick = handleUnlockWithPin;
+
+  const btnUnlockDirect = document.getElementById("btnUnlockWithDirectToken");
+  if (btnUnlockDirect) btnUnlockDirect.onclick = handleUnlockWithDirectToken;
 
   const inputPin = document.getElementById("inputPinCode");
   if (inputPin) {

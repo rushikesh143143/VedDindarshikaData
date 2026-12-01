@@ -46,10 +46,24 @@
         <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.</p>
       </div>
 
-      <button id="btnUnlockWithPin" class="w-full py-3 bg-[#800000] hover:bg-[#600000] text-white font-bold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2">
+      <button id="btnUnlockWithPin" class="w-full py-3 bg-[#800000] hover:bg-[#600000] text-white font-bold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
         <span>अनलॉक करा</span>
         <span>➔</span>
       </button>
+
+      <!-- Direct GitHub Token Fallback Option -->
+      <details class="text-left text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <summary class="font-bold text-[#800000] cursor-pointer text-center select-none">
+          🔑 किंवा GitHub टोकनने थेट अनलॉक करा ❯
+        </summary>
+        <div class="mt-3 space-y-2">
+          <label class="block text-[11px] font-bold text-slate-600">GitHub Personal Access Token:</label>
+          <input type="password" id="inputDirectToken" placeholder="ghp_... किंवा github_pat_..." class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:border-[#800000]">
+          <button id="btnUnlockWithDirectToken" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-lg transition shadow-xs cursor-pointer">
+            थेट टोकनने अनलॉक करा
+          </button>
+        </div>
+      </details>
 
       <p class="text-[11px] text-slate-400">
         🔒 AES-256 GCM एन्क्रिप्टेड पिन व्हॉल्ट सिस्टीम
