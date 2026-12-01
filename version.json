@@ -1,5 +1,5 @@
 {
-  "version": 68,
+  "version": 69,
   "last_updated": "2026-12-02",
   "active_years": [
     2026,
@@ -8,15 +8,15 @@
   "aarti_version": 1,
   "aarti_file": "aarti_data.enc",
   "enable_status_share": true,
-  "enable_ads": true,
-  "enable_banner_ads": true,
-  "enable_interstitial_ads": true,
-  "enable_native_ads": true,
+  "enable_ads": false,
+  "enable_banner_ads": false,
+  "enable_interstitial_ads": false,
+  "enable_native_ads": false,
   "force_test_ads": false,
   "interstitial_interval": 3,
   "years": {
     "2026": {
-      "version": 35,
+      "version": 36,
       "calendar_file": "calendar_data_2026.enc",
       "extras_file": "panchang_extras_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
