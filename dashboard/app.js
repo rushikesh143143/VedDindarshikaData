@@ -2636,10 +2636,7 @@ const MARATHI_TYPING_IGNORED_IDS = new Set([
   "inputRepoName",
   "inputBranchName",
   "cfgInterstitialInterval",
-  "aartiInputEmoji",
-  "inputSunrise",
-  "inputSunset",
-  "inputMoonrise"
+  "aartiInputEmoji"
 ]);
 
 function isMarathiTranslitTarget(el) {
@@ -2884,9 +2881,27 @@ async function fetchGoogleMarathiSuggestions(word) {
   return null;
 }
 
+function convertAsciiDigitsToMarathi(str) {
+  return String(str).replace(/[0-9]/g, (d) => MARATHI_DIGITS[Number(d)]);
+}
+
 function handleMarathiTypingInput(el) {
   if (!marathiTypingEnabled || !isMarathiTranslitTarget(el)) return;
-  const cursorPos = typeof el.selectionStart === "number" ? el.selectionStart : (el.value || "").length;
+
+  let cursorPos = typeof el.selectionStart === "number" ? el.selectionStart : (el.value || "").length;
+  const rawVal = el.value || "";
+  if (/[0-9]/.test(rawVal)) {
+    const convertedDigitsVal = convertAsciiDigitsToMarathi(rawVal);
+    if (convertedDigitsVal !== rawVal) {
+      marathiTypingState.skipNextInput = true;
+      el.value = convertedDigitsVal;
+      try {
+        el.setSelectionRange(cursorPos, cursorPos);
+      } catch (_) {}
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
   const beforeCursor = (el.value || "").slice(0, cursorPos);
   const match = beforeCursor.match(/([a-zA-Z]+)$/);
 
