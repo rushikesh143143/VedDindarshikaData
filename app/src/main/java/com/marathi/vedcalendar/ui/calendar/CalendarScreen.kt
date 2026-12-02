@@ -262,7 +262,7 @@ fun CalendarScreen(
                 CalendarTab.BACK_PAGE -> {
                     com.marathi.vedcalendar.ui.backpage.BackPageScreen(
                         currentMonthName = monthData?.monthNameMarathi ?: stringResource(R.string.month_november_default),
-                        currentYear = monthData?.year ?: 2026
+                        currentYear = monthData?.year ?: uiState.currentYear
                     )
                 }
 

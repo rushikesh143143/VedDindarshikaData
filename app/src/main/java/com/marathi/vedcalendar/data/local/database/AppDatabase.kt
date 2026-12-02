@@ -16,9 +16,13 @@ import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
         CalendarDayEntity::class,
         PanchangExtrasEntity::class,
         RashiBhavishyaEntity::class,
-        com.marathi.vedcalendar.data.local.entity.PanchangTableEntity::class
+        com.marathi.vedcalendar.data.local.entity.PanchangTableEntity::class,
+        com.marathi.vedcalendar.data.local.entity.VivahMuhurtEntity::class,
+        com.marathi.vedcalendar.data.local.entity.ChaturthiEntity::class,
+        com.marathi.vedcalendar.data.local.entity.EkadashiEntity::class,
+        com.marathi.vedcalendar.data.local.entity.GovtHolidaysEntity::class
     ],
-    version = 7,
+    version = 9,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -150,6 +154,52 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `vivah_muhurt` (
+                        `year` INTEGER NOT NULL,
+                        `jsonContent` TEXT NOT NULL,
+                        PRIMARY KEY(`year`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `chaturthi_data` (
+                        `year` INTEGER NOT NULL,
+                        `jsonContent` TEXT NOT NULL,
+                        PRIMARY KEY(`year`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ekadashi_data` (
+                        `year` INTEGER NOT NULL,
+                        `jsonContent` TEXT NOT NULL,
+                        PRIMARY KEY(`year`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `govt_holidays_data` (
+                        `year` INTEGER NOT NULL,
+                        `jsonContent` TEXT NOT NULL,
+                        PRIMARY KEY(`year`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -157,7 +207,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "ved_calendar_database"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                     .addCallback(object : RoomDatabase.Callback() {
                         override fun onOpen(db: SupportSQLiteDatabase) {
                             super.onOpen(db)

@@ -3,6 +3,7 @@ package com.marathi.vedcalendar.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,7 +42,10 @@ fun MonthYearPickerDialog(
     onConfirm: (year: Int, month: Int) -> Unit,
     onSelectToday: () -> Unit
 ) {
-    var selectedYear by remember(currentYear) { mutableIntStateOf(currentYear) }
+    var selectedYear by remember(currentYear, availableYears) {
+        val safeYear = if (currentYear in availableYears) currentYear else (availableYears.firstOrNull() ?: currentYear)
+        mutableIntStateOf(safeYear)
+    }
     var selectedMonth by remember(currentMonth) { mutableIntStateOf(currentMonth) }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -82,9 +86,12 @@ fun MonthYearPickerDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // २. वर्षांची निवड (२०२६ आणि २०२७ बटने)
+                // २. वर्षांची निवड (डायनॅमिक सक्रिय वर्षे)
+                val useScrollableYears = availableYears.size > 3
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (useScrollableYears) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     availableYears.forEach { yr ->
@@ -95,7 +102,7 @@ fun MonthYearPickerDialog(
 
                         Box(
                             modifier = Modifier
-                                .weight(1f)
+                                .then(if (useScrollableYears) Modifier.width(88.dp) else Modifier.weight(1f))
                                 .height(46.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(bg)

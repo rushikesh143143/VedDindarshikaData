@@ -1,0 +1,221 @@
+{
+  "year": 2026,
+  "sankashtiTimings": [
+    {
+      "date": "६ जानेवारी २०२६",
+      "day": "मंगळवार",
+      "hinduMonth": "पौष वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:२५",
+      "type": "अंगारकी संकष्टी चतुर्थी (लम्बोदर संकष्टी)",
+      "isSankashti": true,
+      "isAngarki": true
+    },
+    {
+      "date": "२२ जानेवारी २०२६",
+      "day": "गुरुवार",
+      "hinduMonth": "माघ शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी (तिलकुंद चतुर्थी)",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "५ फेब्रुवारी २०२६",
+      "day": "गुरुवार",
+      "hinduMonth": "माघ वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:५५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "२० फेब्रुवारी २०२६",
+      "day": "शुक्रवार",
+      "hinduMonth": "फाल्गुन शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "४ मार्च २०२६",
+      "day": "बुधवार",
+      "hinduMonth": "फाल्गुन वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:२५",
+      "type": "संकष्टी चतुर्थी (विकट संकष्टी)",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "२२ मार्च २०२६",
+      "day": "रविवार",
+      "hinduMonth": "चैत्र शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "५ एप्रिल २०२६",
+      "day": "रविवार",
+      "hinduMonth": "चैत्र वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:५०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "२१ एप्रिल २०२६",
+      "day": "मंगळवार",
+      "hinduMonth": "वैशाख शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "५ मे २०२६",
+      "day": "मंगळवार",
+      "hinduMonth": "वैशाख वद्य चतुर्थी (अंगारकी महायोग)",
+      "moonriseTime": "रात्री १०:१५",
+      "type": "अंगारकी संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": true
+    },
+    {
+      "date": "२० मे २०२६",
+      "day": "बुधवार",
+      "hinduMonth": "ज्येष्ठ शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "३ जून २०२६",
+      "day": "बुधवार",
+      "hinduMonth": "ज्येष्ठ वद्य चतुर्थी",
+      "moonriseTime": "रात्री १०:४०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१९ जून २०२६",
+      "day": "शुक्रवार",
+      "hinduMonth": "आषाढ शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "३ जुलै २०२६",
+      "day": "शुक्रवार",
+      "hinduMonth": "आषाढ वद्य चतुर्थी",
+      "moonriseTime": "रात्री १०:१०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१८ जुलै २०२६",
+      "day": "शनिवार",
+      "hinduMonth": "श्रावण शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "१ ऑगस्ट २०२६",
+      "day": "शनिवार",
+      "hinduMonth": "श्रावण वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:३०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "३० ऑगस्ट २०२६",
+      "day": "रविवार",
+      "hinduMonth": "भाद्रपद वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०८:५५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१४ सप्टेंबर २०२६",
+      "day": "सोमवार",
+      "hinduMonth": "भाद्रपद शुक्ल चतुर्थी",
+      "moonriseTime": "सकाळी ११:१५ ते ०१:४० (मध्यान्ह गणेश स्थापना)",
+      "type": "श्री गणेश चतुर्थी (गणेशोत्सव प्रारंभ)",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२९ सप्टेंबर २०२६",
+      "day": "मंगळवार",
+      "hinduMonth": "आश्विन वद्य चतुर्थी (अंगारकी महायोग)",
+      "moonriseTime": "रात्री ०८:३५",
+      "type": "अंगारकी संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": true
+    },
+    {
+      "date": "१५ ऑक्टोबर २०२६",
+      "day": "गुरुवार",
+      "hinduMonth": "आश्विन शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:०५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२८ ऑक्टोबर २०२६",
+      "day": "बुधवार",
+      "hinduMonth": "कार्तिक वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०८:२५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१३ नोव्हेंबर २०२६",
+      "day": "शुक्रवार",
+      "hinduMonth": "कार्तिक शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:०० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२७ नोव्हेंबर २०२६",
+      "day": "शुक्रवार",
+      "hinduMonth": "मार्गशीर्ष वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०८:५९",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१२ डिसेंबर २०२६",
+      "day": "शनिवार",
+      "hinduMonth": "मार्गशीर्ष शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२७ डिसेंबर २०२६",
+      "day": "रविवार",
+      "hinduMonth": "पौष वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:२०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    }
+  ]
+}

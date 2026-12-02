@@ -30,13 +30,21 @@ class PanchangTableViewModel(
     val uiState: StateFlow<PanchangTableUiState> = _uiState.asStateFlow()
 
     init {
-        loadAvailableYears()
-        loadPanchangData(_uiState.value.selectedYear)
-    }
-
-    private fun loadAvailableYears() {
         val years = calendarRepository.getAvailableYears().ifEmpty { listOf(2026, 2027) }
-        _uiState.update { it.copy(availableYears = years) }
+        val calYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        val initialYear = if (calYear in years) calYear else years.last()
+        _uiState.update { it.copy(availableYears = years, selectedYear = initialYear) }
+        loadPanchangData(initialYear)
+
+        viewModelScope.launch {
+            calendarRepository.dataUpdateFlow.collect {
+                val updatedYears = calendarRepository.getAvailableYears().ifEmpty { listOf(2026, 2027) }
+                val currentSel = _uiState.value.selectedYear
+                val nextSel = if (currentSel in updatedYears) currentSel else updatedYears.last()
+                _uiState.update { it.copy(availableYears = updatedYears, selectedYear = nextSel) }
+                loadPanchangData(nextSel)
+            }
+        }
     }
 
     fun selectYear(year: Int) {

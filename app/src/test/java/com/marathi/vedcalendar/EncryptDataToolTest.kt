@@ -12,7 +12,7 @@ class EncryptDataToolTest {
         val vedRepoDir = File("D:/MyProjects/VedDindarshikaData")
         println("Encrypting data in: ${dataDir.absolutePath}")
 
-        val prefixes = listOf("calendar_data", "panchang_extras", "panchang_data")
+        val prefixes = listOf("calendar_data", "panchang_data", "vivah_muhurt", "chaturthi", "ekadashi", "govt_holidays")
         val years = listOf(2026, 2027)
 
         for (prefix in prefixes) {
@@ -34,6 +34,12 @@ class EncryptDataToolTest {
                     val decrypted = CryptoManager.decrypt(encryptedBytes)
                     assert(decrypted.length == jsonText.length)
                     println("Verified decryption for ${prefix}_$year!")
+
+                    val dashDataDir = File("../dashboard/data").takeIf { it.exists() } ?: File("dashboard/data").takeIf { it.exists() } ?: File("D:/MyProjects/MarathiCalendar/dashboard/data")
+                    if (prefix in setOf("vivah_muhurt", "chaturthi", "ekadashi", "govt_holidays") && dashDataDir.exists()) {
+                        File(dashDataDir, encFile.name).writeBytes(encryptedBytes)
+                        println("Copied ${encFile.name} to dashboard/data")
+                    }
 
                     // Copy only encrypted file to VedDindarshikaData repo (keep raw json private)
                     if (vedRepoDir.exists()) {

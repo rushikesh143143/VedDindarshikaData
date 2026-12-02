@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
     ) { result ->
         if (result.resultCode != RESULT_OK) {
             // युझरने अपडेट रद्द केले किंवा अयशस्वी झाले, तरीही सक्तीचे अपडेट असल्याने पुढे जाऊ नये
+            inAppUpdateManager.resetDownloadingState()
             isUpdateRequired = true
             // पुन्हा प्ले स्टोअर किंवा अपडेट फ्लो दाखवणे
             triggerUpdateCheck()

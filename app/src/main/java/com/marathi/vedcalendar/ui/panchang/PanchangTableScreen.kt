@@ -118,22 +118,27 @@ fun PanchangTableScreen(
                         color = DarkTextColor
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    uiState.availableYears.forEach { yr ->
-                        val isSelected = uiState.selectedYear == yr
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9),
-                            modifier = Modifier
-                                .clickable { viewModel.selectYear(yr) }
-                                .padding(end = 8.dp)
-                        ) {
-                            Text(
-                                text = yr.toMarathiDigits(),
-                                fontSize = 12.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) Color.White else DarkTextColor,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                            )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.availableYears.forEach { yr ->
+                            val isSelected = uiState.selectedYear == yr
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isSelected) VedPrimaryMaroon else Color(0xFFF1F5F9),
+                                modifier = Modifier.clickable { viewModel.selectYear(yr) }
+                            ) {
+                                Text(
+                                    text = yr.toMarathiDigits(),
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) Color.White else DarkTextColor,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                )
+                            }
                         }
                     }
                 }

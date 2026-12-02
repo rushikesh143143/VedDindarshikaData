@@ -130,7 +130,6 @@ class InAppUpdateManager(private val activity: Activity) {
             if (info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
                 val options = AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
                 appUpdateManager.startUpdateFlowForResult(info, updateLauncher, options)
-                isDownloading = true
             } else if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
                 // Flexible नसेल तर Immediate
                 val options = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
@@ -139,9 +138,14 @@ class InAppUpdateManager(private val activity: Activity) {
                 openPlayStoreFallback(activity)
             }
         } catch (e: Exception) {
+            isDownloading = false
             Log.e("InAppUpdateManager", "Failed to start update flow", e)
             openPlayStoreFallback(activity)
         }
+    }
+
+    fun resetDownloadingState() {
+        isDownloading = false
     }
 
     /**
@@ -167,6 +171,9 @@ class InAppUpdateManager(private val activity: Activity) {
             } else if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
                 if (appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
                     isDownloading = true
+                } else if (appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
+                    val options = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                    appUpdateManager.startUpdateFlowForResult(appUpdateInfo, updateLauncher, options)
                 }
             }
         }

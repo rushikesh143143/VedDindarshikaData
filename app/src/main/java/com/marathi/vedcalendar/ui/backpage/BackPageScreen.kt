@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Close
@@ -95,7 +96,8 @@ fun BackPageScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val availableYears = remember { RashiBhavishyaDataSource.getAvailableYears(context) }
+    val extrasVersion = PanchangExtrasDataSource.dataVersion
+    val availableYears = remember(extrasVersion) { PanchangExtrasDataSource.getAvailableYears(context) }
     val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
     val sections = remember(isGoldSilverEnabled) {
         BackPageSection.entries.filter { section ->
@@ -179,7 +181,13 @@ fun BackPageScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF64748B)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                ) {
                     availableYears.forEach { yr ->
                         val isSelected = selectedYear == yr
                         Surface(
@@ -305,7 +313,7 @@ private fun RashiBhavishyaSection(
                                 .clickable { onDailyModeChange(true) }
                         ) {
                             Text(
-                                text = "आजचे दैनिक (२०२६)",
+                                text = "आजचे दैनिक (${todayCalendar.get(Calendar.YEAR).toMarathiDigits()})",
                                 fontSize = 13.sp,
                                 fontWeight = if (isDailyMode) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isDailyMode) Color.White else Color(0xFF475569),
@@ -872,7 +880,8 @@ private fun DailyMiniRow(icon: String, title: String, desc: String) {
 @Composable
 private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
-    val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extrasVersion = PanchangExtrasDataSource.dataVersion
+    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -942,7 +951,16 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
-        itemsIndexed(extras.vivahMuhurtas) { index, muhurta ->
+        if (extras.vivahMuhurtas.isEmpty()) {
+            item(key = "vivah_empty_$year") {
+                EmptyYearSectionCard(
+                    emoji = "💍",
+                    message = "वर्ष ${year.toMarathiDigits()} साठी विवाह मुहूर्त अद्याप उपलब्ध नाहीत."
+                )
+            }
+        }
+
+        itemsIndexed(extras.vivahMuhurtas, key = { idx, item -> "vivah_${idx}_${item.month}" }) { index, muhurta ->
             if (index == 2) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
@@ -1145,7 +1163,8 @@ private enum class EkadashiFilter { ALL, SHUKLA, KRISHNA, MAHA }
 @Composable
 private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
-    val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extrasVersion = PanchangExtrasDataSource.dataVersion
+    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     val sankashtiCount = remember(extras) { extras.sankashtiTimings.count { it.isSankashti } }
     val vinayakCount = remember(extras) { extras.sankashtiTimings.count { !it.isSankashti } }
@@ -1340,7 +1359,16 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
             }
         }
 
-        itemsIndexed(remainingItems) { index, item ->
+        if (filteredList.isEmpty()) {
+            item(key = "chaturthi_empty_$year") {
+                EmptyYearSectionCard(
+                    emoji = "🌙",
+                    message = "वर्ष ${year.toMarathiDigits()} साठी चतुर्थी यादी अद्याप उपलब्ध नाही."
+                )
+            }
+        }
+
+        itemsIndexed(remainingItems, key = { idx, item -> "chaturthi_${idx}_${item.date}" }) { index, item ->
             if (index == 3) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
@@ -1643,7 +1671,8 @@ private fun ChaturthiCardView(
 @Composable
 private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
-    val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extrasVersion = PanchangExtrasDataSource.dataVersion
+    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
     val ekadashis = remember(extras) { extras.ekadashiList ?: emptyList() }
 
     var selectedFilter by remember { mutableStateOf(EkadashiFilter.ALL) }
@@ -1836,7 +1865,16 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
-        itemsIndexed(remainingEkadashis) { index, item ->
+        if (filteredList.isEmpty()) {
+            item(key = "ekadashi_empty_$year") {
+                EmptyYearSectionCard(
+                    emoji = "🚩",
+                    message = "वर्ष ${year.toMarathiDigits()} साठी एकादशी यादी अद्याप उपलब्ध नाही."
+                )
+            }
+        }
+
+        itemsIndexed(remainingEkadashis, key = { idx, item -> "ekadashi_${idx}_${item.date}_${item.name}" }) { index, item ->
             if (index == 3) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
@@ -2101,7 +2139,8 @@ private fun EkadashiCardView(
 @Composable
 private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
-    val extras = remember(year) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extrasVersion = PanchangExtrasDataSource.dataVersion
+    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
     val todayInt = remember {
         val cal = Calendar.getInstance()
@@ -2212,6 +2251,15 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
+        if (extras.govtHolidays.isEmpty()) {
+            item(key = "holidays_empty_$year") {
+                EmptyYearSectionCard(
+                    emoji = "🇮🇳",
+                    message = "वर्ष ${year.toMarathiDigits()} साठी शासकीय सुट्ट्यांची यादी अद्याप उपलब्ध नाही."
+                )
+            }
+        }
+
         // २. उर्वरित सर्व सुट्ट्यांची यादी
         if (remainingHolidays.isNotEmpty()) {
             if (upcomingHoliday != null) {
@@ -2226,7 +2274,7 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
                 }
             }
 
-            itemsIndexed(remainingHolidays, key = { _, h -> "${h.date}_${h.name}" }) { index, item ->
+            itemsIndexed(remainingHolidays, key = { idx, h -> "holiday_${idx}_${h.date}_${h.name}" }) { index, item ->
                 if (index == 4) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
@@ -3311,6 +3359,38 @@ private fun AartiReaderDialog(
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EmptyYearSectionCard(
+    emoji: String,
+    message: String
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(text = emoji, fontSize = 32.sp)
+            Text(
+                text = message,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF475569),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
         }
     }
 }

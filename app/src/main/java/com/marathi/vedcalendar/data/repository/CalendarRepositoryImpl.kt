@@ -27,7 +27,7 @@ class CalendarRepositoryImpl(
 
     override suspend fun getDayByDate(dateStr: String): CalendarDay? =
         withContext(Dispatchers.IO) {
-            localDataSource.getAllDays().firstOrNull { it.date == dateStr }
+            localDataSource.getDayDetail(dateStr)
         }
 
     override suspend fun getAllDaysForYear(year: Int): List<CalendarDay> =

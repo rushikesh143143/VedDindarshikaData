@@ -10,7 +10,6 @@ import com.google.gson.reflect.TypeToken
 import com.marathi.vedcalendar.data.local.dao.CalendarDao
 import com.marathi.vedcalendar.data.local.database.AppDatabase
 import com.marathi.vedcalendar.data.local.entity.CalendarDayEntity
-import com.marathi.vedcalendar.data.local.entity.PanchangExtrasEntity
 import com.marathi.vedcalendar.data.local.entity.RashiBhavishyaEntity
 import com.marathi.vedcalendar.data.security.CryptoManager
 import com.marathi.vedcalendar.domain.model.CalendarDay
@@ -43,6 +42,10 @@ data class YearFilesConfig(
     @SerializedName("version") val version: Int = 1,
     @SerializedName("calendar_file") val calendarFile: String = "",
     @SerializedName("extras_file") val extrasFile: String = "",
+    @SerializedName("vivah_file") val vivahFile: String? = "",
+    @SerializedName("chaturthi_file") val chaturthiFile: String? = "",
+    @SerializedName("ekadashi_file") val ekadashiFile: String? = "",
+    @SerializedName("govt_holidays_file") val govtHolidaysFile: String? = "",
     @SerializedName("rashi_file") val rashiFile: String = "",
     @SerializedName("panchang_table_file") val panchangTableFile: String? = ""
 )
@@ -62,18 +65,36 @@ class CalendarSyncManager(private val context: Context) {
 
     companion object {
         private const val TAG = "CalendarSyncManager"
-        private val PRIMARY_RAW_BASE_URL: String get() = AppSecurityConfig.PRIMARY_DATA_RAW_URL
-        private val BASE_CDN_URL: String get() = AppSecurityConfig.BASE_DATA_CDN_URL
+        private const val DATA_API_PREFIX = "v2/"
+        private const val LOCAL_TEST_BASE_URL = "http://10.0.2.2:8090/data/${DATA_API_PREFIX}"
+        private val IS_LOCAL_TEST_MODE: Boolean get() = com.marathi.vedcalendar.BuildConfig.USE_LOCAL_TEST_SERVER
+        private val PRIMARY_RAW_BASE_URL: String
+            get() = if (IS_LOCAL_TEST_MODE) LOCAL_TEST_BASE_URL else "${AppSecurityConfig.PRIMARY_DATA_RAW_URL}${DATA_API_PREFIX}"
+        private val BASE_CDN_URL: String
+            get() = if (IS_LOCAL_TEST_MODE) LOCAL_TEST_BASE_URL else "${AppSecurityConfig.BASE_DATA_CDN_URL}${DATA_API_PREFIX}"
         // थेट Raw GitHub व jsdelivr CDN (कोणतीही Rate Limit नाही)
         private val PRIMARY_VERSION_URL: String get() = "${PRIMARY_RAW_BASE_URL}version.json"
         private val FALLBACK_VERSION_URL: String get() = "${BASE_CDN_URL}version.json"
         private const val PREF_LOCAL_DATA_VERSION = "pref_local_data_version"
+        private const val PREF_ACTIVE_YEARS = "pref_active_years"
+        private const val PREF_EMPTY_CALENDAR_YEARS = "pref_empty_calendar_years"
         const val PREF_LOCAL_AARTI_VERSION = "pref_local_aarti_version"
         const val AARTI_DATA_FILE_NAME = "aarti_data_synced.json"
 
         @Volatile private var cachedVersionResponse: VersionResponse? = null
         @Volatile private var lastVersionFetchTime: Long = 0L
         private const val VERSION_CACHE_TTL_MS = 20_000L // 20 सेकंद इन-मेमरी कॅश (वारंवार network calls टाळण्यासाठी)
+        private val syncMutex = kotlinx.coroutines.sync.Mutex()
+
+        fun getSyncedActiveYears(context: Context): List<Int> {
+            return try {
+                val raw = context.getSharedPreferences("calendar_sync_prefs", Context.MODE_PRIVATE)
+                    .getString(PREF_ACTIVE_YEARS, null) ?: return emptyList()
+                raw.split(",").mapNotNull { it.trim().toIntOrNull() }.distinct().sorted()
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
 
         fun scheduleBackgroundSync(context: Context) {
             try {
@@ -131,26 +152,52 @@ class CalendarSyncManager(private val context: Context) {
             val versionResponse = getOrFetchVersionResponse()
             applyFeatureFlags(versionResponse)
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
-            Log.d(TAG, "hasNewDataVersion: local=$localVersion, remote=${versionResponse.version}")
-            versionResponse.version > localVersion
+            val remoteYears = versionResponse.activeYears.distinct().sorted()
+            val missingTablesOrYears = isDatabaseEmpty(remoteYears)
+            Log.d(TAG, "hasNewDataVersion: local=$localVersion, remote=${versionResponse.version}, missing=$missingTablesOrYears")
+            versionResponse.version > localVersion || missingTablesOrYears
         } catch (e: Exception) {
             Log.e(TAG, "hasNewDataVersion error: ${e.message}", e)
             false
         }
     }
 
-    suspend fun isDatabaseEmpty(): Boolean = withContext(Dispatchers.IO) {
-        val count2026 = calendarDao.getDayCountForYear(2026)
-        val count2027 = calendarDao.getDayCountForYear(2027)
-        val rashi2026 = calendarDao.getRashiBhavishyaJson(2026)
-        val rashi2027 = calendarDao.getRashiBhavishyaJson(2027)
-        count2026 == 0 || count2027 == 0 || rashi2026.isNullOrBlank() || rashi2027.isNullOrBlank()
+    private fun getSavedActiveYears(): List<Int>? {
+        val raw = prefs.getString(PREF_ACTIVE_YEARS, null) ?: return null
+        val parsed = raw.split(",").mapNotNull { it.trim().toIntOrNull() }
+        return parsed.takeIf { it.isNotEmpty() }
+    }
+
+    private fun getSavedEmptyCalendarYears(): Set<Int> {
+        val raw = prefs.getString(PREF_EMPTY_CALENDAR_YEARS, null) ?: return emptySet()
+        return raw.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
+    }
+
+    suspend fun isDatabaseEmpty(expectedYears: List<Int>? = null): Boolean = withContext(Dispatchers.IO) {
+        val dbYears = calendarDao.getAvailableYearsDirect()
+        val emptyCalYears = getSavedEmptyCalendarYears()
+        if (dbYears.isEmpty() && emptyCalYears.isEmpty()) return@withContext true
+
+        val targetYears = expectedYears?.takeIf { it.isNotEmpty() }
+            ?: getSavedActiveYears()
+            ?: dbYears
+
+        for (year in targetYears) {
+            if (year !in emptyCalYears && calendarDao.getDayCountForYear(year) == 0) return@withContext true
+            if (calendarDao.getRashiBhavishyaJson(year).isNullOrBlank()) return@withContext true
+            if (calendarDao.getVivahMuhurtJson(year).isNullOrBlank()) return@withContext true
+            if (calendarDao.getChaturthiJson(year).isNullOrBlank()) return@withContext true
+            if (calendarDao.getEkadashiJson(year).isNullOrBlank()) return@withContext true
+            if (calendarDao.getGovtHolidaysJson(year).isNullOrBlank()) return@withContext true
+        }
+        false
     }
 
     suspend fun syncData(
         forceDownload: Boolean = false,
         onProgress: (Float, String) -> Unit
     ): Result<Unit> = withContext(Dispatchers.IO) {
+        syncMutex.lock()
         try {
             if (!isNetworkAvailable()) {
                 throw IOException("इंटरनेट कनेक्शन उपलब्ध नाही. कृपया इंटरनेट चालू करा.")
@@ -161,7 +208,8 @@ class CalendarSyncManager(private val context: Context) {
             applyFeatureFlags(versionResponse)
 
             val localVersion = prefs.getInt(PREF_LOCAL_DATA_VERSION, 0)
-            val isDbEmpty = isDatabaseEmpty()
+            val activeYears = versionResponse.activeYears.distinct().sorted()
+            val isDbEmpty = isDatabaseEmpty(activeYears)
 
             // If DB is populated and local version is already up-to-date, skip downloading
             if (!forceDownload && !isDbEmpty && localVersion >= versionResponse.version) {
@@ -172,9 +220,9 @@ class CalendarSyncManager(private val context: Context) {
 
             Log.d(TAG, "syncData: STARTING SYNC local=$localVersion, remote=${versionResponse.version}")
 
-            val activeYears = versionResponse.activeYears
-            val totalSteps = activeYears.size * 3
+            val totalSteps = (activeYears.size * 6).coerceAtLeast(1)
             var currentStep = 0
+            val emptyCalYears = mutableSetOf<Int>()
 
             // 1. Download and save data for each active year
             for (year in activeYears) {
@@ -184,88 +232,209 @@ class CalendarSyncManager(private val context: Context) {
                 if (config != null) {
                     // Calendar days
                     val calFileName = config.calendarFile
-                    onProgress(
-                        0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
-                        "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
-                    )
+                    if (calFileName.isNotBlank()) {
+                        onProgress(
+                            (0.05f + (currentStep.toFloat() / totalSteps) * 0.9f).coerceAtMost(0.95f),
+                            "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
+                        )
 
-                    val calJson = if (calFileName.endsWith(".enc")) {
-                        val encryptedBytes = downloadFileBytesWithFallback(calFileName, versionResponse.version)
-                        CryptoManager.decrypt(encryptedBytes)
-                    } else {
-                        downloadFileTextWithFallback(calFileName, versionResponse.version)
+                        try {
+                            val calJson = if (calFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(calFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(calFileName, versionResponse.version)
+                            }
+
+                            if (calJson.isNotBlank()) {
+                                val dayListType = object : TypeToken<List<CalendarDay>>() {}.type
+                                val dayList: List<CalendarDay> = gson.fromJson<List<CalendarDay>>(calJson, dayListType).orEmpty()
+                                val entities = dayList.map { CalendarDayEntity.fromDomainModel(it) }
+                                if (entities.isNotEmpty()) {
+                                    calendarDao.insertCalendarDays(entities)
+                                } else {
+                                    calendarDao.deleteDaysForYear(year)
+                                    emptyCalYears.add(year)
+                                }
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "calendar_data sync skipped for $year: ${e.message}")
+                        }
                     }
-
-                    val dayListType = object : TypeToken<List<CalendarDay>>() {}.type
-                    val dayList: List<CalendarDay> = gson.fromJson(calJson, dayListType)
-                    val entities = dayList.map { CalendarDayEntity.fromDomainModel(it) }
-
-                    calendarDao.insertCalendarDays(entities)
                     currentStep++
 
-                    // Panchang extras
-                    val extrasFileName = config.extrasFile
-                    onProgress(
-                        0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
-                        "$year सण व मुहूर्त डाऊनलोड होत आहे..."
-                    )
-
-                    val extrasJson = if (extrasFileName.endsWith(".enc")) {
-                        val encryptedBytes = downloadFileBytesWithFallback(extrasFileName, versionResponse.version)
-                        CryptoManager.decrypt(encryptedBytes)
-                    } else {
-                        downloadFileTextWithFallback(extrasFileName, versionResponse.version)
+                    // Vivah Muhurt (विवाह मुहूर्त स्वतंत्र फाईल)
+                    val vivahFileName = config.vivahFile
+                    if (!vivahFileName.isNullOrBlank()) {
+                        onProgress(
+                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            "$year विवाह मुहूर्त डाऊनलोड होत आहे..."
+                        )
+                        try {
+                            val vivahJson = if (vivahFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(vivahFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(vivahFileName, versionResponse.version)
+                            }
+                            if (vivahJson.isNotBlank()) {
+                                calendarDao.insertVivahMuhurt(
+                                    com.marathi.vedcalendar.data.local.entity.VivahMuhurtEntity(
+                                        year = year,
+                                        jsonContent = vivahJson
+                                    )
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "vivah_muhurt sync skipped for $year: ${e.message}")
+                        }
                     }
+                    currentStep++
 
-                    calendarDao.insertPanchangExtras(PanchangExtrasEntity(year = year, jsonContent = extrasJson))
+                    // Chaturthi (चतुर्थी स्वतंत्र फाईल)
+                    val chaturthiFileName = config.chaturthiFile
+                    if (!chaturthiFileName.isNullOrBlank()) {
+                        onProgress(
+                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            "$year चतुर्थी माहिती डाऊनलोड होत आहे..."
+                        )
+                        try {
+                            val chaturthiJson = if (chaturthiFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(chaturthiFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(chaturthiFileName, versionResponse.version)
+                            }
+                            if (chaturthiJson.isNotBlank()) {
+                                calendarDao.insertChaturthi(
+                                    com.marathi.vedcalendar.data.local.entity.ChaturthiEntity(
+                                        year = year,
+                                        jsonContent = chaturthiJson
+                                    )
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "chaturthi sync skipped for $year: ${e.message}")
+                        }
+                    }
+                    currentStep++
+
+                    // Ekadashi (एकादशी स्वतंत्र फाईल)
+                    val ekadashiFileName = config.ekadashiFile
+                    if (!ekadashiFileName.isNullOrBlank()) {
+                        onProgress(
+                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            "$year एकादशी माहिती डाऊनलोड होत आहे..."
+                        )
+                        try {
+                            val ekadashiJson = if (ekadashiFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(ekadashiFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(ekadashiFileName, versionResponse.version)
+                            }
+                            if (ekadashiJson.isNotBlank()) {
+                                calendarDao.insertEkadashi(
+                                    com.marathi.vedcalendar.data.local.entity.EkadashiEntity(
+                                        year = year,
+                                        jsonContent = ekadashiJson
+                                    )
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "ekadashi sync skipped for $year: ${e.message}")
+                        }
+                    }
+                    currentStep++
+
+                    // Govt Holidays (शासकीय सुट्ट्या स्वतंत्र फाईल)
+                    val govtHolidaysFileName = config.govtHolidaysFile
+                    if (!govtHolidaysFileName.isNullOrBlank()) {
+                        onProgress(
+                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            "$year शासकीय सुट्ट्या डाऊनलोड होत आहे..."
+                        )
+                        try {
+                            val govtJson = if (govtHolidaysFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(govtHolidaysFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(govtHolidaysFileName, versionResponse.version)
+                            }
+                            if (govtJson.isNotBlank()) {
+                                calendarDao.insertGovtHolidays(
+                                    com.marathi.vedcalendar.data.local.entity.GovtHolidaysEntity(
+                                        year = year,
+                                        jsonContent = govtJson
+                                    )
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "govt_holidays sync skipped for $year: ${e.message}")
+                        }
+                    }
                     currentStep++
 
                     // Rashi Bhavishya
                     val rashiFileName = config.rashiFile
                     if (rashiFileName.isNotBlank()) {
                         onProgress(
-                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            (0.05f + (currentStep.toFloat() / totalSteps) * 0.9f).coerceAtMost(0.95f),
                             "$year राशी भविष्य डाऊनलोड होत आहे..."
                         )
-
-                        val rashiJson = if (rashiFileName.endsWith(".enc")) {
-                            val encryptedBytes = downloadFileBytesWithFallback(rashiFileName, versionResponse.version)
-                            CryptoManager.decrypt(encryptedBytes)
-                        } else {
-                            downloadFileTextWithFallback(rashiFileName, versionResponse.version)
+                        try {
+                            val rashiJson = if (rashiFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(rashiFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(rashiFileName, versionResponse.version)
+                            }
+                            if (rashiJson.isNotBlank()) {
+                                calendarDao.insertRashiBhavishya(RashiBhavishyaEntity(year = year, jsonContent = rashiJson))
+                                com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.updateRashiJson(year, rashiJson)
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Optional rashi sync skipped for $year: ${e.message}")
                         }
-
-                        calendarDao.insertRashiBhavishya(RashiBhavishyaEntity(year = year, jsonContent = rashiJson))
-                        com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.updateRashiJson(year, rashiJson)
-                        currentStep++
                     }
+                    currentStep++
 
                     // Panchang Table (मासिक पंचांग महातक्ता)
                     val panchangTableFileName = config.panchangTableFile
                     if (!panchangTableFileName.isNullOrBlank()) {
                         onProgress(
-                            0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
+                            (0.05f + (currentStep.toFloat() / totalSteps) * 0.9f).coerceAtMost(0.95f),
                             "$year पंचांग तक्ता डाऊनलोड होत आहे..."
                         )
-
-                        val tableJson = if (panchangTableFileName.endsWith(".enc")) {
-                            val encryptedBytes = downloadFileBytesWithFallback(panchangTableFileName, versionResponse.version)
-                            CryptoManager.decrypt(encryptedBytes)
-                        } else {
-                            downloadFileTextWithFallback(panchangTableFileName, versionResponse.version)
+                        try {
+                            val tableJson = if (panchangTableFileName.endsWith(".enc")) {
+                                val encryptedBytes = downloadFileBytesWithFallback(panchangTableFileName, versionResponse.version)
+                                CryptoManager.decrypt(encryptedBytes)
+                            } else {
+                                downloadFileTextWithFallback(panchangTableFileName, versionResponse.version)
+                            }
+                            if (tableJson.isNotBlank()) {
+                                calendarDao.insertPanchangTable(com.marathi.vedcalendar.data.local.entity.PanchangTableEntity(year = year, jsonContent = tableJson))
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Optional panchang_table sync skipped for $year: ${e.message}")
                         }
-
-                        calendarDao.insertPanchangTable(com.marathi.vedcalendar.data.local.entity.PanchangTableEntity(year = year, jsonContent = tableJson))
-                        currentStep++
                     }
+                    currentStep++
                 }
             }
 
-            // 2. Old year cleanup
-            calendarDao.deleteDaysNotInYears(activeYears)
-            calendarDao.deletePanchangExtrasNotInYears(activeYears)
-            calendarDao.deleteRashiBhavishyaNotInYears(activeYears)
-            calendarDao.deletePanchangTablesNotInYears(activeYears)
+            // 2. Old year cleanup (delete local DB data for deleted/inactive years)
+            if (activeYears.isNotEmpty()) {
+                calendarDao.deleteDaysNotInYears(activeYears)
+                calendarDao.deletePanchangExtrasNotInYears(activeYears)
+                calendarDao.deleteVivahMuhurtNotInYears(activeYears)
+                calendarDao.deleteChaturthiNotInYears(activeYears)
+                calendarDao.deleteEkadashiNotInYears(activeYears)
+                calendarDao.deleteGovtHolidaysNotInYears(activeYears)
+                calendarDao.deleteRashiBhavishyaNotInYears(activeYears)
+                calendarDao.deletePanchangTablesNotInYears(activeYears)
+            }
 
             // 2.5 आरती संग्रह सिंक (Aarti Sync)
             val remoteAartiVersion = versionResponse.aartiVersion
@@ -292,11 +461,17 @@ class CalendarSyncManager(private val context: Context) {
                 }
             }
 
-            // 3. Save local version
-            prefs.edit().putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version).apply()
+            // 3. Save local version & active years
+            prefs.edit()
+                .putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version)
+                .putString(PREF_ACTIVE_YEARS, activeYears.joinToString(","))
+                .putString(PREF_EMPTY_CALENDAR_YEARS, emptyCalYears.sorted().joinToString(","))
+                .apply()
 
             // 4. Invalidate memory cache so UI immediately reflects updated data without restart
             try {
+                com.marathi.vedcalendar.data.datasource.PanchangExtrasDataSource.clearCache()
+                com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.clearCache()
                 val app = context.applicationContext as? com.marathi.vedcalendar.MarathiCalendarApp
                 app?.container?.localDataSource?.clearCache()
             } catch (e: Exception) {
@@ -308,13 +483,18 @@ class CalendarSyncManager(private val context: Context) {
         } catch (e: Exception) {
             Log.e(TAG, "Sync failed: ${e.message}", e)
             Result.failure(e)
+        } finally {
+            syncMutex.unlock()
         }
     }
 
     suspend fun clearIncompleteData() = withContext(Dispatchers.IO) {
         try {
             calendarDao.clearAllCalendarDays()
-            calendarDao.clearAllPanchangExtras()
+            calendarDao.clearAllVivahMuhurt()
+            calendarDao.clearAllChaturthi()
+            calendarDao.clearAllEkadashi()
+            calendarDao.clearAllGovtHolidays()
             calendarDao.clearAllRashiBhavishya()
         } catch (e: Exception) {
             Log.e(TAG, "Clear incomplete data failed: ${e.message}", e)
@@ -339,6 +519,9 @@ class CalendarSyncManager(private val context: Context) {
 
     private fun fetchLatestVersionJson(): String {
         val timestamp = System.currentTimeMillis()
+        if (IS_LOCAL_TEST_MODE) {
+            return downloadText("$PRIMARY_VERSION_URL?nocache=$timestamp")
+        }
         return try {
             downloadText("$PRIMARY_VERSION_URL?nocache=$timestamp")
         } catch (e: Exception) {
@@ -347,7 +530,8 @@ class CalendarSyncManager(private val context: Context) {
                 downloadText("$FALLBACK_VERSION_URL?nocache=$timestamp")
             } catch (ex: Exception) {
                 Log.w(TAG, "CDN fetch failed (${ex.message}), trying fastly fallback...")
-                downloadText("${AppSecurityConfig.DATA_VERSION_CHECK_URL}$timestamp")
+                val fastlyV2Url = AppSecurityConfig.DATA_VERSION_CHECK_URL.replace("/version.json", "/${DATA_API_PREFIX}version.json")
+                downloadText("${fastlyV2Url}$timestamp")
             }
         }
     }
@@ -397,6 +581,9 @@ class CalendarSyncManager(private val context: Context) {
 
     private fun downloadFileBytesWithFallback(fileName: String, version: Int): ByteArray {
         val rawUrl = "$PRIMARY_RAW_BASE_URL$fileName?v=$version&nocache=${System.currentTimeMillis()}"
+        if (IS_LOCAL_TEST_MODE) {
+            return downloadBytes(rawUrl)
+        }
         return try {
             downloadBytes(rawUrl)
         } catch (e: Exception) {
@@ -408,6 +595,9 @@ class CalendarSyncManager(private val context: Context) {
 
     private fun downloadFileTextWithFallback(fileName: String, version: Int): String {
         val rawUrl = "$PRIMARY_RAW_BASE_URL$fileName?v=$version&nocache=${System.currentTimeMillis()}"
+        if (IS_LOCAL_TEST_MODE) {
+            return downloadText(rawUrl)
+        }
         return try {
             downloadText(rawUrl)
         } catch (e: Exception) {

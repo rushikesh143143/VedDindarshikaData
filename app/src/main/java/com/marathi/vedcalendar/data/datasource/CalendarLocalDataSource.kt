@@ -89,6 +89,95 @@ class CalendarLocalDataSource(private val context: Context) {
             "2027-11-13" to "गुरु नानक जयंती",
             "2027-12-25" to "नाताळ (ख्रिसमस)"
         )
+
+        fun getDaysInMonth(year: Int, month: Int): Int {
+            if (month !in 1..12) return 0
+            val cal = java.util.Calendar.getInstance().apply {
+                clear()
+                set(year, month - 1, 1)
+            }
+            return cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+        }
+
+        fun buildPlaceholderDay(year: Int, month: Int, dayOfMonth: Int): CalendarDay {
+            val cal = java.util.Calendar.getInstance().apply {
+                clear()
+                set(year, month - 1, dayOfMonth)
+            }
+            val dayOfWeekIdx = cal.get(java.util.Calendar.DAY_OF_WEEK) // 1=Sunday .. 7=Saturday
+            val dayNames = arrayOf("", "रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार")
+            val dateStr = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month, dayOfMonth)
+            return CalendarDay(
+                date = dateStr,
+                day = dayOfMonth,
+                month = month,
+                year = year,
+                dayOfWeek = dayNames.getOrElse(dayOfWeekIdx) { "" },
+                dayOfWeekIndex = dayOfWeekIdx,
+                isHoliday = false,
+                isShubhDiwas = false,
+                marathiMonth = "",
+                tithi = "",
+                nakshatra = "",
+                yoga = "",
+                karana = "",
+                rashi = "",
+                festival1 = "",
+                festival2 = "",
+                festival3 = "",
+                festival4 = "",
+                festival5 = "",
+                festival6 = "",
+                festival7 = "",
+                festival8 = "",
+                sunrise = "०६:४५",
+                sunset = "१८:३०",
+                moonrise = "",
+                isSankashti = false,
+                isEkadashi = false,
+                isPurnima = false,
+                isPournima = false,
+                isAmavasya = false,
+                isShravan = false
+            )
+        }
+
+        fun fillMissingMonthDays(year: Int, month: Int, existingDays: List<CalendarDay>): List<CalendarDay> {
+            val maxDays = getDaysInMonth(year, month)
+            if (maxDays <= 0) return emptyList()
+            val byDay = existingDays.filter { it.year == year && it.month == month }.associateBy { it.day }
+            return (1..maxDays).map { d -> byDay[d] ?: buildPlaceholderDay(year, month, d) }
+        }
+
+        /**
+         * कालनिर्णय पारंपारिक ग्रिड (७ ओळी x फिक्स ५ आठवडे स्तंभ) तयार करणे
+         * ६ व्या स्तंभातील तारखा (उदा. ३०, ३१) पहिल्या स्तंभातील (col 0) रिकाम्या जागेत वळवल्या जातात
+         */
+        fun buildKalnirnayMatrix(days: List<CalendarDay>): List<List<CalendarDay?>> {
+            val fixedWeeks = 5
+            if (days.isEmpty()) return List(7) { List(fixedWeeks) { null } }
+
+            val sortedDays = days.sortedBy { it.day }
+            val firstDay = sortedDays.first()
+            val leadingEmptySlots = ((firstDay.dayOfWeekIndex - 1 - ((firstDay.day - 1) % 7)) + 7) % 7
+
+            val matrix = MutableList(7) { MutableList<CalendarDay?>(fixedWeeks) { null } }
+
+            for (day in sortedDays) {
+                val slotIndex = leadingEmptySlots + (day.day - 1)
+                val row = slotIndex % 7 // 0=Sunday, 1=Monday, ..., 6=Saturday
+                val col = slotIndex / 7 // Week 0, Week 1, ..., Week 4
+
+                // ६ व्या कॉलममधील तारीख (col >= 5) पहिल्या कॉलममधील (col 0) रिकाम्या जागेत दाखवणे
+                val targetCol = if (col >= fixedWeeks) 0 else col
+
+                if (row in 0..6 && targetCol in 0 until fixedWeeks) {
+                    matrix[row][targetCol] = day
+                }
+            }
+
+            return matrix
+        }
     }
 
     /**
@@ -97,22 +186,22 @@ class CalendarLocalDataSource(private val context: Context) {
      */
     fun getAvailableYears(): List<Int> {
         cachedAvailableYears?.let { return it }
-        val defaultYears = listOf(2026, 2027)
-        cachedAvailableYears = defaultYears
-
-        // Asynchronously check if additional years were synced in Room DB without blocking main thread
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            try {
-                val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-                val yearsFromDb = db.calendarDao().getAvailableYearsDirect()
-                if (yearsFromDb.isNotEmpty() && yearsFromDb != defaultYears) {
-                    cachedAvailableYears = yearsFromDb
-                    dataUpdateFlow.tryEmit(Unit)
-                }
-            } catch (_: Exception) {}
+        return try {
+            val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+            val yearsFromDb = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                db.calendarDao().getAvailableYearsDirect()
+            }
+            val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context)
+            val combined = (yearsFromDb + syncedYears).distinct().sorted()
+            if (combined.isNotEmpty()) {
+                cachedAvailableYears = combined
+                combined
+            } else {
+                listOf(2026, 2027)
+            }
+        } catch (_: Exception) {
+            listOf(2026, 2027)
         }
-
-        return defaultYears
     }
 
     /**
@@ -148,7 +237,9 @@ class CalendarLocalDataSource(private val context: Context) {
     suspend fun prewarm(years: List<Int> = listOf(2026, 2027)) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-            for (year in years) {
+            val activeYears = db.calendarDao().getAvailableYearsDirect().ifEmpty { years }
+            cachedAvailableYears = activeYears
+            for (year in activeYears) {
                 if (!daysCacheByYear.containsKey(year)) {
                     val entities = db.calendarDao().getDaysForYearDirect(year)
                     if (entities.isNotEmpty()) {
@@ -187,17 +278,27 @@ class CalendarLocalDataSource(private val context: Context) {
     }
 
     fun getDayDetail(date: String): CalendarDay? {
-        val year = date.split("-").firstOrNull()?.toIntOrNull()
+        val parts = date.split("-")
+        val year = parts.getOrNull(0)?.toIntOrNull()
             ?: getAvailableYears().firstOrNull()
             ?: 2026
-        return getDaysForYear(year).firstOrNull { it.date == date }
+        getDaysForYear(year).firstOrNull { it.date == date }?.let { return it }
+
+        val month = parts.getOrNull(1)?.toIntOrNull() ?: return null
+        val dayOfMonth = parts.getOrNull(2)?.toIntOrNull() ?: return null
+        val availableYears = getAvailableYears()
+        if (year !in availableYears || month !in 1..12) return null
+        val maxDays = getDaysInMonth(year, month)
+        if (dayOfMonth !in 1..maxDays) return null
+        return buildPlaceholderDay(year, month, dayOfMonth)
     }
 
     fun getMonthData(year: Int, month: Int): MonthCalendarData {
         val cacheKey = Pair(year, month)
         monthDataCache[cacheKey]?.let { return it }
 
-        val days = getDaysForYear(year).filter { it.year == year && it.month == month }
+        val rawDays = getDaysForYear(year).filter { it.year == year && it.month == month }
+        val days = fillMissingMonthDays(year, month, rawDays)
         val monthName = marathiMonthNames[month] ?: ""
         val shaka = getShakaSamvat(year, month)
 
@@ -213,36 +314,6 @@ class CalendarLocalDataSource(private val context: Context) {
         )
         monthDataCache[cacheKey] = monthData
         return monthData
-    }
-
-    /**
-     * कालनिर्णय पारंपारिक ग्रिड (७ ओळी x फिक्स ५ आठवडे स्तंभ) तयार करणे
-     * ६ व्या स्तंभातील तारखा (उदा. ३०, ३१) पहिल्या स्तंभातील (col 0) रिकाम्या जागेत वळवल्या जातात
-     */
-    private fun buildKalnirnayMatrix(days: List<CalendarDay>): List<List<CalendarDay?>> {
-        val fixedWeeks = 5
-        if (days.isEmpty()) return List(7) { List(fixedWeeks) { null } }
-
-        val firstDay = days.first()
-        // 1 = Sunday -> 0 leading empty slots, 2 = Monday -> 1, ..., 7 = Saturday -> 6
-        val leadingEmptySlots = (firstDay.dayOfWeekIndex - 1) % 7
-
-        val matrix = MutableList(7) { MutableList<CalendarDay?>(fixedWeeks) { null } }
-
-        for (day in days) {
-            val slotIndex = leadingEmptySlots + (day.day - 1)
-            val row = slotIndex % 7 // 0=Sunday, 1=Monday, ..., 6=Saturday
-            val col = slotIndex / 7 // Week 0, Week 1, ..., Week 4
-
-            // ६ व्या कॉलममधील तारीख (col >= 5) पहिल्या कॉलममधील (col 0) रिकाम्या जागेत दाखवणे
-            val targetCol = if (col >= fixedWeeks) 0 else col
-
-            if (row in 0..6 && targetCol in 0 until fixedWeeks) {
-                matrix[row][targetCol] = day
-            }
-        }
-
-        return matrix
     }
 
     /**

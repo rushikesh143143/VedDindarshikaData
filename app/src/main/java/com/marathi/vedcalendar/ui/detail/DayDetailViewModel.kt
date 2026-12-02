@@ -26,23 +26,27 @@ data class DayDetailUiState(
 class DayDetailViewModel(
     private val getDayDetailUseCase: GetDayDetailUseCase,
     private val userNotesUseCase: UserNotesUseCase,
-    calendarRepository: com.marathi.vedcalendar.domain.repository.CalendarRepository? = null
+    private val calendarRepository: com.marathi.vedcalendar.domain.repository.CalendarRepository? = null
 ) : ViewModel() {
 
-    private val availableYears = calendarRepository?.getAvailableYears()
-        ?.takeIf { it.isNotEmpty() }
-        ?: listOf(2026, 2027)
+    private fun getYearBounds(): Pair<String, String> {
+        val years = calendarRepository?.getAvailableYears()
+            ?.takeIf { it.isNotEmpty() }
+            ?: listOf(2026, 2027)
+        return "${years.first()}-01-01" to "${years.last()}-12-31"
+    }
 
-    private val minDate = "${availableYears.first()}-01-01"
-    private val maxDate = "${availableYears.last()}-12-31"
+    private val minDate: String get() = getYearBounds().first
+    private val maxDate: String get() = getYearBounds().second
 
     private val _uiState = MutableStateFlow(DayDetailUiState(isLoading = true))
     val uiState: StateFlow<DayDetailUiState> = _uiState.asStateFlow()
 
     fun loadDay(dateStr: String) {
+        val (curMin, curMax) = getYearBounds()
         val clampedDate = when {
-            dateStr < minDate -> minDate
-            dateStr > maxDate -> maxDate
+            dateStr < curMin -> curMin
+            dateStr > curMax -> curMax
             else -> dateStr
         }
 

@@ -11,9 +11,9 @@ android {
     // Auto-increment versionCode dynamically via Jenkins BUILD_NUMBER
     val jenkinsBuildNumber = System.getenv("BUILD_NUMBER")?.toIntOrNull()
     val computedVersionCode = if (jenkinsBuildNumber != null) {
-        8 + jenkinsBuildNumber // e.g. Jenkins Build #6 => versionCode 14, #7 => 15, etc.
+        9 + jenkinsBuildNumber
     } else {
-        14
+        15
     }
 
     defaultConfig {
@@ -21,7 +21,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = computedVersionCode
-        versionName = "5.7"
+        versionName = "5.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,6 +44,7 @@ android {
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
             buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
             buildConfigField("Boolean", "IS_TEST_ADS", "true")
+            buildConfigField("Boolean", "USE_LOCAL_TEST_SERVER", "false")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -58,6 +59,7 @@ android {
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-1544747082437260/4277437069\"")
             buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-1544747082437260/9945242857\"")
             buildConfigField("Boolean", "IS_TEST_ADS", "false")
+            buildConfigField("Boolean", "USE_LOCAL_TEST_SERVER", "false")
         }
     }
     lint {

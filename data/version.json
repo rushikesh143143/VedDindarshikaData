@@ -21,6 +21,10 @@
       "version": 40,
       "calendar_file": "calendar_data_2026.enc",
       "extras_file": "panchang_extras_2026.enc",
+      "vivah_file": "vivah_muhurt_2026.enc",
+      "chaturthi_file": "chaturthi_2026.enc",
+      "ekadashi_file": "ekadashi_2026.enc",
+      "govt_holidays_file": "govt_holidays_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
       "panchang_table_file": "panchang_data_2026.enc"
     },
@@ -28,6 +32,10 @@
       "version": 26,
       "calendar_file": "calendar_data_2027.enc",
       "extras_file": "panchang_extras_2027.enc",
+      "vivah_file": "vivah_muhurt_2027.enc",
+      "chaturthi_file": "chaturthi_2027.enc",
+      "ekadashi_file": "ekadashi_2027.enc",
+      "govt_holidays_file": "govt_holidays_2027.enc",
       "rashi_file": "rashi_bhavishya_2027.enc",
       "panchang_table_file": "panchang_data_2027.enc"
     }

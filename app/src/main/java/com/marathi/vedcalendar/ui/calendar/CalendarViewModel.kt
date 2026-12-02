@@ -32,12 +32,13 @@ class CalendarViewModel(
     private val calendarRepository: CalendarRepository? = null
 ) : ViewModel() {
 
-    val availableYears: List<Int> = calendarRepository?.getAvailableYears()
+    var availableYears: List<Int> = calendarRepository?.getAvailableYears()
         ?.takeIf { it.isNotEmpty() }
         ?: listOf(2026, 2027)
+        private set
 
-    val minYear: Int = availableYears.first()
-    val maxYear: Int = availableYears.last()
+    val minYear: Int get() = availableYears.first()
+    val maxYear: Int get() = availableYears.last()
 
     private val _uiState = MutableStateFlow(
         CalendarUiState(
@@ -60,7 +61,19 @@ class CalendarViewModel(
 
         viewModelScope.launch {
             calendarRepository?.dataUpdateFlow?.collect {
-                loadMonth(_uiState.value.currentYear, _uiState.value.currentMonth, _uiState.value.selectedDay?.day)
+                val refreshedYears = calendarRepository.getAvailableYears().takeIf { it.isNotEmpty() }
+                if (refreshedYears != null) {
+                    availableYears = refreshedYears
+                }
+                val state = _uiState.value
+                val safeYear = if (state.currentYear in availableYears) {
+                    state.currentYear
+                } else {
+                    val sysYear = Calendar.getInstance().get(Calendar.YEAR)
+                    if (sysYear in availableYears) sysYear else availableYears.first()
+                }
+                val safeMonth = if (safeYear == state.currentYear) state.currentMonth else 1
+                loadMonth(safeYear, safeMonth, if (safeYear == state.currentYear) state.selectedDay?.day else null)
                 loadAllDays()
             }
         }
@@ -74,11 +87,11 @@ class CalendarViewModel(
     }
 
     fun loadMonth(year: Int, month: Int, selectDay: Int? = null) {
-        if (year !in availableYears) return
+        val targetYear = if (year in availableYears) year else availableYears.first()
         if (month !in 1..12) return
 
         viewModelScope.launch {
-            val monthData = getMonthCalendarUseCase(year, month)
+            val monthData = getMonthCalendarUseCase(targetYear, month)
             val selected = if (selectDay != null) {
                 monthData.allDays.firstOrNull { it.day == selectDay }
             } else {
@@ -86,7 +99,7 @@ class CalendarViewModel(
             }
 
             _uiState.value = _uiState.value.copy(
-                currentYear = year,
+                currentYear = targetYear,
                 currentMonth = month,
                 availableYears = availableYears,
                 monthData = monthData,
@@ -107,13 +120,13 @@ class CalendarViewModel(
 
     fun nextMonth() {
         val state = _uiState.value
-        // जर आधीच कमाल मर्यादेवर असेल, तर पुढे जाऊ नये
         if (state.currentYear >= maxYear && state.currentMonth >= 12) {
             return
         }
 
         val (newYear, newMonth) = if (state.currentMonth == 12) {
-            Pair(state.currentYear + 1, 1)
+            val nextYr = availableYears.firstOrNull { it > state.currentYear } ?: return
+            Pair(nextYr, 1)
         } else {
             Pair(state.currentYear, state.currentMonth + 1)
         }
@@ -124,13 +137,13 @@ class CalendarViewModel(
 
     fun previousMonth() {
         val state = _uiState.value
-        // जर आधीच किमान मर्यादेवर असेल, तर मागे जाऊ नये
         if (state.currentYear <= minYear && state.currentMonth <= 1) {
             return
         }
 
         val (newYear, newMonth) = if (state.currentMonth == 1) {
-            Pair(state.currentYear - 1, 12)
+            val prevYr = availableYears.lastOrNull { it < state.currentYear } ?: return
+            Pair(prevYr, 12)
         } else {
             Pair(state.currentYear, state.currentMonth - 1)
         }
@@ -144,7 +157,7 @@ class CalendarViewModel(
         val curYear = cal.get(Calendar.YEAR)
         val curMonth = cal.get(Calendar.MONTH) + 1
         val year = if (curYear in availableYears) curYear else minYear
-        val month = if (curYear in availableYears) curMonth else 11
+        val month = if (curYear in availableYears) curMonth else 1
         loadMonth(year, month, selectDay = null)
     }
 
