@@ -591,6 +591,40 @@ const LIVE_DATA_REPO = "rushikesh143143/VedDindarshikaData";
 const SOURCE_CODE_REPO = "rushikesh143143/VedDindarshika";
 const DATA_V2_PREFIX = "v2/";
 
+async function fetchDashboardDataFile(fileName, expectedType = "enc") {
+  const isLocal = isLocalDashboardHost();
+  const v2Candidates = isLocal
+    ? [`data/${DATA_V2_PREFIX}${fileName}`, `${DATA_V2_PREFIX}${fileName}`]
+    : [`${DATA_V2_PREFIX}${fileName}`, `https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}${fileName}`];
+  const v1Candidates = isLocal
+    ? [`data/${fileName}`, `${fileName}`]
+    : [`${fileName}`, `https://veddindarshikadata.pages.dev/${fileName}`];
+  const candidates = [...v2Candidates, ...v1Candidates];
+
+  for (const baseUrl of candidates) {
+    try {
+      const res = await fetch(`${baseUrl}?t=${Date.now()}`);
+      if (!res.ok) continue;
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("text/html")) continue;
+
+      if (expectedType === "json") {
+        const txt = await res.text();
+        if (!txt || txt.trimStart().startsWith("<")) continue;
+        return JSON.parse(txt);
+      } else {
+        const buf = await res.arrayBuffer();
+        if (!buf || buf.byteLength < 16) continue;
+        const decJson = await decryptPayload(new Uint8Array(buf));
+        return JSON.parse(decJson);
+      }
+    } catch (_) {
+      // पुढील फॉलबॅक URL तपासा
+    }
+  }
+  return null;
+}
+
 async function fetchGitHubFileFromRepo(repo, filePath, branch = "main") {
   const { token } = getGitHubCredentials();
   const headers = { "Accept": "application/vnd.github.v3+json" };
@@ -778,17 +812,8 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
 
   // ४. स्थानिक data/v2/ किंवा क्लाउडफ्लेअर v2/ वरून तात्काळ लोड करा (नसल्यास v1 फॉलबॅक)
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}calendar_data_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}calendar_data_${year}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}calendar_data_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/calendar_data_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`calendar_data_${year}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/calendar_data_${year}.enc?t=${Date.now()}`);
-    if (res.ok) {
-      const buf = await res.arrayBuffer();
-      const encBytes = new Uint8Array(buf);
-      const decJson = await decryptPayload(encBytes);
-      const data = JSON.parse(decJson);
+    const data = await fetchDashboardDataFile(`calendar_data_${year}.enc`, "enc");
+    if (data) {
       calendarDataCache[year] = data;
       try { sessionStorage.setItem(`ved_cal_${year}`, JSON.stringify(data)); } catch (_) {}
       return data;
@@ -853,16 +878,8 @@ async function loadRashiForYear(year, preferGitHub = false) {
   }
 
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/rashi_bhavishya_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`rashi_bhavishya_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/rashi_bhavishya_${yr}.enc?t=${Date.now()}`);
-    if (res.ok) {
-      const buf = await res.arrayBuffer();
-      const decJson = await decryptPayload(new Uint8Array(buf));
-      const parsed = JSON.parse(decJson);
+    const parsed = await fetchDashboardDataFile(`rashi_bhavishya_${yr}.enc`, "enc");
+    if (parsed) {
       const normalized = { daily: parsed?.daily || {}, monthly: parsed?.monthly || {} };
       rashiCacheByYear[yr] = normalized;
       if (yr === Number(currentYear)) activeRashiData = normalized;
@@ -925,14 +942,9 @@ async function loadVersionConfig(preferGitHub = false) {
 
   // स्थानिक किंवा क्लाउडफ्लेअर v2/ वरून लोड करा (नसल्यास v1 फॉलबॅक)
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}version.json?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}version.json?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}version.json?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/version.json?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`version.json?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/version.json?t=${Date.now()}`);
-    if (res.ok) {
-      activeVersionConfig = await res.json();
+    const loadedVer = await fetchDashboardDataFile("version.json", "json");
+    if (loadedVer) {
+      activeVersionConfig = loadedVer;
       updateVersionAndFlagsUI();
       try { sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig)); } catch (_) {}
     }
@@ -3550,15 +3562,11 @@ async function loadAartiData(preferGitHub = false) {
     }
   }
 
-  // ३. स्थानिक data/v2/ किंवा .enc वरून (नसल्यास v1 फॉलबॅक)
+  // ३. स्थानिक data/v2/ किंवा क्लाउडफ्लेअर v2/ .enc वरून (नसल्यास .json / v1 फॉलबॅक)
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}aarti_data.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}aarti_data.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}aarti_data.enc?t=${Date.now()}`);
-    if (res.ok) {
-      const buf = await res.arrayBuffer();
-      const decJson = await decryptPayload(new Uint8Array(buf));
-      activeAartiData = JSON.parse(decJson);
+    const encData = await fetchDashboardDataFile("aarti_data.enc", "enc");
+    if (encData) {
+      activeAartiData = encData;
       renderAartiSection();
       return activeAartiData;
     }
@@ -3567,33 +3575,14 @@ async function loadAartiData(preferGitHub = false) {
   }
 
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}aarti_data.json?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/aarti_data.json?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`aarti_data.json?t=${Date.now()}`);
-    if (res.ok) {
-      activeAartiData = await res.json();
+    const jsonData = await fetchDashboardDataFile("aarti_data.json", "json");
+    if (jsonData) {
+      activeAartiData = jsonData;
       renderAartiSection();
       return activeAartiData;
     }
   } catch (e) {
-    console.warn("स्थानिक aarti_data.json लोड करताना अडचण, enc तपासत आहे:", e);
-  }
-
-  try {
-    let res = await fetch(`data/aarti_data.enc?t=${Date.now()}`);
-    if (!res.ok) {
-      res = await fetch(`aarti_data.enc?t=${Date.now()}`);
-    }
-    if (res.ok) {
-      const buf = await res.arrayBuffer();
-      const encBytes = new Uint8Array(buf);
-      const decJson = await decryptPayload(encBytes);
-      activeAartiData = JSON.parse(decJson);
-      renderAartiSection();
-      return activeAartiData;
-    }
-  } catch (e) {
-    console.warn("स्थानिक aarti_data.enc लोड करताना अडचण:", e);
+    console.warn("स्थानिक aarti_data.json लोड करताना अडचण:", e);
   }
 
   renderAartiSection();
@@ -3970,15 +3959,8 @@ async function loadSectionFileForYear({ cacheObj, changedMap, storagePrefix, fil
   }
 
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}${filePrefix}_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}${filePrefix}_${year}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}${filePrefix}_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/${filePrefix}_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${filePrefix}_${year}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${filePrefix}_${year}.enc?t=${Date.now()}`);
-    if (res.ok) {
-      const decJson = await decryptPayload(new Uint8Array(await res.arrayBuffer()));
-      const parsed = JSON.parse(decJson);
+    const parsed = await fetchDashboardDataFile(`${filePrefix}_${year}.enc`, "enc");
+    if (parsed) {
       const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsed?.[arrayKey]) ? parsed[arrayKey] : [] };
       cacheObj[year] = normalized;
       try { sessionStorage.setItem(`ved_${storagePrefix}_${year}`, JSON.stringify(normalized)); } catch (_) {}
@@ -4084,16 +4066,9 @@ async function loadVivahMuhurtForYear(year, preferGitHub = false) {
   }
 
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}vivah_muhurt_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}vivah_muhurt_${year}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}vivah_muhurt_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/vivah_muhurt_${year}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`vivah_muhurt_${year}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/vivah_muhurt_${year}.enc?t=${Date.now()}`);
-    if (res.ok) {
-      const buf = await res.arrayBuffer();
-      const decJson = await decryptPayload(new Uint8Array(buf));
-      const parsed = normalizeVivahObject(JSON.parse(decJson), year);
+    const parsedRaw = await fetchDashboardDataFile(`vivah_muhurt_${year}.enc`, "enc");
+    if (parsedRaw) {
+      const parsed = normalizeVivahObject(parsedRaw, year);
       vivahMuhurtCache[year] = parsed;
       try { sessionStorage.setItem(`ved_vivah_${year}`, JSON.stringify(parsed)); } catch (_) {}
       return parsed;
@@ -4911,16 +4886,9 @@ async function loadPanchangTableForYear(year, preferGitHub = false) {
   }
 
   try {
-    let res = await fetch(`data/${DATA_V2_PREFIX}panchang_data_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`${DATA_V2_PREFIX}panchang_data_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}panchang_data_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`data/panchang_data_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok) res = await fetch(`panchang_data_${yr}.enc?t=${Date.now()}`);
-    if (!res.ok && !isLocalDashboardHost()) res = await fetch(`https://veddindarshikadata.pages.dev/panchang_data_${yr}.enc?t=${Date.now()}`);
-    if (res.ok) {
-      const buf = await res.arrayBuffer();
-      const decJson = await decryptPayload(new Uint8Array(buf));
-      const parsed = normalizePanchangTableDoc(JSON.parse(decJson), yr);
+    const parsedRaw = await fetchDashboardDataFile(`panchang_data_${yr}.enc`, "enc");
+    if (parsedRaw) {
+      const parsed = normalizePanchangTableDoc(parsedRaw, yr);
       panchangTableCache[yr] = parsed;
       try { sessionStorage.setItem(`ved_panchang_table_${yr}`, JSON.stringify(parsed)); } catch (_) {}
       return parsed;
