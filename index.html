@@ -95,6 +95,13 @@
           <span class="hidden md:inline">.enc डाऊनलोड</span>
         </button>
 
+        <!-- Marathi Phonetic Typing Toggle Button -->
+        <button id="btnToggleMarathiTyping" type="button" class="bg-emerald-500/90 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-emerald-300/60 shadow-sm" title="इंग्लिश कीबोर्डवरून मराठी टायपिंग चालू/बंद करा (Ctrl+M)">
+          <span class="font-extrabold">अ/A</span>
+          <span class="hidden sm:inline">मराठी: ON</span>
+          <span class="sm:hidden">ON</span>
+        </button>
+
         <!-- Logout Button -->
         <button id="btnLogoutDashboard" class="bg-red-500/80 hover:bg-red-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-red-400 shadow-sm" title="सर्व सेशन बंद करून सुरक्षित लॉगआउट करा">
           <span>🚪</span>
@@ -875,7 +882,23 @@
     </div>
   </div>
 
+  <!-- Marathi Phonetic Transliteration Suggestion Floating Popup -->
+  <div id="marathiSuggestPopup" class="fixed z-[70] hidden bg-white rounded-2xl shadow-2xl border border-amber-300 p-2 min-w-[230px] max-w-[92vw]">
+    <div class="flex items-center justify-between gap-2 px-1.5 pb-1.5 mb-1.5 border-b border-slate-100 text-[10.5px]">
+      <span class="font-bold text-slate-600 flex items-center gap-1">
+        <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-extrabold">अ</span>
+        <span id="marathiSuggestSourceWord" class="font-mono text-[#800000]"></span>
+      </span>
+      <span id="marathiSuggestEngineBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Google</span>
+    </div>
+    <div id="marathiSuggestList" class="flex flex-wrap gap-1.5"></div>
+    <div class="text-[10px] text-slate-400 mt-1.5 px-1 flex items-center justify-between gap-2">
+      <span>Space/Enter: निवडा • ↑↓: बदला</span>
+      <span>Esc: इंग्लिश ठेवा</span>
+    </div>
+  </div>
+
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=133"></script>
+  <script src="app.js?v=134"></script>
 </body>
 </html>

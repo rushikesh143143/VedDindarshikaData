@@ -2566,6 +2566,7 @@ async function initApp() {
 
     setupMonthTabs();
     setupEventListeners();
+    initMarathiPhoneticTyping();
 
     const savedRepo = localStorage.getItem("ved_github_repo") || "rushikesh143143/VedDindarshika";
     const savedBranch = localStorage.getItem("ved_github_branch") || "main";
@@ -2610,6 +2611,415 @@ async function initApp() {
   } catch (err) {
     console.error("Dashboard init error:", err);
   }
+}
+
+// १८. हायब्रिड मराठी फोनेटिक टायपिंग (Google Input Tools + Offline Fallback)
+let marathiTypingEnabled = true;
+const marathiTranslitCache = new Map();
+let marathiTypingState = {
+  activeEl: null,
+  word: "",
+  wordStart: 0,
+  wordEnd: 0,
+  suggestions: [],
+  selectedIndex: 0,
+  source: "Offline",
+  debounceTimer: null,
+  abortController: null,
+  skipNextInput: false
+};
+
+const MARATHI_TYPING_IGNORED_IDS = new Set([
+  "inputPinCode",
+  "inputVaultPin",
+  "inputGitHubToken",
+  "inputRepoName",
+  "inputBranchName",
+  "cfgInterstitialInterval",
+  "aartiInputEmoji",
+  "inputSunrise",
+  "inputSunset",
+  "inputMoonrise"
+]);
+
+function isMarathiTranslitTarget(el) {
+  if (!el || !el.tagName) return false;
+  const tag = el.tagName.toUpperCase();
+  if (tag !== "INPUT" && tag !== "TEXTAREA") return false;
+  if (tag === "INPUT") {
+    const t = (el.type || "text").toLowerCase();
+    if (t !== "text" && t !== "search") return false;
+  }
+  if (el.readOnly || el.disabled) return false;
+  if (el.id && MARATHI_TYPING_IGNORED_IDS.has(el.id)) return false;
+  if (el.id && (el.id.startsWith("txtRashi_ank_") || el.id.startsWith("txtRashi_m_ank_"))) return false;
+  return true;
+}
+
+function offlineTransliterateToMarathi(rawWord) {
+  if (!rawWord) return "";
+  const w = rawWord;
+  const vowelsIndep = [
+    ["aa", "आ"], ["ai", "ऐ"], ["au", "औ"], ["ou", "औ"],
+    ["ee", "ई"], ["ii", "ई"], ["oo", "ऊ"], ["uu", "ऊ"],
+    ["ru", "ऋ"], ["ri", "ऋ"],
+    ["a", "अ"], ["A", "आ"], ["i", "इ"], ["I", "ई"],
+    ["u", "उ"], ["U", "ऊ"], ["e", "ए"], ["o", "ओ"]
+  ];
+  const vowelMatras = [
+    ["aa", "ा"], ["ai", "ै"], ["au", "ौ"], ["ou", "ौ"],
+    ["ee", "ी"], ["ii", "ी"], ["oo", "ू"], ["uu", "ू"],
+    ["ru", "ृ"], ["ri", "ृ"],
+    ["a", ""], ["A", "ा"], ["i", "ि"], ["I", "ी"],
+    ["u", "ु"], ["U", "ू"], ["e", "े"], ["o", "ो"]
+  ];
+  const consonants = [
+    ["dny", "ज्ञ"], ["gya", "ज्ञ"], ["ksh", "क्ष"], ["shr", "श्र"],
+    ["chh", "छ"], ["Th", "ठ"], ["Dh", "ढ"],
+    ["kh", "ख"], ["gh", "घ"], ["ch", "च"], ["jh", "झ"],
+    ["th", "थ"], ["dh", "ध"], ["ph", "फ"], ["bh", "भ"],
+    ["sh", "श"], ["Sh", "ष"], ["tr", "त्र"], ["ny", "ञ"],
+    ["k", "क"], ["g", "ग"], ["c", "च"], ["j", "ज"],
+    ["T", "ट"], ["D", "ड"], ["N", "ण"], ["L", "ळ"],
+    ["t", "त"], ["d", "द"], ["n", "न"], ["p", "प"],
+    ["f", "फ"], ["b", "ब"], ["m", "म"], ["y", "य"],
+    ["r", "र"], ["l", "ल"], ["v", "व"], ["w", "व"],
+    ["s", "स"], ["S", "ष"], ["h", "ह"], ["q", "क"],
+    ["x", "क्ष"], ["z", "झ"]
+  ];
+
+  const matchFromList = (str, idx, list) => {
+    for (let i = 0; i < list.length; i++) {
+      const key = list[i][0];
+      if (str.startsWith(key, idx)) return list[i];
+    }
+    return null;
+  };
+
+  let out = "";
+  let i = 0;
+  let prevWasConsonant = false;
+
+  while (i < w.length) {
+    const cMatch = matchFromList(w, i, consonants);
+    if (cMatch) {
+      if (prevWasConsonant) {
+        out += "्";
+      }
+      out += cMatch[1];
+      i += cMatch[0].length;
+      prevWasConsonant = true;
+
+      const mMatch = matchFromList(w, i, vowelMatras);
+      if (mMatch) {
+        out += mMatch[1];
+        i += mMatch[0].length;
+        prevWasConsonant = false;
+      }
+      continue;
+    }
+
+    const vMatch = matchFromList(w, i, vowelsIndep);
+    if (vMatch) {
+      out += vMatch[1];
+      i += vMatch[0].length;
+      prevWasConsonant = false;
+      continue;
+    }
+
+    out += w[i];
+    i += 1;
+    prevWasConsonant = false;
+  }
+
+  return out;
+}
+
+function updateMarathiTypingButtonUI() {
+  const btn = document.getElementById("btnToggleMarathiTyping");
+  if (!btn) return;
+  if (marathiTypingEnabled) {
+    btn.className = "bg-emerald-500/90 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-emerald-300/60 shadow-sm";
+    btn.innerHTML = `<span class="font-extrabold">अ/A</span><span class="hidden sm:inline">मराठी: ON</span><span class="sm:hidden">ON</span>`;
+  } else {
+    btn.className = "bg-white/10 hover:bg-white/20 text-white/80 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-white/20";
+    btn.innerHTML = `<span class="font-extrabold">A</span><span class="hidden sm:inline">मराठी: OFF</span><span class="sm:hidden">OFF</span>`;
+  }
+}
+
+function hideMarathiSuggestPopup() {
+  const popup = document.getElementById("marathiSuggestPopup");
+  if (popup) popup.classList.add("hidden");
+  if (marathiTypingState.debounceTimer) {
+    clearTimeout(marathiTypingState.debounceTimer);
+    marathiTypingState.debounceTimer = null;
+  }
+  if (marathiTypingState.abortController) {
+    try { marathiTypingState.abortController.abort(); } catch (_) {}
+    marathiTypingState.abortController = null;
+  }
+  marathiTypingState.word = "";
+  marathiTypingState.suggestions = [];
+  marathiTypingState.selectedIndex = 0;
+}
+
+function positionMarathiSuggestPopup(el) {
+  const popup = document.getElementById("marathiSuggestPopup");
+  if (!popup || !el) return;
+  const rect = el.getBoundingClientRect();
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+
+  popup.style.left = `${Math.max(8, Math.min(rect.left, vw - 260))}px`;
+  if (rect.bottom + 130 < vh) {
+    popup.style.top = `${rect.bottom + 6}px`;
+    popup.style.bottom = "auto";
+  } else {
+    popup.style.top = "auto";
+    popup.style.bottom = `${Math.max(8, vh - rect.top + 6)}px`;
+  }
+}
+
+function renderMarathiSuggestPopup() {
+  const popup = document.getElementById("marathiSuggestPopup");
+  const srcEl = document.getElementById("marathiSuggestSourceWord");
+  const badgeEl = document.getElementById("marathiSuggestEngineBadge");
+  const listEl = document.getElementById("marathiSuggestList");
+
+  if (!popup || !listEl || !marathiTypingState.word || marathiTypingState.suggestions.length === 0) {
+    if (popup) popup.classList.add("hidden");
+    return;
+  }
+
+  if (srcEl) srcEl.textContent = marathiTypingState.word;
+  if (badgeEl) {
+    if (marathiTypingState.source === "Google") {
+      badgeEl.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+      badgeEl.textContent = "Google";
+    } else {
+      badgeEl.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200";
+      badgeEl.textContent = "Offline";
+    }
+  }
+
+  listEl.innerHTML = "";
+  marathiTypingState.suggestions.forEach((cand, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isSel = idx === marathiTypingState.selectedIndex;
+    btn.className = `px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold transition border ${
+      isSel
+        ? "bg-[#800000] text-white border-[#800000] shadow-sm"
+        : "bg-slate-50 hover:bg-amber-50 text-slate-800 border-slate-200"
+    }`;
+    btn.textContent = cand;
+    btn.onmousedown = (e) => {
+      e.preventDefault();
+      commitMarathiSuggestion(idx, " ");
+    };
+    listEl.appendChild(btn);
+  });
+
+  popup.classList.remove("hidden");
+  positionMarathiSuggestPopup(marathiTypingState.activeEl);
+}
+
+function commitMarathiSuggestion(idx = marathiTypingState.selectedIndex, appendStr = "") {
+  const el = marathiTypingState.activeEl;
+  const suggestions = marathiTypingState.suggestions;
+  const word = marathiTypingState.word;
+  if (!el || !word) {
+    hideMarathiSuggestPopup();
+    return false;
+  }
+
+  const chosen = (suggestions[idx] || offlineTransliterateToMarathi(word) || word) + appendStr;
+  const val = el.value || "";
+  const start = marathiTypingState.wordStart;
+  const end = marathiTypingState.wordEnd;
+
+  if (val.slice(start, end) !== word) {
+    hideMarathiSuggestPopup();
+    return false;
+  }
+
+  const newVal = val.slice(0, start) + chosen + val.slice(end);
+  const newCursor = start + chosen.length;
+
+  marathiTypingState.skipNextInput = true;
+  el.value = newVal;
+  try {
+    el.setSelectionRange(newCursor, newCursor);
+  } catch (_) {}
+
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  hideMarathiSuggestPopup();
+  return true;
+}
+
+async function fetchGoogleMarathiSuggestions(word) {
+  const key = word.toLowerCase();
+  if (marathiTranslitCache.has(key)) {
+    return marathiTranslitCache.get(key);
+  }
+
+  if (marathiTypingState.abortController) {
+    try { marathiTypingState.abortController.abort(); } catch (_) {}
+  }
+  const controller = new AbortController();
+  marathiTypingState.abortController = controller;
+
+  const url = `https://inputtools.google.com/request?text=${encodeURIComponent(word)}&itc=mr-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8`;
+  const res = await fetch(url, { signal: controller.signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+
+  if (Array.isArray(data) && data[0] === "SUCCESS" && Array.isArray(data[1]) && data[1][0] && Array.isArray(data[1][0][1])) {
+    const candidates = data[1][0][1].filter(Boolean);
+    if (candidates.length > 0) {
+      if (marathiTranslitCache.size > 500) marathiTranslitCache.clear();
+      marathiTranslitCache.set(key, candidates);
+      return candidates;
+    }
+  }
+  return null;
+}
+
+function handleMarathiTypingInput(el) {
+  if (!marathiTypingEnabled || !isMarathiTranslitTarget(el)) return;
+  const cursorPos = typeof el.selectionStart === "number" ? el.selectionStart : (el.value || "").length;
+  const beforeCursor = (el.value || "").slice(0, cursorPos);
+  const match = beforeCursor.match(/([a-zA-Z]+)$/);
+
+  if (!match) {
+    hideMarathiSuggestPopup();
+    return;
+  }
+
+  const word = match[1];
+  const wordStart = cursorPos - word.length;
+  const wordEnd = cursorPos;
+
+  marathiTypingState.activeEl = el;
+  marathiTypingState.word = word;
+  marathiTypingState.wordStart = wordStart;
+  marathiTypingState.wordEnd = wordEnd;
+  marathiTypingState.selectedIndex = 0;
+
+  const key = word.toLowerCase();
+  if (marathiTranslitCache.has(key)) {
+    const cached = marathiTranslitCache.get(key);
+    marathiTypingState.suggestions = [...cached, word];
+    marathiTypingState.source = "Google";
+    renderMarathiSuggestPopup();
+    return;
+  }
+
+  const offlineWord = offlineTransliterateToMarathi(word);
+  marathiTypingState.suggestions = offlineWord && offlineWord !== word ? [offlineWord, word] : [word];
+  marathiTypingState.source = "Offline";
+  renderMarathiSuggestPopup();
+
+  if (marathiTypingState.debounceTimer) {
+    clearTimeout(marathiTypingState.debounceTimer);
+  }
+  marathiTypingState.debounceTimer = setTimeout(async () => {
+    try {
+      const googleList = await fetchGoogleMarathiSuggestions(word);
+      if (googleList && googleList.length > 0 && marathiTypingState.activeEl === el && marathiTypingState.word === word) {
+        const merged = [...googleList];
+        if (!merged.includes(word)) merged.push(word);
+        marathiTypingState.suggestions = merged;
+        marathiTypingState.source = "Google";
+        marathiTypingState.selectedIndex = 0;
+        renderMarathiSuggestPopup();
+      }
+    } catch (_) {
+      // Offline fallback आधीपासूनच दाखवले आहे
+    }
+  }, 90);
+}
+
+function initMarathiPhoneticTyping() {
+  try {
+    const saved = localStorage.getItem("ved_marathi_typing");
+    marathiTypingEnabled = saved === null ? true : saved === "true";
+  } catch (_) {
+    marathiTypingEnabled = true;
+  }
+  updateMarathiTypingButtonUI();
+
+  const toggleMode = () => {
+    marathiTypingEnabled = !marathiTypingEnabled;
+    try { localStorage.setItem("ved_marathi_typing", String(marathiTypingEnabled)); } catch (_) {}
+    updateMarathiTypingButtonUI();
+    if (!marathiTypingEnabled) hideMarathiSuggestPopup();
+    showAlert(
+      marathiTypingEnabled
+        ? "✓ मराठी फोनेटिक टायपिंग चालू केले (इंग्लिशमधून मराठी लिहा)"
+        : "ℹ️ मराठी टायपिंग बंद केले (नेहमीचे इंग्लिश टायपिंग)",
+      marathiTypingEnabled ? "green" : "blue"
+    );
+  };
+
+  const btnToggle = document.getElementById("btnToggleMarathiTyping");
+  if (btnToggle) btnToggle.onclick = toggleMode;
+
+  document.addEventListener("input", (e) => {
+    if (marathiTypingState.skipNextInput) {
+      marathiTypingState.skipNextInput = false;
+      return;
+    }
+    handleMarathiTypingInput(e.target);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "m") {
+      e.preventDefault();
+      toggleMode();
+      return;
+    }
+
+    if (!marathiTypingEnabled || !marathiTypingState.word || marathiTypingState.suggestions.length === 0) return;
+    if (document.activeElement !== marathiTypingState.activeEl) return;
+
+    if (e.key === " ") {
+      e.preventDefault();
+      commitMarathiSuggestion(marathiTypingState.selectedIndex, " ");
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const suffix = marathiTypingState.activeEl.tagName.toUpperCase() === "TEXTAREA" ? "\n" : "";
+      commitMarathiSuggestion(marathiTypingState.selectedIndex, suffix);
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      commitMarathiSuggestion(marathiTypingState.selectedIndex, "");
+    } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      if (marathiTypingState.suggestions.length > 1) {
+        e.preventDefault();
+        marathiTypingState.selectedIndex = (marathiTypingState.selectedIndex + 1) % marathiTypingState.suggestions.length;
+        renderMarathiSuggestPopup();
+      }
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      if (marathiTypingState.suggestions.length > 1) {
+        e.preventDefault();
+        marathiTypingState.selectedIndex = (marathiTypingState.selectedIndex - 1 + marathiTypingState.suggestions.length) % marathiTypingState.suggestions.length;
+        renderMarathiSuggestPopup();
+      }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      hideMarathiSuggestPopup();
+    }
+  });
+
+  document.addEventListener("focusout", (e) => {
+    if (e.target === marathiTypingState.activeEl) {
+      setTimeout(() => {
+        if (document.activeElement !== marathiTypingState.activeEl) {
+          hideMarathiSuggestPopup();
+        }
+      }, 160);
+    }
+  });
 }
 
 if (document.readyState === "loading") {
