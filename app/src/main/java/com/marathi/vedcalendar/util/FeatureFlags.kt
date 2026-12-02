@@ -19,6 +19,8 @@ object FeatureFlags {
     const val PREF_ENABLE_NATIVE_ADS = "pref_enable_native_ads"
     const val PREF_FORCE_TEST_ADS = "pref_force_test_ads"
     const val PREF_INTERSTITIAL_INTERVAL = "pref_interstitial_interval"
+    const val PREF_ENABLE_TODAY_MARQUEE = "pref_enable_today_marquee"
+    const val PREF_ENABLE_GOLD_SILVER = "pref_enable_gold_silver"
 
     private var initialized = false
 
@@ -37,6 +39,10 @@ object FeatureFlags {
         private set
     var isStatusShareEnabled by mutableStateOf(true)
         private set
+    var isTodayMarqueeEnabled by mutableStateOf(false)
+        private set
+    var isGoldSilverEnabled by mutableStateOf(false)
+        private set
 
     fun init(context: Context) {
         if (initialized) return
@@ -49,6 +55,8 @@ object FeatureFlags {
         val forceTest = prefs.getBoolean(PREF_FORCE_TEST_ADS, false)
         val interval = prefs.getInt(PREF_INTERSTITIAL_INTERVAL, 3)
         val statusShare = prefs.getBoolean(PREF_ENABLE_STATUS_SHARE, true)
+        val todayMarquee = prefs.getBoolean(PREF_ENABLE_TODAY_MARQUEE, false)
+        val goldSilver = prefs.getBoolean(PREF_ENABLE_GOLD_SILVER, false)
 
         isAdsEnabled = ads
         isBannerAdsEnabled = ads && banner
@@ -57,6 +65,44 @@ object FeatureFlags {
         isForceTestAds = forceTest
         interstitialInterval = interval
         isStatusShareEnabled = statusShare
+        isTodayMarqueeEnabled = todayMarquee
+        isGoldSilverEnabled = goldSilver
+    }
+
+    /**
+     * आजच्या दिवसाची स्क्रोलिंग पट्टी सुरू आहे का हे तपासणे
+     */
+    fun isTodayMarqueeEnabled(context: Context): Boolean {
+        init(context)
+        return isTodayMarqueeEnabled
+    }
+
+    /**
+     * रिमोटली (version.json वरून) किंवा लोकली आजच्या दिवसाच्या पट्टीचा फ्लॅग अपडेट करणे
+     */
+    fun setTodayMarqueeEnabled(context: Context, enabled: Boolean) {
+        init(context)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(PREF_ENABLE_TODAY_MARQUEE, enabled).apply()
+        isTodayMarqueeEnabled = enabled
+    }
+
+    /**
+     * सोने-चांदी भाव पट्टी व सराफा बाजार टॅब सुरू आहे का हे तपासणे
+     */
+    fun isGoldSilverEnabled(context: Context): Boolean {
+        init(context)
+        return isGoldSilverEnabled
+    }
+
+    /**
+     * रिमोटली (version.json वरून) किंवा लोकली सोने-चांदी फ्लॅग अपडेट करणे
+     */
+    fun setGoldSilverEnabled(context: Context, enabled: Boolean) {
+        init(context)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(PREF_ENABLE_GOLD_SILVER, enabled).apply()
+        isGoldSilverEnabled = enabled
     }
 
     /**

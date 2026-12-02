@@ -96,8 +96,18 @@ fun BackPageScreen(
 ) {
     val context = LocalContext.current
     val availableYears = remember { RashiBhavishyaDataSource.getAvailableYears(context) }
-    val sections = remember { BackPageSection.entries }
+    val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
+    val sections = remember(isGoldSilverEnabled) {
+        BackPageSection.entries.filter { section ->
+            section != BackPageSection.GOLD_SILVER || isGoldSilverEnabled
+        }
+    }
     val pagerState = rememberPagerState(initialPage = 0) { sections.size }
+    LaunchedEffect(sections.size) {
+        if (pagerState.currentPage >= sections.size) {
+            pagerState.scrollToPage((sections.size - 1).coerceAtLeast(0))
+        }
+    }
     val coroutineScope = rememberCoroutineScope()
     var selectedYear by remember(currentYear, availableYears) {
         val initial = if (currentYear in availableYears) currentYear else (availableYears.lastOrNull() ?: 2026)
@@ -194,13 +204,15 @@ fun BackPageScreen(
 
         HorizontalPager(
             state = pagerState,
+            key = { page -> sections.getOrNull(page)?.name ?: page },
             verticalAlignment = Alignment.Top,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(12.dp)
         ) { page ->
+            val section = sections.getOrNull(page) ?: return@HorizontalPager
             val isPageVisible = pagerState.currentPage == page
-            when (sections[page]) {
+            when (section) {
                 BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(
                     monthName = currentMonthName,
                     year = selectedYear,
@@ -719,7 +731,9 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                                     "💰 आर्थिक: ${rashi.finance}\n" +
                                     "👨‍👩‍👧 कुटुंब: ${rashi.family}\n\n" +
                                     "✨ शुभ अंक: ${rashi.shubhAnk} | शुभ रंग: ${rashi.shubhRang} | दिशा: ${rashi.shubhDisha}\n\n" +
-                                    "सौजन्य: मराठी कॅलेंडर"
+                                    "सौजन्य: वेद दिनदर्शिका\n\n" +
+                                    "📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\n" +
+                                    "https://play.google.com/store/apps/details?id=com.marathi.vedcalendar"
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, shareText)

@@ -28,6 +28,8 @@ data class VersionResponse(
     @SerializedName("aarti_version") val aartiVersion: Int = 1,
     @SerializedName("aarti_file") val aartiFile: String = "aarti_data.enc",
     @SerializedName("enable_status_share") val enableStatusShare: Boolean = true,
+    @SerializedName("enable_today_marquee") val enableTodayMarquee: Boolean = false,
+    @SerializedName("enable_gold_silver") val enableGoldSilver: Boolean = false,
     @SerializedName("enable_ads") val enableAds: Boolean = true,
     @SerializedName("enable_banner_ads") val enableBannerAds: Boolean = true,
     @SerializedName("enable_interstitial_ads") val enableInterstitialAds: Boolean = true,
@@ -352,6 +354,8 @@ class CalendarSyncManager(private val context: Context) {
 
     private fun applyFeatureFlags(response: VersionResponse) {
         FeatureFlags.setStatusShareEnabled(context, response.enableStatusShare)
+        FeatureFlags.setTodayMarqueeEnabled(context, response.enableTodayMarquee)
+        FeatureFlags.setGoldSilverEnabled(context, response.enableGoldSilver)
         FeatureFlags.updateAdFlags(
             context = context,
             enableAds = response.enableAds,

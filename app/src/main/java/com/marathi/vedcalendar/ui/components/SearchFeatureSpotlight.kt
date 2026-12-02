@@ -195,10 +195,16 @@ fun SearchFeatureSpotlight(
     val defaultMonthYear = "${stringResource(R.string.month_november_default)} ${stringResource(R.string.app_default_year)}"
     val effectiveMonthYear = if (monthYearText.isNotBlank()) monthYearText else defaultMonthYear
     val context = LocalContext.current
-    val allSteps = AppSpotlightStep.entries
-    var currentStepIndex by remember { mutableIntStateOf(0) }
+    val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
+    val allSteps = remember(isGoldSilverEnabled) {
+        AppSpotlightStep.entries.filter { step ->
+            isGoldSilverEnabled || (step != AppSpotlightStep.STEP_GOLD_SILVER && step != AppSpotlightStep.STEP_GOLD_DETAILS)
+        }
+    }
+    var currentStepIndex by remember(allSteps.size) { mutableIntStateOf(0) }
     val currentStep = allSteps[currentStepIndex]
     val totalSteps = allSteps.size
+    val currentStepDisplayNumber = currentStepIndex + 1
 
     // स्पंदित प्रकाश झोत (Pulse Animation)
     val infiniteTransition = rememberInfiniteTransition(label = "spotlight_pulse")
@@ -277,6 +283,7 @@ fun SearchFeatureSpotlight(
                             ) {
                                 SpotlightInfoCard(
                                     step = step,
+                                    displayStepNumber = currentStepDisplayNumber,
                                     totalSteps = totalSteps,
                                     onNext = { nextStep() },
                                     onPrev = { prevStep() },
@@ -492,6 +499,7 @@ fun SearchFeatureSpotlight(
                                 ) {
                                     SpotlightInfoCard(
                                         step = step,
+                                        displayStepNumber = currentStepDisplayNumber,
                                         totalSteps = totalSteps,
                                         onNext = { nextStep() },
                                         onPrev = { prevStep() },
@@ -573,6 +581,7 @@ fun SearchFeatureSpotlight(
                             ) {
                                 SpotlightInfoCard(
                                     step = step,
+                                    displayStepNumber = currentStepDisplayNumber,
                                     totalSteps = totalSteps,
                                     onNext = { nextStep() },
                                     onPrev = { prevStep() },
@@ -679,6 +688,7 @@ fun SearchFeatureSpotlight(
                             ) {
                                 SpotlightInfoCard(
                                     step = step,
+                                    displayStepNumber = currentStepDisplayNumber,
                                     totalSteps = totalSteps,
                                     onNext = { nextStep() },
                                     onPrev = { prevStep() },
@@ -758,6 +768,7 @@ fun SearchFeatureSpotlight(
                             ) {
                                 SpotlightInfoCard(
                                     step = step,
+                                    displayStepNumber = currentStepDisplayNumber,
                                     totalSteps = totalSteps,
                                     onNext = { finishDemo() },
                                     onPrev = { prevStep() },
@@ -777,6 +788,7 @@ fun SearchFeatureSpotlight(
 @Composable
 private fun SpotlightInfoCard(
     step: AppSpotlightStep,
+    displayStepNumber: Int = step.stepNumber,
     totalSteps: Int,
     onNext: () -> Unit,
     onPrev: () -> Unit,
@@ -846,7 +858,7 @@ private fun SpotlightInfoCard(
                     color = Color(0xFFF1F5F9)
                 ) {
                     Text(
-                        text = "${step.stepNumber}/$totalSteps",
+                        text = "$displayStepNumber/$totalSteps",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF475569),
@@ -900,7 +912,7 @@ private fun SpotlightInfoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (step.stepNumber > 1) {
+                    if (displayStepNumber > 1) {
                         TextButton(onClick = onPrev) {
                             Text(
                                 text = stringResource(R.string.spotlight_btn_prev),
@@ -926,7 +938,7 @@ private fun SpotlightInfoCard(
                     modifier = Modifier.height(42.dp)
                 ) {
                     Text(
-                        text = if (step.stepNumber < totalSteps) stringResource(R.string.spotlight_btn_next) else stringResource(R.string.spotlight_btn_done),
+                        text = if (displayStepNumber < totalSteps) stringResource(R.string.spotlight_btn_next) else stringResource(R.string.spotlight_btn_done),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White

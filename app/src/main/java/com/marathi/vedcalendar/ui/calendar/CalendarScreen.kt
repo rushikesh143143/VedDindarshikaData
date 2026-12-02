@@ -96,14 +96,19 @@ fun CalendarScreen(
     val shareText = stringResource(R.string.app_share_text)
     val shareChooserTitle = stringResource(R.string.app_share_chooser_title)
 
+    val isTodayMarqueeEnabled = com.marathi.vedcalendar.util.FeatureFlags.isTodayMarqueeEnabled
+    val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
+
     var showGoldSilverDialog by remember { mutableStateOf(false) }
     var goldSilverRates by remember {
         mutableStateOf(com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.getRates(context))
     }
 
-    LaunchedEffect(Unit) {
-        val live = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.fetchLatestRates(context)
-        goldSilverRates = live
+    LaunchedEffect(isGoldSilverEnabled) {
+        if (isGoldSilverEnabled) {
+            val live = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.fetchLatestRates(context)
+            goldSilverRates = live
+        }
     }
 
     // बोटाने डावीकडे/उजवीकडे व वर/खाली स्वाइप डिटेक्शन (Horizontal + Vertical Drag Gestures)
@@ -206,22 +211,26 @@ fun CalendarScreen(
                                 }
                             )
 
-                            // थेट सोने-चांदीचे भाव (LIVE Blinking Dot Ticker)
-                            com.marathi.vedcalendar.ui.components.GoldSilverLiveTicker(
-                                rates = goldSilverRates,
-                                onClick = { showGoldSilverDialog = true }
-                            )
+                            // थेट सोने-चांदीचे भाव (LIVE Blinking Dot Ticker) - फ्लॅगवर आधारित
+                            if (isGoldSilverEnabled) {
+                                com.marathi.vedcalendar.ui.components.GoldSilverLiveTicker(
+                                    rates = goldSilverRates,
+                                    onClick = { showGoldSilverDialog = true }
+                                )
+                            }
 
-                            // आजचे सर्व सण, तिथी व उत्सव स्क्रोल करणारी मार्की पट्टी (Today Event Marquee Ticker)
-                            TodayEventMarqueeTicker(
-                                todayDay = todayCalendarDay,
-                                onClick = {
-                                    todayCalendarDay?.let {
-                                        viewModel.selectDay(it)
-                                        onDayClick(it)
+                            // आजचे सर्व सण, तिथी व उत्सव स्क्रोल करणारी मार्की पट्टी (Today Event Marquee Ticker) - फ्लॅगवर आधारित
+                            if (isTodayMarqueeEnabled) {
+                                TodayEventMarqueeTicker(
+                                    todayDay = todayCalendarDay,
+                                    onClick = {
+                                        todayCalendarDay?.let {
+                                            viewModel.selectDay(it)
+                                            onDayClick(it)
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
 
                             // पारंपारिक उभा ग्रिड
                             Box(
@@ -326,7 +335,7 @@ fun CalendarScreen(
             }
 
             // सोने-चांदीचे थेट भाव डायलॉग
-            if (showGoldSilverDialog) {
+            if (showGoldSilverDialog && isGoldSilverEnabled) {
                 val coroutineScope = rememberCoroutineScope()
                 var isRefreshingRates by remember { mutableStateOf(false) }
 

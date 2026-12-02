@@ -56,17 +56,13 @@ fun KalnirnayTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // डावीकडे: सोनेरी सूर्य चिन्ह + वेद दिनदर्शिका शीर्षक
+            // डावीकडे: वेद दिनदर्शिका शीर्षक
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = 6.dp)
             ) {
-                TraditionalSunLogo(modifier = Modifier.size(38.dp))
-
-                Spacer(modifier = Modifier.width(8.dp))
-
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = stringResource(R.string.app_name),

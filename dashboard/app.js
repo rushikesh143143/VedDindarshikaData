@@ -313,6 +313,8 @@ let activeVersionConfig = {
   aarti_version: 1,
   aarti_file: "aarti_data.enc",
   enable_status_share: false,
+  enable_today_marquee: false,
+  enable_gold_silver: false,
   enable_ads: true,
   enable_banner_ads: true,
   enable_interstitial_ads: true,
@@ -634,6 +636,10 @@ function updateVersionAndFlagsUI() {
   document.getElementById("cfgInterstitialInterval").value = activeVersionConfig.interstitial_interval || 4;
   document.getElementById("cfgForceTestAds").checked = !!activeVersionConfig.force_test_ads;
   document.getElementById("cfgEnableStatusShare").checked = !!activeVersionConfig.enable_status_share;
+  const elTodayMarquee = document.getElementById("cfgEnableTodayMarquee");
+  if (elTodayMarquee) elTodayMarquee.checked = !!activeVersionConfig.enable_today_marquee;
+  const elGoldSilver = document.getElementById("cfgEnableGoldSilver");
+  if (elGoldSilver) elGoldSilver.checked = !!activeVersionConfig.enable_gold_silver;
 }
 
 // १०. कॅलेंडर डेटा व व्हर्जन लोडिंग आणि कॅशिंग (२०२६ व २०२७ दोन्ही वर्ष ऑटो-लोड)
@@ -1112,6 +1118,8 @@ async function publishToGitHubLive() {
     activeVersionConfig.interstitial_interval = parseInt(document.getElementById("cfgInterstitialInterval").value, 10) || 4;
     activeVersionConfig.force_test_ads = document.getElementById("cfgForceTestAds").checked;
     activeVersionConfig.enable_status_share = document.getElementById("cfgEnableStatusShare").checked;
+    activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
+    activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
 
     const newVersionJsonText = JSON.stringify(activeVersionConfig, null, 2);
     const newVersionJsonBase64 = utf8ToBase64(newVersionJsonText);
@@ -2037,7 +2045,7 @@ function setupEventListeners() {
   }
 
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
-  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare"];
+  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver"];
   adFlagIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
