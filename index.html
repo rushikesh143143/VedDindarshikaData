@@ -112,20 +112,6 @@
   <!-- Main Content Layout -->
   <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full flex flex-col gap-5">
 
-    <!-- Global Data Loading Progress Bar -->
-    <div id="globalLoadingProgress" class="hidden bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm space-y-2.5 transition-all">
-      <div class="flex items-center justify-between text-xs font-bold">
-        <span id="loadingProgressStatus" class="flex items-center gap-2 text-amber-900">
-          <span class="animate-spin text-base">⌛</span>
-          <span>सर्व्हरवरून डेटा लोड होत आहे...</span>
-        </span>
-        <span id="loadingProgressPercent" class="text-amber-950 font-black text-sm">0%</span>
-      </div>
-      <div class="w-full bg-amber-100 rounded-full h-2.5 overflow-hidden border border-amber-200">
-        <div id="loadingProgressBarFill" class="bg-gradient-to-r from-amber-500 via-orange-500 to-[#800000] h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-      </div>
-    </div>
-
     <!-- Notification Bar -->
     <div id="statusAlert" class="hidden p-3.5 rounded-xl text-sm font-medium flex items-center justify-between shadow-sm">
       <span id="statusAlertText"></span>
@@ -843,7 +829,37 @@
     </div>
   </div>
 
+  <!-- Global Data Loading Progress Dialog Modal -->
+  <div id="globalLoadingProgress" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[45] flex items-center justify-center p-4 hidden">
+    <div id="loadingProgressCard" class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-amber-200 transition-all">
+      <div id="loadingProgressIcon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl shadow">
+        <span class="animate-spin inline-block">⌛</span>
+      </div>
+
+      <div>
+        <h3 id="loadingProgressTitle" class="text-xl font-bold text-slate-800">डेटा लोड होत आहे...</h3>
+        <p id="loadingProgressStatus" class="text-sm text-slate-600 mt-1">सर्व्हरवरून डेटा लोड होत आहे...</p>
+      </div>
+
+      <div class="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">प्रगती (Progress)</span>
+          <span id="loadingProgressPercent" class="text-amber-900 font-black text-sm">0%</span>
+        </div>
+        <div class="w-full bg-amber-100 rounded-full h-3 overflow-hidden border border-amber-200">
+          <div id="loadingProgressBarFill" class="bg-gradient-to-r from-amber-500 via-orange-500 to-[#800000] h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="loadingProgressFooter" class="pt-1 hidden">
+        <button onclick="document.getElementById('globalLoadingProgress').classList.add('hidden')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl transition">
+          बंद करा
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=130"></script>
+  <script src="app.js?v=131"></script>
 </body>
 </html>

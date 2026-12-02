@@ -753,46 +753,96 @@ async function loadVersionConfig(preferGitHub = false) {
   } catch (_) {}
 }
 
+let loadingProgressHideTimer = null;
+
 function showLoadingProgress(statusMsg, percent, isError = false) {
-  const container = document.getElementById("globalLoadingProgress");
+  const modal = document.getElementById("globalLoadingProgress");
+  const card = document.getElementById("loadingProgressCard");
+  const icon = document.getElementById("loadingProgressIcon");
+  const title = document.getElementById("loadingProgressTitle");
   const txtStatus = document.getElementById("loadingProgressStatus");
   const txtPercent = document.getElementById("loadingProgressPercent");
   const fill = document.getElementById("loadingProgressBarFill");
+  const footer = document.getElementById("loadingProgressFooter");
 
-  if (!container) return;
-  container.classList.remove("hidden");
+  if (!modal) return;
+  if (loadingProgressHideTimer) {
+    clearTimeout(loadingProgressHideTimer);
+    loadingProgressHideTimer = null;
+  }
+
+  modal.classList.remove("hidden");
+  const clamped = Math.min(100, Math.max(0, percent));
 
   if (isError) {
-    container.className = "bg-red-50 p-3.5 rounded-2xl border border-red-200 shadow-sm space-y-2.5 transition-all";
-    if (txtStatus) txtStatus.innerHTML = `<span class="text-base">❌</span> <span class="text-red-900 font-bold">${statusMsg}</span>`;
-    if (txtPercent) txtPercent.innerHTML = `<span class="text-red-900 font-extrabold">त्रुटी</span>`;
+    if (card) card.className = "bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-red-200 transition-all";
+    if (icon) {
+      icon.className = "w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl shadow";
+      icon.innerHTML = "❌";
+    }
+    if (title) {
+      title.className = "text-xl font-bold text-red-800";
+      title.textContent = "डेटा लोड करताना त्रुटी आली";
+    }
+    if (txtStatus) {
+      txtStatus.className = "text-sm text-red-700 font-semibold mt-1";
+      txtStatus.textContent = statusMsg;
+    }
+    if (txtPercent) txtPercent.innerHTML = `<span class="text-red-700 font-extrabold">त्रुटी</span>`;
     if (fill) {
-      fill.className = "bg-red-600 h-2.5 rounded-full transition-all duration-300";
+      fill.className = "bg-red-600 h-3 rounded-full transition-all duration-300";
       fill.style.width = "100%";
     }
-  } else if (percent >= 100) {
-    container.className = "bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 shadow-sm space-y-2.5 transition-all";
-    if (txtStatus) txtStatus.innerHTML = `<span class="text-base">✅</span> <span class="text-emerald-900 font-bold">${statusMsg}</span>`;
-    if (txtPercent) txtPercent.innerHTML = `<span class="text-emerald-900 font-extrabold">100%</span>`;
+    if (footer) footer.classList.remove("hidden");
+  } else if (clamped >= 100) {
+    if (card) card.className = "bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-emerald-200 transition-all";
+    if (icon) {
+      icon.className = "w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow";
+      icon.innerHTML = "✅";
+    }
+    if (title) {
+      title.className = "text-xl font-bold text-emerald-800";
+      title.textContent = "डेटा यशस्वीरीत्या लोड झाला!";
+    }
+    if (txtStatus) {
+      txtStatus.className = "text-sm text-emerald-700 font-semibold mt-1";
+      txtStatus.textContent = statusMsg;
+    }
+    if (txtPercent) txtPercent.innerHTML = `<span class="text-emerald-700 font-extrabold">100%</span>`;
     if (fill) {
-      fill.className = "bg-emerald-600 h-2.5 rounded-full transition-all duration-300";
+      fill.className = "bg-emerald-600 h-3 rounded-full transition-all duration-300";
       fill.style.width = "100%";
     }
+    if (footer) footer.classList.add("hidden");
   } else {
-    container.className = "bg-amber-50 p-3.5 rounded-2xl border border-amber-200 shadow-sm space-y-2.5 transition-all";
-    if (txtStatus) txtStatus.innerHTML = `<span class="animate-spin text-base">⌛</span> <span class="text-amber-900">${statusMsg}</span>`;
-    if (txtPercent) txtPercent.textContent = `${Math.min(100, Math.max(0, percent))}%`;
-    if (fill) {
-      fill.className = "bg-gradient-to-r from-amber-500 via-orange-500 to-[#800000] h-2.5 rounded-full transition-all duration-300";
-      fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+    if (card) card.className = "bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-amber-200 transition-all";
+    if (icon) {
+      icon.className = "w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl shadow";
+      icon.innerHTML = `<span class="animate-spin inline-block">⌛</span>`;
     }
+    if (title) {
+      title.className = "text-xl font-bold text-slate-800";
+      title.textContent = "डेटा लोड होत आहे...";
+    }
+    if (txtStatus) {
+      txtStatus.className = "text-sm text-slate-600 mt-1";
+      txtStatus.textContent = statusMsg;
+    }
+    if (txtPercent) txtPercent.textContent = `${clamped}%`;
+    if (fill) {
+      fill.className = "bg-gradient-to-r from-amber-500 via-orange-500 to-[#800000] h-3 rounded-full transition-all duration-300";
+      fill.style.width = `${clamped}%`;
+    }
+    if (footer) footer.classList.add("hidden");
   }
 }
 
 function hideLoadingProgress(delayMs = 1200) {
-  setTimeout(() => {
-    const container = document.getElementById("globalLoadingProgress");
-    if (container) container.classList.add("hidden");
+  if (loadingProgressHideTimer) clearTimeout(loadingProgressHideTimer);
+  loadingProgressHideTimer = setTimeout(() => {
+    const modal = document.getElementById("globalLoadingProgress");
+    if (modal) modal.classList.add("hidden");
+    loadingProgressHideTimer = null;
   }, delayMs);
 }
 
