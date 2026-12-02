@@ -301,6 +301,24 @@
             </div>
             <input type="checkbox" id="cfgEnableStatusShare" class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
           </label>
+
+          <!-- Today Scrolling Marquee Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">आजचा दिवस स्क्रोलिंग पट्टी (enable_today_marquee)</span>
+              <span class="text-[11px] text-slate-500 block">होम स्क्रीनवरील आजची स्क्रोलिंग पट्टी</span>
+            </div>
+            <input type="checkbox" id="cfgEnableTodayMarquee" class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
+          </label>
+
+          <!-- Gold Silver Ticker & Sarafa Bazar Tab Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-amber-900 block">सोने-चांदी व सराफा बाजार (enable_gold_silver)</span>
+              <span class="text-[11px] text-amber-700 block">होम पट्टी व अधिकमधील सराफा बाजार टॅब</span>
+            </div>
+            <input type="checkbox" id="cfgEnableGoldSilver" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500">
+          </label>
         </div>
       </div>
     </div> <!-- END OF sectionCalendar -->
@@ -899,6 +917,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=136"></script>
+  <script src="app.js?v=137"></script>
 </body>
 </html>

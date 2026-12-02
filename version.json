@@ -8,6 +8,8 @@
   "aarti_version": 1,
   "aarti_file": "aarti_data.enc",
   "enable_status_share": true,
+  "enable_today_marquee": false,
+  "enable_gold_silver": false,
   "enable_ads": false,
   "enable_banner_ads": false,
   "enable_interstitial_ads": false,
