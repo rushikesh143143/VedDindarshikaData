@@ -2652,7 +2652,6 @@ function isMarathiTranslitTarget(el) {
   }
   if (el.readOnly || el.disabled) return false;
   if (el.id && MARATHI_TYPING_IGNORED_IDS.has(el.id)) return false;
-  if (el.id && (el.id.startsWith("txtRashi_ank_") || el.id.startsWith("txtRashi_m_ank_"))) return false;
   return true;
 }
 
