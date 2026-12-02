@@ -937,7 +937,11 @@ async function loadLiveDataFromGitHub() {
 async function publishToGitHubLive() {
   const { token, repo } = getGitHubCredentials();
   if (!token || !token.trim().startsWith("ghp_")) {
-    document.getElementById("pinLockModal").classList.remove("hidden");
+    const pinModal = document.getElementById("pinLockModal");
+    if (pinModal) {
+      pinModal.style.display = "";
+      pinModal.classList.remove("hidden");
+    }
     showAlert("कृपया आधी 🔐 सिक्रेट पिन टाकून अनलॉक करा!", "red");
     return;
   }
@@ -1263,6 +1267,82 @@ async function loadVaultBytes() {
   return null;
 }
 
+let feedbackPopupTimer = null;
+let feedbackPopupOnClose = null;
+
+function closeFeedbackPopup() {
+  if (feedbackPopupTimer) {
+    clearTimeout(feedbackPopupTimer);
+    feedbackPopupTimer = null;
+  }
+  const modal = document.getElementById("feedbackModal");
+  if (modal) modal.classList.add("hidden");
+  const cb = feedbackPopupOnClose;
+  feedbackPopupOnClose = null;
+  if (typeof cb === "function") cb();
+}
+
+function showFeedbackPopup(type, title, message, options = {}) {
+  const modal = document.getElementById("feedbackModal");
+  const card = document.getElementById("feedbackModalCard");
+  const icon = document.getElementById("feedbackModalIcon");
+  const titleEl = document.getElementById("feedbackModalTitle");
+  const msgEl = document.getElementById("feedbackModalMessage");
+  const btn = document.getElementById("feedbackModalCloseBtn");
+
+  if (!modal) {
+    if (typeof options.onClose === "function") options.onClose();
+    return;
+  }
+
+  if (feedbackPopupTimer) {
+    clearTimeout(feedbackPopupTimer);
+    feedbackPopupTimer = null;
+  }
+  feedbackPopupOnClose = options.onClose || null;
+
+  if (type === "error") {
+    if (card) card.className = "bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-red-200 transition-all";
+    if (icon) {
+      icon.className = "w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl shadow";
+      icon.textContent = "❌";
+    }
+    if (titleEl) {
+      titleEl.className = "text-xl font-bold text-red-800";
+      titleEl.textContent = title || "त्रुटी!";
+    }
+    if (btn) {
+      btn.className = "w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition shadow-sm";
+      btn.textContent = options.buttonText || "पुन्हा प्रयत्न करा";
+    }
+  } else {
+    if (card) card.className = "bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-emerald-200 transition-all";
+    if (icon) {
+      icon.className = "w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow";
+      icon.textContent = "✅";
+    }
+    if (titleEl) {
+      titleEl.className = "text-xl font-bold text-emerald-800";
+      titleEl.textContent = title || "यशस्वी!";
+    }
+    if (btn) {
+      btn.className = "w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition shadow-sm";
+      btn.textContent = options.buttonText || "ठीक आहे";
+    }
+  }
+
+  if (msgEl) msgEl.textContent = message || "";
+  if (btn) btn.onclick = closeFeedbackPopup;
+
+  modal.classList.remove("hidden");
+
+  if (options.autoCloseMs && options.autoCloseMs > 0) {
+    feedbackPopupTimer = setTimeout(() => {
+      closeFeedbackPopup();
+    }, options.autoCloseMs);
+  }
+}
+
 // १३. पिन द्वारे अनलॉक करणे (Unlock with PIN)
 async function handleUnlockWithPin() {
   const rawPin = document.getElementById("inputPinCode")?.value || "";
@@ -1270,11 +1350,18 @@ async function handleUnlockWithPin() {
   const errorMsg = document.getElementById("pinErrorMsg");
   if (errorMsg) errorMsg.classList.add("hidden");
 
-  if (!pinInput) {
+  if (!/^\d{4}$/.test(pinInput)) {
     if (errorMsg) {
-      errorMsg.textContent = "कृपया ४-अंकी पिन टाका!";
+      errorMsg.textContent = "❌ कृपया फक्त ४-अंकी नंबर पिन टाका!";
       errorMsg.classList.remove("hidden");
     }
+    showFeedbackPopup("error", "४-अंकी पिन आवश्यक", "कृपया फक्त ४ आकडी नंबर पिन टाका.", {
+      buttonText: "पुन्हा प्रयत्न करा",
+      onClose: () => {
+        const pinInp = document.getElementById("inputPinCode");
+        if (pinInp) pinInp.focus();
+      }
+    });
     return;
   }
 
@@ -1308,21 +1395,25 @@ async function handleUnlockWithPin() {
     sessionStorage.setItem("ved_admin_unlocked", "true");
     localStorage.removeItem("ved_github_token");
 
-    const pinModal = document.getElementById("pinLockModal");
-    if (pinModal) {
-      pinModal.classList.add("hidden");
-      pinModal.style.display = "none";
-    }
-
     updateGitHubConnectionStatus();
     updatePublishButtonState();
     ensureJsdelivrWebhook().catch(() => {});
 
-    loadLiveDataFromGitHub().catch(err => {
-      console.warn("GitHub load warning on unlock:", err);
+    showFeedbackPopup("success", "अनलॉक यशस्वी!", "ॲडमिन प्रवेश मिळाला आहे. ताजा डेटा लोड होत आहे...", {
+      buttonText: "सुरू करा",
+      autoCloseMs: 1100,
+      onClose: () => {
+        const pinModal = document.getElementById("pinLockModal");
+        if (pinModal) {
+          pinModal.style.display = "";
+          pinModal.classList.add("hidden");
+        }
+        loadLiveDataFromGitHub().catch(err => {
+          console.warn("GitHub load warning on unlock:", err);
+        });
+        showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+      }
     });
-
-    showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
   } else {
     if (errorMsg) {
       errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
@@ -1331,8 +1422,13 @@ async function handleUnlockWithPin() {
     const pinInp = document.getElementById("inputPinCode");
     if (pinInp) {
       pinInp.value = "";
-      pinInp.focus();
     }
+    showFeedbackPopup("error", "चुकीचा पिन!", "तुम्ही टाकलेला ४-अंकी पिन चुकीचा आहे. कृपया पुन्हा प्रयत्न करा.", {
+      buttonText: "पुन्हा प्रयत्न करा",
+      onClose: () => {
+        if (pinInp) pinInp.focus();
+      }
+    });
   }
 }
 
@@ -1817,7 +1913,17 @@ function setupEventListeners() {
 
   const inputPin = document.getElementById("inputPinCode");
   if (inputPin) {
+    inputPin.oninput = () => {
+      const digitsOnly = inputPin.value.replace(/[^0-9०-९]/g, "").slice(0, 4);
+      if (inputPin.value !== digitsOnly) {
+        inputPin.value = digitsOnly;
+      }
+      const errEl = document.getElementById("pinErrorMsg");
+      if (errEl) errEl.classList.add("hidden");
+    };
     inputPin.onkeydown = (e) => {
+      const fb = document.getElementById("feedbackModal");
+      if (fb && !fb.classList.contains("hidden")) return;
       if (e.key === "Enter") handleUnlockWithPin();
     };
   }
@@ -1843,9 +1949,13 @@ function setupEventListeners() {
 
       // ३. स्क्रीन त्वरित पिन-लॉक करणे
       const modal = document.getElementById("pinLockModal");
-      if (modal) modal.classList.remove("hidden");
+      if (modal) {
+        modal.style.display = "";
+        modal.classList.remove("hidden");
+      }
 
       updateGitHubConnectionStatus();
+      updatePublishButtonState();
       showAlert("✓ तुम्ही यशस्वीरित्या लॉगआउट झाला आहात! सर्व सेशन सुरक्षित क्लिअर झाले आहे.", "blue");
 
       setTimeout(() => {
