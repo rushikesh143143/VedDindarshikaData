@@ -1,9 +1,10 @@
 {
-  "version": 79,
+  "version": 80,
   "last_updated": "2026-12-03",
   "active_years": [
     2026,
-    2027
+    2027,
+    2028
   ],
   "aarti_version": 1,
   "aarti_file": "aarti_data.enc",
@@ -36,6 +37,18 @@
       "govt_holidays_file": "govt_holidays_2027.enc",
       "rashi_file": "rashi_bhavishya_2027.enc",
       "panchang_table_file": "panchang_data_2027.enc"
+    },
+    "2028": {
+      "version": 2,
+      "calendar_file": "calendar_data_2028.enc",
+      "vivah_file": "vivah_muhurt_2028.enc",
+      "chaturthi_file": "chaturthi_2028.enc",
+      "ekadashi_file": "ekadashi_2028.enc",
+      "govt_holidays_file": "govt_holidays_2028.enc",
+      "rashi_file": "rashi_bhavishya_2028.enc",
+      "panchang_table_file": "panchang_data_2028.enc",
+      "rashi_version": 2
     }
-  }
+  },
+  "rashi_version": 2
 }
