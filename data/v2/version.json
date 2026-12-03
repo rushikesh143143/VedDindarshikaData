@@ -1,5 +1,5 @@
 {
-  "version": 83,
+  "version": 84,
   "last_updated": "2026-12-03",
   "active_years": [
     2026,
@@ -7,13 +7,13 @@
   ],
   "aarti_version": 1,
   "aarti_file": "aarti_data.enc",
-  "enable_status_share": false,
+  "enable_status_share": true,
   "enable_today_marquee": true,
-  "enable_gold_silver": false,
-  "enable_ads": false,
-  "enable_banner_ads": false,
-  "enable_interstitial_ads": false,
-  "enable_native_ads": false,
+  "enable_gold_silver": true,
+  "enable_ads": true,
+  "enable_banner_ads": true,
+  "enable_interstitial_ads": true,
+  "enable_native_ads": true,
   "force_test_ads": false,
   "interstitial_interval": 2,
   "years": {
@@ -28,7 +28,7 @@
       "panchang_table_file": "panchang_data_2026.enc"
     },
     "2027": {
-      "version": 27,
+      "version": 28,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
