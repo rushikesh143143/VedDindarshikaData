@@ -1,9 +1,17 @@
 {
   "year": 2028,
-  "vivahMuhurtas": [],
+  "vivahMuhurtas": [
+    {
+      "month": "जानेवारी २०२८",
+      "hinduMonth": "जबजज्ज",
+      "datesDisplay": "१, ९, १७, २५",
+      "shubhTime": "नजन्जज",
+      "nakshatras": "नजनजन्ज"
+    }
+  ],
   "chaturmasNotice": {
     "title": "चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)",
-    "period": "",
-    "description": ""
+    "period": "भबजबजबजबजबबाबा",
+    "description": "जकजकजकज्ज ज्ब्न ज्न्न्ज्क्क्न्क्न  ज्क्ब्न्क्न"
   }
 }
