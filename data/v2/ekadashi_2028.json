@@ -1,4 +1,14 @@
 {
   "year": 2028,
-  "ekadashiList": []
+  "ekadashiList": [
+    {
+      "name": "नजज्जनज",
+      "date": "१ जानेवारी २०२८",
+      "day": "शनिवार",
+      "hinduMonth": "निजन्म",
+      "paksha": "शुक्ल पक्ष",
+      "isMahaEkadashi": false,
+      "significance": "ण्कनक्ककी"
+    }
+  ]
 }
