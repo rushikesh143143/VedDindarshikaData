@@ -34,6 +34,7 @@ import com.marathi.vedcalendar.ui.components.AddNoteDialog
 import com.marathi.vedcalendar.ui.components.AmavasyaMoonIcon
 import com.marathi.vedcalendar.ui.components.BhagwaEkadashiFlag
 import com.marathi.vedcalendar.ui.components.PournimaMoonIcon
+import com.marathi.vedcalendar.ui.components.RashiSymbolIcon
 import com.marathi.vedcalendar.ui.components.RedModakIcon
 import com.marathi.vedcalendar.ui.components.StatusMakerDialog
 import com.marathi.vedcalendar.ui.components.StatusShareType
@@ -661,14 +662,13 @@ private fun MainDateDisplayCard(
                             shape = CircleShape,
                             color = KalnirnayPrimaryBlue.copy(alpha = 0.12f),
                             border = BorderStroke(0.8.dp, KalnirnayPrimaryBlue.copy(alpha = 0.25f)),
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(26.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = day.rashiSymbol,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = KalnirnayPrimaryBlue
+                                RashiSymbolIcon(
+                                    rashiKey = day.rashiSymbol,
+                                    contentDescription = day.displayRashi,
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
                         }
@@ -748,10 +748,17 @@ private fun PanchangDetailsTableCard(
                 value = day.displayKarana
             )
             PanchangRow(
-                icon = Icons.Default.AutoAwesome,
+                icon = Icons.Default.Star,
                 iconTint = Color(0xFF4338CA),
                 label = "चंद्ररास",
-                value = day.displayRashi
+                value = day.displayRashi,
+                customIcon = {
+                    RashiSymbolIcon(
+                        rashiKey = day.rashiSymbol,
+                        contentDescription = day.displayRashi,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             )
             PanchangRow(
                 icon = Icons.Default.Flag,
@@ -777,7 +784,8 @@ private fun PanchangRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     iconTint: Color,
     label: String,
-    value: String
+    value: String,
+    customIcon: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -791,12 +799,16 @@ private fun PanchangRow(
             modifier = Modifier.size(28.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = iconTint,
-                    modifier = Modifier.size(16.dp)
-                )
+                if (customIcon != null) {
+                    customIcon()
+                } else {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = iconTint,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
             }
         }
 

@@ -228,8 +228,8 @@
     <string name="backpage_maha_ekadashi_info_title">॥ आषाढी व कार्तिकी महाएकादशी महात्म्य ॥</string>
     <string name="backpage_maha_ekadashi_info_desc">आषाढी एकादशी (देवशयनी) आणि कार्तिकी एकादशी (प्रबोधिनी) या वर्षातील दोन सर्वात महत्त्वाच्या महाएकादशी मानल्या जातात. या मंगल पर्वावर पंढरपूर येथे भव्य वारी सोहळा व विठू माऊलींचे महापर्व संपन्न होते.</string>
     <string name="backpage_share_ekadashi_template">🚩 %1$s (%2$s)\n\n📅 तारीख: %2$s (%3$s)\n🌙 पक्ष: %4$s\n✨ महात्म्य: %5$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
-    <string name="status_share_template">🚩 वेद मराठी दिनदर्शिका 🚩\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथी: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n🙏 शुभ प्रभात! आपला दिवस आनंदाचा जावो.\n\n📲 *अस्सल मराठी कॅलेंडर डाऊनलोड करा:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
-    <string name="status_festival_line">🎉 सण: %s</string>
+    <string name="status_share_template">॥ वेद दिनदर्शिका ॥\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथी: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n%8$s\n\n📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_festival_line">आज : %s</string>
     <string name="backpage_holidays_header">शासकीय व सार्वजनिक सुट्ट्या • %s</string>
     <string name="backpage_holidays_subtitle">केंद्र व महाराष्ट्र शासन अधिकृत सुट्ट्यांची यादी</string>
     <string name="backpage_holidays_count_badge">%d सुट्ट्या</string>
@@ -335,11 +335,11 @@
     <string name="widget_default_greeting">🚩 वेद दिनदर्शिका - आजचा दिवस मंगलमय जावो</string>
 
     <!-- Status Image Generator Strings -->
-    <string name="status_header_title">🚩 वेद दिनदर्शिका 🚩</string>
+    <string name="status_header_title">॥ वेद दिनदर्शिका ॥</string>
     <string name="status_subheader_title">मराठी पंचांग, सुविचार व दिनविशेष</string>
-    <string name="status_festivals_header">✨ आजचे सण व उत्सव ✨</string>
-    <string name="status_suvichar_header">💭 आजचा सुविचार:</string>
-    <string name="status_footer_greeting">🌸 शुभ प्रभात! आपला दिवस आनंदाचा जावो! 🌸</string>
+    <string name="status_festivals_header">✨ आजचे दिनविशेष ✨</string>
+    <string name="status_suvichar_header">💭 आजचा सुविचार</string>
+    <string name="status_footer_greeting">🌸 शुभ प्रभात! आपला दिवस मंगलमय व आनंदाचा जावो! 🌸</string>
     <string name="status_footer_app_name">वेद दिनदर्शिका - मराठी पंचांग ॲप</string>
     <string name="status_share_chooser_title">पंचांग स्टेटस शेअर करा</string>
 
@@ -364,7 +364,7 @@
     <string name="backpage_share_chaturthi_template">🌺 %1$s 🌺\n\n📅 तारीख: %2$s (%3$s)\n🌙 मास व तिथी: %4$s\n⏰ %5$s: %6$s\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
 
     <!-- Status Maker Dialog -->
-    <string name="status_maker_dialog_title">सण शुभेच्छा व स्टेटस मेकर</string>
+    <string name="status_maker_dialog_title">आजचे पंचांग व दिनविशेष कार्ड</string>
     <string name="status_tab_panchang_suvichar">पंचांग व सुविचार</string>
     <string name="status_tab_festivals">सण शुभेच्छा</string>
     <string name="status_tab_festivals_count">सण शुभेच्छा (%d)</string>
@@ -374,7 +374,7 @@
     <string name="status_default_greeting_message">या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, उत्तम आरोग्य आणि दीर्घायुष्य लाभो, हीच ईश्वरचरणी प्रार्थना!</string>
     <string name="status_default_festival_name">शुभ दिन</string>
     <string name="status_sender_name_title">आपले नाव / कुटुंब (बॅनरवर दिसेल):</string>
-    <string name="status_sender_name_hint">उदा. श्री. रमेश शिंदे व परिवार</string>
+    <string name="status_sender_name_hint">येथे आपले नाव टाका</string>
     <string name="status_btn_share_whatsapp_label">व्हॉट्सॲपवर शेअर करा</string>
     <string name="status_btn_share_other_label">इतर ॲप्सवर पाठवा</string>
 

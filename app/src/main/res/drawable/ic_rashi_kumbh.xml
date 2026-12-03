@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Sparkling Water Streams Pouring Out -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M16,20 C11,22 7,28 7,36" />
+    <path
+        android:strokeColor="#BAE6FD"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M17,22 C13,26 11,32 12,40" />
+    <path
+        android:strokeColor="#0EA5E9"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M18,24 C16,29 17,35 19,42" />
+
+    <!-- Water Droplets -->
+    <path
+        android:fillColor="#7DD3FC"
+        android:pathData="M5.4,41 A1.6,1.6 0 1,0 8.6,41 A1.6,1.6 0 1,0 5.4,41 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M13.6,43 A1.4,1.4 0 1,0 16.4,43 A1.4,1.4 0 1,0 13.6,43 Z" />
+
+    <!-- Tilted Golden-Copper Pot (Kumbh) -->
+    <group
+        android:pivotX="28"
+        android:pivotY="24"
+        android:rotation="-35">
+        <path
+            android:fillColor="#FDE047"
+            android:strokeColor="#B45309"
+            android:strokeWidth="1"
+            android:pathData="M21.5,11 A6.5,2.2 0 1,0 34.5,11 A6.5,2.2 0 1,0 21.5,11 Z" />
+        <path
+            android:fillColor="#DC2626"
+            android:pathData="M23,12 L33,12 L32,16 L24,16 Z" />
+        <path
+            android:fillColor="#F59E0B"
+            android:strokeColor="#92400E"
+            android:strokeWidth="1.2"
+            android:pathData="M24,16 C17,19 16,28 19,34 C22,38 34,38 37,34 C40,28 39,19 32,16 Z" />
+        <path
+            android:strokeColor="#FEF08A"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:pathData="M23,19 C19,22 19,29 22,33" />
+        <path
+            android:strokeColor="#DC2626"
+            android:strokeWidth="1.6"
+            android:pathData="M20,27 Q28,30 36,27" />
+    </group>
+
+</vector>

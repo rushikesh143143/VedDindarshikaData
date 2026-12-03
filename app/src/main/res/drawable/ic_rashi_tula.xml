@@ -1,0 +1,74 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Stepped Golden Base -->
+    <path
+        android:fillColor="#D97706"
+        android:strokeColor="#92400E"
+        android:strokeWidth="0.8"
+        android:pathData="M14.5,40 L33.5,40 Q35,40 35,41.5 L35,42 Q35,43.5 33.5,43.5 L14.5,43.5 Q13,43.5 13,42 L13,41.5 Q13,40 14.5,40 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M18,37 L30,37 Q31,37 31,38 L31,39 Q31,40 30,40 L18,40 Q17,40 17,39 L17,38 Q17,37 18,37 Z" />
+
+    <!-- Central Pillar -->
+    <path
+        android:fillColor="#F59E0B"
+        android:strokeColor="#92400E"
+        android:strokeWidth="0.8"
+        android:pathData="M22.3,12 L25.7,12 L25.7,37 L22.3,37 Z" />
+    <path
+        android:fillColor="#FACC15"
+        android:strokeColor="#B45309"
+        android:strokeWidth="1"
+        android:pathData="M21,9 A3,3 0 1,0 27,9 A3,3 0 1,0 21,9 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M22.7,9 A1.3,1.3 0 1,0 25.3,9 A1.3,1.3 0 1,0 22.7,9 Z" />
+
+    <!-- Ornate Horizontal Beam -->
+    <path
+        android:strokeColor="#FDE047"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M7,16 Q15,12 24,14 Q33,12 41,16" />
+    <path
+        android:strokeColor="#B45309"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:pathData="M7,16 Q15,12 24,14 Q33,12 41,16" />
+
+    <!-- Left Chains & Pan -->
+    <path
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="1.2"
+        android:pathData="M9,16 L5,29 M9,16 L13,29" />
+    <path
+        android:fillColor="#F59E0B"
+        android:strokeColor="#92400E"
+        android:strokeWidth="1"
+        android:pathData="M3.5,29 L14.5,29 C14.5,33.5 12,35.5 9,35.5 C6,35.5 3.5,33.5 3.5,29 Z" />
+    <path
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="1.2"
+        android:pathData="M4,29.5 L14,29.5" />
+
+    <!-- Right Chains & Pan -->
+    <path
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="1.2"
+        android:pathData="M39,16 L35,29 M39,16 L43,29" />
+    <path
+        android:fillColor="#F59E0B"
+        android:strokeColor="#92400E"
+        android:strokeWidth="1"
+        android:pathData="M33.5,29 L44.5,29 C44.5,33.5 42,35.5 39,35.5 C36,35.5 33.5,33.5 33.5,29 Z" />
+    <path
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="1.2"
+        android:pathData="M34,29.5 L44,29.5" />
+
+</vector>

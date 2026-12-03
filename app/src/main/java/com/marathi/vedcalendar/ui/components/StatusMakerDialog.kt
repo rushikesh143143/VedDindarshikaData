@@ -69,8 +69,12 @@ fun StatusMakerDialog(
     }
     val hasFestivals = greetableFestivals.isNotEmpty()
 
-    var selectedType by remember {
-        mutableStateOf(if (hasFestivals && initialFestival != null) StatusShareType.FESTIVAL_BANNER else initialType)
+    var selectedType by remember(day, hasFestivals) {
+        mutableStateOf(
+            if (!hasFestivals) StatusShareType.DAILY_PANCHANG
+            else if (initialFestival != null) StatusShareType.FESTIVAL_BANNER
+            else initialType
+        )
     }
 
     val defaultFestivalName = stringResource(R.string.status_default_festival_name)
@@ -129,14 +133,15 @@ fun StatusMakerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val showTributeStyle = isTribute && selectedType == StatusShareType.FESTIVAL_BANNER
                         Surface(
                             shape = CircleShape,
-                            color = if (isTribute) Color(0xFFEFF6FF) else VedAccentGold.copy(alpha = 0.2f),
+                            color = if (showTributeStyle) Color(0xFFEFF6FF) else VedAccentGold.copy(alpha = 0.2f),
                             modifier = Modifier.size(38.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = if (isTribute) "🌸" else "🪔",
+                                    text = if (showTributeStyle) "🌸" else "🪔",
                                     fontSize = 20.sp
                                 )
                             }
@@ -144,13 +149,17 @@ fun StatusMakerDialog(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "व्हॉट्सॲप स्टेटस व बॅनर मेकर",
+                                text = if (hasFestivals) "आजचे पंचांग व दिनविशेष कार्ड" else "आजचे पंचांग व सुविचार कार्ड",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isTribute) Color(0xFF1E3A8A) else VedPrimaryMaroon
+                                color = if (showTributeStyle) Color(0xFF1E3A8A) else VedPrimaryMaroon
                             )
                             Text(
-                                text = "सण, उत्सव व अभिवादन संदेश तयार करा",
+                                text = if (hasFestivals) {
+                                    "आजचे पंचांग, दिनविशेष व सदिच्छा शेअर करा"
+                                } else {
+                                    "आजचे पंचांग व सुविचार आपल्या नावासह शेअर करा"
+                                },
                                 fontSize = 11.5.sp,
                                 color = Color(0xFF64748B)
                             )
@@ -171,7 +180,7 @@ fun StatusMakerDialog(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // २. स्टेटस टाईप निवड टॅब्स (पंचांग स्टेटस वि. सण/अभिवादन बॅनर)
+                // २. स्टेटस टाईप निवड टॅब्स (सण नसल्यास 'सण / उत्सव' टॅब दिसणार नाही, फक्त 'दैनिक पंचांग व सुविचार' दिसेल)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -197,27 +206,25 @@ fun StatusMakerDialog(
                         )
                     }
 
-                    // २. सण / अभिवादन बॅनर टॅब
-                    val festivalTabLabel = if (hasFestivals) {
-                        "सण / उत्सव (${greetableFestivals.size})"
-                    } else {
-                        "सण / उत्सव"
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(if (selectedType == StatusShareType.FESTIVAL_BANNER) (if (isTribute) Color(0xFF1E3A8A) else VedPrimaryMaroon) else Color.Transparent)
-                            .clickable { selectedType = StatusShareType.FESTIVAL_BANNER }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = festivalTabLabel,
-                            fontSize = 12.5.sp,
-                            fontWeight = if (selectedType == StatusShareType.FESTIVAL_BANNER) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selectedType == StatusShareType.FESTIVAL_BANNER) Color.White else Color(0xFF475569)
-                        )
+                    // २. सण / अभिवादन बॅनर टॅब (फक्त १ किंवा अधिक सण/दिनविशेष असल्यासच दिसेल)
+                    if (hasFestivals) {
+                        val festivalTabLabel = "सण / उत्सव (${greetableFestivals.size})"
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(if (selectedType == StatusShareType.FESTIVAL_BANNER) (if (isTribute) Color(0xFF1E3A8A) else VedPrimaryMaroon) else Color.Transparent)
+                                .clickable { selectedType = StatusShareType.FESTIVAL_BANNER }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = festivalTabLabel,
+                                fontSize = 12.5.sp,
+                                fontWeight = if (selectedType == StatusShareType.FESTIVAL_BANNER) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selectedType == StatusShareType.FESTIVAL_BANNER) Color.White else Color(0xFF475569)
+                            )
+                        }
                     }
                 }
 
@@ -331,111 +338,7 @@ fun StatusMakerDialog(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // ४. प्रसंग स्वरूप (सण/उत्सव असल्यास केवळ शुभेच्छा, आदरांजली दिसणार नाही)
-                    Text(
-                        text = "प्रसंग स्वरूप (मराठी संस्कृतीनुसार सुसंगत):",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF64748B)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    when (honorificInfo.sentimentType) {
-                        EventSentimentType.TRIBUTE -> {
-                            // केवळ विनम्र अभिवादन / आदरांजली (सण शुभेच्छा इथे नको)
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFEFF6FF),
-                                border = BorderStroke(1.dp, Color(0xFF3B82F6)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(text = "🌸", fontSize = 16.sp)
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            text = "पावन स्मृती व आदरांजली: केवळ विनम्र अभिवादन",
-                                            fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1D4ED8)
-                                        )
-                                        Text(
-                                            text = "पुण्यतिथी / महापरिनिर्वाण दिनी केवळ विनम्र अभिवादन केले जाते.",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF2563EB)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        EventSentimentType.NATIONAL_DAY -> {
-                            // राष्ट्रीय गौरव दिन
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFEFF6FF),
-                                border = BorderStroke(1.dp, Color(0xFF1E3A8A)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(text = "🇮🇳", fontSize = 16.sp)
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            text = "राष्ट्रीय गौरव दिन: हार्दिक शुभेच्छा",
-                                            fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1E3A8A)
-                                        )
-                                        Text(
-                                            text = "राष्ट्रीय दिनानिमित्त देश व राज्याच्या प्रगतीसाठी मनःपूर्वक शुभेच्छा.",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF3B82F6)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        EventSentimentType.CELEBRATION -> {
-                            // केवळ सण व उत्सव शुभेच्छा (आदरांजली अजिबात दिसणार नाही!)
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFFEF3C7),
-                                border = BorderStroke(1.dp, Color(0xFFF59E0B)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(vertical = 9.dp, horizontal = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(text = "🚩", fontSize = 16.sp)
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            text = "सण व उत्सव स्वरूप: केवळ हार्दिक शुभेच्छा",
-                                            fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFFB45309)
-                                        )
-                                        Text(
-                                            text = "सण व उत्सवानिमित्त केवळ मंगलमय शुभेच्छा दिल्या जातात.",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFFD97706)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // ५. मुख्य आदरार्थी ओळ (Editable Salutation Line)
+                    // ४. मुख्य आदरार्थी ओळ (Editable Salutation Line)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -574,7 +477,7 @@ fun StatusMakerDialog(
                                     fontSize = 12.sp,
                                     color = Color(0xFF64748B)
                                 )
-                                if (hasFestivals) {
+                                if (day.safeFestivals.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(3.dp))
                                     Text(
                                         text = stringResource(R.string.status_festival_line, day.safeFestivals.joinToString(", ")),
@@ -602,7 +505,7 @@ fun StatusMakerDialog(
                 OutlinedTextField(
                     value = senderName,
                     onValueChange = { senderName = it },
-                    placeholder = { Text(if (isTribute) "उदा. राजेश व परिवार" else stringResource(R.string.status_sender_name_hint)) },
+                    placeholder = { Text(stringResource(R.string.status_sender_name_hint)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Person,

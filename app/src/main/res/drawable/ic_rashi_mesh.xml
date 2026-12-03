@@ -1,0 +1,102 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Top fleece tuft -->
+    <path
+        android:fillColor="#FFF8E1"
+        android:strokeColor="#D97706"
+        android:strokeWidth="1"
+        android:pathData="M17,14 A7,7 0 1,0 31,14 A7,7 0 1,0 17,14 Z" />
+
+    <!-- Left spiral ram horn -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M20,16 C12,8 4,13 5,22 C6,28 12,30 15,25 C17,22 14,19 11,21" />
+    <path
+        android:strokeColor="#FDE68A"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M20,16 C12,8 4,13 5,22 C6,28 12,30 15,25 C17,22 14,19 11,21" />
+
+    <!-- Right spiral ram horn -->
+    <path
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:pathData="M28,16 C36,8 44,13 43,22 C42,28 36,30 33,25 C31,22 34,19 37,21" />
+    <path
+        android:strokeColor="#FDE68A"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M28,16 C36,8 44,13 43,22 C42,28 36,30 33,25 C31,22 34,19 37,21" />
+
+    <!-- Ears -->
+    <group
+        android:pivotX="13"
+        android:pivotY="23"
+        android:rotation="-20">
+        <path
+            android:fillColor="#FBBF24"
+            android:strokeColor="#B45309"
+            android:strokeWidth="0.8"
+            android:pathData="M9,23 A4,2.2 0 1,0 17,23 A4,2.2 0 1,0 9,23 Z" />
+    </group>
+    <group
+        android:pivotX="35"
+        android:pivotY="23"
+        android:rotation="20">
+        <path
+            android:fillColor="#FBBF24"
+            android:strokeColor="#B45309"
+            android:strokeWidth="0.8"
+            android:pathData="M31,23 A4,2.2 0 1,0 39,23 A4,2.2 0 1,0 31,23 Z" />
+    </group>
+
+    <!-- Ram head -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:strokeColor="#B45309"
+        android:strokeWidth="1.2"
+        android:pathData="M16,18 C16,13 32,13 32,18 L30,33 C29,39 26.5,42 24,42 C21.5,42 19,39 18,33 Z" />
+
+    <!-- Forehead fleece -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M17,18 Q20,14 24,15 Q28,14 31,18 Q28,21 24,20 Q20,21 17,18 Z" />
+
+    <!-- Eyes -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M18,25 A2,2 0 1,0 22,25 A2,2 0 1,0 18,25 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M19.9,24.4 A0.7,0.7 0 1,0 21.3,24.4 A0.7,0.7 0 1,0 19.9,24.4 Z" />
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M26,25 A2,2 0 1,0 30,25 A2,2 0 1,0 26,25 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27.9,24.4 A0.7,0.7 0 1,0 29.3,24.4 A0.7,0.7 0 1,0 27.9,24.4 Z" />
+
+    <!-- Muzzle & nose -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M19,36 A5,4 0 1,0 29,36 A5,4 0 1,0 19,36 Z" />
+    <path
+        android:strokeColor="#9A3412"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M21.5,35 L24,37.5 L26.5,35" />
+    <path
+        android:strokeColor="#9A3412"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M24,37.5 L24,40" />
+
+</vector>

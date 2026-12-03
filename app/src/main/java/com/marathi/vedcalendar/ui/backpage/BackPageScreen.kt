@@ -60,6 +60,7 @@ import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.marathi.vedcalendar.ui.components.RashiSymbolIcon
 import com.marathi.vedcalendar.ui.theme.*
 import kotlinx.coroutines.launch
 
@@ -447,7 +448,8 @@ private fun RashiBhavishyaSection(
                 if (index == 2) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
-                        slotKey = "rashi_slot",
+                        showMedia = true,
+                        slotKey = "rashi_daily_slot",
                         enabled = isVisible
                     )
                 }
@@ -458,7 +460,8 @@ private fun RashiBhavishyaSection(
                 if (index == 2) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
-                        slotKey = "rashi_slot",
+                        showMedia = true,
+                        slotKey = "rashi_monthly_slot",
                         enabled = isVisible
                     )
                 }
@@ -497,9 +500,10 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                             .border(1.5.dp, VedAccentGold, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = rashi.symbol,
-                            fontSize = 22.sp
+                        RashiSymbolIcon(
+                            rashiKey = rashi.id,
+                            contentDescription = "${rashi.nameMarathi} (${rashi.rashiSymbolName})",
+                            modifier = Modifier.size(32.dp)
                         )
                     }
 
@@ -685,9 +689,10 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                             .border(1.5.dp, VedAccentGold, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = rashi.symbol,
-                            fontSize = 22.sp
+                        RashiSymbolIcon(
+                            rashiKey = rashi.id,
+                            contentDescription = "${rashi.nameMarathi} (${rashi.rashiSymbolName})",
+                            modifier = Modifier.size(32.dp)
                         )
                     }
 
@@ -883,6 +888,24 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
     val extrasVersion = PanchangExtrasDataSource.dataVersion
     val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
 
+    val todayCalendar = remember { Calendar.getInstance() }
+    val todayInt = remember {
+        todayCalendar.get(Calendar.YEAR) * 10000 +
+            (todayCalendar.get(Calendar.MONTH) + 1) * 100 +
+            todayCalendar.get(Calendar.DAY_OF_MONTH)
+    }
+
+    val upcomingMuhurta = remember(extras, year, todayInt) {
+        extras.vivahMuhurtas.firstOrNull { getVivahMaxDateInt(it, year) >= todayInt }
+    }
+    val remainingMuhurtas = remember(extras, upcomingMuhurta) {
+        if (upcomingMuhurta != null) {
+            extras.vivahMuhurtas.filter { it != upcomingMuhurta }
+        } else {
+            extras.vivahMuhurtas
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -951,6 +974,51 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
+        // १. सर्वात वर येणारा आगामी विवाह मुहूर्त (Upcoming Hero Card)
+        if (upcomingMuhurta != null) {
+            item(key = "upcoming_vivah_${upcomingMuhurta.month}") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "💍 पुढील आगामी विवाह मुहूर्त",
+                            fontSize = 14.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = VedPrimaryMaroon
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = VedPrimaryMaroon
+                        ) {
+                            Text(
+                                text = "आगामी",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+
+                    VivahMuhurtaCardView(
+                        muhurta = upcomingMuhurta,
+                        year = year,
+                        isUpcoming = true,
+                        isPast = false,
+                        nextUpcomingDay = getVivahNextUpcomingDay(upcomingMuhurta, year, todayInt)
+                    )
+                }
+            }
+        }
+
         if (extras.vivahMuhurtas.isEmpty()) {
             item(key = "vivah_empty_$year") {
                 EmptyYearSectionCard(
@@ -960,126 +1028,46 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
             }
         }
 
-        itemsIndexed(extras.vivahMuhurtas, key = { idx, item -> "vivah_${idx}_${item.month}" }) { index, muhurta ->
-            if (index == 2) {
+        // २. खाली इतर सर्व विवाह मुहूर्तांची यादी (Remaining Months - Past Blurred)
+        if (remainingMuhurtas.isNotEmpty()) {
+            item(key = "all_vivah_header_$year") {
+                Text(
+                    text = "सर्व विवाह मुहूर्त यादी (${year.toMarathiDigits()}):",
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF475569),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+                )
+            }
+        }
+
+        val vivahAdInsertIdx = if (remainingMuhurtas.size > 2) 2 else remainingMuhurtas.lastIndex
+        itemsIndexed(remainingMuhurtas, key = { idx, item -> "vivah_${idx}_${item.month}" }) { index, muhurta ->
+            if (index == vivahAdInsertIdx) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
+                    showMedia = true,
                     slotKey = "vivah_slot",
                     enabled = isVisible
                 )
             }
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_vivah_kalash),
-                                contentDescription = null,
-                                tint = Color.Unspecified,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = muhurta.month,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = VedPrimaryMaroon
-                            )
-                        }
-                        val muhurtaShareTitle = stringResource(R.string.backpage_muhurta_share_title)
-                        val muhurtaTemplate = stringResource(R.string.backpage_share_muhurta_template)
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFFF8FAFC),
-                            border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    val text = String.format(
-                                        muhurtaTemplate,
-                                        muhurta.month,
-                                        muhurta.datesDisplay,
-                                        muhurta.shubhTime,
-                                        muhurta.nakshatras,
-                                        muhurta.hinduMonth,
-                                        year.toMarathiDigits()
-                                    )
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, text)
-                                    }
-                                    context.startActivity(Intent.createChooser(intent, muhurtaShareTitle))
-                                },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = stringResource(R.string.top_bar_share_desc),
-                                    tint = VedPrimaryMaroon,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
+            val isPast = getVivahMaxDateInt(muhurta, year) < todayInt
+            VivahMuhurtaCardView(
+                muhurta = muhurta,
+                year = year,
+                isUpcoming = false,
+                isPast = isPast
+            )
+        }
 
-                    Text(
-                        text = muhurta.hinduMonth,
-                        fontSize = 12.sp,
-                        color = Color(0xFF64748B)
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFFFEF3C7),
-                        border = BorderStroke(0.8.dp, Color(0xFFFDE68A)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.backpage_muhurta_dates_label),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = muhurta.datesDisplay,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = VedPrimaryRed
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(R.string.backpage_muhurta_time_label, muhurta.shubhTime),
-                        fontSize = 12.5.sp,
-                        color = Color(0xFF334155)
-                    )
-                    Text(
-                        text = stringResource(R.string.backpage_muhurta_nakshatra_label, muhurta.nakshatras),
-                        fontSize = 12.sp,
-                        color = Color(0xFF64748B)
-                    )
-                }
+        if (remainingMuhurtas.isEmpty() && upcomingMuhurta != null) {
+            item(key = "vivah_fallback_ad_$year") {
+                com.marathi.vedcalendar.util.NativeAdCardView(
+                    modifier = Modifier.fillMaxWidth(),
+                    showMedia = true,
+                    slotKey = "vivah_slot",
+                    enabled = isVisible
+                )
             }
         }
 
@@ -1124,32 +1112,239 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
     }
 }
 
-private fun parseMarathiDateToInt(dateStr: String): Int {
+@Composable
+private fun VivahMuhurtaCardView(
+    muhurta: VivahMuhurtaItem,
+    year: Int,
+    isUpcoming: Boolean,
+    isPast: Boolean,
+    nextUpcomingDay: Int? = null
+) {
+    val context = LocalContext.current
+
+    val containerColor = when {
+        isUpcoming -> Color(0xFFFFFBEB)
+        isPast -> Color(0xFFF8FAFC)
+        else -> Color.White
+    }
+
+    val borderColor = when {
+        isUpcoming -> VedPrimaryMaroon
+        isPast -> Color(0xFFE2E8F0)
+        else -> Color(0xFFE2E8F0)
+    }
+
+    val borderWidth = if (isUpcoming) 1.5.dp else 1.dp
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isUpcoming) 5.dp else if (isPast) 1.dp else 3.5.dp),
+        border = BorderStroke(borderWidth, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (isPast) Modifier.alpha(0.48f) else Modifier)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_vivah_kalash),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = muhurta.month,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isPast) Color(0xFF475569) else VedPrimaryMaroon
+                    )
+                    if (isUpcoming && nextUpcomingDay != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = VedPrimaryMaroon.copy(alpha = 0.1f),
+                            border = BorderStroke(0.6.dp, VedPrimaryMaroon.copy(alpha = 0.25f))
+                        ) {
+                            Text(
+                                text = "पुढील: ${nextUpcomingDay.toMarathiDigits()}",
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VedPrimaryMaroon,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    } else if (isPast) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = Color(0xFFE2E8F0)
+                        ) {
+                            Text(
+                                text = "झालेला",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF64748B),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+                val muhurtaShareTitle = stringResource(R.string.backpage_muhurta_share_title)
+                val muhurtaTemplate = stringResource(R.string.backpage_share_muhurta_template)
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFF8FAFC),
+                    border = BorderStroke(0.8.dp, Color(0xFFE2E8F0)),
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            val text = String.format(
+                                muhurtaTemplate,
+                                muhurta.month,
+                                muhurta.datesDisplay,
+                                muhurta.shubhTime,
+                                muhurta.nakshatras,
+                                muhurta.hinduMonth,
+                                year.toMarathiDigits()
+                            )
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            context.startActivity(Intent.createChooser(intent, muhurtaShareTitle))
+                        },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = stringResource(R.string.top_bar_share_desc),
+                            tint = VedPrimaryMaroon,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = muhurta.hinduMonth,
+                fontSize = 12.sp,
+                color = Color(0xFF64748B)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (isPast) Color(0xFFF1F5F9) else Color(0xFFFEF3C7),
+                border = BorderStroke(0.8.dp, if (isPast) Color(0xFFCBD5E1) else Color(0xFFFDE68A)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.backpage_muhurta_dates_label),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isPast) Color(0xFF64748B) else Color(0xFFB45309)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = muhurta.datesDisplay,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (isPast) Color(0xFF475569) else VedPrimaryRed
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = stringResource(R.string.backpage_muhurta_time_label, muhurta.shubhTime),
+                fontSize = 12.5.sp,
+                color = Color(0xFF334155)
+            )
+            Text(
+                text = stringResource(R.string.backpage_muhurta_nakshatra_label, muhurta.nakshatras),
+                fontSize = 12.sp,
+                color = Color(0xFF64748B)
+            )
+        }
+    }
+}
+
+internal fun normalizeMarathiDigits(input: String): String {
     val marathiDigits = mapOf(
         '०' to '0', '१' to '1', '२' to '2', '३' to '3', '४' to '4',
         '५' to '5', '६' to '6', '७' to '7', '८' to '8', '९' to '9'
     )
-    val normalized = dateStr.map { marathiDigits[it] ?: it }.joinToString("")
+    return input.map { marathiDigits[it] ?: it }.joinToString("")
+}
+
+internal fun parseMarathiMonthNumber(text: String): Int {
+    return when {
+        text.contains("जानेवारी") || text.contains("jan", ignoreCase = true) -> 1
+        text.contains("फेब्रुवारी") || text.contains("feb", ignoreCase = true) -> 2
+        text.contains("मार्च") || text.contains("mar", ignoreCase = true) -> 3
+        text.contains("एप्रिल") || text.contains("apr", ignoreCase = true) -> 4
+        text.contains("मे") || text.contains("may", ignoreCase = true) -> 5
+        text.contains("जून") || text.contains("jun", ignoreCase = true) -> 6
+        text.contains("जुलै") || text.contains("jul", ignoreCase = true) -> 7
+        text.contains("ऑगस्ट") || text.contains("aug", ignoreCase = true) -> 8
+        text.contains("सप्टेंबर") || text.contains("sep", ignoreCase = true) -> 9
+        text.contains("ऑक्टोबर") || text.contains("oct", ignoreCase = true) -> 10
+        text.contains("नोव्हेंबर") || text.contains("nov", ignoreCase = true) -> 11
+        text.contains("डिसेंबर") || text.contains("dec", ignoreCase = true) -> 12
+        else -> 0
+    }
+}
+
+internal fun parseVivahDateInts(item: VivahMuhurtaItem, fallbackYear: Int): List<Int> {
+    val normalizedMonth = normalizeMarathiDigits(item.month)
+    val monthNum = parseMarathiMonthNumber(normalizedMonth)
+    if (monthNum == 0) return emptyList()
+    val parsedYear = Regex("\\b(20\\d{2})\\b").find(normalizedMonth)?.value?.toIntOrNull() ?: fallbackYear
+    val normalizedDates = normalizeMarathiDigits(item.datesDisplay)
+    val days = Regex("\\d+").findAll(normalizedDates)
+        .mapNotNull { it.value.toIntOrNull() }
+        .filter { it in 1..31 }
+        .toList()
+    if (days.isEmpty()) {
+        return listOf(parsedYear * 10000 + monthNum * 100 + 31)
+    }
+    return days.map { d -> parsedYear * 10000 + monthNum * 100 + d }
+}
+
+internal fun getVivahMaxDateInt(item: VivahMuhurtaItem, fallbackYear: Int): Int {
+    return parseVivahDateInts(item, fallbackYear).maxOrNull() ?: 0
+}
+
+internal fun getVivahNextUpcomingDay(item: VivahMuhurtaItem, fallbackYear: Int, todayInt: Int): Int? {
+    val nextInt = parseVivahDateInts(item, fallbackYear).firstOrNull { it >= todayInt } ?: return null
+    return nextInt % 100
+}
+
+private fun parseMarathiDateToInt(dateStr: String): Int {
+    val normalized = normalizeMarathiDigits(dateStr)
     val parts = normalized.trim().split(Regex("\\s+"))
     if (parts.size < 3) return 0
     val day = parts[0].toIntOrNull() ?: 1
     val monthName = parts[1]
     val year = parts[2].toIntOrNull() ?: 2026
-    val month = when {
-        monthName.contains("जानेवारी") -> 1
-        monthName.contains("फेब्रुवारी") -> 2
-        monthName.contains("मार्च") -> 3
-        monthName.contains("एप्रिल") -> 4
-        monthName.contains("मे") -> 5
-        monthName.contains("जून") -> 6
-        monthName.contains("जुलै") -> 7
-        monthName.contains("ऑगस्ट") -> 8
-        monthName.contains("सप्टेंबर") -> 9
-        monthName.contains("ऑक्टोबर") -> 10
-        monthName.contains("नोव्हेंबर") -> 11
-        monthName.contains("डिसेंबर") -> 12
-        else -> 1
-    }
+    val month = parseMarathiMonthNumber(monthName).let { if (it == 0) 1 else it }
     return year * 10000 + month * 100 + day
 }
 
@@ -1372,6 +1567,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
             if (index == 3) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
+                    showMedia = true,
                     slotKey = "chaturthi_slot",
                     enabled = isVisible
                 )
@@ -1878,6 +2074,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
             if (index == 3) {
                 com.marathi.vedcalendar.util.NativeAdCardView(
                     modifier = Modifier.fillMaxWidth(),
+                    showMedia = true,
                     slotKey = "ekadashi_slot",
                     enabled = isVisible
                 )
@@ -2278,6 +2475,7 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
                 if (index == 4) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
                         slotKey = "holiday_slot",
                         enabled = isVisible
                     )
@@ -2753,6 +2951,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
         item {
             com.marathi.vedcalendar.util.NativeAdCardView(
                 modifier = Modifier.fillMaxWidth(),
+                showMedia = true,
                 slotKey = "gold_silver_slot",
                 enabled = isVisible
             )
@@ -3084,6 +3283,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                 if (index == 3) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
                         slotKey = "aarti_slot",
                         enabled = isVisible
                     )
