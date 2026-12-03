@@ -89,15 +89,38 @@ object PanchangExtrasDataSource {
     var dataVersion by mutableIntStateOf(0)
         private set
 
+    @Volatile
+    private var cachedAvailableYears: List<Int>? = null
+
     fun clearCache() {
         vivahCache.clear()
         chaturthiCache.clear()
         ekadashiCache.clear()
         govtHolidaysCache.clear()
+        cachedAvailableYears = null
         dataVersion++
     }
 
+    fun getCachedAvailableYears(): List<Int>? = cachedAvailableYears
+
+    fun getCachedExtrasForYear(year: Int): PanchangExtrasFile? {
+        val v = vivahCache[year]
+        val c = chaturthiCache[year]
+        val e = ekadashiCache[year]
+        val g = govtHolidaysCache[year]
+        if (v == null && c == null && e == null && g == null) return null
+        return PanchangExtrasFile(
+            year = year,
+            vivahMuhurtas = v?.vivahMuhurtas ?: emptyList(),
+            chaturmasNotice = v?.chaturmasNotice,
+            sankashtiTimings = c?.sankashtiTimings ?: emptyList(),
+            ekadashiList = e?.ekadashiList ?: emptyList(),
+            govtHolidays = g?.govtHolidays ?: emptyList()
+        )
+    }
+
     fun getAvailableYears(context: Context): List<Int> {
+        cachedAvailableYears?.let { return it }
         return try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
             val dbYears = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
@@ -105,7 +128,10 @@ object PanchangExtrasDataSource {
             }
             val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context)
             val combined = (dbYears + syncedYears).distinct().sorted()
-            if (combined.isNotEmpty()) return combined
+            if (combined.isNotEmpty()) {
+                cachedAvailableYears = combined
+                return combined
+            }
 
             val files = context.assets.list("") ?: emptyArray()
             val years = files.mapNotNull { name ->

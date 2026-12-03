@@ -110,7 +110,7 @@ fun SettingsScreen(
                         null
                     }
                 }
-                val rawVersionName = packageInfo?.versionName ?: "3.0"
+                val rawVersionName = packageInfo?.versionName ?: com.marathi.vedcalendar.BuildConfig.VERSION_NAME
                 val marathiVersionName = remember(rawVersionName) {
                     rawVersionName.map { char ->
                         if (char in '0'..'9') charArrayOf('०', '१', '२', '३', '४', '५', '६', '७', '८', '९')[char - '0'] else char

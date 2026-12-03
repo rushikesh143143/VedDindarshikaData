@@ -169,6 +169,7 @@ object RashiBhavishyaDataSource {
         RashiItemJson("meen", "मीन", "Pisces", "♓", "मासे", "गुरू", "जल", "३", "हळदी पिवळा", null)
     )
 
+    @Volatile
     private var cachedAvailableYears: List<Int>? = null
 
     /**

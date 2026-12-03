@@ -99,7 +99,8 @@ fun CalendarNavGraph(
                 navArgument("date") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val dateStr = backStackEntry.arguments?.getString("date") ?: "2026-11-11"
+            val dateStr = backStackEntry.arguments?.getString("date")
+                ?: java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
             val detailViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
                 DayDetailViewModel(
                     getDayDetailUseCase = container.getDayDetailUseCase,

@@ -1,10 +1,12 @@
 package com.marathi.vedcalendar.domain.model
 
+import com.google.gson.annotations.SerializedName
+
 data class UserNote(
-    val id: String = System.currentTimeMillis().toString(),
-    val date: String, // "YYYY-MM-DD"
-    val title: String,
-    val note: String = "",
-    val time: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    @SerializedName("id") val id: String = System.currentTimeMillis().toString(),
+    @SerializedName("date") val date: String = "", // "YYYY-MM-DD"
+    @SerializedName("title") val title: String = "",
+    @SerializedName("note") val note: String = "",
+    @SerializedName("time") val time: String = "",
+    @SerializedName("createdAt") val createdAt: Long = System.currentTimeMillis()
 )

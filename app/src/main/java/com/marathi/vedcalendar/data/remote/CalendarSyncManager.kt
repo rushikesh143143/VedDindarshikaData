@@ -50,12 +50,6 @@ data class YearFilesConfig(
     @SerializedName("panchang_table_file") val panchangTableFile: String? = ""
 )
 
-sealed class SyncResult {
-    object Success : SyncResult()
-    data class Progress(val percentage: Float, val statusMessage: String) : SyncResult()
-    data class Error(val exception: Throwable, val message: String) : SyncResult()
-}
-
 class CalendarSyncManager(private val context: Context) {
 
     private val calendarDao: CalendarDao = AppDatabase.getInstance(context).calendarDao()
@@ -66,12 +60,15 @@ class CalendarSyncManager(private val context: Context) {
     companion object {
         private const val TAG = "CalendarSyncManager"
         private const val DATA_API_PREFIX = "v2/"
-        private const val LOCAL_TEST_BASE_URL = "http://10.0.2.2:8090/data/${DATA_API_PREFIX}"
-        private val IS_LOCAL_TEST_MODE: Boolean get() = com.marathi.vedcalendar.BuildConfig.USE_LOCAL_TEST_SERVER
+        private val IS_LOCAL_TEST_MODE: Boolean
+            get() = com.marathi.vedcalendar.BuildConfig.DEBUG &&
+                com.marathi.vedcalendar.BuildConfig.USE_LOCAL_TEST_SERVER
+        private fun localTestBaseUrl(): String =
+            if (com.marathi.vedcalendar.BuildConfig.DEBUG) "http://10.0.2.2:8090/data/${DATA_API_PREFIX}" else ""
         private val PRIMARY_RAW_BASE_URL: String
-            get() = if (IS_LOCAL_TEST_MODE) LOCAL_TEST_BASE_URL else "${AppSecurityConfig.PRIMARY_DATA_RAW_URL}${DATA_API_PREFIX}"
+            get() = if (IS_LOCAL_TEST_MODE) localTestBaseUrl() else "${AppSecurityConfig.PRIMARY_DATA_RAW_URL}${DATA_API_PREFIX}"
         private val BASE_CDN_URL: String
-            get() = if (IS_LOCAL_TEST_MODE) LOCAL_TEST_BASE_URL else "${AppSecurityConfig.BASE_DATA_CDN_URL}${DATA_API_PREFIX}"
+            get() = if (IS_LOCAL_TEST_MODE) localTestBaseUrl() else "${AppSecurityConfig.BASE_DATA_CDN_URL}${DATA_API_PREFIX}"
         // थेट Raw GitHub व jsdelivr CDN (कोणतीही Rate Limit नाही)
         private val PRIMARY_VERSION_URL: String get() = "${PRIMARY_RAW_BASE_URL}version.json"
         private val FALLBACK_VERSION_URL: String get() = "${BASE_CDN_URL}version.json"
@@ -552,26 +549,35 @@ class CalendarSyncManager(private val context: Context) {
     }
 
     private fun downloadBytes(urlString: String): ByteArray {
+        if (!com.marathi.vedcalendar.BuildConfig.DEBUG && !urlString.startsWith("https://")) {
+            throw IOException("Unsupported network protocol")
+        }
         val url = URL(urlString)
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15000
-            readTimeout = 20000
-            requestMethod = "GET"
-            doInput = true
-            useCaches = false
-            setRequestProperty("Connection", "close")
-            setRequestProperty("User-Agent", "VedDindarshika-Android")
-            setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
-            setRequestProperty("Pragma", "no-cache")
-        }
-        connection.connect()
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15000
+                readTimeout = 20000
+                requestMethod = "GET"
+                doInput = true
+                useCaches = false
+                setRequestProperty("Connection", "close")
+                setRequestProperty("User-Agent", "VedDindarshika-Android")
+                setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate")
+                setRequestProperty("Pragma", "no-cache")
+            }
+            connection.connect()
 
-        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-            throw RuntimeException("HTTP ${connection.responseCode} on $urlString")
-        }
+            val responseCode = connection.responseCode
+            if (responseCode != HttpURLConnection.HTTP_OK) {
+                throw IOException("HTTP $responseCode")
+            }
 
-        connection.inputStream.use { input ->
-            return input.readBytes()
+            connection.inputStream.use { input ->
+                input.readBytes()
+            }
+        } finally {
+            connection?.disconnect()
         }
     }
 

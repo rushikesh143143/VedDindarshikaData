@@ -2,18 +2,19 @@ package com.marathi.vedcalendar.data.datasource
 
 import android.content.Context
 import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import com.marathi.vedcalendar.data.remote.CalendarSyncManager
 import java.io.File
 
 data class AartiItem(
-    val id: String,
-    val title: String,
-    val deity: String,
-    val category: String, // गणपती, शंकर, देवी, विठ्ठल, दत्त, मारुती, इतर, प्रार्थना
-    val emoji: String,
-    val firstLine: String,
-    val lyrics: String
+    @SerializedName("id") val id: String = "",
+    @SerializedName("title") val title: String = "",
+    @SerializedName("deity") val deity: String = "",
+    @SerializedName("category") val category: String = "", // गणपती, शंकर, देवी, विठ्ठल, दत्त, मारुती, इतर, प्रार्थना
+    @SerializedName("emoji") val emoji: String = "",
+    @SerializedName("firstLine") val firstLine: String = "",
+    @SerializedName("lyrics") val lyrics: String = ""
 )
 
 object AartiDataSource {

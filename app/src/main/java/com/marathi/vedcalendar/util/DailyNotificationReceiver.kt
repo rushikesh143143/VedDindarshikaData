@@ -21,17 +21,17 @@ import java.util.Locale
 class DailyNotificationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        val action = intent.action
-        Log.d("DailyNotification", "onReceive triggered with action: $action")
+        if (intent.action != DailyNotificationManager.ACTION_DAILY_ALERT) {
+            return
+        }
+        Log.d("DailyNotification", "onReceive triggered for daily alert")
 
         val pendingResult = goAsync()
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             try {
                 val manager = DailyNotificationManager(context)
-                if (action == DailyNotificationManager.ACTION_DAILY_ALERT) {
-                    val slot = intent.getIntExtra(DailyNotificationManager.EXTRA_SLOT, DailyNotificationManager.SLOT_7AM)
-                    showDailyNotification(context, slot)
-                }
+                val slot = intent.getIntExtra(DailyNotificationManager.EXTRA_SLOT, DailyNotificationManager.SLOT_7AM)
+                showDailyNotification(context, slot)
 
                 // पुढील स्लॉट तात्काळ शेड्युल करणे
                 manager.scheduleNextDailyNotification()

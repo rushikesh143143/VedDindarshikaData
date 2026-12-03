@@ -11,41 +11,21 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.marathi.vedcalendar.MainActivity
 import com.marathi.vedcalendar.R
-import com.marathi.vedcalendar.data.datasource.UserNoteDataSource
-import kotlinx.coroutines.launch
 
 class ReminderBroadcastReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        android.util.Log.d("ReminderReceiver", "onReceive triggered with action: ${intent.action}")
-        when (intent.action) {
-            ReminderNotificationManager.ACTION_REMINDER -> {
-                val title = intent.getStringExtra(ReminderNotificationManager.EXTRA_TITLE) ?: context.getString(R.string.notif_reminder_default_title)
-                val desc = intent.getStringExtra(ReminderNotificationManager.EXTRA_DESC) ?: ""
-                val date = intent.getStringExtra(ReminderNotificationManager.EXTRA_DATE) ?: ""
-                val noteId = intent.getStringExtra(ReminderNotificationManager.EXTRA_ID) ?: ""
-
-                android.util.Log.d("ReminderReceiver", "Showing notification for $title ($date)")
-                showNotification(context, noteId, title, desc, date)
-            }
-            Intent.ACTION_BOOT_COMPLETED -> {
-                android.util.Log.d("ReminderReceiver", "BOOT_COMPLETED received, rescheduling alarms")
-                // फोन रीस्टार्ट झाल्यावर भविष्यातील सर्व रिमाइंडर्स बॅकग्राउंड थ्रेडवर पुन्हा शेड्युल करणे
-                val pendingResult = goAsync()
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                    try {
-                        val ds = UserNoteDataSource(context)
-                        val manager = ReminderNotificationManager(context)
-                        val allNotes = ds.getAllNotes()
-                        allNotes.forEach { note ->
-                            manager.scheduleReminder(note)
-                        }
-                    } finally {
-                        pendingResult.finish()
-                    }
-                }
-            }
+        if (intent.action != ReminderNotificationManager.ACTION_REMINDER) {
+            return
         }
+        val title = intent.getStringExtra(ReminderNotificationManager.EXTRA_TITLE)
+            ?: context.getString(R.string.notif_reminder_default_title)
+        val desc = intent.getStringExtra(ReminderNotificationManager.EXTRA_DESC) ?: ""
+        val date = intent.getStringExtra(ReminderNotificationManager.EXTRA_DATE) ?: ""
+        val noteId = intent.getStringExtra(ReminderNotificationManager.EXTRA_ID) ?: ""
+
+        android.util.Log.d("ReminderReceiver", "Showing notification for $title ($date)")
+        showNotification(context, noteId, title, desc, date)
     }
 
     @android.annotation.SuppressLint("MissingPermission")

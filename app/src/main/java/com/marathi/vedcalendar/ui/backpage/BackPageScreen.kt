@@ -98,7 +98,14 @@ fun BackPageScreen(
 ) {
     val context = LocalContext.current
     val extrasVersion = PanchangExtrasDataSource.dataVersion
-    val availableYears = remember(extrasVersion) { PanchangExtrasDataSource.getAvailableYears(context) }
+    val availableYears by produceState(
+        initialValue = PanchangExtrasDataSource.getCachedAvailableYears() ?: listOf(2026, 2027),
+        extrasVersion
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PanchangExtrasDataSource.getAvailableYears(context)
+        }
+    }
     val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
     val sections = remember(isGoldSilverEnabled) {
         BackPageSection.entries.filter { section ->
@@ -270,11 +277,22 @@ private fun RashiBhavishyaSection(
     }
 
     val context = LocalContext.current
-    val monthlyRashis = remember(selectedMonth, year) {
-        RashiBhavishyaDataSource.getRashiBhavishya(context, selectedMonth, year)
+    val monthlyRashis by produceState(
+        initialValue = emptyList<RashiDetail>(),
+        selectedMonth,
+        year
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            RashiBhavishyaDataSource.getRashiBhavishya(context, selectedMonth, year)
+        }
     }
-    val dailyRashis = remember {
-        RashiBhavishyaDataSource.getDailyRashiBhavishya(context)
+    val dailyRashis by produceState(
+        initialValue = emptyList<DailyRashiDetail>(),
+        year
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            RashiBhavishyaDataSource.getDailyRashiBhavishya(context)
+        }
     }
 
     val todayCalendar = remember { Calendar.getInstance() }
@@ -886,7 +904,16 @@ private fun DailyMiniRow(icon: String, title: String, desc: String) {
 private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extrasVersion = PanchangExtrasDataSource.dataVersion
-    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extras by produceState(
+        initialValue = PanchangExtrasDataSource.getCachedExtrasForYear(year)
+            ?: com.marathi.vedcalendar.data.datasource.PanchangExtrasFile(year),
+        year,
+        extrasVersion
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PanchangExtrasDataSource.getExtrasForYear(context, year)
+        }
+    }
 
     val todayCalendar = remember { Calendar.getInstance() }
     val todayInt = remember {
@@ -1359,7 +1386,16 @@ private enum class EkadashiFilter { ALL, SHUKLA, KRISHNA, MAHA }
 private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extrasVersion = PanchangExtrasDataSource.dataVersion
-    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extras by produceState(
+        initialValue = PanchangExtrasDataSource.getCachedExtrasForYear(year)
+            ?: com.marathi.vedcalendar.data.datasource.PanchangExtrasFile(year),
+        year,
+        extrasVersion
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PanchangExtrasDataSource.getExtrasForYear(context, year)
+        }
+    }
 
     val sankashtiCount = remember(extras) { extras.sankashtiTimings.count { it.isSankashti } }
     val vinayakCount = remember(extras) { extras.sankashtiTimings.count { !it.isSankashti } }
@@ -1868,7 +1904,16 @@ private fun ChaturthiCardView(
 private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extrasVersion = PanchangExtrasDataSource.dataVersion
-    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extras by produceState(
+        initialValue = PanchangExtrasDataSource.getCachedExtrasForYear(year)
+            ?: com.marathi.vedcalendar.data.datasource.PanchangExtrasFile(year),
+        year,
+        extrasVersion
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PanchangExtrasDataSource.getExtrasForYear(context, year)
+        }
+    }
     val ekadashis = remember(extras) { extras.ekadashiList ?: emptyList() }
 
     var selectedFilter by remember { mutableStateOf(EkadashiFilter.ALL) }
@@ -2337,7 +2382,16 @@ private fun EkadashiCardView(
 private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
     val context = LocalContext.current
     val extrasVersion = PanchangExtrasDataSource.dataVersion
-    val extras = remember(year, extrasVersion) { PanchangExtrasDataSource.getExtrasForYear(context, year) }
+    val extras by produceState(
+        initialValue = PanchangExtrasDataSource.getCachedExtrasForYear(year)
+            ?: com.marathi.vedcalendar.data.datasource.PanchangExtrasFile(year),
+        year,
+        extrasVersion
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            PanchangExtrasDataSource.getExtrasForYear(context, year)
+        }
+    }
 
     val todayInt = remember {
         val cal = Calendar.getInstance()

@@ -31,7 +31,6 @@
     <string name="tab_back_page">अधिक</string>
     <string name="tab_panchang">पंचांग</string>
     <string name="tab_notes">नोंदी</string>
-    <string name="tab_notifications">नोटिफिकेशन</string>
     <string name="tab_settings">सेटिंग्ज</string>
 
     <!-- Calendar Screen -->
@@ -181,12 +180,9 @@
     <!-- Back Page Screen -->
     <string name="backpage_tab_rashibhavishya">राशीभविष्य</string>
     <string name="backpage_tab_muhurta">विवाह मुहूर्त</string>
-    <string name="backpage_tab_sankashti">संकष्टी वेळा</string>
     <string name="backpage_tab_chaturthi">चतुर्थी</string>
     <string name="backpage_tab_ekadashi">एकादशी</string>
     <string name="backpage_tab_holidays">शासकीय सुट्ट्या</string>
-    <string name="backpage_rashi_title">%s - मासिक राशीभविष्य</string>
-    <string name="backpage_rashi_lord">स्वामी</string>
     <string name="backpage_rashi_header">मासिक राशीभविष्य %s</string>
     <string name="backpage_rashi_swami_tatva">स्वामी: %1$s • तत्व: %2$s</string>
     <string name="backpage_rashi_share_title">राशीभविष्य शेअर करा</string>
@@ -234,17 +230,6 @@
     <string name="backpage_holidays_subtitle">केंद्र व महाराष्ट्र शासन अधिकृत सुट्ट्यांची यादी</string>
     <string name="backpage_holidays_count_badge">%d सुट्ट्या</string>
     <string name="backpage_holiday_national">राष्ट्रीय सुट्टी</string>
-    <string name="backpage_muhurta_title">विवाह मुहूर्त २०२६</string>
-    <string name="backpage_muhurta_desc">२०२६ मधील सर्व शुभ लग्न तिथी व मुहूर्त</string>
-    <string name="backpage_sankashti_title">संकष्टी चतुर्थी चंद्रोदय वेळा २०२६</string>
-    <string name="backpage_sankashti_desc">प्रमुख शहरांनुसार चंद्रोदय वेळ</string>
-    <string name="backpage_holidays_title">सार्वजनिक व शासकीय सुट्ट्या २०२६</string>
-    <string name="backpage_holidays_desc">महाराष्ट्र शासन राजपत्रातील सुट्ट्यांची यादी</string>
-    <string name="col_month">महिना</string>
-    <string name="col_date">तारीख</string>
-    <string name="col_day">वार</string>
-    <string name="col_time">वेळ</string>
-    <string name="col_holiday">सुट्टी / सण</string>
 
     <!-- My Notes & Reminders Screen -->
     <string name="notes_title">माझ्या नोंदी व आठवणी</string>
@@ -261,19 +246,9 @@
     <string name="notes_btn_cancel">रद्द करा</string>
     <string name="notes_view_detail_hint">तपशील पाहण्यासाठी टॅप करा →</string>
 
-    <!-- Notifications Screen -->
-    <string name="notifications_title">नोटिफिकेशन्स व आठवणी</string>
-    <string name="notifications_empty_title">कोणतीही नवीन सूचना नाही</string>
-    <string name="notifications_empty_desc">सण, एकादशी आणि संकष्टीच्या सूचना येथे दिसतील.</string>
-    <string name="notifications_enable_label">सण व एकादशी सूचना मिळवा</string>
-
     <!-- Settings Screen -->
     <string name="settings_title">सेटिंग्ज</string>
-    <string name="settings_general_section">सामान्य पर्याय</string>
     <string name="settings_app_info_section">ॲप माहिती</string>
-    <string name="settings_panchang_city">पंचांग शहर</string>
-    <string name="settings_language">भाषा</string>
-    <string name="settings_language_val">मराठी (Marathi)</string>
     <string name="settings_rate_app_title">ॲपला ५ स्टार रेटिंग द्या</string>
     <string name="settings_rate_app_subtitle">Google Play Store वर अभिप्राय नोंदवा</string>
     <string name="settings_demo_title">सर्च कसे वापरावे (डेमो)</string>
@@ -281,51 +256,12 @@
     <string name="settings_share_app">ॲप मित्रांना पाठवा</string>
     <string name="settings_share_subtitle">मराठी दिनदर्शिका शेअर करा</string>
     <string name="settings_app_version">वेद दिनदर्शिका आवृत्ती</string>
-    <string name="settings_version_val">१.०.० (२०२६ आवृत्ती)</string>
     <string name="settings_about_title">वेद दिनदर्शिका बद्दल</string>
     <string name="settings_about_desc">\'वेद दिनदर्शिका\' हे महाराष्ट्रातील प्रत्येक घरासाठी अस्सल पारंपरिक मराठी दिनदर्शिका व पंचांग ॲप आहे. यात अचूक तिथी, नक्षत्र, सण-उत्सव, शुभ दिवस आणि संकष्टी वेळांची परिपूर्ण माहिती दिली आहे.</string>
-    <string name="settings_select_city_dialog">शहर निवडा</string>
-
-    <!-- General & Missing Tags -->
-    <string name="today_tag">आज</string>
-    <string name="muhurta_dates_label">शुभ लग्न तारखा: %s</string>
-    <string name="holiday_public_label">सार्वजनिक सुट्टी</string>
-
-    <!-- Cities -->
-    <string name="city_mumbai">मुंबई / ठाणे</string>
-    <string name="city_pune">पुणे</string>
-    <string name="city_nashik">नाशिक</string>
-    <string name="city_nagpur">नागपूर</string>
-    <string name="city_chhatrapati_sambhajinagar">औरंगाबाद (छ. संभाजीनगर)</string>
-    <string name="city_kolhapur">कोल्हापूर</string>
-    <string name="city_solapur">सोलापूर</string>
-    <string name="city_amravati">अमरावती</string>
-
-    <!-- Notification Items -->
-    <string name="notif_1_title">दिवाळी पाडवा व बलिप्रतिपदा</string>
-    <string name="notif_1_desc">१० नोव्हेंबर २०२६ - दीपावली पाडवा आणि नवीन विक्रम संवत्सरारंभ.</string>
-    <string name="notif_1_date">१० नोव्हेंबर २०२६</string>
-    <string name="notif_2_title">भाऊबीज आणि यमद्वितीया</string>
-    <string name="notif_2_desc">११ नोव्हेंबर २०२६ - भाऊबीज (शुभ दिवस).</string>
-    <string name="notif_2_date">११ नोव्हेंबर २०२६</string>
-    <string name="notif_3_title">प्रबोधिनी एकादशी (तुलसीविवाह)</string>
-    <string name="notif_3_desc">२० नोव्हेंबर २०२६ - स्मार्त एकादशी आणि तुलसीविवाहारंभ.</string>
-    <string name="notif_3_date">२० नोव्हेंबर २०२६</string>
-    <string name="notif_4_title">त्रिपुरारी पौर्णिमा / गुरु नानक जयंती</string>
-    <string name="notif_4_desc">२४ नोव्हेंबर २०२६ - त्रिपुरारी पौर्णिमा आणि दीपदान.</string>
-    <string name="notif_4_date">२४ नोव्हेंबर २०२६</string>
-    <string name="notif_5_title">संकष्ट चतुर्थी चंद्रोदय</string>
-    <string name="notif_5_desc">२७ नोव्हेंबर २०२६ - संकष्टी चंद्रोदय रात्री ०८:५९ वाजता.</string>
-    <string name="notif_5_date">२७ नोव्हेंबर २०२६</string>
 
     <!-- Daily Notifications & Reminders -->
     <string name="notif_channel_daily_name">दैनिक पंचांग व सुविचार</string>
     <string name="notif_channel_daily_desc">सकाळचे पंचांग, सुविचार आणि सण-उत्सवांचे दैनंदिन नोटिफिकेशन्स</string>
-    <string name="notif_morning_greeting">🚩 वेद दिनदर्शिका - शुभ प्रभात!</string>
-    <string name="notif_suvichar_title">💭 वेद दिनदर्शिका - आजचा सुविचार</string>
-    <string name="notif_fest_muhurat_title">✨ आजचे सण व शुभ मुहूर्त</string>
-    <string name="notif_dinvishesh_title">📅 आजचा दिवस - सण व दिनविशेष</string>
-    <string name="notif_default_title">🚩 वेद दिनदर्शिका</string>
     <string name="notif_reminder_title_prefix">वेद दिनदर्शिका: %s</string>
     <string name="notif_reminder_default_title">स्मरण</string>
     <string name="notif_reminder_default_content">आज %s ची महत्त्वाची नोंद!</string>
@@ -339,7 +275,6 @@
     <string name="status_subheader_title">मराठी पंचांग, सुविचार व दिनविशेष</string>
     <string name="status_festivals_header">✨ आजचे दिनविशेष ✨</string>
     <string name="status_suvichar_header">💭 आजचा सुविचार</string>
-    <string name="status_footer_greeting">🌸 शुभ प्रभात! आपला दिवस मंगलमय व आनंदाचा जावो! 🌸</string>
     <string name="status_footer_app_name">वेद दिनदर्शिका - मराठी पंचांग ॲप</string>
     <string name="status_share_chooser_title">पंचांग स्टेटस शेअर करा</string>
 

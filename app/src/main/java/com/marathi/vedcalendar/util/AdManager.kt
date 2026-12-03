@@ -37,17 +37,23 @@ import kotlinx.coroutines.launch
 object AdManager {
     private const val TAG = "AdManager"
 
+    @Volatile
     private var isInitialized = false
+    @Volatile
     private var interstitialAd: InterstitialAd? = null
+    @Volatile
     private var isInterstitialLoading = false
-    private var clickCounter = 0
+    private val clickCounter = java.util.concurrent.atomic.AtomicInteger(0)
 
     /**
      * MobileAds SDK सुरुवातीला बॅकग्राउंड थ्रेडवर सुरू करणे
      */
     fun initialize(context: Context) {
         if (isInitialized) return
-        isInitialized = true
+        synchronized(this) {
+            if (isInitialized) return
+            isInitialized = true
+        }
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -114,11 +120,11 @@ object AdManager {
             return
         }
 
-        clickCounter++
+        val currentCount = clickCounter.incrementAndGet()
         val interval = FeatureFlags.getInterstitialInterval(activity)
-        Log.d(TAG, "Click count: $clickCounter, Interval: $interval")
+        Log.d(TAG, "Click count: $currentCount, Interval: $interval")
 
-        if (clickCounter % interval != 0) {
+        if (currentCount % interval != 0) {
             onActionAfterAd()
             return
         }
@@ -174,8 +180,8 @@ object AdManager {
     }
 
     // Native Ad Caching - स्क्रोलिंग दरम्यान वारंवार निष्फळ Requests पाठवणे रोखण्यासाठी
-    private val nativeAdCache = mutableMapOf<String, com.google.android.gms.ads.nativead.NativeAd>()
-    private val nativeAdLoading = mutableSetOf<String>()
+    private val nativeAdCache = java.util.concurrent.ConcurrentHashMap<String, com.google.android.gms.ads.nativead.NativeAd>()
+    private val nativeAdLoading = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
     fun getCachedNativeAd(slotKey: String): com.google.android.gms.ads.nativead.NativeAd? {
         return nativeAdCache[slotKey]
@@ -514,7 +520,10 @@ fun NativeAdCardView(
                     }
                 }
 
-                adView.setNativeAd(currentAd)
+                if (adView.tag !== currentAd) {
+                    adView.tag = currentAd
+                    adView.setNativeAd(currentAd)
+                }
             }
         )
     }

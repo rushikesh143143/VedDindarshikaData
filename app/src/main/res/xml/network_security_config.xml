@@ -7,11 +7,13 @@
         </trust-anchors>
     </base-config>
 
-    <!-- अधिकृत सुरक्षित डोमेन्स (Whitelisted Domains) -->
+    <!-- अधिकृत सुरक्षित डोमेन्स (Whitelisted HTTPS Domains) -->
     <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">pages.dev</domain>
         <domain includeSubdomains="true">githubusercontent.com</domain>
         <domain includeSubdomains="true">jsdelivr.net</domain>
         <domain includeSubdomains="true">vercel.app</domain>
+        <domain includeSubdomains="true">ibjarates.com</domain>
         <domain includeSubdomains="true">gold-api.com</domain>
         <domain includeSubdomains="true">google.com</domain>
         <domain includeSubdomains="true">googleapis.com</domain>

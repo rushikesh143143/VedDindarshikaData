@@ -34,6 +34,7 @@ object GoldSilverRateDataSource {
     private const val KEY_RATES_TIMESTAMP = "key_rates_timestamp"
 
     private val gson = Gson()
+    @Volatile
     private var cachedRates: GoldSilverRates? = null
 
     fun getRates(context: Context, city: String = "मुंबई / पुणे"): GoldSilverRates {

@@ -3,7 +3,7 @@ package com.marathi.vedcalendar.data.security
 import android.content.Context
 import android.os.Debug
 import android.os.Process
-import android.util.Log
+import com.marathi.vedcalendar.BuildConfig
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileReader
@@ -16,14 +16,13 @@ import java.net.Socket
  */
 object SecurityGuard {
 
-    private const val TAG = "SecurityGuard"
-
     /**
      * Checks if the runtime environment is under active reverse engineering,
      * debugging, or hooking inspection (Frida, Xposed, LLDB/GDB, IDA Pro).
      */
     fun isEnvironmentCompromised(context: Context? = null): Boolean {
-        return isDebuggerAttached() || isTraceDebuggingActive() || isFridaDetected() || isXposedDetected()
+        val debugger = !BuildConfig.DEBUG && isDebuggerAttached()
+        return debugger || isTraceDebuggingActive() || isFridaDetected() || isXposedDetected()
     }
 
     /**
@@ -68,7 +67,7 @@ object SecurityGuard {
      * 2. Frida default server port (27042).
      */
     fun isFridaDetected(): Boolean {
-        // 1. Inspect memory maps for frida agents
+        // 1. Inspect memory maps for injected agents
         try {
             val mapsFile = File("/proc/self/maps")
             if (mapsFile.exists() && mapsFile.canRead()) {
@@ -81,7 +80,6 @@ object SecurityGuard {
                             lower.contains("libfrida") ||
                             lower.contains("gum-js-loop")
                         ) {
-                            Log.w(TAG, "Dynamic injection artifact detected in maps")
                             return true
                         }
                     }
@@ -93,7 +91,6 @@ object SecurityGuard {
         try {
             Socket().use { socket ->
                 socket.connect(InetSocketAddress("127.0.0.1", 27042), 50)
-                Log.w(TAG, "Frida server port responded")
                 return true
             }
         } catch (_: Throwable) {}
@@ -113,7 +110,6 @@ object SecurityGuard {
         for (clazz in xposedClasses) {
             try {
                 Class.forName(clazz)
-                Log.w(TAG, "Hooking framework class detected: $clazz")
                 return true
             } catch (_: ClassNotFoundException) {
                 // Expected when clean
@@ -123,11 +119,10 @@ object SecurityGuard {
     }
 
     /**
-     * Defensively terminates process if tampering or reverse engineering is identified.
+     * Defensively terminates process if tampering or reverse engineering is identified in release builds.
      */
     fun enforceIntegrityOrTerminate(context: Context? = null) {
-        if (isEnvironmentCompromised(context)) {
-            Log.e(TAG, "Security integrity violation detected. Terminating process.")
+        if (!BuildConfig.DEBUG && isEnvironmentCompromised(context)) {
             Process.killProcess(Process.myPid())
             System.exit(1)
         }

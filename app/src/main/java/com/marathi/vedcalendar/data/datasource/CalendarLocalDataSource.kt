@@ -14,6 +14,7 @@ class CalendarLocalDataSource(private val context: Context) {
     private val gson = Gson()
     private val daysCacheByYear = java.util.concurrent.ConcurrentHashMap<Int, List<CalendarDay>>()
     private val monthDataCache = java.util.concurrent.ConcurrentHashMap<Pair<Int, Int>, MonthCalendarData>()
+    @Volatile
     private var cachedAvailableYears: List<Int>? = null
     val dataUpdateFlow = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -256,7 +257,7 @@ class CalendarLocalDataSource(private val context: Context) {
         // 1. Try Room Database first (1 single optimized indexed query)
         try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-            val allYearEntities = kotlinx.coroutines.runBlocking {
+            val allYearEntities = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
                 db.calendarDao().getDaysForYearDirect(year)
             }
             if (allYearEntities.isNotEmpty()) {
