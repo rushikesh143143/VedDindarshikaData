@@ -1,4 +1,14 @@
 {
   "year": 2028,
-  "sankashtiTimings": []
+  "sankashtiTimings": [
+    {
+      "date": "१ जानेवारी २०२८",
+      "day": "शनिवार",
+      "hinduMonth": "नमन",
+      "moonriseTime": "नन",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    }
+  ]
 }
