@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,8 +40,8 @@ fun AddNoteDialog(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var description by rememberSaveable { mutableStateOf("") }
 
     val now = remember { Calendar.getInstance() }
     val todayStr = remember {
@@ -69,9 +70,9 @@ fun AddNoteDialog(
     val initialHour = defaultCal.get(Calendar.HOUR_OF_DAY)
     val initialMinute = defaultCal.get(Calendar.MINUTE)
 
-    var selectedHour by remember { mutableIntStateOf(initialHour) }
-    var selectedMinute by remember { mutableIntStateOf(initialMinute) }
-    var timeText by remember {
+    var selectedHour by rememberSaveable { mutableIntStateOf(initialHour) }
+    var selectedMinute by rememberSaveable { mutableIntStateOf(initialMinute) }
+    var timeText by rememberSaveable {
         val isPm = initialHour >= 12
         val displayHour = when {
             initialHour == 0 -> 12

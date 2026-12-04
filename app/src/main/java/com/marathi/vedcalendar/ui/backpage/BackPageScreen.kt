@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -119,12 +120,12 @@ fun BackPageScreen(
         }
     }
     val coroutineScope = rememberCoroutineScope()
-    var selectedYear by remember(currentYear, availableYears) {
+    var selectedYear by rememberSaveable(currentYear, availableYears) {
         val initial = if (currentYear in availableYears) currentYear else (availableYears.lastOrNull() ?: 2026)
         mutableIntStateOf(initial)
     }
     // दैनिक राशीभविष्य बाय डिफॉल्ट निवडलेले असणे
-    var isDailyRashiMode by remember { mutableStateOf(true) }
+    var isDailyRashiMode by rememberSaveable { mutableStateOf(true) }
 
     Column(
         modifier = modifier
@@ -1400,7 +1401,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
     val sankashtiCount = remember(extras) { extras.sankashtiTimings.count { it.isSankashti } }
     val vinayakCount = remember(extras) { extras.sankashtiTimings.count { !it.isSankashti } }
 
-    var selectedFilter by remember { mutableStateOf(ChaturthiFilter.ALL) }
+    var selectedFilter by rememberSaveable { mutableStateOf(ChaturthiFilter.ALL) }
 
     val filteredList = remember(selectedFilter, extras) {
         when (selectedFilter) {
@@ -1916,7 +1917,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
     }
     val ekadashis = remember(extras) { extras.ekadashiList ?: emptyList() }
 
-    var selectedFilter by remember { mutableStateOf(EkadashiFilter.ALL) }
+    var selectedFilter by rememberSaveable { mutableStateOf(EkadashiFilter.ALL) }
 
     val filteredList = remember(selectedFilter, ekadashis) {
         when (selectedFilter) {
@@ -3136,8 +3137,8 @@ private fun GoldPurityRow(
 @Composable
 private fun AartiSangrahSection(isVisible: Boolean = true) {
     val context = LocalContext.current
-    var selectedCategory by remember { mutableStateOf("सर्व") }
-    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf("सर्व") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedAartiForReading by remember { mutableStateOf<AartiItem?>(null) }
 
     val allAartis = remember { AartiDataSource.getAartis(context) }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_today"
+        android:shortcutId="shortcut_today_panchang"
+        android:shortcutLongLabel="@string/shortcut_today_long"
+        android:shortcutShortLabel="@string/shortcut_today_short">
+        <intent
+            android:action="com.marathi.vedcalendar.ACTION_OPEN_TODAY"
+            android:targetClass="com.marathi.vedcalendar.MainActivity"
+            android:targetPackage="com.marathi.vedcalendar" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutId="shortcut_search_festivals"
+        android:shortcutLongLabel="@string/shortcut_search_long"
+        android:shortcutShortLabel="@string/shortcut_search_short">
+        <intent
+            android:action="com.marathi.vedcalendar.ACTION_OPEN_SEARCH"
+            android:targetClass="com.marathi.vedcalendar.MainActivity"
+            android:targetPackage="com.marathi.vedcalendar" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_notes"
+        android:shortcutId="shortcut_notes_reminders"
+        android:shortcutLongLabel="@string/shortcut_notes_long"
+        android:shortcutShortLabel="@string/shortcut_notes_short">
+        <intent
+            android:action="com.marathi.vedcalendar.ACTION_OPEN_NOTES"
+            android:targetClass="com.marathi.vedcalendar.MainActivity"
+            android:targetPackage="com.marathi.vedcalendar" />
+    </shortcut>
+</shortcuts>

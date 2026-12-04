@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.marathi.vedcalendar"
     compileSdk = 37
+    ndkVersion = "30.0.16248370"
 
     // Auto-increment versionCode dynamically via Jenkins BUILD_NUMBER
     val jenkinsBuildNumber = System.getenv("BUILD_NUMBER")?.toIntOrNull()
@@ -48,6 +49,9 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("release")
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             optimization {
                 enable = true
             }

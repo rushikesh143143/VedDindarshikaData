@@ -1,7 +1,5 @@
 package com.marathi.vedcalendar
 
-import android.annotation.SuppressLint
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -31,6 +29,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var inAppUpdateManager: InAppUpdateManager
     private var isUpdateRequired by mutableStateOf(false)
+    private var pendingLaunchRequest by mutableStateOf<com.marathi.vedcalendar.util.AppLaunchRequest?>(null)
 
     // Play Store Update Flow Result Launcher
     private val updateResultLauncher = registerForActivityResult(
@@ -67,9 +66,7 @@ class MainActivity : ComponentActivity() {
         onComplete()
     }
 
-    @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // स्क्रीनशॉट आणि स्क्रीन रेकॉर्डिंग पूर्णपणे ब्लॉक करणे (Anti-Screenshot Security in Release)
@@ -104,6 +101,7 @@ class MainActivity : ComponentActivity() {
 
         val app = application as MarathiCalendarApp
         val container = app.container
+        pendingLaunchRequest = parseLaunchRequest(intent)
         val targetDate = intent?.getStringExtra("selected_date")
 
         setContent {
@@ -114,6 +112,7 @@ class MainActivity : ComponentActivity() {
                     container = container,
                     isUpdateBlocked = isUpdateRequired,
                     initialDate = targetDate,
+                    launchRequest = pendingLaunchRequest,
                     onStartUpdateFlow = { triggerUpdateCheck() },
                     onRequestPermission = { onComplete ->
                         requestNotificationPermission(onComplete)
@@ -148,16 +147,40 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        parseLaunchRequest(intent)?.let { req ->
+            pendingLaunchRequest = req
+        }
+    }
+
+    private fun parseLaunchRequest(intent: android.content.Intent?): com.marathi.vedcalendar.util.AppLaunchRequest? {
+        intent ?: return null
+        val action = intent.action
+        val date = intent.getStringExtra(com.marathi.vedcalendar.util.AppLaunchContract.EXTRA_SELECTED_DATE)
+        return if (com.marathi.vedcalendar.util.AppLaunchContract.isDeepLinkAction(action) || !date.isNullOrBlank()) {
+            com.marathi.vedcalendar.util.AppLaunchRequest(
+                id = System.nanoTime(),
+                action = action,
+                date = date
+            )
+        } else {
+            null
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         // जर ॲप बॅकग्राउंडमधून पुन्हा सुरू झाले आणि अपडेट प्रक्रिया चालू असेल तर ती थांबवू नये
         inAppUpdateManager.checkResumeUpdate(updateResultLauncher)
-        // होम स्क्रीन विजेट रिफ्रेश करणे
+        // होम स्क्रीन विजेट्स व App Shortcuts रिफ्रेश करणे
         com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(this)
-        // दैनिक स्वयंचलित नोटिफिकेशन्स (५ AM, ६ AM, ७ AM, ९ AM) शेड्युल करणे
+        com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(this)
         com.marathi.vedcalendar.util.DailyNotificationManager(this).scheduleNextDailyNotification()
         // रिमोट फिचर फ्लॅग्स व नवीन डेटा बॅकग्राउंडमध्ये तात्काळ तपासणे (युझर परत आल्यावर स्वयंचलित अपडेट)
         lifecycleScope.launch(Dispatchers.IO) {
+            com.marathi.vedcalendar.util.DynamicShortcutHelper.updateDynamicShortcuts(this@MainActivity)
             val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
             if (syncManager.hasNewDataVersion()) {
                 syncManager.syncData(forceDownload = false) { _, _ -> }

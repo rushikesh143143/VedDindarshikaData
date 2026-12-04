@@ -8,12 +8,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,17 +44,27 @@ fun CalendarScreen(
     calendarRepository: com.marathi.vedcalendar.domain.repository.CalendarRepository? = null,
     onDayClick: (CalendarDay) -> Unit,
     onNavigateToDate: (String) -> Unit = {},
+    onSearchClick: (() -> Unit)? = null,
+    requestedTab: CalendarTab? = null,
+    onRequestedTabHandled: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val activity = context as? Activity
-    var currentTab by remember { mutableStateOf(CalendarTab.HOME) }
-    var showMonthYearPicker by remember { mutableStateOf(false) }
-    var showSpotlight by remember { mutableStateOf(false) }
-    var showExitDialog by remember { mutableStateOf(false) }
+    var currentTab by rememberSaveable { mutableStateOf(CalendarTab.HOME) }
+    var showMonthYearPicker by rememberSaveable { mutableStateOf(false) }
+    var showSpotlight by rememberSaveable { mutableStateOf(false) }
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
     var showDisclaimerDialog by remember {
         mutableStateOf(!com.marathi.vedcalendar.ui.components.DisclaimerPreferenceManager.hasAcceptedDisclaimer(context))
+    }
+
+    LaunchedEffect(requestedTab) {
+        if (requestedTab != null) {
+            currentTab = requestedTab
+            onRequestedTabHandled()
+        }
     }
 
     // डिव्हाइस बॅक प्रेस हाताळणी:
@@ -99,7 +112,7 @@ fun CalendarScreen(
     val isTodayMarqueeEnabled = com.marathi.vedcalendar.util.FeatureFlags.isTodayMarqueeEnabled
     val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
 
-    var showGoldSilverDialog by remember { mutableStateOf(false) }
+    var showGoldSilverDialog by rememberSaveable { mutableStateOf(false) }
     var goldSilverRates by remember {
         mutableStateOf(com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.getRates(context))
     }
@@ -128,7 +141,13 @@ fun CalendarScreen(
                     }
                     context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
                 },
-                onSearchClick = { viewModel.openSearch() },
+                onSearchClick = {
+                    if (onSearchClick != null) {
+                        onSearchClick()
+                    } else {
+                        viewModel.openSearch()
+                    }
+                },
                 onTodayClick = { viewModel.selectToday() },
                 onDemoClick = {
                     currentTab = CalendarTab.HOME
@@ -232,21 +251,41 @@ fun CalendarScreen(
                                 )
                             }
 
-                            // पारंपारिक उभा ग्रिड
-                            Box(
+                            // पारंपारिक उभा ग्रिड (लँडस्केप किंवा छोट्या उंचीवर सहज स्क्रोल करण्यायोग्य)
+                            BoxWithConstraints(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f)
                             ) {
-                                KalnirnayVerticalGrid(
-                                    gridMatrix = monthData.gridMatrix,
-                                    selectedDay = uiState.selectedDay,
-                                    onDayClick = { day ->
-                                        viewModel.selectDay(day)
-                                        onDayClick(day)
-                                    },
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                                if (maxHeight < 400.dp) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        KalnirnayVerticalGrid(
+                                            gridMatrix = monthData.gridMatrix,
+                                            selectedDay = uiState.selectedDay,
+                                            onDayClick = { day ->
+                                                viewModel.selectDay(day)
+                                                onDayClick(day)
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(455.dp)
+                                        )
+                                    }
+                                } else {
+                                    KalnirnayVerticalGrid(
+                                        gridMatrix = monthData.gridMatrix,
+                                        selectedDay = uiState.selectedDay,
+                                        onDayClick = { day ->
+                                            viewModel.selectDay(day)
+                                            onDayClick(day)
+                                        },
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
                         }
                     } else {

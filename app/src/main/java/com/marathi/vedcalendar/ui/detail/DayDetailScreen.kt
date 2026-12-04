@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,11 +31,16 @@ import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.domain.model.UserNote
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.marathi.vedcalendar.ui.components.AddNoteDialog
 import com.marathi.vedcalendar.ui.components.AmavasyaMoonIcon
+import com.marathi.vedcalendar.ui.components.AppRatingDialog
 import com.marathi.vedcalendar.ui.components.BhagwaEkadashiFlag
 import com.marathi.vedcalendar.ui.components.PournimaMoonIcon
 import com.marathi.vedcalendar.ui.components.RashiSymbolIcon
+import com.marathi.vedcalendar.ui.components.RatingPreferenceManager
 import com.marathi.vedcalendar.ui.components.RedModakIcon
 import com.marathi.vedcalendar.ui.components.StatusMakerDialog
 import com.marathi.vedcalendar.ui.components.StatusShareType
@@ -63,8 +69,25 @@ fun DayDetailScreen(
     }
 
     val day = uiState.currentDay
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var totalDragX by remember { mutableFloatStateOf(0f) }
-    var showStatusDialog by remember { mutableStateOf(false) }
+    var showStatusDialog by rememberSaveable { mutableStateOf(false) }
+    var showRatingDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingRatingAfterResume by rememberSaveable { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && pendingRatingAfterResume) {
+                pendingRatingAfterResume = false
+                if (RatingPreferenceManager.recordPositiveActionAndShouldPrompt(context)) {
+                    showRatingDialog = true
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val todayStr = remember {
         java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Calendar.getInstance().time)
@@ -240,6 +263,9 @@ fun DayDetailScreen(
                     onDismiss = { viewModel.closeAddNoteDialog() },
                     onSaveNote = { title, desc, time ->
                         viewModel.saveNote(title, desc, time)
+                        if (RatingPreferenceManager.recordPositiveActionAndShouldPrompt(context)) {
+                            showRatingDialog = true
+                        }
                     }
                 )
             }
@@ -249,8 +275,15 @@ fun DayDetailScreen(
                 StatusMakerDialog(
                     day = day,
                     monthName = monthName,
+                    onSharedSuccessfully = {
+                        pendingRatingAfterResume = true
+                    },
                     onDismiss = { showStatusDialog = false }
                 )
+            }
+
+            if (showRatingDialog) {
+                AppRatingDialog(onDismiss = { showRatingDialog = false })
             }
         }
     }
@@ -1250,7 +1283,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
         label = "pulse_alpha"
     )
 
-    var showAllChoghadiya by remember { mutableStateOf(false) }
+    var showAllChoghadiya by rememberSaveable { mutableStateOf(false) }
 
     Card(
         shape = RoundedCornerShape(16.dp),

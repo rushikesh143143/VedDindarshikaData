@@ -35,6 +35,11 @@ class DailyNotificationReceiver : BroadcastReceiver() {
 
                 // पुढील स्लॉट तात्काळ शेड्युल करणे
                 manager.scheduleNextDailyNotification()
+
+                // नवीन दिवसाप्रमाणे विजेट्स व डायनॅमिक शॉर्टकट्स रिफ्रेश करणे
+                com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(context)
+                com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(context)
+                DynamicShortcutHelper.updateDynamicShortcuts(context)
             } finally {
                 pendingResult.finish()
             }

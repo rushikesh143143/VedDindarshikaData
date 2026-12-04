@@ -1,6 +1,13 @@
 package com.marathi.vedcalendar.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -10,13 +17,21 @@ import androidx.navigation.navArgument
 import com.marathi.vedcalendar.di.AppContainer
 import com.marathi.vedcalendar.ui.calendar.CalendarScreen
 import com.marathi.vedcalendar.ui.calendar.CalendarViewModel
+import com.marathi.vedcalendar.ui.components.CalendarTab
 import com.marathi.vedcalendar.ui.detail.DayDetailScreen
 import com.marathi.vedcalendar.ui.detail.DayDetailViewModel
+import com.marathi.vedcalendar.ui.search.SearchScreen
 import com.marathi.vedcalendar.ui.splash.SplashScreen
+import com.marathi.vedcalendar.util.AppLaunchContract
+import com.marathi.vedcalendar.util.AppLaunchRequest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 sealed class Screen(val route: String) {
     data object Splash : Screen("splash")
     data object Calendar : Screen("calendar")
+    data object Search : Screen("search")
     data object DayDetail : Screen("day_detail/{date}") {
         fun createRoute(date: String) = "day_detail/$date"
     }
@@ -28,10 +43,64 @@ fun CalendarNavGraph(
     container: AppContainer,
     isUpdateBlocked: Boolean = false,
     initialDate: String? = null,
+    launchRequest: AppLaunchRequest? = null,
     onStartUpdateFlow: () -> Unit = {},
     onRequestPermission: ((() -> Unit) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    var splashCompleted by remember { mutableStateOf(false) }
+    var handledRequestId by remember { mutableLongStateOf(-1L) }
+    var requestedTab by remember { mutableStateOf<CalendarTab?>(null) }
+
+    fun dispatchLaunchRequest(request: AppLaunchRequest) {
+        if (request.id == handledRequestId) return
+        handledRequestId = request.id
+        val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+        when (request.action) {
+            AppLaunchContract.ACTION_OPEN_SEARCH -> {
+                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                navController.navigate(Screen.Search.route) {
+                    launchSingleTop = true
+                }
+            }
+            AppLaunchContract.ACTION_OPEN_NOTES -> {
+                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                requestedTab = CalendarTab.NOTES
+            }
+            AppLaunchContract.ACTION_OPEN_BACKPAGE -> {
+                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                requestedTab = CalendarTab.BACK_PAGE
+            }
+            AppLaunchContract.ACTION_OPEN_PANCHANG -> {
+                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                requestedTab = CalendarTab.PANCHANG
+            }
+            AppLaunchContract.ACTION_OPEN_TODAY -> {
+                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                navController.navigate(Screen.DayDetail.createRoute(todayStr))
+            }
+            AppLaunchContract.ACTION_OPEN_DATE -> {
+                val target = request.date?.takeIf { it.isNotBlank() } ?: todayStr
+                navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                navController.navigate(Screen.DayDetail.createRoute(target))
+            }
+            else -> {
+                val target = request.date?.takeIf { it.isNotBlank() }
+                if (target != null) {
+                    navController.popBackStack(Screen.Calendar.route, inclusive = false)
+                    navController.navigate(Screen.DayDetail.createRoute(target))
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(launchRequest?.id, splashCompleted) {
+        if (splashCompleted && launchRequest != null && launchRequest.id != handledRequestId) {
+            dispatchLaunchRequest(launchRequest)
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Screen.Splash.route,
@@ -47,7 +116,10 @@ fun CalendarNavGraph(
                     navController.navigate(Screen.Calendar.route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
                     }
-                    if (!initialDate.isNullOrBlank()) {
+                    splashCompleted = true
+                    if (launchRequest != null) {
+                        dispatchLaunchRequest(launchRequest)
+                    } else if (!initialDate.isNullOrBlank()) {
                         navController.navigate(Screen.DayDetail.createRoute(initialDate))
                     }
                 }
@@ -71,6 +143,8 @@ fun CalendarNavGraph(
                 viewModel = calendarViewModel,
                 userNotesUseCase = container.userNotesUseCase,
                 calendarRepository = container.calendarRepository,
+                requestedTab = requestedTab,
+                onRequestedTabHandled = { requestedTab = null },
                 onDayClick = { day ->
                     if (activity != null) {
                         com.marathi.vedcalendar.util.AdManager.showInterstitialOnInterval(activity) {
@@ -88,6 +162,46 @@ fun CalendarNavGraph(
                     } else {
                         navController.navigate(Screen.DayDetail.createRoute(dateStr))
                     }
+                },
+                onSearchClick = {
+                    navController.navigate(Screen.Search.route)
+                }
+            )
+        }
+
+        // सण व उत्सव पूर्ण-स्क्रीन शोध (Full-Screen Festival & Event Search)
+        composable(Screen.Search.route) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val activity = context as? android.app.Activity
+            val availableYears = remember {
+                container.calendarRepository.getAvailableYears().takeIf { it.isNotEmpty() } ?: listOf(2026, 2027)
+            }
+            val allDays by produceState(
+                initialValue = emptyList(),
+                key1 = container
+            ) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    container.searchCalendarUseCase.getAllDays()
+                }
+                container.calendarRepository.dataUpdateFlow.collect {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        container.searchCalendarUseCase.getAllDays()
+                    }
+                }
+            }
+
+            SearchScreen(
+                allDays = allDays,
+                availableYears = availableYears,
+                onBackClick = { navController.popBackStack() },
+                onDaySelect = { day ->
+                    if (activity != null) {
+                        com.marathi.vedcalendar.util.AdManager.showInterstitialOnInterval(activity) {
+                            navController.navigate(Screen.DayDetail.createRoute(day.date))
+                        }
+                    } else {
+                        navController.navigate(Screen.DayDetail.createRoute(day.date))
+                    }
                 }
             )
         }
@@ -100,7 +214,7 @@ fun CalendarNavGraph(
             )
         ) { backStackEntry ->
             val dateStr = backStackEntry.arguments?.getString("date")
-                ?: java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
             val detailViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
                 DayDetailViewModel(
                     getDayDetailUseCase = container.getDayDetailUseCase,

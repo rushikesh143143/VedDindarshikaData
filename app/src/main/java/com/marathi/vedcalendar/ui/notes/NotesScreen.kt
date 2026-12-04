@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +36,8 @@ import com.marathi.vedcalendar.domain.model.UserNote
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.domain.usecase.UserNotesUseCase
 import com.marathi.vedcalendar.ui.components.AddNoteDialog
+import com.marathi.vedcalendar.ui.components.AppRatingDialog
+import com.marathi.vedcalendar.ui.components.RatingPreferenceManager
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
@@ -86,9 +89,10 @@ fun NotesScreen(
         .collectAsState(initial = emptyList())
 
     // तारीख निवड व नोंद जोडणी डायलॉग स्टेट
-    var showAddNoteDialog by remember { mutableStateOf(false) }
-    var selectedDateForNote by remember { mutableStateOf("") }
-    var selectedDateDisplayMarathi by remember { mutableStateOf("") }
+    var showAddNoteDialog by rememberSaveable { mutableStateOf(false) }
+    var selectedDateForNote by rememberSaveable { mutableStateOf("") }
+    var selectedDateDisplayMarathi by rememberSaveable { mutableStateOf("") }
+    var showRatingDialog by rememberSaveable { mutableStateOf(false) }
 
     // नोंद हटवण्याचा कन्फर्मेशन डायलॉग स्टेट
     var noteToDelete by remember { mutableStateOf<UserNote?>(null) }
@@ -245,8 +249,15 @@ fun NotesScreen(
                         userNotesUseCase?.addNote(newNote)
                     }
                     showAddNoteDialog = false
+                    if (RatingPreferenceManager.recordPositiveActionAndShouldPrompt(context)) {
+                        showRatingDialog = true
+                    }
                 }
             )
+        }
+
+        if (showRatingDialog) {
+            AppRatingDialog(onDismiss = { showRatingDialog = false })
         }
     }
 }

@@ -37,6 +37,10 @@ object RatingPreferenceManager {
     private const val KEY_HAS_RATED = "has_rated_or_submitted"
     private const val KEY_LAUNCH_COUNT = "app_launch_count"
     private const val KEY_REMIND_TIMESTAMP = "remind_later_timestamp"
+    private const val KEY_POSITIVE_ACTIONS = "positive_action_count"
+
+    @Volatile
+    private var hasPromptedInSession = false
 
     fun recordLaunch(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -45,25 +49,39 @@ object RatingPreferenceManager {
     }
 
     fun shouldPromptRating(context: Context): Boolean {
+        if (hasPromptedInSession) return false
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val hasRated = prefs.getBoolean(KEY_HAS_RATED, false)
         if (hasRated) return false
 
-        val launchCount = prefs.getInt(KEY_LAUNCH_COUNT, 0)
         val remindTime = prefs.getLong(KEY_REMIND_TIMESTAMP, 0L)
         val currentTime = System.currentTimeMillis()
-
-        // पहिल्या/दुसऱ्या लाँच नंतर (launchCount >= 1) किंवा "नंतर" क्लिक केल्यानंतर २ दिवसांनी विचारणे
         val daysSinceRemind = (currentTime - remindTime) / (1000 * 60 * 60 * 24)
-        return (launchCount >= 1 && remindTime == 0L) || (remindTime > 0L && daysSinceRemind >= 2)
+        return remindTime == 0L || daysSinceRemind >= 3
+    }
+
+    /**
+     * सकारात्मक अनुभवानंतर (उदा. स्टेटस कार्ड शेअर केल्यावर किंवा नोंद जतन केल्यावर)
+     * रेटिंग डायलॉग दाखवायचा का ते तपासते (सत्रात जास्तीत जास्त एकदाच).
+     */
+    fun recordPositiveActionAndShouldPrompt(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val actions = prefs.getInt(KEY_POSITIVE_ACTIONS, 0) + 1
+        prefs.edit().putInt(KEY_POSITIVE_ACTIONS, actions).apply()
+
+        if (!shouldPromptRating(context)) return false
+        hasPromptedInSession = true
+        return true
     }
 
     fun markRatedOrSubmitted(context: Context) {
+        hasPromptedInSession = true
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putBoolean(KEY_HAS_RATED, true).apply()
     }
 
     fun remindLater(context: Context) {
+        hasPromptedInSession = true
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putLong(KEY_REMIND_TIMESTAMP, System.currentTimeMillis()).apply()
     }

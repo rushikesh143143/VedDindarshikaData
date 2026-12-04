@@ -1,7 +1,7 @@
 <resources>
     <!-- App Name & General Info -->
     <string name="app_name">वेद दिनदर्शिका २०२७</string>
-    <string name="app_tagline">मराठी पंचांग व दिनदर्शिका २०२६</string>
+    <string name="app_tagline">मराठी पंचांग व दिनदर्शिका २०२६ - २०२७</string>
     <string name="app_sub_tagline">शुभ दिवस • सण • वार • तिथी • विवाह मुहूर्त</string>
     <string name="app_share_text">🚩 *वेद मराठी दिनदर्शिका २०२६ - २०२७* 🚩\n\nअस्सल पारंपरिक मराठी कॅलेंडर व पंचांग ॲप!\n\n✨ दररोजचे अचूक पंचांग व शुभ-अशुभ वेळा\n🎉 सण, उत्सव व शासकीय सुट्ट्यांची यादी\n🌙 संकष्टी चतुर्थीच्या सर्व शहरांतील चंद्रोदय वेळा\n🚩 सर्व एकादशी, पौर्णिमा व अमावस्या निर्णय\n💍 २०२६-२०२७ चे सर्व शुभ विवाह मुहूर्त\n🔮 १२ राशींचे संपूर्ण राशीभविष्य\n🪔 नित्य पठणासाठी संपूर्ण आरती संग्रह\n\n📲 *आत्ताच मोफत डाऊनलोड करा (Offline चालते):*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="app_share_chooser_title">वेद दिनदर्शिका शेअर करा</string>
@@ -269,6 +269,24 @@
     <!-- Widget Strings -->
     <string name="widget_shubh_divas">✨ आज शुभ दिवस आहे</string>
     <string name="widget_default_greeting">🚩 वेद दिनदर्शिका - आजचा दिवस मंगलमय जावो</string>
+    <string name="widget_panchang_desc">आजचे पंचांग, तिथी, नक्षत्र, राहूकाळ व सणांची माहिती (मागील/पुढील दिवस बटणांसह)</string>
+    <string name="widget_upcoming_desc">पुढील महत्त्वाचे सण, एकादशी, संकष्टी व पौर्णिमा काउंटडाऊन</string>
+    <string name="widget_prev_day_desc">मागील दिवस</string>
+    <string name="widget_next_day_desc">पुढील दिवस</string>
+    <string name="widget_today_btn">आज</string>
+    <string name="widget_upcoming_header">🎉 आगामी सण व उपवास</string>
+    <string name="widget_upcoming_search_btn">शोधा 🔍</string>
+    <string name="widget_upcoming_empty">पुढील सण लोड होत आहेत...</string>
+
+    <!-- App Icon Long-Press Shortcuts -->
+    <string name="shortcut_today_short">आजचे पंचांग</string>
+    <string name="shortcut_today_long">आजचे पंचांग व राहूकाळ</string>
+    <string name="shortcut_search_short">सण व AI शोध</string>
+    <string name="shortcut_search_long">सण, एकादशी व संकष्टी शोधा</string>
+    <string name="shortcut_notes_short">नोंदी व अलर्ट</string>
+    <string name="shortcut_notes_long">माझ्या नोंदी व रिमाइंडर</string>
+    <string name="shortcut_rashi_short">राशी व आरती</string>
+    <string name="shortcut_rashi_long">दैनिक राशीभविष्य, मुहूर्त व आरती</string>
 
     <!-- Status Image Generator Strings -->
     <string name="status_header_title">॥ वेद दिनदर्शिका ॥</string>
@@ -313,10 +331,31 @@
     <string name="status_btn_share_whatsapp_label">व्हॉट्सॲपवर शेअर करा</string>
     <string name="status_btn_share_other_label">इतर ॲप्सवर पाठवा</string>
 
-    <!-- Search Dialog Items -->
+    <!-- Search Dialog & Full-Screen Search Items -->
     <string name="search_chip_today">आज</string>
     <string name="search_chip_upcoming">आगामी</string>
     <string name="search_tithi_format">तिथी: %s</string>
+    <string name="search_screen_title">सण व उत्सव शोधा</string>
+    <string name="search_screen_placeholder">सण, उत्सव किंवा तिथी शोधा...</string>
+    <string name="search_chip_all_festivals">सर्व सण</string>
+    <string name="search_year_all">सर्व</string>
+    <string name="search_popular_title">लोकप्रिय सण</string>
+    <string name="search_upcoming_header">येणारे सण व उत्सव (%s)</string>
+    <string name="search_results_count_format">%s दिवस सापडले</string>
+    <string name="search_past_section_header">मागील सण / तारखा</string>
+    <string name="search_chip_tomorrow">उद्या</string>
+    <string name="search_chip_days_left">%s दिवसांत</string>
+    <string name="search_chip_past">होऊन गेले</string>
+    <string name="search_reset_filters">सर्व सण पहा</string>
+    <string name="search_empty_query_title">सण किंवा उत्सव सापडला नाही</string>
+    <string name="search_empty_query_desc">कृपया वेगळे नाव किंवा इंग्रजी/मराठी शब्द वापरून पुन्हा प्रयत्न करा.</string>
+    <string name="search_month_count_format">%s दिवस</string>
+    <string name="search_smart_answer_label">झटपट उत्तर</string>
+    <string name="search_tts_listen">ऐका</string>
+    <string name="search_tts_stop">थांबवा</string>
+    <string name="search_tts_unavailable">तुमच्या डिव्हाइसवर मराठी आवाज (TTS) उपलब्ध नाही.</string>
+    <string name="search_did_you_mean_format">तुम्हाला ‘%s’ म्हणायचे होते का?</string>
+    <string name="search_smart_answer_open_day">तपशील पहा</string>
 
     <!-- Download & Sync Error Screen -->
     <string name="error_no_internet_title">इंटरनेट कनेक्शन उपलब्ध नाही</string>

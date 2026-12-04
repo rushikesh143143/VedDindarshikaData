@@ -52,6 +52,7 @@ fun StatusMakerDialog(
     monthName: String,
     initialType: StatusShareType = StatusShareType.DAILY_PANCHANG,
     initialFestival: String? = null,
+    onSharedSuccessfully: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -546,6 +547,7 @@ fun StatusMakerDialog(
                                 isWhatsAppOnly = true
                             )
                         }
+                        onSharedSuccessfully()
                         onDismiss()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
@@ -596,6 +598,7 @@ fun StatusMakerDialog(
                                 isWhatsAppOnly = false
                             )
                         }
+                        onSharedSuccessfully()
                         onDismiss()
                     },
                     shape = RoundedCornerShape(12.dp),

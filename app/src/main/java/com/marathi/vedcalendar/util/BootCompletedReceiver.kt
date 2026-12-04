@@ -32,6 +32,11 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 noteDataSource.getAllNotes().forEach { note ->
                     reminderManager.scheduleReminder(note)
                 }
+
+                // ३. होम स्क्रीन विजेट्स व डायनॅमिक शॉर्टकट्स अपडेट करणे
+                com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(context)
+                com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(context)
+                DynamicShortcutHelper.updateDynamicShortcuts(context)
             } finally {
                 pendingResult.finish()
             }
