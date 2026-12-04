@@ -12,7 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -63,6 +63,7 @@ import com.marathi.vedcalendar.util.FestivalSearchEngine
 import com.marathi.vedcalendar.util.FestivalSearchEngine.RelativeDayKind
 import com.marathi.vedcalendar.util.FestivalSearchEngine.SearchFilterType
 import com.marathi.vedcalendar.util.FestivalSearchEngine.SmartAnswerSummary
+import com.marathi.vedcalendar.util.NativeAdCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -385,10 +386,14 @@ fun SearchScreen(
                     }
                 }
 
+                var renderedCardsCount = 0
+
                 if (isBlankQuery) {
                     // ३A. ब्राउझिंग मोड: आगामी महिने क्रमाने + नंतर मागील महिने (असल्यास)
                     val upcomingGroups = upcomingDays.groupBy { Pair(it.year, it.month) }
                     upcomingGroups.forEach { (yearMonth, monthDays) ->
+                        val groupStartIdx = renderedCardsCount
+                        renderedCardsCount += monthDays.size
                         item(key = "header_up_${yearMonth.first}_${yearMonth.second}") {
                             MonthSectionHeader(
                                 year = yearMonth.first,
@@ -396,14 +401,17 @@ fun SearchScreen(
                                 count = monthDays.size
                             )
                         }
-                        items(
+                        itemsIndexed(
                             items = monthDays,
-                            key = { "up_${it.date}" }
-                        ) { day ->
-                            SearchFestivalCard(
+                            key = { _, day -> "up_${day.date}" }
+                        ) { localIdx, day ->
+                            val globalIdx = groupStartIdx + localIdx
+                            SearchFestivalCardWithOptionalAd(
                                 day = day,
                                 todayDateStr = todayDateStr,
                                 highlightTargets = emptyList(),
+                                isPast = false,
+                                globalIdx = globalIdx,
                                 onClick = {
                                     focusManager.clearFocus()
                                     onDaySelect(day)
@@ -418,6 +426,8 @@ fun SearchScreen(
                         }
                         val pastGroups = pastDays.groupBy { Pair(it.year, it.month) }
                         pastGroups.forEach { (yearMonth, monthDays) ->
+                            val groupStartIdx = renderedCardsCount
+                            renderedCardsCount += monthDays.size
                             item(key = "header_past_${yearMonth.first}_${yearMonth.second}") {
                                 MonthSectionHeader(
                                     year = yearMonth.first,
@@ -426,15 +436,17 @@ fun SearchScreen(
                                     isMuted = true
                                 )
                             }
-                            items(
+                            itemsIndexed(
                                 items = monthDays,
-                                key = { "past_${it.date}" }
-                            ) { day ->
-                                SearchFestivalCard(
+                                key = { _, day -> "past_${day.date}" }
+                            ) { localIdx, day ->
+                                val globalIdx = groupStartIdx + localIdx
+                                SearchFestivalCardWithOptionalAd(
                                     day = day,
                                     todayDateStr = todayDateStr,
                                     highlightTargets = emptyList(),
                                     isPast = true,
+                                    globalIdx = globalIdx,
                                     onClick = {
                                         focusManager.clearFocus()
                                         onDaySelect(day)
@@ -445,14 +457,19 @@ fun SearchScreen(
                     }
                 } else {
                     // ३B. सर्च क्वेरी मोड: Relevance क्रमाने आगामी वर आणि मागील खाली
-                    items(
+                    val upcomingStartIdx = renderedCardsCount
+                    renderedCardsCount += upcomingDays.size
+                    itemsIndexed(
                         items = upcomingDays,
-                        key = { "q_up_${it.date}" }
-                    ) { day ->
-                        SearchFestivalCard(
+                        key = { _, day -> "q_up_${day.date}" }
+                    ) { localIdx, day ->
+                        val globalIdx = upcomingStartIdx + localIdx
+                        SearchFestivalCardWithOptionalAd(
                             day = day,
                             todayDateStr = todayDateStr,
                             highlightTargets = highlightTargets,
+                            isPast = false,
+                            globalIdx = globalIdx,
                             onClick = {
                                 focusManager.clearFocus()
                                 onDaySelect(day)
@@ -464,15 +481,18 @@ fun SearchScreen(
                         item(key = "q_past_divider") {
                             PastSectionDivider(count = pastDays.size)
                         }
-                        items(
+                        val pastStartIdx = renderedCardsCount
+                        itemsIndexed(
                             items = pastDays,
-                            key = { "q_past_${it.date}" }
-                        ) { day ->
-                            SearchFestivalCard(
+                            key = { _, day -> "q_past_${day.date}" }
+                        ) { localIdx, day ->
+                            val globalIdx = pastStartIdx + localIdx
+                            SearchFestivalCardWithOptionalAd(
                                 day = day,
                                 todayDateStr = todayDateStr,
                                 highlightTargets = highlightTargets,
                                 isPast = true,
+                                globalIdx = globalIdx,
                                 onClick = {
                                     focusManager.clearFocus()
                                     onDaySelect(day)
@@ -482,6 +502,39 @@ fun SearchScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SearchFestivalCardWithOptionalAd(
+    day: CalendarDay,
+    todayDateStr: String,
+    highlightTargets: List<String>,
+    isPast: Boolean,
+    globalIdx: Int,
+    onClick: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SearchFestivalCard(
+            day = day,
+            todayDateStr = todayDateStr,
+            highlightTargets = highlightTargets,
+            isPast = isPast,
+            onClick = onClick
+        )
+        if (globalIdx == 2) {
+            NativeAdCardView(
+                modifier = Modifier.fillMaxWidth(),
+                showMedia = false,
+                slotKey = "search_list_top"
+            )
+        } else if (globalIdx == 11) {
+            NativeAdCardView(
+                modifier = Modifier.fillMaxWidth(),
+                showMedia = false,
+                slotKey = "search_list_mid"
+            )
         }
     }
 }
