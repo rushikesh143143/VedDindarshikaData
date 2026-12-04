@@ -1,5 +1,5 @@
 {
-  "version": 91,
+  "version": 92,
   "last_updated": "2026-12-04",
   "active_years": [
     2026,
@@ -28,7 +28,7 @@
       "panchang_table_file": "panchang_data_2026.enc"
     },
     "2027": {
-      "version": 28,
+      "version": 29,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
