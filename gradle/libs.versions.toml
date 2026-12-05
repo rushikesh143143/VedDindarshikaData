@@ -15,6 +15,7 @@ room = "2.8.4"
 ksp = "2.2.10-2.0.2"
 playServicesAds = "23.6.0"
 adsMediationFacebook = "6.18.0.0"
+adsMediationInmobi = "11.5.1.0"
 work = "2.10.0"
 zxingCore = "3.5.4"
 
@@ -44,6 +45,7 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
 ads-mediation-facebook = { group = "com.google.ads.mediation", name = "facebook", version.ref = "adsMediationFacebook" }
+ads-mediation-inmobi = { group = "com.google.ads.mediation", name = "inmobi", version.ref = "adsMediationInmobi" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
 
 [plugins]

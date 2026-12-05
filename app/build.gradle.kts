@@ -95,6 +95,7 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.play.services.ads)
     implementation(libs.ads.mediation.facebook)
+    implementation(libs.ads.mediation.inmobi)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.work.runtime.ktx)
