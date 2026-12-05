@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,6 +30,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
+import com.marathi.vedcalendar.domain.model.MonthCalendarData
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.components.*
 import com.marathi.vedcalendar.ui.theme.*
@@ -111,16 +115,15 @@ fun CalendarScreen(
 
     val monthData = uiState.monthData
 
-    // आजचा दिवस शोधणे (Today's Calendar Day for Event Marquee Ticker)
-    val todayCalendarDay = remember(monthData, uiState.allYearDays) {
+    // आजचा दिवस शोधणे (नेहमी आजच्या चालू तारखेचाच दिवस — महिना स्वाइप केल्यावर बदलू नये)
+    val todayCalendarDay = remember(uiState.todayDay, uiState.allYearDays, monthData) {
         val cal = java.util.Calendar.getInstance()
         val curYear = cal.get(java.util.Calendar.YEAR)
         val curMonth = cal.get(java.util.Calendar.MONTH) + 1
         val curDay = cal.get(java.util.Calendar.DAY_OF_MONTH)
-        uiState.allYearDays.firstOrNull { it.year == curYear && it.month == curMonth && it.day == curDay }
+        uiState.todayDay
+            ?: uiState.allYearDays.firstOrNull { it.year == curYear && it.month == curMonth && it.day == curDay }
             ?: monthData?.allDays?.firstOrNull { it.year == curYear && it.month == curMonth && it.day == curDay }
-            ?: monthData?.allDays?.firstOrNull { it.day == curDay }
-            ?: monthData?.allDays?.firstOrNull()
     }
 
     val shareText = stringResource(R.string.app_share_text)
@@ -191,85 +194,90 @@ fun CalendarScreen(
             when (currentTab) {
                 CalendarTab.HOME -> {
                     if (monthData != null) {
-                        AnimatedContent(
-                            targetState = monthData,
-                            transitionSpec = {
-                                when (swipeDirection) {
-                                    SwipeDirection.HORIZONTAL_NEXT -> {
-                                        // डावीकडे स्वाइप: उजवीकडून डावीकडे आडवे सरकणे (Slide Left)
-                                        (slideInHorizontally(animationSpec = tween(300)) { width -> width } + fadeIn(animationSpec = tween(300)))
-                                            .togetherWith(slideOutHorizontally(animationSpec = tween(300)) { width -> -width } + fadeOut(animationSpec = tween(300)))
-                                    }
-                                    SwipeDirection.HORIZONTAL_PREV -> {
-                                        // उजवीकडे स्वाइप: डावीकडून उजवीकडे आडवे सरकणे (Slide Right)
-                                        (slideInHorizontally(animationSpec = tween(300)) { width -> -width } + fadeIn(animationSpec = tween(300)))
-                                            .togetherWith(slideOutHorizontally(animationSpec = tween(300)) { width -> width } + fadeOut(animationSpec = tween(300)))
-                                    }
-                                    SwipeDirection.VERTICAL_NEXT -> {
-                                        // वर स्वाइप: खालून वर उभे सरकणे (Slide Up - Reels Style)
-                                        (slideInVertically(animationSpec = tween(300)) { height -> height } + fadeIn(animationSpec = tween(300)))
-                                            .togetherWith(slideOutVertically(animationSpec = tween(300)) { height -> -height } + fadeOut(animationSpec = tween(300)))
-                                    }
-                                    SwipeDirection.VERTICAL_PREV -> {
-                                        // खाली स्वाइप: वरून खाली उभे सरकणे (Slide Down)
-                                        (slideInVertically(animationSpec = tween(300)) { height -> -height } + fadeIn(animationSpec = tween(300)))
-                                            .togetherWith(slideOutVertically(animationSpec = tween(300)) { height -> height } + fadeOut(animationSpec = tween(300)))
-                                    }
+                        val monthTransitionSpec: AnimatedContentTransitionScope<MonthCalendarData>.() -> ContentTransform = {
+                            when (swipeDirection) {
+                                SwipeDirection.HORIZONTAL_NEXT -> {
+                                    // डावीकडे स्वाइप: उजवीकडून डावीकडे आडवे सरकणे (Slide Left)
+                                    (slideInHorizontally(animationSpec = tween(300)) { width -> width } + fadeIn(animationSpec = tween(300)))
+                                        .togetherWith(slideOutHorizontally(animationSpec = tween(300)) { width -> -width } + fadeOut(animationSpec = tween(300)))
                                 }
-                            },
-                            label = "MonthSlideAnimation",
-                            modifier = Modifier.fillMaxSize()
-                        ) { currentMonthData ->
-                            Column(
+                                SwipeDirection.HORIZONTAL_PREV -> {
+                                    // उजवीकडे स्वाइप: डावीकडून उजवीकडे आडवे सरकणे (Slide Right)
+                                    (slideInHorizontally(animationSpec = tween(300)) { width -> -width } + fadeIn(animationSpec = tween(300)))
+                                        .togetherWith(slideOutHorizontally(animationSpec = tween(300)) { width -> width } + fadeOut(animationSpec = tween(300)))
+                                }
+                                SwipeDirection.VERTICAL_NEXT -> {
+                                    // वर स्वाइप: खालून वर उभे सरकणे (Slide Up - Reels Style)
+                                    (slideInVertically(animationSpec = tween(300)) { height -> height } + fadeIn(animationSpec = tween(300)))
+                                        .togetherWith(slideOutVertically(animationSpec = tween(300)) { height -> -height } + fadeOut(animationSpec = tween(300)))
+                                }
+                                SwipeDirection.VERTICAL_PREV -> {
+                                    // खाली स्वाइप: वरून खाली उभे सरकणे (Slide Down)
+                                    (slideInVertically(animationSpec = tween(300)) { height -> -height } + fadeIn(animationSpec = tween(300)))
+                                        .togetherWith(slideOutVertically(animationSpec = tween(300)) { height -> height } + fadeOut(animationSpec = tween(300)))
+                                }
+                            }
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(VedScreenBg)
+                                .pointerInput(monthData.monthNumber, monthData.year) {
+                                    detectHorizontalDragGestures(
+                                        onDragStart = { totalDragX = 0f },
+                                        onHorizontalDrag = { _, dragAmount ->
+                                            totalDragX += dragAmount
+                                        },
+                                        onDragEnd = {
+                                            // डावीकडे ओढले (drag < -55px) -> पुढील महिना (Horizontal Slide Left)
+                                            if (totalDragX < -55f) {
+                                                swipeDirection = SwipeDirection.HORIZONTAL_NEXT
+                                                viewModel.nextMonth()
+                                            }
+                                            // उजवीकडे ओढले (drag > 55px) -> मागील महिना (Horizontal Slide Right)
+                                            else if (totalDragX > 55f) {
+                                                swipeDirection = SwipeDirection.HORIZONTAL_PREV
+                                                viewModel.previousMonth()
+                                            }
+                                            totalDragX = 0f
+                                        },
+                                        onDragCancel = { totalDragX = 0f }
+                                    )
+                                }
+                                .pointerInput(monthData.monthNumber, monthData.year) {
+                                    detectVerticalDragGestures(
+                                        onDragStart = { totalDragY = 0f },
+                                        onVerticalDrag = { _, dragAmount ->
+                                            totalDragY += dragAmount
+                                        },
+                                        onDragEnd = {
+                                            // वर स्वाइप केले (dragY < -55px) -> पुढील महिना (Vertical Slide Up)
+                                            if (totalDragY < -55f) {
+                                                swipeDirection = SwipeDirection.VERTICAL_NEXT
+                                                viewModel.nextMonth()
+                                            }
+                                            // खाली स्वाइप केले (dragY > 55px) -> मागील महिना (Vertical Slide Down)
+                                            else if (totalDragY > 55f) {
+                                                swipeDirection = SwipeDirection.VERTICAL_PREV
+                                                viewModel.previousMonth()
+                                            }
+                                            totalDragY = 0f
+                                        },
+                                        onDragCancel = { totalDragY = 0f }
+                                    )
+                                }
+                        ) {
+                            // महिना हेडर पट्टा (क्लिक केल्यावर वर्ष / महिना निवड डायलॉग उघडेल)
+                            AnimatedContent(
+                                targetState = monthData,
+                                transitionSpec = monthTransitionSpec,
+                                contentKey = { "${it.year}-${it.monthNumber}" },
+                                label = "MonthHeaderSlideAnimation",
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(VedScreenBg)
-                                    .pointerInput(currentMonthData.monthNumber, currentMonthData.year) {
-                                        detectHorizontalDragGestures(
-                                            onDragStart = { totalDragX = 0f },
-                                            onHorizontalDrag = { _, dragAmount ->
-                                                totalDragX += dragAmount
-                                            },
-                                            onDragEnd = {
-                                                // डावीकडे ओढले (drag < -55px) -> पुढील महिना (Horizontal Slide Left)
-                                                if (totalDragX < -55f) {
-                                                    swipeDirection = SwipeDirection.HORIZONTAL_NEXT
-                                                    viewModel.nextMonth()
-                                                }
-                                                // उजवीकडे ओढले (drag > 55px) -> मागील महिना (Horizontal Slide Right)
-                                                else if (totalDragX > 55f) {
-                                                    swipeDirection = SwipeDirection.HORIZONTAL_PREV
-                                                    viewModel.previousMonth()
-                                                }
-                                                totalDragX = 0f
-                                            },
-                                            onDragCancel = { totalDragX = 0f }
-                                        )
-                                    }
-                                    .pointerInput(currentMonthData.monthNumber, currentMonthData.year) {
-                                        detectVerticalDragGestures(
-                                            onDragStart = { totalDragY = 0f },
-                                            onVerticalDrag = { _, dragAmount ->
-                                                totalDragY += dragAmount
-                                            },
-                                            onDragEnd = {
-                                                // वर स्वाइप केले (dragY < -55px) -> पुढील महिना (Vertical Slide Up)
-                                                if (totalDragY < -55f) {
-                                                    swipeDirection = SwipeDirection.VERTICAL_NEXT
-                                                    viewModel.nextMonth()
-                                                }
-                                                // खाली स्वाइप केले (dragY > 55px) -> मागील महिना (Vertical Slide Down)
-                                                else if (totalDragY > 55f) {
-                                                    swipeDirection = SwipeDirection.VERTICAL_PREV
-                                                    viewModel.previousMonth()
-                                                }
-                                                totalDragY = 0f
-                                            },
-                                            onDragCancel = { totalDragY = 0f }
-                                        )
-                                    }
-                            ) {
-                                // महिना हेडर पट्टा (क्लिक केल्यावर वर्ष / महिना निवड डायलॉग उघडेल)
+                                    .fillMaxWidth()
+                                    .clipToBounds()
+                            ) { currentMonthData ->
                                 MonthHeaderBanner(
                                     monthNumber = currentMonthData.monthNumber,
                                     year = currentMonthData.year,
@@ -279,33 +287,42 @@ fun CalendarScreen(
                                         showMonthYearPicker = true
                                     }
                                 )
+                            }
 
-                                // थेट सोने-चांदीचे भाव (LIVE Blinking Dot Ticker) - फ्लॅगवर आधारित
-                                if (isGoldSilverEnabled) {
-                                    com.marathi.vedcalendar.ui.components.GoldSilverLiveTicker(
-                                        rates = goldSilverRates,
-                                        onClick = { showGoldSilverDialog = true }
-                                    )
-                                }
+                            // थेट सोने-चांदीचे भाव (LIVE Blinking Dot Ticker) - स्थिर पट्टी (स्वाइप करताना हलणार नाही)
+                            if (isGoldSilverEnabled) {
+                                com.marathi.vedcalendar.ui.components.GoldSilverLiveTicker(
+                                    rates = goldSilverRates,
+                                    onClick = { showGoldSilverDialog = true }
+                                )
+                            }
 
-                                // आजचे सर्व सण, तिथी व उत्सव स्क्रोल करणारी मार्की पट्टी (Today Event Marquee Ticker) - फ्लॅगवर आधारित
-                                if (isTodayMarqueeEnabled) {
-                                    TodayEventMarqueeTicker(
-                                        todayDay = todayCalendarDay,
-                                        onClick = {
-                                            todayCalendarDay?.let {
-                                                viewModel.selectDay(it)
-                                                onDayClick(it)
-                                            }
+                            // आजचे सर्व सण, तिथी व उत्सव स्क्रोल करणारी मार्की पट्टी (Today Event Marquee Ticker) - स्थिर पट्टी (नेहमी आजची चालू तारीख दाखवेल)
+                            if (isTodayMarqueeEnabled) {
+                                TodayEventMarqueeTicker(
+                                    todayDay = todayCalendarDay,
+                                    onClick = {
+                                        todayCalendarDay?.let {
+                                            viewModel.selectDay(it)
+                                            onDayClick(it)
                                         }
-                                    )
-                                }
+                                    }
+                                )
+                            }
 
-                                // पारंपारिक उभा ग्रिड (लँडस्केप किंवा छोट्या उंचीवर सहज स्क्रोल करण्यायोग्य)
+                            // पारंपारिक उभा ग्रिड (लँडस्केप किंवा छोट्या उंचीवर सहज स्क्रोल करण्यायोग्य)
+                            AnimatedContent(
+                                targetState = monthData,
+                                transitionSpec = monthTransitionSpec,
+                                contentKey = { "${it.year}-${it.monthNumber}" },
+                                label = "MonthGridSlideAnimation",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .clipToBounds()
+                            ) { currentMonthData ->
                                 BoxWithConstraints(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
+                                    modifier = Modifier.fillMaxSize()
                                 ) {
                                     if (maxHeight < 400.dp) {
                                         Box(

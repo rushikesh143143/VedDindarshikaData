@@ -11,8 +11,11 @@ import com.marathi.vedcalendar.domain.usecase.SearchCalendarUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Locale
 
 data class CalendarUiState(
     val currentYear: Int = 2026,
@@ -20,6 +23,7 @@ data class CalendarUiState(
     val availableYears: List<Int> = listOf(2026, 2027),
     val monthData: MonthCalendarData? = null,
     val selectedDay: CalendarDay? = null,
+    val todayDay: CalendarDay? = null,
     val allYearDays: List<CalendarDay> = emptyList(),
     val showSearchDialog: Boolean = false,
     val isLoading: Boolean = false
@@ -81,8 +85,11 @@ class CalendarViewModel(
 
     private fun loadAllDays() {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val todayStr = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .format(Calendar.getInstance().time)
+            val today = getDayDetailUseCase(todayStr)
             val days = searchCalendarUseCase("")
-            _uiState.value = _uiState.value.copy(allYearDays = days)
+            _uiState.update { it.copy(allYearDays = days, todayDay = today) }
         }
     }
 
@@ -98,14 +105,16 @@ class CalendarViewModel(
                 null
             }
 
-            _uiState.value = _uiState.value.copy(
-                currentYear = targetYear,
-                currentMonth = month,
-                availableYears = availableYears,
-                monthData = monthData,
-                selectedDay = selected,
-                isLoading = false
-            )
+            _uiState.update {
+                it.copy(
+                    currentYear = targetYear,
+                    currentMonth = month,
+                    availableYears = availableYears,
+                    monthData = monthData,
+                    selectedDay = selected,
+                    isLoading = false
+                )
+            }
         }
     }
 
