@@ -461,4 +461,44 @@ class FestivalSearchEngineTest {
         assertTrue(vitthal.days.any { it.date == "2026-07-25" })
         assertTrue(vitthal.days.any { it.date == "2026-11-20" })
     }
+
+    @Test
+    fun testDiwaliSynonymsAndMarathiLaLaNormalization() {
+        val real2027LikeDays = listOf(
+            CalendarDay(date = "2027-03-22", day = 22, month = 3, year = 2027, festival1 = "होलिका दहन", festival2 = "होळी"),
+            CalendarDay(date = "2027-04-07", day = 7, month = 4, year = 2027, festival1 = "गुढीपाडवा चैत्र मासारंभ"),
+            CalendarDay(date = "2027-08-17", day = 17, month = 8, year = 2027, festival1 = "नारळी पौर्णिमा", isPurnima = true),
+            CalendarDay(date = "2027-08-25", day = 25, month = 8, year = 2027, festival1 = "श्रीकृष्ण जयंती (गोकुळाष्टमी)"),
+            CalendarDay(date = "2027-10-10", day = 10, month = 10, year = 2027, festival1 = "दसरा"),
+            CalendarDay(date = "2027-10-29", day = 29, month = 10, year = 2027, festival2 = "लक्ष्मीपूजन सायं. ०६.०५ ते रात्रौ ०८.३६"),
+            CalendarDay(date = "2027-10-30", day = 30, month = 10, year = 2027, festival2 = "दीपावली पाडवा"),
+            CalendarDay(date = "2027-11-11", day = 11, month = 11, year = 2027, festival1 = "तुळशी विवाह"),
+            CalendarDay(date = "2027-11-13", day = 13, month = 11, year = 2027, festival1 = "देव दीपावली")
+        )
+
+        // १. "दिवाळी कधी आहे" -> २०२७ मध्ये फक्त दीपावली/लक्ष्मीपूजन असले तरी सर्व दिवाळी दिवस मिळाले पाहिजेत (गुढीपाडवा नाही!)
+        val diwaliResult = FestivalSearchEngine.analyzeAndSearch(
+            rawQuery = "दिवाळी कधी आहे",
+            allDays = real2027LikeDays,
+            todayDateStr = "2026-12-05",
+            filterType = FestivalSearchEngine.SearchFilterType.UPCOMING
+        )
+        assertTrue(diwaliResult.days.any { it.date == "2027-10-29" })
+        assertTrue(diwaliResult.days.any { it.date == "2027-10-30" })
+        assertTrue(diwaliResult.days.any { it.date == "2027-11-13" })
+        assertTrue(diwaliResult.days.none { it.date == "2027-04-07" })
+
+        // २. "दिवाली" (ल vs ळ)
+        val diwaliLa = FestivalSearchEngine.searchDays("दिवाली", real2027LikeDays, "2026-12-05")
+        assertTrue(diwaliLa.any { it.date == "2027-10-30" })
+
+        // ३. "नारली", "गोकुलाष्टमी", "तुलसीविवाह" (ल/ळ, श/स, स्पेस)
+        assertTrue(FestivalSearchEngine.searchDays("नारली", real2027LikeDays, "2026-12-05").any { it.date == "2027-08-17" })
+        assertTrue(FestivalSearchEngine.searchDays("गोकुलाष्टमी", real2027LikeDays, "2026-12-05").any { it.date == "2027-08-25" })
+        assertTrue(FestivalSearchEngine.searchDays("तुलसीविवाह", real2027LikeDays, "2026-12-05").any { it.date == "2027-11-11" })
+
+        // ४. "शिमगा" -> होळी, "विजयादशमी" -> दसरा
+        assertTrue(FestivalSearchEngine.searchDays("शिमगा", real2027LikeDays, "2026-12-05").any { it.date == "2027-03-22" })
+        assertTrue(FestivalSearchEngine.searchDays("विजयादशमी", real2027LikeDays, "2026-12-05").any { it.date == "2027-10-10" })
+    }
 }

@@ -288,6 +288,45 @@ object FestivalSearchEngine {
         "वाहन" to listOf("दसरा", "विजयादशमी", "गुढीपाडवा", "अक्षय्य तृतीया"),
         "गाडी" to listOf("दसरा", "विजयादशमी", "गुढीपाडवा", "अक्षय्य तृतीया"),
 
+        // प्रमुख सण व समानार्थी नावे (उदा. दिवाळी <-> दीपावली <-> लक्ष्मीपूजन, ल <-> ळ, होळी <-> शिमगा)
+        "दिवाळी" to listOf("दिवाळी", "दीपावली", "लक्ष्मीपूजन", "नरक चतुर्दशी", "दिवाळी पाडवा", "दीपावली पाडवा", "बलिप्रतिपदा", "भाऊबीज", "धनत्रयोदशी", "धनतेरस"),
+        "दीपावली" to listOf("दिवाळी", "दीपावली", "लक्ष्मीपूजन", "नरक चतुर्दशी", "दिवाळी पाडवा", "दीपावली पाडवा", "बलिप्रतिपदा", "भाऊबीज", "धनत्रयोदशी", "धनतेरस"),
+        "लक्ष्मीपूजन" to listOf("लक्ष्मीपूजन", "दिवाळी", "दीपावली", "महालक्ष्मी"),
+        "भाऊबीज" to listOf("भाऊबीज", "यमद्वितीया"),
+        "धनत्रयोदशी" to listOf("धनत्रयोदशी", "धनतेरस"),
+        "धनतेरस" to listOf("धनत्रयोदशी", "धनतेरस"),
+        "होळी" to listOf("होळी", "शिमगा", "धुलिवंदन", "होलिका दहन", "रंगपंचमी"),
+        "शिमगा" to listOf("होळी", "शिमगा", "धुलिवंदन", "रंगपंचमी"),
+        "धुलिवंदन" to listOf("धुलिवंदन", "होळी", "रंगपंचमी"),
+        "दसरा" to listOf("दसरा", "विजयादशमी"),
+        "विजयादशमी" to listOf("दसरा", "विजयादशमी"),
+        "नवरात्र" to listOf("नवरात्र", "नवरात्री", "घटस्थापना"),
+        "नवरात्री" to listOf("नवरात्र", "नवरात्री", "घटस्थापना"),
+        "घटस्थापना" to listOf("घटस्थापना", "नवरात्र"),
+        "गुढीपाडवा" to listOf("गुढीपाडवा", "गुढी पाडवा"),
+        "पाडवा" to listOf("गुढीपाडवा", "गुढी पाडवा", "बलिप्रतिपदा", "दिवाळी पाडवा", "दीपावली पाडवा"),
+        "तुळशी" to listOf("तुळशी विवाह", "तुलसीविवाह", "तुळशी", "तुलसी"),
+        "तुलसी" to listOf("तुळशी विवाह", "तुलसीविवाह", "तुळशी", "तुलसी"),
+        "तुळशी विवाह" to listOf("तुळशी विवाह", "तुलसीविवाह"),
+        "नारळी" to listOf("नारळी पौर्णिमा", "रक्षाबंधन"),
+        "गोकुळाष्टमी" to listOf("गोकुळाष्टमी", "दहीहंडी", "श्रीकृष्ण जयंती", "जन्माष्टमी"),
+        "जन्माष्टमी" to listOf("गोकुळाष्टमी", "दहीहंडी", "श्रीकृष्ण जयंती", "जन्माष्टमी"),
+        "संक्रांत" to listOf("मकर संक्रांत", "संक्रांत", "भोगी"),
+        "संक्रांती" to listOf("मकर संक्रांत", "संक्रांत", "भोगी"),
+        "पौर्णिमा" to listOf("पौर्णिमा", "पूर्णिमा"),
+        "पूर्णिमा" to listOf("पौर्णिमा", "पूर्णिमा"),
+        "पूनम" to listOf("पौर्णिमा", "पूर्णिमा"),
+        "अमावस्या" to listOf("अमावास्या", "अमावस्या"),
+        "अमावास्या" to listOf("अमावास्या", "अमावस्या"),
+        "गणपती" to listOf("गणपती", "गणेश", "अंगारकी", "संकष्टी", "विनायक"),
+        "गणेश" to listOf("गणेश", "गणपती", "अंगारकी", "संकष्टी", "विनायक"),
+        "महाशिवरात्री" to listOf("महाशिवरात्री", "शिवरात्र"),
+        "शिवरात्र" to listOf("महाशिवरात्री", "शिवरात्र"),
+        "शिवरात्री" to listOf("महाशिवरात्री", "शिवरात्र"),
+        "नाताळ" to listOf("नाताळ", "ख्रिसमस"),
+        "ख्रिसमस" to listOf("नाताळ", "ख्रिसमस"),
+        "ईद" to listOf("रमझान ईद", "ईद", "बकरीद", "मोहरम"),
+
         // देवता
         "शंकर" to listOf("महाशिवरात्री", "शिवरात्र", "श्रावण", "प्रदोष"),
         "महादेव" to listOf("महाशिवरात्री", "शिवरात्र", "श्रावण", "प्रदोष"),
@@ -316,6 +355,18 @@ object FestivalSearchEngine {
         "मल्हारी" to listOf("चंपाषष्ठी", "मार्तंड"),
         "बाप्पा" to listOf("गणेश", "गणपती", "संकष्टी", "अंगारकी", "विनायक")
     )
+
+    private val normalizedSemanticMarathiMap: Map<String, List<String>> by lazy {
+        val map = linkedMapOf<String, MutableList<String>>()
+        for ((key, values) in semanticMarathiToMarathiMap) {
+            if (!key.contains(" ")) {
+                val foldedKey = phoneticFoldMarathi(key.lowercase(Locale.ROOT))
+                val bucket = map.getOrPut(foldedKey) { mutableListOf() }
+                values.forEach { if (it !in bucket) bucket.add(it) }
+            }
+        }
+        map
+    }
 
     enum class SearchFilterType {
         UPCOMING,
@@ -641,15 +692,24 @@ object FestivalSearchEngine {
     }
 
     /**
-     * मराठी अक्षर सौम्य सामान्यीकरण (ह्रस्व-दीर्घ व स/श फरकासाठी)
+     * मराठी अक्षर सौम्य सामान्यीकरण (ल/ळ, ण/न, श/ष/स, ह्रस्व-दीर्घ फरकासाठी)
      */
     private fun phoneticFoldMarathi(input: String): String {
-        return input
+        return input.lowercase(Locale.ROOT)
             .replace('ी', 'ि')
             .replace('ू', 'ु')
-            .replace('ष', 'श')
+            .replace('ळ', 'ल')
+            .replace('ण', 'न')
+            .replace('ष', 'स')
+            .replace('श', 'स')
             .replace('ॅ', 'े')
             .replace('ॉ', 'ो')
+    }
+
+    private fun foldMarathiCompact(input: String): String {
+        return phoneticFoldMarathi(input)
+            .replace("ं", "")
+            .replace(Regex("""[\s\-/(),•]+"""), "")
     }
 
     /**
@@ -784,10 +844,12 @@ object FestivalSearchEngine {
     }
 
     /**
-     * सिंगल टर्म मॅचिंग (सण, तिथी, मराठी मास, तारीख आणि धार्मिक फ्लॅग्ससह)
+     * सिंगल टर्म मॅचिंग (सण, तिथी, मराठी मास, तारीख, ल/ळ सामान्यीकरण आणि धार्मिक फ्लॅग्ससह)
      */
     private fun dayMatchesTarget(day: CalendarDay, target: String): Boolean {
         val lowerTarget = target.lowercase(Locale.ROOT)
+        val foldedTarget = phoneticFoldMarathi(lowerTarget)
+        val compactTarget = foldMarathiCompact(lowerTarget)
         val festivals = day.safeFestivals
         val lowerFestivals = festivals.map { it.lowercase(Locale.ROOT) }
         val lowerTithi = (day.tithi ?: "").lowercase(Locale.ROOT)
@@ -795,17 +857,29 @@ object FestivalSearchEngine {
         val dayNumberStr = day.day.toString()
         val dayMarathi = day.dayMarathi
 
-        val festHit = lowerFestivals.any { it.contains(lowerTarget) }
-        val tithiHit = lowerTithi.contains(lowerTarget) || lowerMarathiMonth.contains(lowerTarget)
+        val festHit = lowerFestivals.any { fest ->
+            fest.contains(lowerTarget) ||
+                phoneticFoldMarathi(fest).contains(foldedTarget) ||
+                (compactTarget.length >= 3 && foldMarathiCompact(fest).contains(compactTarget))
+        }
+        val tithiHit = lowerTithi.contains(lowerTarget) ||
+            lowerMarathiMonth.contains(lowerTarget) ||
+            phoneticFoldMarathi(lowerTithi).contains(foldedTarget) ||
+            phoneticFoldMarathi(lowerMarathiMonth).contains(foldedTarget)
         val dateHit = lowerTarget == dayNumberStr || lowerTarget == dayMarathi
         val holidayHit = day.isHoliday && (lowerTarget == "सुट्टी" || lowerTarget == "शासकीय")
         val shubhHit = day.isShubhDiwas && (lowerTarget == "शुभ दिवस" || lowerTarget == "शुभ")
-        val flagHit = when (lowerTarget) {
-            "एकादशी" -> day.hasEkadashi
-            "संकष्टी", "चतुर्थी", "अंगारकी" -> day.hasChaturthi
-            "पौर्णिमा", "पूर्णिमा" -> day.hasPurnima
-            "अमावास्या", "अमावस्या" -> day.hasAmavasya
-            "श्रावण" -> day.isShravanDay
+        val flagHit = when {
+            foldedTarget == phoneticFoldMarathi("एकादशी") -> day.hasEkadashi
+            foldedTarget == phoneticFoldMarathi("संकष्टी") ||
+                compactTarget == foldMarathiCompact("संकष्टी") ||
+                foldedTarget == phoneticFoldMarathi("चतुर्थी") ||
+                foldedTarget == phoneticFoldMarathi("अंगारकी") -> day.hasChaturthi
+            foldedTarget == phoneticFoldMarathi("पौर्णिमा") ||
+                foldedTarget == phoneticFoldMarathi("पूर्णिमा") -> day.hasPurnima
+            foldedTarget == phoneticFoldMarathi("अमावास्या") ||
+                foldedTarget == phoneticFoldMarathi("अमावस्या") -> day.hasAmavasya
+            foldedTarget == phoneticFoldMarathi("श्रावण") -> day.isShravanDay
             else -> false
         }
         return festHit || tithiHit || dateHit || holidayHit || shubhHit || flagHit
@@ -994,8 +1068,10 @@ object FestivalSearchEngine {
                 }
             }
 
-            // ब) मराठी आशय / देवता शब्दकोश
-            semanticMarathiToMarathiMap[w]?.let { list ->
+            // ब) मराठी आशय / देवता / समानार्थी सण शब्दकोश (ल/ळ, ह्रस्व-दीर्घ सामान्यीकरणासह)
+            val marathiSynonyms = semanticMarathiToMarathiMap[w]
+                ?: normalizedSemanticMarathiMap[phoneticFoldMarathi(w)]
+            marathiSynonyms?.let { list ->
                 hadDirectMatchOrDictionary = true
                 list.forEach {
                     group.add(it.lowercase(Locale.ROOT))
