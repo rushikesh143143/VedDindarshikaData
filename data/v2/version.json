@@ -1,6 +1,6 @@
 {
-  "version": 95,
-  "last_updated": "2026-12-05",
+  "version": 96,
+  "last_updated": "2026-12-06",
   "active_years": [
     2026,
     2027
@@ -18,25 +18,29 @@
   "interstitial_interval": 3,
   "years": {
     "2026": {
-      "version": 54,
+      "version": 55,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
       "ekadashi_file": "ekadashi_2026.enc",
       "govt_holidays_file": "govt_holidays_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
-      "panchang_table_file": "panchang_data_2026.enc"
+      "panchang_table_file": "panchang_data_2026.enc",
+      "rashi_version": 2
     },
     "2027": {
-      "version": 30,
+      "version": 31,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
       "ekadashi_file": "ekadashi_2027.enc",
       "govt_holidays_file": "govt_holidays_2027.enc",
       "rashi_file": "rashi_bhavishya_2027.enc",
-      "panchang_table_file": "panchang_data_2027.enc"
+      "panchang_table_file": "panchang_data_2027.enc",
+      "rashi_version": 2
     }
   },
-  "rashi_version": 2
+  "rashi_version": 3,
+  "status_photos_version": 2,
+  "status_photos_file": "status_photos_manifest.json"
 }
