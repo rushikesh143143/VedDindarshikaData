@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>वेद दिनदर्शिका - ॲडमिन कंट्रोल डॅशबोर्ड</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Marathi (Mukta & Poppins) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Mukta', 'Poppins', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- PIN Lock Modal (Mandatory PIN Screen on Load) -->
+  <div id="pinLockModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-[#800000] text-amber-400 flex items-center justify-center text-3xl shadow">
+        🔐
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold text-slate-900">वेद दिनदर्शिका ॲडमिन</h3>
+        <p class="text-xs text-slate-500 mt-1">सण एडिट करण्यासाठी व ॲप अपडेट करण्यासाठी ४-अंकी गुप्त पिन टाका:</p>
+      </div>
+
+      <div class="space-y-2">
+        <input type="password" id="inputPinCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="• • • •" class="w-full text-center tracking-[0.5em] text-2xl font-black bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 focus:outline-none focus:border-[#800000] focus:ring-4 focus:ring-[#800000]/10">
+        <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.</p>
+      </div>
+
+      <button id="btnUnlockWithPin" class="w-full py-3 bg-[#800000] hover:bg-[#600000] text-white font-bold text-sm rounded-xl transition shadow-md flex items-center justify-center gap-2">
+        <span>अनलॉक करा</span>
+        <span>➔</span>
+      </button>
+
+      <p class="text-[11px] text-slate-400">
+        🔒 AES-256 GCM एन्क्रिप्टेड पिन व्हॉल्ट सिस्टीम
+      </p>
+    </div>
+  </div>
+
+  <!-- Top Header Navigation -->
+  <header class="bg-[#800000] text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#800000] flex items-center justify-center font-extrabold text-xl shadow">
+          वेद
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-wide flex items-center gap-2">
+            वेद दिनदर्शिका - ॲडमिन डॅशबोर्ड
+            <span class="text-xs bg-amber-400 text-black px-2 py-0.5 rounded-full font-bold">Secure V5.5</span>
+          </h1>
+          <p class="text-xs text-amber-200">सण, उत्सव, पंचांग, Native Ads व GitHub ऑटो-पब्लिश प्रणाली</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Load from GitHub Live Button -->
+        <button id="btnLoadGitHub" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-white/20" title="GitHub वरील लाईव्ह कॅलेंडर थेट लोड करा">
+          <span>☁️</span>
+          <span class="hidden sm:inline">GitHub वरून लोड करा</span>
+          <span class="sm:hidden">GitHub लोड</span>
+        </button>
+
+        <!-- One-Click Publish to GitHub Button (Smart Enable/Disable) -->
+        <button id="btnPublishGitHub" disabled class="opacity-50 cursor-not-allowed bg-slate-600 text-slate-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-500" title="कोणतेही बदल शिल्लक नाहीत">
+          <span>🚀</span>
+          <span>लाईव्ह पब्लिश करा</span>
+          <span id="publishBadge" class="hidden bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">बदल शिल्लक</span>
+        </button>
+
+        <!-- Local Test Save Button (visible only on localhost/127.0.0.1) -->
+        <button id="btnSaveLocalTest" class="hidden bg-cyan-400 hover:bg-cyan-300 text-slate-900 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-cyan-200 cursor-pointer" title="फक्त स्थानिक dashboard/data/ मध्ये सेव्ह करा (Live वर परिणाम होणार नाही)">
+          <span>🧪</span>
+          <span>लोकल टेस्ट सेव्ह</span>
+          <span id="localTestBadge" class="hidden bg-[#800000] text-amber-300 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">बदल</span>
+        </button>
+
+        <!-- Export Local .enc Button -->
+        <button id="btnExportEnc" class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow" title="स्थानिक फाईल डाउनलोड करा">
+          <span>🔐</span>
+          <span class="hidden md:inline">.enc डाऊनलोड</span>
+        </button>
+
+        <!-- Marathi Phonetic Typing Toggle Button -->
+        <button id="btnToggleMarathiTyping" type="button" class="bg-emerald-500/90 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-emerald-300/60 shadow-sm" title="इंग्लिश कीबोर्डवरून मराठी टायपिंग चालू/बंद करा (Ctrl+M)">
+          <span class="font-extrabold">अ/A</span>
+          <span class="hidden sm:inline">मराठी: ON</span>
+          <span class="sm:hidden">ON</span>
+        </button>
+
+        <!-- Logout Button -->
+        <button id="btnLogoutDashboard" class="bg-red-500/80 hover:bg-red-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-red-400 shadow-sm" title="सर्व सेशन बंद करून सुरक्षित लॉगआउट करा">
+          <span>🚪</span>
+          <span>लॉगआउट</span>
+        </button>
+
+        <!-- Settings Button -->
+        <button id="btnSettings" class="bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg border border-white/20" title="GitHub टोकन व ॲप जाहिरात फ्लॅग्ज">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full flex flex-col gap-5">
+
+    <!-- Notification Bar -->
+    <div id="statusAlert" class="hidden p-3.5 rounded-xl text-sm font-medium flex items-center justify-between shadow-sm">
+      <span id="statusAlertText"></span>
+      <button onclick="document.getElementById('statusAlert').classList.add('hidden')" class="text-xs opacity-70 hover:opacity-100">✕ बंद करा</button>
+    </div>
+
+    <!-- Quick Status Bar (Connected Repo & Version info) -->
+    <div class="bg-white/80 backdrop-blur rounded-xl px-4 py-2 border border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
+      <div class="flex items-center gap-2">
+        <span id="githubStatusBadge" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span> GitHub: चेक करत आहे...
+        </span>
+        <span class="hidden sm:inline text-slate-400">•</span>
+        <span id="repoNameLabel" class="font-semibold text-slate-700">Repo: rushikesh143143/VedDindarshika (main)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <span>ग्लोबल व्हर्जन: <strong id="lblGlobalVersion" class="text-emerald-700 font-bold">३१</strong></span>
+        <span id="lblDynamicYearVersions" class="flex flex-wrap items-center gap-3">
+          <span>२०२६ व्हर्जन: <strong id="lbl2026Version" class="text-[#800000] font-bold">११</strong></span>
+          <span>२०२७ व्हर्जन: <strong id="lbl2027Version" class="text-[#800000] font-bold">१२</strong></span>
+        </span>
+        <span>आरती व्हर्जन: <strong id="lblAartiVersion" class="text-orange-700 font-bold">१</strong></span>
+      </div>
+    </div>
+
+    <!-- Main Section Tabs Switcher (Calendar vs Aarti vs Rashi) -->
+    <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
+        <button id="navTabCalendar" class="px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">📅</span>
+          <span>कॅलेंडर पंचांग</span>
+        </button>
+        <button id="navTabRashi" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">🔮</span>
+          <span>राशीभविष्य व्यवस्थापन</span>
+        </button>
+        <button id="navTabAarti" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">🪔</span>
+          <span>आरती संग्रह</span>
+          <span id="aartiCountBadge" class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full font-extrabold shadow-sm">१३</span>
+        </button>
+        <button id="navTabExtras" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">📜</span>
+          <span>पंचांग विशेष</span>
+          <span id="extrasCountBadge" class="bg-teal-600 text-white text-xs px-2 py-0.5 rounded-full font-extrabold shadow-sm">०</span>
+        </button>
+        <button id="navTabPanchangTable" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">📊</span>
+          <span>पंचांग तक्ता</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CALENDAR SECTION -->
+    <div id="sectionCalendar" class="space-y-5">
+      <!-- Year & Month Selector Strip -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Year Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold text-slate-500">वर्ष निवडा:</span>
+          <div id="calendarYearButtonsContainer" class="flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+            <button id="btnYear2026" class="px-4 py-1.5 text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition">२०२६</button>
+            <button id="btnYear2027" class="px-4 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">२०२७</button>
+          </div>
+          <button id="btnOpenAddYearModal" type="button" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition flex items-center gap-1 cursor-pointer" title="नवीन वर्ष जोडा (उदा. २०२८)">
+            <span>+</span>
+            <span>नवीन वर्ष</span>
+          </button>
+          <button id="btnOpenDeleteYearModal" type="button" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition flex items-center gap-1 cursor-pointer" title="जुने वर्ष हटवा (उदा. २०२६)">
+            <span>🗑️</span>
+            <span>वर्ष हटवा</span>
+          </button>
+        </div>
+
+        <!-- Month Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 md:pb-0 custom-scrollbar">
+          <div id="monthTabsContainer" class="flex gap-1.5">
+            <!-- Month buttons generated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar Month Title & Badges Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="currentMonthHeading" class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+            नोव्हेंबर २०२६
+            <span id="currentShakaText" class="text-sm font-normal text-slate-500">शके १९४८</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">तारीख किंवा सण बदलण्यासाठी खालील सेलवर क्लिक करा. प्राथमिक की सुरक्षित लॉक आहेत.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-700 rounded-md font-semibold border border-red-200">
+            <span class="w-2 h-2 rounded-full bg-red-600"></span> सुट्टी
+          </span>
+          <span class="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-800 rounded-md font-semibold border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> शुभ दिवस
+          </span>
+          <span class="px-2 py-1 bg-orange-50 text-orange-800 rounded-md font-semibold border border-orange-200">🚩 एकादशी</span>
+          <span class="px-2 py-1 bg-rose-50 text-rose-800 rounded-md font-semibold border border-rose-200">🕉️ संकष्टी</span>
+          <span class="px-2 py-1 bg-yellow-50 text-yellow-800 rounded-md font-semibold border border-yellow-200">🌕 पौर्णिमा</span>
+          <span class="px-2 py-1 bg-slate-100 text-slate-800 rounded-md font-semibold border border-slate-300">🌑 अमावस्या</span>
+        </div>
+      </div>
+
+      <!-- Calendar Grid (Kalnirnay Style) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Weekday Header (Sunday to Saturday) -->
+        <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-xs sm:text-sm">
+          <div class="py-2.5 sm:py-3 text-red-600 border-r border-slate-200">रविवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">सोमवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">मंगळवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">बुधवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">गुरुवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">शुक्रवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700">शनिवार</div>
+        </div>
+
+        <!-- Days Grid Container -->
+        <div id="calendarDaysGrid" class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-200 bg-slate-200/50">
+          <!-- Cells generated via JS -->
+        </div>
+      </div>
+
+      <!-- Feature Flags Container Section Directly Below Calendar Grid -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span>🚩</span>
+              <span>वेद दिनदर्शिका महत्त्वाचे फ्लॅग्ज</span>
+              <span class="text-xs bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">Remote Config</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">ॲपमधील जाहिराती व फीचर्स थेट चालू/बंद करा (बदल केल्यावर '🚀 लाईव्ह पब्लिश करा' दाबा)</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Master Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">सर्व जाहिराती (enable_ads)</span>
+              <span class="text-[11px] text-slate-500 block">ॲपमधील मुख्य Kill Switch</span>
+            </div>
+            <input type="checkbox" id="cfgEnableAds" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
+          </label>
+
+          <!-- Native Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-purple-900 block">नेटिव्ह जाहिराती (enable_native_ads)</span>
+              <span class="text-[11px] text-purple-700 block">कॅलेंडर व तपशील स्क्रीन</span>
+            </div>
+            <input type="checkbox" id="cfgEnableNativeAds" checked class="w-5 h-5 text-purple-600 rounded focus:ring-purple-500">
+          </label>
+
+          <!-- Banner Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">बॅनर जाहिराती (enable_banner_ads)</span>
+              <span class="text-[11px] text-slate-500 block">स्क्रीनच्या खालील बॅनर</span>
+            </div>
+            <input type="checkbox" id="cfgEnableBanner" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
+          </label>
+
+          <!-- Interstitial Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">इंटरस्टिशिअल जाहिराती (enable_interstitial_ads)</span>
+              <span class="text-[11px] text-slate-500 block">फुल स्क्रीन जाहिराती</span>
+            </div>
+            <input type="checkbox" id="cfgEnableInterstitial" checked class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
+          </label>
+
+          <!-- Interstitial Interval -->
+          <div class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">इंटरस्टिशिअल फ्रिक्वेन्सी (interval)</span>
+              <span class="text-[11px] text-slate-500 block">क्लिक्स संख्या (उदा. 4)</span>
+            </div>
+            <input type="number" id="cfgInterstitialInterval" value="4" min="1" max="20" class="w-16 text-center text-xs font-bold border border-slate-300 rounded-lg p-1.5 bg-white">
+          </div>
+
+          <!-- Force Test Ads Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-amber-900 block">गुगल टेस्ट जाहिराती (force_test_ads)</span>
+              <span class="text-[11px] text-amber-700 block">AdMob टेस्ट आयडी वापरा</span>
+            </div>
+            <input type="checkbox" id="cfgForceTestAds" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500">
+          </label>
+
+          <!-- Status Share Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">व्हॉट्सॲप स्टेटस शेअरिंग (enable_status_share)</span>
+              <span class="text-[11px] text-slate-500 block">सण शेअर बटण ऑन/ऑफ</span>
+            </div>
+            <input type="checkbox" id="cfgEnableStatusShare" class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
+          </label>
+
+          <!-- Today Scrolling Marquee Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">आजचा दिवस स्क्रोलिंग पट्टी (enable_today_marquee)</span>
+              <span class="text-[11px] text-slate-500 block">होम स्क्रीनवरील आजची स्क्रोलिंग पट्टी</span>
+            </div>
+            <input type="checkbox" id="cfgEnableTodayMarquee" class="w-5 h-5 text-[#800000] rounded focus:ring-[#800000]">
+          </label>
+
+          <!-- Gold Silver Ticker & Sarafa Bazar Tab Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span class="text-xs font-bold text-amber-900 block">सोने-चांदी व सराफा बाजार (enable_gold_silver)</span>
+              <span class="text-[11px] text-amber-700 block">होम पट्टी व अधिकमधील सराफा बाजार टॅब</span>
+            </div>
+            <input type="checkbox" id="cfgEnableGoldSilver" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500">
+          </label>
+        </div>
+      </div>
+    </div> <!-- END OF sectionCalendar -->
+
+    <!-- RASHI BHAVISHYA SECTION -->
+    <div id="sectionRashi" class="space-y-5 hidden">
+      <!-- Rashi Header & Toolbar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <span>🔮</span>
+            <span>दैनिक व मासिक राशीभविष्य व्यवस्थापन</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">१२ ही राशींचे दैनिक व मासिक भविष्य संपादीत करा. बदल सेव्ह करून '🚀 लाईव्ह पब्लिश करा' दाबा.</p>
+        </div>
+
+        <button id="btnSaveRashiData" class="w-full md:w-auto px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <span>💾</span>
+          <span>राशीभविष्य बदल सेव्ह करा</span>
+        </button>
+      </div>
+
+      <!-- Mode Switcher (Daily vs Monthly) & Month Selector -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="rashiSubTabDaily" class="px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-purple-700 text-white shadow flex items-center gap-2 transition cursor-pointer">
+            <span>📅</span>
+            <span>दैनिक राशीभविष्य (Daily)</span>
+          </button>
+          <button id="rashiSubTabMonthly" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer">
+            <span>🌙</span>
+            <span>मासिक राशीभविष्य (Monthly)</span>
+          </button>
+        </div>
+
+        <!-- Month Selector for Monthly Mode -->
+        <div id="rashiMonthlySelectorContainer" class="hidden flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">महिना निवडा:</span>
+          <select id="selRashiMonth" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <option value="जानेवारी">जानेवारी</option>
+            <option value="फेब्रुवारी">फेब्रुवारी</option>
+            <option value="मार्च">मार्च</option>
+            <option value="एप्रिल">एप्रिल</option>
+            <option value="मे">मे</option>
+            <option value="जून">जून</option>
+            <option value="जुलै">जुलै</option>
+            <option value="ऑगस्ट">ऑगस्ट</option>
+            <option value="सप्टेंबर">सप्टेंबर</option>
+            <option value="ऑक्टोबर">ऑक्टोबर</option>
+            <option value="नोव्हेंबर">नोव्हेंबर</option>
+            <option value="डिसेंबर" selected>डिसेंबर</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 12 Rashis Grid Container -->
+      <div id="rashiEditorGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- AARTI SANGRAH SECTION -->
+    <div id="sectionAarti" class="space-y-5 hidden">
+      <!-- Aarti Header & Actions Toolbar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <span>🪔</span>
+            <span>आरती संग्रह व्यवस्थापन</span>
+            <span id="aartiHeaderCount" class="text-sm font-normal text-slate-500">(एकूण १३ आरत्या)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">आरत्या जोडा, संपादीत करा किंवा हटवा. बदल जतन केल्यानंतर थेट ॲपमध्ये सिंक होतील.</p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full md:w-auto">
+          <button id="btnAddNewAarti" class="w-full md:w-auto px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+            <span class="text-lg">➕</span>
+            <span>नवीन आरती जोडा</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills & Search -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <!-- Category Pills -->
+        <div id="aartiCategoryFilterContainer" class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0 custom-scrollbar w-full sm:w-auto">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Search input -->
+        <div class="w-full sm:w-72 relative">
+          <input type="text" id="aartiSearchInput" placeholder="आरती, देवता किंवा शब्द शोधा..." class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+          <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+        </div>
+      </div>
+
+      <!-- Aarti Cards Grid -->
+      <div id="aartiCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div> <!-- END OF sectionAarti -->
+
+    <!-- PANCHANG EXTRAS SECTION (विवाह मुहूर्त, चतुर्थी, एकादशी, शासकीय सुट्ट्या) -->
+    <div id="sectionExtras" class="space-y-5 hidden">
+      <!-- Header & Year Selector -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+            <span>📜</span>
+            <span>पंचांग विशेष व्यवस्थापन (अधिक टॅब)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">विवाह मुहूर्त, चतुर्थी, एकादशी व शासकीय सुट्ट्या जोडा किंवा बदला. बदल झाल्यावर वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-between lg:justify-end">
+          <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+            <label for="selExtrasYear" class="text-xs font-bold text-slate-600 whitespace-nowrap">📅 वर्ष निवडा:</label>
+            <select id="selExtrasYear" class="bg-white border border-slate-300 rounded-lg px-3 py-1 text-xs sm:text-sm font-extrabold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 cursor-pointer">
+              <option value="2026">२०२६</option>
+              <option value="2027">२०२७</option>
+            </select>
+          </div>
+
+          <button id="btnAddNewExtra" type="button" class="px-4 py-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+            <span class="text-base">➕</span>
+            <span id="btnAddNewExtraLabel">नवीन विवाह मुहूर्त जोडा</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Sub-tabs + Search -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1 lg:pb-0">
+          <button id="extrasSubTabVivah" type="button" class="px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-teal-700 text-white shadow flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+            <span>💍</span>
+            <span>विवाह मुहूर्त</span>
+            <span id="extrasCountVivah" class="bg-white/20 text-white text-[11px] px-1.5 py-0.5 rounded-full font-bold">०</span>
+          </button>
+          <button id="extrasSubTabChaturthi" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+            <span>🕉️</span>
+            <span>चतुर्थी</span>
+            <span id="extrasCountChaturthi" class="bg-slate-200 text-slate-700 text-[11px] px-1.5 py-0.5 rounded-full font-bold">०</span>
+          </button>
+          <button id="extrasSubTabEkadashi" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+            <span>🚩</span>
+            <span>एकादशी</span>
+            <span id="extrasCountEkadashi" class="bg-slate-200 text-slate-700 text-[11px] px-1.5 py-0.5 rounded-full font-bold">०</span>
+          </button>
+          <button id="extrasSubTabHolidays" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap">
+            <span>🇮🇳</span>
+            <span>शासकीय सुट्ट्या</span>
+            <span id="extrasCountHolidays" class="bg-slate-200 text-slate-700 text-[11px] px-1.5 py-0.5 rounded-full font-bold">०</span>
+          </button>
+        </div>
+
+        <div class="w-full lg:w-72 relative">
+          <input type="text" id="extrasSearchInput" placeholder="महिना, तारीख किंवा नाव शोधा..." class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600">
+          <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+        </div>
+      </div>
+
+      <!-- Chaturmas Notice Card (Visible on Vivah Muhurta sub-tab) -->
+      <div id="chaturmasEditorCard" class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 sm:p-5 space-y-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-2">
+              <span>🙏</span>
+              <span>चातुर्मास सूचना (विवाह मुहूर्त वर्ज्य कालावधी)</span>
+            </h3>
+            <p class="text-[11px] text-amber-800">ही सूचना अ‍ॅपमध्ये विवाह मुहूर्तांच्या खाली दिसते.</p>
+          </div>
+          <button id="btnSaveChaturmasNotice" type="button" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer self-start sm:self-auto">
+            💾 चातुर्मास सूचना जतन करा
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-amber-950 mb-1">शीर्षक</label>
+            <input type="text" id="inputChaturmasTitle" placeholder="उदा. चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)" class="w-full text-xs sm:text-sm bg-white border border-amber-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-amber-600">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-amber-950 mb-1">कालावधी</label>
+            <input type="text" id="inputChaturmasPeriod" placeholder="उदा. २५ जुलै २०२६ ते २० नोव्हेंबर २०२६" class="w-full text-xs sm:text-sm bg-white border border-amber-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-amber-600">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-amber-950 mb-1">तपशील</label>
+          <textarea id="inputChaturmasDesc" rows="2" placeholder="चातुर्मासाचे शास्त्रीय महत्त्व व तुळशी विवाह माहिती..." class="w-full text-xs sm:text-sm bg-white border border-amber-300 rounded-xl p-2.5 focus:outline-none focus:border-amber-600"></textarea>
+        </div>
+      </div>
+
+      <!-- List Container -->
+      <div id="extrasListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div> <!-- END OF sectionExtras -->
+
+    <!-- PANCHANG TABLE SECTION (मासिक पंचांग तक्ता व्यवस्थापन) -->
+    <div id="sectionPanchangTable" class="space-y-5 hidden">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-800 border border-indigo-200 flex items-center justify-center text-2xl shadow-sm">
+              📊
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800">मासिक पंचांग महातक्ता (स्वतंत्र वर्षनिहाय फाइल्स)</h2>
+              <p class="text-xs text-slate-500">प्रत्येक वर्षाचा डेटा स्वतंत्र <code class="bg-slate-100 px-1 rounded">panchang_data_{वर्ष}.enc</code> मध्ये सुरक्षित जतन होतो.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <select id="selPanchangTableYear" class="bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs sm:text-sm font-extrabold rounded-xl px-3 py-2 focus:outline-none cursor-pointer">
+              <option value="2026">वर्ष २०२६</option>
+              <option value="2027">वर्ष २०२७</option>
+            </select>
+            <input type="text" id="panchangTableSearchInput" placeholder="तिथी, नक्षत्र, सण किंवा तारीख शोधा..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium w-48 sm:w-56 focus:outline-none focus:border-indigo-700">
+            <button id="btnSyncPanchangFromCalendar" type="button" class="px-3.5 py-2 text-xs font-extrabold rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5">
+              <span>✨</span>
+              <span>कॅलेंडरमधून ऑटो-भरा</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Month Selector -->
+        <div id="panchangTableMonthTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Month Metadata Editor Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">
+            <span>🌙</span>
+            <span id="ptMonthMetaTitle">महिन्याची विशेष पंचांग माहिती</span>
+          </h3>
+          <button id="btnSavePanchangMonthMeta" type="button" class="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer">
+            ✓ महिन्याची माहिती जतन करा
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">शके व संवत् माहिती</label>
+            <input type="text" id="ptInputShakaInfo" placeholder="उदा. श्री शालिवाहन शके १९४९ | ..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-600">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">विशेष नोंदी (Notes — प्रत्येक ओळ एक)</label>
+            <textarea id="ptInputNotes" rows="2" placeholder="पौर्णिमा / अमावास्या / इतर नोंदी..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2 focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ग्रहस्थिती (प्रत्येक ओळ एक)</label>
+            <textarea id="ptInputGrahasthiti" rows="2" placeholder="उदा. रवि, बुध — धनू" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2 focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ग्रहबदल (प्रत्येक ओळ एक)</label>
+            <textarea id="ptInputGrahaBadal" rows="2" placeholder="उदा. दि. १४ जानेवारी: रवि ➔ मकर" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl p-2 focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Days Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#6B1D2F] text-white font-bold">
+              <tr>
+                <th class="px-3 py-2.5 whitespace-nowrap">तारीख / वार</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">तिथी</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">नक्षत्र</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">योग / करण</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">राशी / सौर</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">सूर्योदय / अस्त</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">सण / विशेष</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">कृती</th>
+              </tr>
+            </thead>
+            <tbody id="panchangTableRowsContainer" class="divide-y divide-slate-100">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div> <!-- END OF sectionPanchangTable -->
+
+  </main>
+
+  <!-- Edit Day Modal -->
+  <div id="editModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+
+      <!-- Modal Header -->
+      <div class="bg-[#800000] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="modalDayNumber" class="text-2xl sm:text-3xl font-extrabold w-11 h-11 sm:w-12 sm:h-12 bg-amber-400 text-[#800000] rounded-2xl flex items-center justify-center shadow">
+            १०
+          </div>
+          <div>
+            <h3 id="modalDateTitle" class="text-base sm:text-lg font-bold">१० नोव्हेंबर २०२६ - मंगळवार</h3>
+            <span class="text-xs text-amber-200">प्राथमिक की (तारीख/वार) सुरक्षित लॉक आहेत • फक्त सण व फ्लॅग्ज एडिट करा</span>
+          </div>
+        </div>
+        <button id="modalCloseBtn" class="text-white/80 hover:text-white text-2xl font-bold p-1">✕</button>
+      </div>
+
+      <!-- Modal Body (Form) -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
+
+        <!-- विभाग १: मुख्य सण व उत्सव (Festivals) -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <span>🎉</span> सण व विशेष उत्सव
+          </h4>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">सण १ (मुख्य सण - कॅलेंडरवर ठळक दिसेल)</label>
+              <input type="text" id="inputFestival1" placeholder="उदा. भाऊबीज (यमद्वितीया)" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">सण २ (दुसरा सण)</label>
+              <input type="text" id="inputFestival2" placeholder="उदा. गोवर्धन पूजा" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]">
+            </div>
+          </div>
+
+          <!-- Additional festivals collapsible -->
+          <details class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <summary class="font-bold cursor-pointer text-[#800000] select-none">अतिरिक्त सण (सण ३ ते सण ८) पहा / एडिट करा ❯</summary>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-0.5">सण ३</label>
+                <input type="text" id="inputFestival3" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-0.5">सण ४</label>
+                <input type="text" id="inputFestival4" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-0.5">सण ५</label>
+                <input type="text" id="inputFestival5" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-0.5">सण ६</label>
+                <input type="text" id="inputFestival6" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-0.5">सण ७</label>
+                <input type="text" id="inputFestival7" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-0.5">सण ८</label>
+                <input type="text" id="inputFestival8" class="w-full text-xs bg-white border border-slate-300 rounded-lg p-1.5">
+              </div>
+            </div>
+          </details>
+
+          <!-- शुभेच्छा / अभिवादन स्टेटस सण निवड (Shareable Festivals Filter) -->
+          <div class="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h5 class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                <span>✨</span> शुभेच्छा / अभिवादन स्टेटससाठी सण निवडा:
+              </h5>
+              <span class="text-[10.5px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full font-semibold">
+                फक्त टिक केलेले सणच ॲपच्या स्टेटस लिस्टमध्ये दिसतील
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-600">
+              कॅलेंडरवर सर्व सण दिसतील, पण व्हॉट्सॲप स्टेटस / बॅनर बनवण्यासाठी खालीलपैकी ज्या सणावर टिक असेल फक्त त्याच सणासाठी शुभेच्छा किंवा अभिवादन पर्याय येईल.
+            </p>
+            <div id="statusFestivalsContainer" class="flex flex-col gap-2 pt-1">
+              <!-- JS द्वारे dynamic checkboxes लोड होतील -->
+            </div>
+          </div>
+        </div>
+
+        <!-- विभाग २: सुट्टी व धार्मिक बॅजेस (Badges & Toggles) -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <span>🏷️</span> सुट्टी व धार्मिक चिन्हे (Toggles)
+          </h4>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Holiday Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-red-50/70 border border-red-200 rounded-xl cursor-pointer hover:bg-red-100 transition">
+              <input type="checkbox" id="checkIsHoliday" class="w-4 h-4 text-red-600 rounded focus:ring-red-500">
+              <span class="text-xs font-bold text-red-700">सार्वजनिक सुट्टी (लाल रंग)</span>
+            </label>
+
+            <!-- Shubh Diwas Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-amber-50/70 border border-amber-200 rounded-xl cursor-pointer hover:bg-amber-100 transition">
+              <input type="checkbox" id="checkIsShubhDiwas" class="w-4 h-4 text-amber-600 rounded focus:ring-amber-500">
+              <span class="text-xs font-bold text-amber-800">🌸 शुभ दिवस बॅज</span>
+            </label>
+
+            <!-- Ekadashi Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-orange-50/70 border border-orange-200 rounded-xl cursor-pointer hover:bg-orange-100 transition">
+              <input type="checkbox" id="checkIsEkadashi" class="w-4 h-4 text-orange-600 rounded focus:ring-orange-500">
+              <span class="text-xs font-bold text-orange-800">🚩 एकादशी (ध्वज)</span>
+            </label>
+
+            <!-- Sankashti Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-rose-50/70 border border-rose-200 rounded-xl cursor-pointer hover:bg-rose-100 transition">
+              <input type="checkbox" id="checkIsSankashti" class="w-4 h-4 text-rose-600 rounded focus:ring-rose-500">
+              <span class="text-xs font-bold text-rose-800">🕉️ संकष्टी (श्री गणेश)</span>
+            </label>
+
+            <!-- Pournima Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-yellow-50/70 border border-yellow-200 rounded-xl cursor-pointer hover:bg-yellow-100 transition">
+              <input type="checkbox" id="checkIsPournima" class="w-4 h-4 text-yellow-600 rounded focus:ring-yellow-500">
+              <span class="text-xs font-bold text-yellow-800">🌕 पौर्णिमा (सुवर्ण चंद्र)</span>
+            </label>
+
+            <!-- Amavasya Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-slate-100 border border-slate-300 rounded-xl cursor-pointer hover:bg-slate-200 transition">
+              <input type="checkbox" id="checkIsAmavasya" class="w-4 h-4 text-slate-800 rounded focus:ring-slate-500">
+              <span class="text-xs font-bold text-slate-800">🌑 अमावस्या (काळा चंद्र)</span>
+            </label>
+
+            <!-- Shravan Checkbox -->
+            <label class="flex items-center gap-2 p-2.5 bg-green-50/80 border border-green-300 rounded-xl cursor-pointer hover:bg-green-100 transition">
+              <input type="checkbox" id="checkIsShravan" class="w-4 h-4 text-green-600 rounded focus:ring-green-500">
+              <span class="text-xs font-bold text-green-800">🌿 श्रावण मास (विशेष रंग)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- विभाग ३: पंचांग तपशील (Panchang Details) -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <span>📜</span> पंचांग तपशील
+          </h4>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">मराठी महिना</label>
+              <input type="text" id="inputMarathiMonth" placeholder="उदा. कार्तिक" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">तिथी</label>
+              <input type="text" id="inputTithi" placeholder="उदा. कार्तिक शु. २" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">नक्षत्र</label>
+              <input type="text" id="inputNakshatra" placeholder="उदा. अनुराधा" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">योग</label>
+              <input type="text" id="inputYoga" placeholder="उदा. सौभाग्य" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">करण</label>
+              <input type="text" id="inputKarana" placeholder="उदा. बव" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">राशी</label>
+              <input type="text" id="inputRashi" placeholder="उदा. वृश्चिक" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">सूर्योदय</label>
+              <input type="text" id="inputSunrise" placeholder="०६:४५" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">सूर्यास्त</label>
+              <input type="text" id="inputSunset" placeholder="१८:३०" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">चंद्रोदय</label>
+              <input type="text" id="inputMoonrise" placeholder="०८:५१" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg p-2">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex items-center justify-between">
+        <span class="text-xs text-slate-500">बदल तात्पुरते मेमरीमध्ये साठवले जातील. वरून पब्लिश करा.</span>
+        <div class="flex gap-2">
+          <button id="modalCancelBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition">रद्द करा</button>
+          <button id="modalSaveDayBtn" class="px-5 py-2 text-sm font-bold bg-[#800000] text-white rounded-xl hover:bg-[#600000] transition shadow-sm">
+            ✓ बदल जतन करा
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Edit/Add Aarti Modal -->
+  <div id="aartiEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-orange-600 to-amber-600 text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="aartiModalEmojiPreview" class="text-2xl sm:text-3xl font-extrabold w-11 h-11 sm:w-12 sm:h-12 bg-white/20 rounded-2xl flex items-center justify-center shadow backdrop-blur-sm">
+            🪔
+          </div>
+          <div>
+            <h3 id="aartiModalTitle" class="text-base sm:text-lg font-bold">आरती संपादन करा</h3>
+            <span class="text-xs text-amber-100">आरतीचे शीर्षक, देवता, वर्गवारी व संपूर्ण शब्द येथे नोंदवा</span>
+          </div>
+        </div>
+        <button id="aartiModalCloseBtn" class="text-white/80 hover:text-white text-2xl font-bold p-1">✕</button>
+      </div>
+
+      <!-- Modal Body (Form) -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 custom-scrollbar">
+        <input type="hidden" id="aartiInputId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- Emoji -->
+          <div class="sm:col-span-1">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">चिन्ह / इमोजी</label>
+            <div class="flex items-center gap-2">
+              <input type="text" id="aartiInputEmoji" maxlength="4" value="🪔" class="w-14 text-center text-xl bg-slate-50 border border-slate-300 rounded-xl py-2 focus:outline-none focus:border-orange-500">
+              <div class="flex flex-wrap gap-1 text-sm">
+                <button type="button" class="aarti-quick-emoji px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded">🌺</button>
+                <button type="button" class="aarti-quick-emoji px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded">🔱</button>
+                <button type="button" class="aarti-quick-emoji px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded">🪔</button>
+                <button type="button" class="aarti-quick-emoji px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded">🌿</button>
+                <button type="button" class="aarti-quick-emoji px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded">🚩</button>
+                <button type="button" class="aarti-quick-emoji px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded">🌸</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">प्रवर्ग / श्रेणी (Category)</label>
+            <div class="flex gap-2">
+              <select id="aartiInputCategory" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-orange-500">
+                <option value="गणपती">गणपती</option>
+                <option value="शंकर">शंकर</option>
+                <option value="देवी">देवी</option>
+                <option value="विठ्ठल">विठ्ठल</option>
+                <option value="दत्त">दत्त</option>
+                <option value="मारुती">मारुती</option>
+                <option value="इतर">इतर</option>
+                <option value="प्रार्थना">प्रार्थना</option>
+                <option value="__custom__">+ नवीन प्रवर्ग लिहा...</option>
+              </select>
+              <input type="text" id="aartiInputCategoryCustom" placeholder="नवीन नाव" class="hidden w-36 text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-orange-500">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Title -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">आरतीचे शीर्षक *</label>
+            <input type="text" id="aartiInputTitle" placeholder="उदा. श्री गजानन महाराजांची आरती" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-orange-500">
+          </div>
+
+          <!-- Deity -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">संबंधित देवता / संत *</label>
+            <input type="text" id="aartiInputDeity" placeholder="उदा. संत गजानन महाराज (शेगाव)" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-orange-500">
+          </div>
+        </div>
+
+        <!-- First line -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">पहिली ओळ (सूचीमध्ये दिसण्यासाठी)</label>
+          <input type="text" id="aartiInputFirstLine" placeholder="उदा. जय जय सच्चित्स्वरूपा स्वामी गणराया..." class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-orange-500">
+          <span class="text-[10px] text-slate-400">रिकामी ठेवल्यास आरतीच्या शब्दांतील पहिली ओळ आपोआप घेतली जाईल.</span>
+        </div>
+
+        <!-- Lyrics -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">आरतीचे संपूर्ण शब्द (Lyrics) *</label>
+          <textarea id="aartiInputLyrics" rows="10" placeholder="येथे आरतीचे कडवे व धृपद पेस्ट करा किंवा टाईप करा..." class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl p-3 font-normal leading-relaxed text-slate-800 focus:outline-none focus:border-orange-500 focus:bg-white custom-scrollbar"></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnCancelAartiModal" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 transition">
+          रद्द करा
+        </button>
+        <button id="btnSaveAartiModal" class="px-5 py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white text-sm font-bold rounded-xl shadow-md transition flex items-center gap-1.5">
+          <span>✓</span>
+          <span>आरती जतन करा</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Panchang Extras Add/Edit Modal -->
+  <div id="extrasEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+
+      <div class="bg-gradient-to-r from-teal-700 to-emerald-700 text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="extrasModalTitle" class="text-base sm:text-lg font-bold">नोंद संपादित करा</h3>
+          <span id="extrasModalSubtitle" class="text-xs text-teal-100">वर्ष २०२६</span>
+        </div>
+        <button id="btnCloseExtrasModal" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 custom-scrollbar">
+        <!-- 1. Vivah Muhurta Fields -->
+        <div id="extrasFieldsVivah" class="space-y-3 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="extraVivahMonthSelect" class="block text-xs font-semibold text-slate-600 mb-1">महिना निवडा *</label>
+              <div class="flex items-center gap-2">
+                <select id="extraVivahMonthSelect" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer">
+                  <option value="1">जानेवारी</option>
+                  <option value="2">फेब्रुवारी</option>
+                  <option value="3">मार्च</option>
+                  <option value="4">एप्रिल</option>
+                  <option value="5">मे</option>
+                  <option value="6">जून</option>
+                  <option value="7">जुलै</option>
+                  <option value="8">ऑगस्ट</option>
+                  <option value="9">सप्टेंबर</option>
+                  <option value="10">ऑक्टोबर</option>
+                  <option value="11">नोव्हेंबर</option>
+                  <option value="12">डिसेंबर</option>
+                </select>
+                <span id="extraVivahMonthPreview" class="text-xs font-extrabold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-2 rounded-xl whitespace-nowrap">जानेवारी २०२६</span>
+              </div>
+              <input type="hidden" id="extraVivahMonth">
+            </div>
+            <div>
+              <label for="extraVivahHinduMonth" class="block text-xs font-semibold text-slate-600 mb-1">हिंदू महिना व शके *</label>
+              <input type="text" id="extraVivahHinduMonth" placeholder="उदा. मार्गशीर्ष / पौष शके १९४७" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+            </div>
+          </div>
+
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-amber-950">विवाह तारखा निवडा * <span id="extraVivahMonthDaysInfo" class="font-normal text-amber-800">(१ ते ३१)</span></label>
+              <div class="flex items-center gap-2">
+                <select id="extraVivahQuickDateSelect" class="text-xs bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-700 focus:outline-none focus:border-teal-600 cursor-pointer">
+                  <option value="">+ तारीख निवडा...</option>
+                </select>
+                <button type="button" id="btnClearVivahDates" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition cursor-pointer">सर्व काढा</button>
+              </div>
+            </div>
+
+            <div id="extraVivahDatesGrid" class="grid grid-cols-7 gap-1.5">
+              <!-- Dynamic 1..28/29/30/31 Marathi date chips -->
+            </div>
+
+            <div>
+              <label for="extraVivahDates" class="block text-[11px] font-semibold text-slate-500 mb-1">निवडलेल्या तारखा (अ‍ॅपमध्ये दिसणारा मजकूर):</label>
+              <input type="text" id="extraVivahDates" placeholder="उदा. १७, १८, २३, २५, २९, ३०" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold text-[#800000] focus:outline-none focus:border-teal-600">
+            </div>
+          </div>
+
+          <div>
+            <label for="extraVivahTime" class="block text-xs font-semibold text-slate-600 mb-1">शुभ मुहूर्त वेळ *</label>
+            <input type="text" id="extraVivahTime" placeholder="उदा. दुपारी १२:१५ व संध्याकाळी गोरज मुहूर्त ०६:२०" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-600">
+          </div>
+          <div>
+            <label for="extraVivahNakshatras" class="block text-xs font-semibold text-slate-600 mb-1">शुभ नक्षत्रे</label>
+            <input type="text" id="extraVivahNakshatras" placeholder="उदा. रोहिणी, मृगशीर्ष, उत्तराफाल्गुनी" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-teal-600">
+          </div>
+        </div>
+
+        <!-- 2. Chaturthi Fields -->
+        <div id="extrasFieldsChaturthi" class="space-y-3 hidden">
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="extraChaturthiMonthSelect" class="block text-xs font-semibold text-blue-950 mb-1">महिना निवडा *</label>
+                <select id="extraChaturthiMonthSelect" class="w-full text-sm bg-white border border-blue-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer">
+                  <option value="1">जानेवारी</option>
+                  <option value="2">फेब्रुवारी</option>
+                  <option value="3">मार्च</option>
+                  <option value="4">एप्रिल</option>
+                  <option value="5">मे</option>
+                  <option value="6">जून</option>
+                  <option value="7">जुलै</option>
+                  <option value="8">ऑगस्ट</option>
+                  <option value="9">सप्टेंबर</option>
+                  <option value="10">ऑक्टोबर</option>
+                  <option value="11">नोव्हेंबर</option>
+                  <option value="12">डिसेंबर</option>
+                </select>
+              </div>
+              <div>
+                <label for="extraChaturthiDateSelect" class="block text-xs font-semibold text-blue-950 mb-1">तारीख निवडा *</label>
+                <select id="extraChaturthiDateSelect" class="w-full text-sm bg-white border border-blue-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+              </div>
+              <div>
+                <label for="extraChaturthiYearSelect" class="block text-xs font-semibold text-blue-950 mb-1">वर्ष</label>
+                <select id="extraChaturthiYearSelect" class="w-full text-sm bg-white border border-blue-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="extraChaturthiDate" class="block text-[11px] font-semibold text-slate-500 mb-1">तारीख (अ‍ॅपसाठी):</label>
+                <input type="text" id="extraChaturthiDate" placeholder="उदा. ६ जानेवारी २०२६" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:border-teal-600">
+              </div>
+              <div>
+                <label for="extraChaturthiDay" class="block text-[11px] font-semibold text-slate-500 mb-1">वार (आपोआप):</label>
+                <input type="text" id="extraChaturthiDay" placeholder="उदा. मंगळवार" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-blue-800 focus:outline-none focus:border-teal-600">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="extraChaturthiHinduMonth" class="block text-xs font-semibold text-slate-600 mb-1">हिंदू महिना व तिथी *</label>
+              <input type="text" id="extraChaturthiHinduMonth" placeholder="उदा. पौष वद्य चतुर्थी" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+            </div>
+            <div>
+              <label for="extraChaturthiMoonrise" class="block text-xs font-semibold text-slate-600 mb-1">चंद्रोदय / पूजा वेळ *</label>
+              <input type="text" id="extraChaturthiMoonrise" placeholder="उदा. रात्री ०९:२५" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="extraChaturthiType" class="block text-xs font-semibold text-slate-600">चतुर्थी प्रकार / नाव *</label>
+              <select id="extraChaturthiTypePreset" class="text-[11px] bg-slate-100 border border-slate-300 rounded-lg px-2 py-0.5 font-semibold text-slate-700 cursor-pointer">
+                <option value="">त्वरित प्रकार निवडा...</option>
+                <option value="संकष्टी चतुर्थी">संकष्टी चतुर्थी</option>
+                <option value="अंगारकी संकष्टी चतुर्थी">अंगारकी संकष्टी चतुर्थी</option>
+                <option value="विनायक चतुर्थी">विनायक चतुर्थी</option>
+                <option value="श्री गणेश चतुर्थी (गणेशोत्सव प्रारंभ)">श्री गणेश चतुर्थी</option>
+              </select>
+            </div>
+            <input type="text" id="extraChaturthiType" placeholder="उदा. संकष्टी चतुर्थी किंवा विनायक चतुर्थी" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <label class="flex items-center gap-2 p-2.5 bg-blue-50 border border-blue-200 rounded-xl cursor-pointer">
+              <input type="checkbox" id="extraChaturthiIsSankashti" checked class="w-4 h-4 text-blue-700 rounded">
+              <span class="text-xs font-bold text-blue-900">संकष्टी चतुर्थी (Uncheck = विनायक)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 bg-rose-50 border border-rose-200 rounded-xl cursor-pointer">
+              <input type="checkbox" id="extraChaturthiIsAngarki" class="w-4 h-4 text-rose-700 rounded">
+              <span class="text-xs font-bold text-rose-900">अंगारकी संकष्टी (मंगळवार)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Ekadashi Fields -->
+        <div id="extrasFieldsEkadashi" class="space-y-3 hidden">
+          <div>
+            <label for="extraEkadashiName" class="block text-xs font-semibold text-slate-600 mb-1">एकादशीचे नाव *</label>
+            <input type="text" id="extraEkadashiName" placeholder="उदा. देवशयनी आषाढी एकादशी" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+          </div>
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="extraEkadashiMonthSelect" class="block text-xs font-semibold text-amber-950 mb-1">महिना निवडा *</label>
+                <select id="extraEkadashiMonthSelect" class="w-full text-sm bg-white border border-amber-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer">
+                  <option value="1">जानेवारी</option>
+                  <option value="2">फेब्रुवारी</option>
+                  <option value="3">मार्च</option>
+                  <option value="4">एप्रिल</option>
+                  <option value="5">मे</option>
+                  <option value="6">जून</option>
+                  <option value="7">जुलै</option>
+                  <option value="8">ऑगस्ट</option>
+                  <option value="9">सप्टेंबर</option>
+                  <option value="10">ऑक्टोबर</option>
+                  <option value="11">नोव्हेंबर</option>
+                  <option value="12">डिसेंबर</option>
+                </select>
+              </div>
+              <div>
+                <label for="extraEkadashiDateSelect" class="block text-xs font-semibold text-amber-950 mb-1">तारीख निवडा *</label>
+                <select id="extraEkadashiDateSelect" class="w-full text-sm bg-white border border-amber-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+              </div>
+              <div>
+                <label for="extraEkadashiYearSelect" class="block text-xs font-semibold text-amber-950 mb-1">वर्ष</label>
+                <select id="extraEkadashiYearSelect" class="w-full text-sm bg-white border border-amber-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="extraEkadashiDate" class="block text-[11px] font-semibold text-slate-500 mb-1">तारीख (अ‍ॅपसाठी):</label>
+                <input type="text" id="extraEkadashiDate" placeholder="उदा. २५ जुलै २०२६" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:border-teal-600">
+              </div>
+              <div>
+                <label for="extraEkadashiDay" class="block text-[11px] font-semibold text-slate-500 mb-1">वार (आपोआप):</label>
+                <input type="text" id="extraEkadashiDay" placeholder="उदा. शनिवार" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-orange-800 focus:outline-none focus:border-teal-600">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="extraEkadashiHinduMonth" class="block text-xs font-semibold text-slate-600 mb-1">हिंदू महिना व पक्ष *</label>
+              <input type="text" id="extraEkadashiHinduMonth" placeholder="उदा. आषाढ शुक्ल पक्ष" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+            </div>
+            <div>
+              <label for="extraEkadashiPaksha" class="block text-xs font-semibold text-slate-600 mb-1">पक्ष *</label>
+              <select id="extraEkadashiPaksha" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+                <option value="शुक्ल पक्ष">शुक्ल पक्ष</option>
+                <option value="कृष्ण पक्ष">कृष्ण पक्ष</option>
+              </select>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-xl cursor-pointer">
+            <input type="checkbox" id="extraEkadashiIsMaha" class="w-4 h-4 text-amber-700 rounded">
+            <span class="text-xs font-bold text-amber-900">महाएकादशी (आषाढी / कार्तिकी)</span>
+          </label>
+          <div>
+            <label for="extraEkadashiSignificance" class="block text-xs font-semibold text-slate-600 mb-1">महत्त्व / माहिती</label>
+            <textarea id="extraEkadashiSignificance" rows="3" placeholder="या एकादशीचे धार्मिक महत्त्व..." class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:border-teal-600"></textarea>
+          </div>
+        </div>
+
+        <!-- 4. Govt Holidays Fields -->
+        <div id="extrasFieldsHoliday" class="space-y-3 hidden">
+          <div>
+            <label for="extraHolidayName" class="block text-xs font-semibold text-slate-600 mb-1">सुट्टीचे नाव *</label>
+            <input type="text" id="extraHolidayName" placeholder="उदा. प्रजासत्ताक दिन" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="extraHolidayMonthSelect" class="block text-xs font-semibold text-emerald-950 mb-1">महिना निवडा *</label>
+                <select id="extraHolidayMonthSelect" class="w-full text-sm bg-white border border-emerald-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer">
+                  <option value="1">जानेवारी</option>
+                  <option value="2">फेब्रुवारी</option>
+                  <option value="3">मार्च</option>
+                  <option value="4">एप्रिल</option>
+                  <option value="5">मे</option>
+                  <option value="6">जून</option>
+                  <option value="7">जुलै</option>
+                  <option value="8">ऑगस्ट</option>
+                  <option value="9">सप्टेंबर</option>
+                  <option value="10">ऑक्टोबर</option>
+                  <option value="11">नोव्हेंबर</option>
+                  <option value="12">डिसेंबर</option>
+                </select>
+              </div>
+              <div>
+                <label for="extraHolidayDateSelect" class="block text-xs font-semibold text-emerald-950 mb-1">तारीख निवडा *</label>
+                <select id="extraHolidayDateSelect" class="w-full text-sm bg-white border border-emerald-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+              </div>
+              <div>
+                <label for="extraHolidayYearSelect" class="block text-xs font-semibold text-emerald-950 mb-1">वर्ष</label>
+                <select id="extraHolidayYearSelect" class="w-full text-sm bg-white border border-emerald-300 rounded-xl px-2.5 py-2 font-bold text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="extraHolidayDate" class="block text-[11px] font-semibold text-slate-500 mb-1">तारीख (अ‍ॅपसाठी):</label>
+                <input type="text" id="extraHolidayDate" placeholder="उदा. २६ जानेवारी २०२६" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-800 focus:outline-none focus:border-teal-600">
+              </div>
+              <div>
+                <label for="extraHolidayDay" class="block text-[11px] font-semibold text-slate-500 mb-1">वार (आपोआप):</label>
+                <input type="text" id="extraHolidayDay" placeholder="उदा. सोमवार" class="w-full text-sm bg-white border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-emerald-800 focus:outline-none focus:border-teal-600">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="extraHolidayType" class="block text-xs font-semibold text-slate-600 mb-1">सुट्टीचा प्रकार *</label>
+            <select id="extraHolidayType" class="w-full text-sm bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-teal-600">
+              <option value="राष्ट्रीय सुट्टी">राष्ट्रीय सुट्टी</option>
+              <option value="सार्वजनिक सुट्टी">सार्वजनिक सुट्टी</option>
+              <option value="बँक सुट्टी">बँक सुट्टी</option>
+              <option value="ऐच्छिक सुट्टी">ऐच्छिक सुट्टी</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnCancelExtrasModal" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 transition cursor-pointer">
+          रद्द करा
+        </button>
+        <button id="btnSaveExtrasModal" type="button" class="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-sm font-bold rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
+          <span>✓</span>
+          <span>नोंद जतन करा</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add New Year Modal -->
+  <div id="addYearModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-700 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">📅 नवीन वर्ष जोडा</h3>
+          <p class="text-xs text-emerald-100">नवीन वर्षासाठी सर्व कोऱ्या फाइल्स आपोआप तयार होतील</p>
+        </div>
+        <button id="btnCloseAddYearModal" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div>
+          <label for="inputNewYearNumber" class="block text-xs font-bold text-slate-700 mb-1.5">नवीन वर्ष टाका (उदा. 2028) *</label>
+          <input type="number" id="inputNewYearNumber" min="2024" max="2099" placeholder="2028" class="w-full text-lg font-extrabold text-center tracking-wider bg-slate-50 border-2 border-emerald-300 rounded-2xl px-4 py-2.5 text-slate-800 focus:outline-none focus:border-emerald-600">
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1.5">
+          <p class="font-bold">या वर्षासाठी खालील बाबी आपोआप तयार होतील:</p>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px] font-medium">
+            <li>मुख्य कॅलेंडर (सर्व ३६५/३६६ अचूक तारखा व वार, कोरे इव्हेंट्स)</li>
+            <li>स्वतंत्र अधिक फाइल्स: विवाह मुहूर्त, चतुर्थी, एकादशी, शासकीय सुट्ट्या (कोऱ्या)</li>
+            <li>राशीभविष्य व पंचांग तक्ता रचना</li>
+            <li><code>version.json</code> मध्ये <code>active_years</code> व वर्षाचा ब्लॉक</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnCancelAddYear" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 cursor-pointer">रद्द करा</button>
+        <button id="btnConfirmAddYear" type="button" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-bold rounded-xl shadow-md transition cursor-pointer">✓ वर्ष तयार करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Year Modal -->
+  <div id="deleteYearModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100">
+      <div class="bg-gradient-to-r from-red-700 to-rose-700 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">🗑️ जुने वर्ष हटवा</h3>
+          <p class="text-xs text-red-100">निवडलेले वर्ष आणि त्याच्या सर्व फाइल्स हटवल्या जातील</p>
+        </div>
+        <button id="btnCloseDeleteYearModal" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <div>
+          <label for="selDeleteYearTarget" class="block text-xs font-bold text-slate-700 mb-1.5">कोणते वर्ष हटवायचे ते निवडा *</label>
+          <select id="selDeleteYearTarget" class="w-full text-base font-extrabold bg-slate-50 border-2 border-red-300 rounded-2xl px-4 py-2.5 text-slate-800 focus:outline-none focus:border-red-600 cursor-pointer"></select>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3.5 text-xs text-red-900 space-y-1.5">
+          <p class="font-bold">⚠️ महत्त्वाची सूचना:</p>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px] font-medium">
+            <li><code>version.json</code> मधील <code>active_years</code> व वर्षाचा संपूर्ण ब्लॉक डिलीट होईल.</li>
+            <li><strong>🚀 लाईव्ह पब्लिश</strong> दाबल्यावर सर्व्हरवरील त्या वर्षाच्या सर्व <code>.enc/.json</code> फाइल्स हटवल्या जातील.</li>
+            <li>अ‍ॅप सिंक होताच युजरच्या फोनमधील लोकल डेटाबेसमधूनही ते वर्ष आपोआप डिलीट होईल.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+        <button id="btnCancelDeleteYear" type="button" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 cursor-pointer">रद्द करा</button>
+        <button id="btnConfirmDeleteYear" type="button" class="px-5 py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white text-sm font-bold rounded-xl shadow-md transition cursor-pointer">🗑️ वर्ष हटवा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (GitHub Token, PIN Vault & All 7 Ad Flags) -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+
+      <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold flex items-center gap-2">⚙️ GitHub व ॲप रिमोट सेटिंग्ज</h3>
+          <p class="text-xs text-slate-300">थेट GitHub ऑटो-पब्लिश आणि सर्व जाहिरात फ्लॅग्ज व्यवस्थापन</p>
+        </div>
+        <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="text-white/80 hover:text-white text-xl font-bold">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
+
+        <!-- भाग १: सिक्रेट ॲडमिन पिन व्हॉल्ट -->
+        <div class="space-y-3 bg-amber-50/80 p-4 rounded-2xl border border-amber-300">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+              <span>🛡️</span> सिक्रेट ॲडमिन पिन व्हॉल्ट
+            </h4>
+            <span id="vaultStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">सक्रिय</span>
+          </div>
+
+          <p class="text-xs text-amber-900 leading-relaxed">
+            तुमचा GitHub Token सिक्रेट पिनने AES-256 GCM कूटबद्ध करून सुरक्षित <code>admin_vault.enc</code> तयार करा. यामुळे कोणालाही टोकन दाखवावा लागणार नाही, फक्त सिक्रेट पिन टाकला की आपोआप अनलॉक होईल!
+          </p>
+
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-amber-950">सिक्रेट पिन सेट करा (४ ते ६ आकडे):</label>
+            <input type="password" id="inputVaultPin" maxlength="8" placeholder="• • • •" class="w-full text-xs font-mono bg-white border border-amber-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+
+          <button id="btnCreateVaultWithPin" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow flex items-center justify-center gap-2">
+            <span>🔐</span>
+            <span>सिक्रेट पिनने व्हॉल्ट तयार करा व सेव्ह करा</span>
+          </button>
+        </div>
+
+        <!-- भाग २: GitHub Personal Access Token (PAT) मॅन्युअल -->
+        <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span>🔑</span> GitHub टोकन (मॅन्युअल कॉन्फिगरेशन)
+            </h4>
+            <span id="tokenStatusText" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">टोकन आवश्यक</span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="relative">
+              <input type="password" id="inputGitHubToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-xl px-3 py-2 pr-16 focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]">
+              <button type="button" id="btnToggleTokenVisibility" class="absolute right-2 top-2 text-xs text-slate-400 hover:text-slate-600 px-2 py-0.5">👁️ दाखवा</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label class="block text-slate-500 font-semibold mb-0.5">Repository:</label>
+                <input type="text" id="inputRepoName" value="rushikesh143143/VedDindarshika" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono">
+              </div>
+              <div>
+                <label class="block text-slate-500 font-semibold mb-0.5">Branch:</label>
+                <input type="text" id="inputBranchName" value="main" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-emerald-700">🔒 टोकन फक्त LocalStorage मध्ये सुरक्षित राहतो.</span>
+              <button id="btnSaveToken" class="px-3.5 py-1.5 bg-[#800000] text-white text-xs font-bold rounded-lg hover:bg-[#600000] transition">
+                टोकन सेव्ह करा
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- भाग ४: व्हर्जन माहिती (Auto Version Info) -->
+        <div class="space-y-3 bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 text-xs">
+          <h4 class="font-bold text-emerald-900 flex items-center gap-1.5 text-sm">
+            <span>📈</span> ऑटो-व्हर्जनिंग सिस्टीम (Auto Increment)
+          </h4>
+          <p class="text-emerald-800">
+            जेव्हा तुम्ही वर **"🚀 लाईव्ह पब्लिश करा"** दाबाल, तेव्हा GitHub वरील `version.json` मधील मुख्य व्हर्जन नंबर आपोआप <strong>+१</strong> ने वाढेल. त्यामुळे सर्व युझर्सच्या मोबाईलमध्ये नवीन सण व नवीन सेटिंग्ज आपोआप सिंक होतील!
+          </p>
+        </div>
+
+      </div>
+
+      <div class="bg-slate-50 border-t px-6 py-3.5 flex items-center justify-between">
+        <span class="text-xs text-slate-500">सेटिंग्ज आपोआप सेव्ह होतात.</span>
+        <button onclick="document.getElementById('settingsModal').classList.add('hidden')" class="px-5 py-2 text-sm font-bold bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition">
+          पूर्ण झाले
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Publish Confirmation / Progress Modal -->
+  <div id="publishProgressModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-slate-100">
+      <div id="publishIconWrapper" class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow">
+        🚀
+      </div>
+
+      <h3 id="publishModalTitle" class="text-xl font-bold text-slate-800">थेट GitHub वर पब्लिश करत आहे...</h3>
+      <p id="publishModalStatus" class="text-sm text-slate-600">कृपया थांबा, डेटा एन्क्रिप्ट करून GitHub वर सुरक्षित पाठवला जात आहे.</p>
+
+      <!-- Step List -->
+      <div id="publishStepList" class="text-left text-xs space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div id="stepEncrypt" class="flex items-center gap-2 text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-slate-300"></span> १. AES-256 GCM एन्क्रिप्शन...
+        </div>
+        <div id="stepPushCalendar" class="flex items-center gap-2 text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-slate-300"></span> २. GitHub वर .enc फाईल सेव्ह करणे...
+        </div>
+        <div id="stepUpdateVersion" class="flex items-center gap-2 text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-slate-300"></span> ३. version.json ऑटो-इन्क्रीमेंट करणे...
+        </div>
+        <div id="stepFinalize" class="flex items-center gap-2 text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-slate-300"></span> ४. लाईव्ह युझर्ससाठी उपलब्ध करणे...
+        </div>
+      </div>
+
+      <div id="publishModalFooter" class="pt-2 hidden">
+        <button id="btnPublishDone" onclick="document.getElementById('publishProgressModal').classList.add('hidden')" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition">
+          उत्कृष्ट! बंद करा
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Data Loading Progress Dialog Modal -->
+  <div id="globalLoadingProgress" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[45] flex items-center justify-center p-4 hidden">
+    <div id="loadingProgressCard" class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-amber-200 transition-all">
+      <div id="loadingProgressIcon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl shadow">
+        <span class="animate-spin inline-block">⌛</span>
+      </div>
+
+      <div>
+        <h3 id="loadingProgressTitle" class="text-xl font-bold text-slate-800">डेटा लोड होत आहे...</h3>
+        <p id="loadingProgressStatus" class="text-sm text-slate-600 mt-1">सर्व्हरवरून डेटा लोड होत आहे...</p>
+      </div>
+
+      <div class="space-y-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">प्रगती (Progress)</span>
+          <span id="loadingProgressPercent" class="text-amber-900 font-black text-sm">0%</span>
+        </div>
+        <div class="w-full bg-amber-100 rounded-full h-3 overflow-hidden border border-amber-200">
+          <div id="loadingProgressBarFill" class="bg-gradient-to-r from-amber-500 via-orange-500 to-[#800000] h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="loadingProgressFooter" class="pt-1 hidden">
+        <button onclick="document.getElementById('globalLoadingProgress').classList.add('hidden')" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl transition">
+          बंद करा
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Feedback Popup Modal (Success / Error) -->
+  <div id="feedbackModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+    <div id="feedbackModalCard" class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100 transition-all">
+      <div id="feedbackModalIcon" class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow">
+        ✅
+      </div>
+      <div>
+        <h3 id="feedbackModalTitle" class="text-xl font-bold text-slate-800">यशस्वी!</h3>
+        <p id="feedbackModalMessage" class="text-sm text-slate-600 mt-1"></p>
+      </div>
+      <button id="feedbackModalCloseBtn" type="button" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold rounded-xl transition shadow-sm">
+        ठीक आहे
+      </button>
+    </div>
+  </div>
+
+  <!-- Marathi Phonetic Transliteration Suggestion Floating Popup -->
+  <div id="marathiSuggestPopup" class="fixed z-[70] hidden bg-white rounded-2xl shadow-2xl border border-amber-300 p-2 min-w-[230px] max-w-[92vw]">
+    <div class="flex items-center justify-between gap-2 px-1.5 pb-1.5 mb-1.5 border-b border-slate-100 text-[10.5px]">
+      <span class="font-bold text-slate-600 flex items-center gap-1">
+        <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-extrabold">अ</span>
+        <span id="marathiSuggestSourceWord" class="font-mono text-[#800000]"></span>
+      </span>
+      <span id="marathiSuggestEngineBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Google</span>
+    </div>
+    <div id="marathiSuggestList" class="flex flex-wrap gap-1.5"></div>
+    <div class="text-[10px] text-slate-400 mt-1.5 px-1 flex items-center justify-between gap-2">
+      <span>Space/Enter: निवडा • ↑↓: बदला</span>
+      <span>Esc: इंग्लिश ठेवा</span>
+    </div>
+  </div>
+
+  <!-- Edit Panchang Table Day Modal -->
+  <div id="panchangRowEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+      <div class="bg-indigo-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="ptModalTitle" class="text-base sm:text-lg font-bold">पंचांग दिवस संपादित करा</h3>
+          <span id="ptModalSubtitle" class="text-xs text-indigo-200">तारीख व वार लॉक आहेत</span>
+        </div>
+        <button id="btnClosePanchangRowModal" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">तिथी</label>
+            <input type="text" id="ptRowTithi" placeholder="उदा. शु. १ / अमावास्या" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">तिथी समाप्ती वेळ</label>
+            <input type="text" id="ptRowTithiTime" placeholder="उदा. स. १०:१५ पर्यंत" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">नक्षत्र</label>
+            <input type="text" id="ptRowNakshatra" placeholder="उदा. अश्विनी" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">नक्षत्र समाप्ती वेळ</label>
+            <input type="text" id="ptRowNakshatraTime" placeholder="उदा. रा. ०८:४० पर्यंत" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">योग</label>
+            <input type="text" id="ptRowYoga" placeholder="उदा. सिद्ध / विष्कंभ" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">योग वेळ</label>
+            <input type="text" id="ptRowYogaTime" placeholder="उदा. दु. ०२:३०" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">करण</label>
+            <input type="text" id="ptRowKarana" placeholder="उदा. बव / बालव" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">करण वेळ</label>
+            <input type="text" id="ptRowKaranaTime" placeholder="उदा. रा. ०९:१०" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">चंद्र राशी</label>
+            <input type="text" id="ptRowRashi" placeholder="उदा. मेष" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">सौर दिनांक</label>
+            <input type="text" id="ptRowSaurDate" placeholder="उदा. पौष ११" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">सूर्योदय</label>
+            <input type="text" id="ptRowSunrise" placeholder="उदा. ०६:४५" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">सूर्यास्त</label>
+            <input type="text" id="ptRowSunset" placeholder="उदा. १८:३०" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">चंद्रोदय</label>
+            <input type="text" id="ptRowMoonrise" placeholder="ऐच्छिक" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">चंद्रास्त</label>
+            <input type="text" id="ptRowMoonset" placeholder="ऐच्छिक" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">सण / विशेष (स्वल्पविराम किंवा नवीन ओळीत)</label>
+          <textarea id="ptRowFestivals" rows="2" placeholder="उदा. संकष्टी चतुर्थी, प्रदोष" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="ptRowIsShubh" class="w-4 h-4 accent-emerald-600"> शुभ दिवस</label>
+          <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="ptRowIsEkadashi" class="w-4 h-4 accent-amber-600"> एकादशी</label>
+          <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="ptRowIsSankashti" class="w-4 h-4 accent-blue-600"> संकष्टी</label>
+          <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="ptRowIsPurnima" class="w-4 h-4 accent-orange-600"> पौर्णिमा</label>
+          <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer"><input type="checkbox" id="ptRowIsAmavasya" class="w-4 h-4 accent-slate-800"> अमावास्या</label>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-end gap-2">
+        <button id="btnCancelPanchangRowModal" type="button" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">रद्द करा</button>
+        <button id="btnSavePanchangRowModal" type="button" class="px-5 py-2 bg-indigo-800 hover:bg-indigo-900 text-white text-xs font-bold rounded-xl shadow cursor-pointer">✓ जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Application Logic -->
+  <script src="app.js?v=146"></script>
+</body>
+</html>
