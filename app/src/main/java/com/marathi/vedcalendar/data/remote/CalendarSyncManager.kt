@@ -26,6 +26,8 @@ data class VersionResponse(
     @SerializedName("active_years") val activeYears: List<Int> = listOf(2026, 2027),
     @SerializedName("aarti_version") val aartiVersion: Int = 1,
     @SerializedName("aarti_file") val aartiFile: String = "aarti_data.enc",
+    @SerializedName("status_photos_version") val statusPhotosVersion: Int = 1,
+    @SerializedName("status_photos_file") val statusPhotosFile: String = "status_photos_manifest.json",
     @SerializedName("enable_status_share") val enableStatusShare: Boolean = true,
     @SerializedName("enable_today_marquee") val enableTodayMarquee: Boolean = false,
     @SerializedName("enable_gold_silver") val enableGoldSilver: Boolean = false,
@@ -210,6 +212,7 @@ class CalendarSyncManager(private val context: Context) {
 
             // If DB is populated and local version is already up-to-date, skip downloading
             if (!forceDownload && !isDbEmpty && localVersion >= versionResponse.version) {
+                syncStatusPhotosInternal(versionResponse, forceDownload = false)
                 Log.d(TAG, "Database is already up to date (version $localVersion). Skipping download.")
                 onProgress(1.0f, "डेटा आधीपासून अद्ययावत आहे.")
                 return@withContext Result.success(Unit)
@@ -458,6 +461,9 @@ class CalendarSyncManager(private val context: Context) {
                 }
             }
 
+            // 2.6 स्टेटस फोटो मॅनिफेस्ट व फोटो सिंक (हटवलेले फोटो कॅशमधून आपोआप डिलीट)
+            syncStatusPhotosInternal(versionResponse, forceDownload = forceDownload)
+
             // 3. Save local version & active years
             prefs.edit()
                 .putInt(PREF_LOCAL_DATA_VERSION, versionResponse.version)
@@ -512,6 +518,29 @@ class CalendarSyncManager(private val context: Context) {
             Log.w(TAG, "syncFeatureFlagsOnly error: ${e.message}")
             false
         }
+    }
+
+    suspend fun syncStatusPhotosOnly(force: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+        try {
+            if (!isNetworkAvailable()) return@withContext false
+            val versionResponse = getOrFetchVersionResponse(force = force)
+            syncStatusPhotosInternal(versionResponse, forceDownload = force)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "syncStatusPhotosOnly error: ${e.message}")
+            false
+        }
+    }
+
+    private suspend fun syncStatusPhotosInternal(versionResponse: VersionResponse, forceDownload: Boolean) {
+        StatusPhotoRepository.syncManifestAndPhotos(
+            context = context,
+            remoteVersion = versionResponse.statusPhotosVersion,
+            manifestFileName = versionResponse.statusPhotosFile.ifBlank { "status_photos_manifest.json" },
+            downloadText = { fileName -> downloadFileTextWithFallback(fileName, versionResponse.statusPhotosVersion) },
+            downloadBytes = { fileName -> downloadFileBytesWithFallback(fileName, versionResponse.statusPhotosVersion) },
+            forceDownload = forceDownload
+        )
     }
 
     private fun fetchLatestVersionJson(): String {

@@ -1,0 +1,183 @@
+package com.marathi.vedcalendar.data.remote
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Log
+import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
+import com.marathi.vedcalendar.util.EventHonorificEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+data class StatusPhotoItem(
+    @SerializedName("id") val id: String = "",
+    @SerializedName("date") val date: String = "",
+    @SerializedName("event") val event: String = "",
+    @SerializedName("file_name") val fileName: String = "",
+    @SerializedName("repeat_yearly") val repeatYearly: Boolean = false,
+    @SerializedName("updated_at") val updatedAt: String = ""
+)
+
+data class StatusPhotosManifest(
+    @SerializedName("version") val version: Int = 1,
+    @SerializedName("last_updated") val lastUpdated: String = "",
+    @SerializedName("items") val items: List<StatusPhotoItem> = emptyList()
+)
+
+object StatusPhotoRepository {
+
+    private const val TAG = "StatusPhotoRepository"
+    private const val CACHE_DIR_NAME = "status_photos_cache"
+    private const val MANIFEST_FILE_NAME = "status_photos_manifest.json"
+    private const val PREF_LOCAL_STATUS_PHOTOS_VERSION = "pref_local_status_photos_version"
+    private val gson = Gson()
+
+    fun getCacheDir(context: Context): File {
+        val dir = File(context.filesDir, CACHE_DIR_NAME)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    internal fun findMatchingItem(
+        items: List<StatusPhotoItem>,
+        date: String,
+        eventName: String
+    ): StatusPhotoItem? {
+        if (items.isEmpty() || eventName.isBlank()) return null
+        val rawNorm = normalizeEventName(eventName)
+        val cleanNorm = normalizeEventName(EventHonorificEngine.cleanFestivalNameForBanner(eventName))
+
+        // १. प्रथम अचूक (date + event) तपासा
+        val exactMatch = items.firstOrNull { item ->
+            item.date.trim() == date.trim() && isSameEvent(item.event, rawNorm, cleanNorm)
+        }
+        if (exactMatch != null) return exactMatch
+
+        // २. न मिळाल्यास पर्याय २ (repeat_yearly == true) नुसार त्याच इव्हेंटचा फोटो शोधा
+        return items.firstOrNull { item ->
+            item.repeatYearly && isSameEvent(item.event, rawNorm, cleanNorm)
+        }
+    }
+
+    private fun isSameEvent(candidate: String, rawNorm: String, cleanNorm: String): Boolean {
+        val candRaw = normalizeEventName(candidate)
+        val candClean = normalizeEventName(EventHonorificEngine.cleanFestivalNameForBanner(candidate))
+        return candRaw == rawNorm || candRaw == cleanNorm || candClean == rawNorm || candClean == cleanNorm
+    }
+
+    private fun normalizeEventName(value: String): String {
+        return value.trim().replace(Regex("\\s+"), " ").lowercase()
+    }
+
+    private fun safeLogD(msg: String) {
+        try { Log.d(TAG, msg) } catch (_: Throwable) {}
+    }
+
+    private fun safeLogW(msg: String) {
+        try { Log.w(TAG, msg) } catch (_: Throwable) {}
+    }
+
+    internal fun pruneDeletedCachedPhotos(cacheDir: File, validFileNames: Set<String>) {
+        if (!cacheDir.exists()) return
+        val files = cacheDir.listFiles() ?: return
+        for (file in files) {
+            if (!file.isFile) continue
+            if (file.name == MANIFEST_FILE_NAME) continue
+            if (file.name !in validFileNames) {
+                val deleted = file.delete()
+                safeLogD("Pruned deleted status photo '${file.name}': $deleted")
+            }
+        }
+    }
+
+    fun readLocalManifest(context: Context): StatusPhotosManifest? {
+        return try {
+            val manifestFile = File(getCacheDir(context), MANIFEST_FILE_NAME)
+            if (!manifestFile.exists()) return null
+            gson.fromJson(manifestFile.readText(Charsets.UTF_8), StatusPhotosManifest::class.java)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to read local status photos manifest: ${e.message}")
+            null
+        }
+    }
+
+    suspend fun getPortraitForEvent(
+        context: Context,
+        date: String,
+        eventName: String
+    ): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            val manifest = readLocalManifest(context) ?: return@withContext null
+            val item = findMatchingItem(manifest.items, date, eventName) ?: return@withContext null
+            val photoFile = File(getCacheDir(context), item.fileName)
+            if (!photoFile.exists() || photoFile.length() <= 0L) return@withContext null
+
+            val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
+            BitmapFactory.decodeFile(photoFile.absolutePath, opts)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to decode portrait for $date / $eventName: ${e.message}")
+            null
+        }
+    }
+
+    suspend fun syncManifestAndPhotos(
+        context: Context,
+        remoteVersion: Int,
+        manifestFileName: String,
+        downloadText: (String) -> String,
+        downloadBytes: (String) -> ByteArray,
+        forceDownload: Boolean = false
+    ) = withContext(Dispatchers.IO) {
+        try {
+            val prefs = context.getSharedPreferences("calendar_sync_prefs", Context.MODE_PRIVATE)
+            val localVersion = prefs.getInt(PREF_LOCAL_STATUS_PHOTOS_VERSION, 0)
+            val cacheDir = getCacheDir(context)
+            val manifestFile = File(cacheDir, MANIFEST_FILE_NAME)
+
+            val manifestJson = if (forceDownload || !manifestFile.exists() || remoteVersion > localVersion) {
+                downloadText(manifestFileName.ifBlank { MANIFEST_FILE_NAME })
+            } else {
+                manifestFile.readText(Charsets.UTF_8)
+            }
+
+            if (manifestJson.isBlank()) return@withContext
+
+            val manifest = gson.fromJson(manifestJson, StatusPhotosManifest::class.java)
+                ?: StatusPhotosManifest()
+
+            // सर्व्हर मॅनिफेस्ट जतन करा
+            manifestFile.writeText(manifestJson, Charsets.UTF_8)
+
+            // सर्व्हरवर नसलेले सर्व जुने फोटो लोकल कॅशमधून त्वरित डिलीट करा
+            val validFiles = manifest.items.map { it.fileName.trim() }.filter { it.isNotBlank() }.toSet()
+            pruneDeletedCachedPhotos(cacheDir, validFiles)
+
+            // नवीन किंवा मिसिंग फोटो डाउनलोड करा
+            for (item in manifest.items) {
+                val fileName = item.fileName.trim()
+                if (fileName.isBlank()) continue
+                val targetFile = File(cacheDir, fileName)
+                if (forceDownload || !targetFile.exists() || targetFile.length() <= 0L || remoteVersion > localVersion) {
+                    try {
+                        val bytes = downloadBytes(fileName)
+                        if (bytes.isNotEmpty()) {
+                            val tmpFile = File(cacheDir, "$fileName.tmp")
+                            tmpFile.writeBytes(bytes)
+                            if (targetFile.exists()) targetFile.delete()
+                            tmpFile.renameTo(targetFile)
+                        }
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to download status photo $fileName: ${e.message}")
+                    }
+                }
+            }
+
+            prefs.edit().putInt(PREF_LOCAL_STATUS_PHOTOS_VERSION, remoteVersion).apply()
+            safeLogD("Status photos synced: version=$remoteVersion, items=${manifest.items.size}")
+        } catch (e: Exception) {
+            safeLogW("Status photo manifest sync skipped: ${e.message}")
+        }
+    }
+}

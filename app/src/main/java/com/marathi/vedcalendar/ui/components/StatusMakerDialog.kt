@@ -1,7 +1,9 @@
 package com.marathi.vedcalendar.ui.components
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
@@ -21,8 +22,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +34,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
+import com.marathi.vedcalendar.data.remote.CalendarSyncManager
+import com.marathi.vedcalendar.data.remote.StatusPhotoRepository
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
@@ -96,10 +100,20 @@ fun StatusMakerDialog(
 
     // २. संपादनयोग्य आदरार्थी मुख्य ओळ व मजकूर (Editable Salutation & Greeting)
     var customSalutation by remember(selectedFestival, userSentimentOverride) {
-        mutableStateOf(honorificInfo.bannerHeaderLine)
+        mutableStateOf(honorificInfo.mangalacharan)
     }
     var customGreeting by remember(selectedFestival, userSentimentOverride) {
         mutableStateOf(honorificInfo.defaultGreetingText)
+    }
+
+    // ३. सर्व्हरवरील स्टेटस फोटो सिंक व कॅश लोडिंग (हटवलेले फोटो आपोआप काढले जातात)
+    var portraitBitmap by remember(day.date, selectedFestival) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(day.date, selectedFestival) {
+        portraitBitmap = StatusPhotoRepository.getPortraitForEvent(context, day.date, selectedFestival)
+        val synced = CalendarSyncManager(context).syncStatusPhotosOnly(force = false)
+        if (synced || portraitBitmap == null) {
+            portraitBitmap = StatusPhotoRepository.getPortraitForEvent(context, day.date, selectedFestival)
+        }
     }
 
     fun saveSenderName() {
@@ -398,11 +412,11 @@ fun StatusMakerDialog(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // ७. लाइव्ह कार्ड प्रीव्ह्यू (Live Visual Preview)
+                    // ७. लाइव्ह कार्ड प्रीव्ह्यू (नवीन गोलाकार मेडलियन + मॉडर्न कार्ड प्रीव्ह्यू)
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (isTribute) Color(0xFF0F172A) else Color(0xFF800000),
-                        border = BorderStroke(1.dp, Color(0xFFFDE047)),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isTribute) Color(0xFF0D1C3A) else if (honorificInfo.sentimentType == EventSentimentType.NATIONAL_DAY) Color(0xFF0D1B3E) else Color(0xFF4A0712),
+                        border = BorderStroke(1.5.dp, Color(0xFFD4AF37)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -410,40 +424,104 @@ fun StatusMakerDialog(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = honorificInfo.mangalacharan,
-                                fontSize = 12.sp,
+                                text = "॥ वेद दिनदर्शिका ॥",
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFFD54F)
+                                color = Color(0xFFE8C458)
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = Color(0x2AFFFFFF),
+                                border = BorderStroke(0.8.dp, Color(0x4DFFFFFF))
+                            ) {
+                                val tithiSuffix = day.tithi?.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
+                                Text(
+                                    text = "${day.dayMarathi} $monthName ${day.yearMarathi} • ${day.dayOfWeek}$tithiSuffix",
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(72.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFF6EFE2))
+                                    .border(2.dp, Color(0xFFD4AF37), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val loadedPortrait = portraitBitmap
+                                if (loadedPortrait != null) {
+                                    Image(
+                                        bitmap = loadedPortrait.asImageBitmap(),
+                                        contentDescription = selectedFestival,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Text(
+                                        text = when (honorificInfo.sentimentType) {
+                                            EventSentimentType.TRIBUTE -> "🪷"
+                                            EventSentimentType.NATIONAL_DAY -> "🇮🇳"
+                                            EventSentimentType.CELEBRATION -> "🪔"
+                                        },
+                                        fontSize = 30.sp
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = selectedFestival,
-                                fontSize = 14.5.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color(0xFFFEF08A),
+                                text = customSalutation.ifBlank { honorificInfo.mangalacharan },
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFE8C458),
                                 textAlign = TextAlign.Center
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = customSalutation,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                text = EventHonorificEngine.cleanFestivalNameForBanner(selectedFestival),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = Color.White,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = if (isTribute) Color(0xFF1E293B) else Color(0xFF4A0000),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = customGreeting,
-                                    fontSize = 11.5.sp,
-                                    lineHeight = 16.sp,
-                                    color = Color(0xFFF8FAFC),
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(10.dp)
-                                )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = customGreeting,
+                                fontSize = 10.5.sp,
+                                lineHeight = 15.sp,
+                                color = Color(0xFFF1F5F9),
+                                textAlign = TextAlign.Center
+                            )
+                            if (senderName.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = Color(0x2AFFFFFF),
+                                    border = BorderStroke(0.8.dp, Color(0x4DFFFFFF)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक",
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFE8C458)
+                                        )
+                                        Text(
+                                            text = senderName.trim(),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -536,7 +614,8 @@ fun StatusMakerDialog(
                                 senderName = finalName,
                                 isWhatsAppOnly = true,
                                 customSalutation = customSalutation.trim(),
-                                userSentimentOverride = honorificInfo.sentimentType
+                                userSentimentOverride = honorificInfo.sentimentType,
+                                portraitBitmap = portraitBitmap
                             )
                         } else {
                             StatusImageGenerator.generateAndShareStatus(
@@ -587,7 +666,8 @@ fun StatusMakerDialog(
                                 senderName = finalName,
                                 isWhatsAppOnly = false,
                                 customSalutation = customSalutation.trim(),
-                                userSentimentOverride = honorificInfo.sentimentType
+                                userSentimentOverride = honorificInfo.sentimentType,
+                                portraitBitmap = portraitBitmap
                             )
                         } else {
                             StatusImageGenerator.generateAndShareStatus(
