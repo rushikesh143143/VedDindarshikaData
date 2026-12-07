@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "last_updated": "2026-12-07",
   "items": [
     {
@@ -9,6 +9,14 @@
       "file_name": "status_photo_20261002_1796573772171.png",
       "repeat_yearly": true,
       "updated_at": "2026-12-06"
+    },
+    {
+      "id": "sp_1796647358399",
+      "date": "2026-12-06",
+      "event": "भारतरत्न डॉ. बाबासाहेब आंबेडकर महापरिनिर्वाण दिन",
+      "file_name": "status_photo_20261206_1796647358399.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-07"
     }
   ]
 }
