@@ -135,7 +135,7 @@
     <!-- Quick Status Bar (Connected Repo & Version info) -->
     <div class="bg-white/80 backdrop-blur rounded-xl px-4 py-2 border border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-2">
       <div class="flex items-center gap-2">
-        <span id="githubStatusBadge" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-200">
+        <span id="githubStatusBadge" role="button" tabindex="0" title="GitHub Key व सेटिंग्ज उघडण्यासाठी क्लिक करा" class="cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:opacity-85 transition">
           <span class="w-2 h-2 rounded-full bg-slate-400"></span> GitHub: चेक करत आहे...
         </span>
         <span class="hidden sm:inline text-slate-400">•</span>
@@ -1416,63 +1416,58 @@
 
       <div class="p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
 
-        <!-- भाग १: सिक्रेट ॲडमिन पिन व्हॉल्ट -->
-        <div class="space-y-3 bg-amber-50/80 p-4 rounded-2xl border border-amber-300">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
-              <span>🛡️</span> सिक्रेट ॲडमिन पिन व्हॉल्ट
+        <!-- भाग १ (एकत्रित): GitHub Key व सिक्रेट पिन व्हॉल्ट (१-क्लिक सेव्ह) -->
+        <div class="space-y-3.5 bg-amber-50/70 p-4 rounded-2xl border border-amber-300">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <span>🔑</span> GitHub Key व पिन व्हॉल्ट (१-क्लिक सेव्ह)
             </h4>
-            <span id="vaultStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">सक्रिय</span>
+            <div class="flex items-center gap-1.5">
+              <span id="tokenStatusText" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">टोकन आवश्यक</span>
+              <span id="vaultStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">सक्रिय</span>
+            </div>
           </div>
 
-          <p class="text-xs text-amber-900 leading-relaxed">
-            तुमचा GitHub Token सिक्रेट पिनने AES-256 GCM कूटबद्ध करून सुरक्षित <code>admin_vault.enc</code> तयार करा. यामुळे कोणालाही टोकन दाखवावा लागणार नाही, फक्त सिक्रेट पिन टाकला की आपोआप अनलॉक होईल!
+          <!-- Key Expired / Missing Alert Banner -->
+          <div id="keyExpiredBanner" class="hidden bg-red-50 border border-red-300 text-red-800 rounded-xl p-3 text-xs font-bold leading-relaxed">
+            ⚠️ तुमची GitHub Key एक्सपायर झाली आहे किंवा उपलब्ध नाही! तुमचा ४-अंकी पिन लॉगिन नेहमीप्रमाणे चालू आहे — फक्त खाली नवीन GitHub Key पेस्ट करून सेव्ह बटण दाबा.
+          </div>
+
+          <p class="text-xs text-slate-700 leading-relaxed">
+            तुमचा पिन GitHub Key वर अवलंबून नाही. नवीन Key पेस्ट करून खालील <strong>एकच बटण</strong> दाबल्यास Key तपासली जाईल, सेव्ह होईल व पिन व्हॉल्ट (<code>admin_vault.enc</code>) थेट सर्व्हरवर अपडेट होईल.
           </p>
 
           <div class="space-y-1.5">
-            <label class="block text-xs font-semibold text-amber-950">सिक्रेट पिन सेट करा (४ ते ६ आकडे):</label>
-            <input type="password" id="inputVaultPin" maxlength="8" placeholder="• • • •" class="w-full text-xs font-mono bg-white border border-amber-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
-          </div>
-
-          <button id="btnCreateVaultWithPin" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow flex items-center justify-center gap-2">
-            <span>🔐</span>
-            <span>सिक्रेट पिनने व्हॉल्ट तयार करा व सेव्ह करा</span>
-          </button>
-        </div>
-
-        <!-- भाग २: GitHub Personal Access Token (PAT) मॅन्युअल -->
-        <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-              <span>🔑</span> GitHub टोकन (मॅन्युअल कॉन्फिगरेशन)
-            </h4>
-            <span id="tokenStatusText" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">टोकन आवश्यक</span>
-          </div>
-
-          <div class="space-y-2">
+            <label for="inputGitHubToken" class="block text-xs font-bold text-slate-800">GitHub Key / Personal Access Token *</label>
             <div class="relative">
-              <input type="password" id="inputGitHubToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-xl px-3 py-2 pr-16 focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]">
-              <button type="button" id="btnToggleTokenVisibility" class="absolute right-2 top-2 text-xs text-slate-400 hover:text-slate-600 px-2 py-0.5">👁️ दाखवा</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <label class="block text-slate-500 font-semibold mb-0.5">Repository:</label>
-                <input type="text" id="inputRepoName" value="rushikesh143143/VedDindarshika" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono">
-              </div>
-              <div>
-                <label class="block text-slate-500 font-semibold mb-0.5">Branch:</label>
-                <input type="text" id="inputBranchName" value="main" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono">
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] text-emerald-700">🔒 टोकन फक्त LocalStorage मध्ये सुरक्षित राहतो.</span>
-              <button id="btnSaveToken" class="px-3.5 py-1.5 bg-[#800000] text-white text-xs font-bold rounded-lg hover:bg-[#600000] transition">
-                टोकन सेव्ह करा
-              </button>
+              <input type="password" id="inputGitHubToken" placeholder="नवीन Key (ghp_... किंवा github_pat_...) येथे पेस्ट करा" class="w-full text-xs font-mono bg-white border border-slate-300 rounded-xl px-3 py-2.5 pr-16 focus:outline-none focus:ring-2 focus:ring-[#800000]/20 focus:border-[#800000]">
+              <button type="button" id="btnToggleTokenVisibility" class="absolute right-2 top-2.5 text-xs text-slate-400 hover:text-slate-600 px-2 py-0.5 cursor-pointer">👁️ दाखवा</button>
             </div>
           </div>
+
+          <div class="space-y-1">
+            <label for="inputVaultPin" class="block text-xs font-bold text-slate-800">४-अंकी सिक्रेट पिन (ऐच्छिक — बदलायचा नसेल तर रिकामा ठेवा):</label>
+            <input type="password" id="inputVaultPin" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="• • • • (सध्याचा लॉगिन पिन वापरण्यासाठी रिकामा सोडा)" class="w-full text-xs font-mono bg-white border border-amber-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <p class="text-[11px] text-amber-900">💡 रिकामा ठेवल्यास तुम्ही ज्या पिनने लॉगिन केले आहे तोच पिन आपोआप वापरला जाईल.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label for="inputRepoName" class="block text-slate-500 font-semibold mb-0.5">Repository:</label>
+              <input type="text" id="inputRepoName" value="rushikesh143143/VedDindarshika" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono">
+            </div>
+            <div>
+              <label for="inputBranchName" class="block text-slate-500 font-semibold mb-0.5">Branch:</label>
+              <input type="text" id="inputBranchName" value="main" class="w-full bg-white border border-slate-300 rounded-lg p-1.5 text-xs font-mono">
+            </div>
+          </div>
+
+          <button id="btnSaveKeyAndVault" type="button" class="w-full py-3 bg-gradient-to-r from-[#800000] to-amber-700 hover:from-[#600000] hover:to-amber-800 text-white text-xs sm:text-sm font-extrabold rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
+            <span>💾</span>
+            <span>Key व पिन एकाच क्लिकमध्ये सेव्ह करा</span>
+          </button>
+
+          <p id="keySaveStatusMsg" class="hidden text-xs font-bold rounded-xl px-3 py-2"></p>
         </div>
 
         <!-- भाग ४: व्हर्जन माहिती (Auto Version Info) -->
@@ -1799,6 +1794,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=150"></script>
+  <script src="app.js?v=151"></script>
 </body>
 </html>

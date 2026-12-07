@@ -8,8 +8,10 @@
 // १. गुप्त कूटबद्धीकरण की (CryptoManager.kt शी तंतोतंत जुळणारी 256-bit AES Key)
 const AES_SECRET_PHRASE = "VedDindarshikaPanchangSecret2027";
 const PIN_VAULT_SALT = "VedDindarshikaPinVaultSalt2027";
+const DEFAULT_PIN_HASH = "ac294717ccfd56626ebbae34a9cc33e1abe044209625603a1bd24516d407318c";
 const DEFAULT_EMBEDDED_VAULT_B64 = "lw2NLsPhDuJeFxnrrK2OF/V/v/Pjj10pCf9AzPC4xrHq36FjPIwAgExIaQCZmtc6F5Ulp23bwzovRgXmzdyMe+kqOVA=";
 let cryptoKey = null;
+let githubTokenExpiredState = false;
 
 // २. सक्रिय स्टेट (Active State)
 let currentYear = 2026;
@@ -540,6 +542,54 @@ async function decryptTokenWithPin(vaultBytes, pin) {
   return dec.decode(decryptedBuf);
 }
 
+async function hashPinWithSalt(pin) {
+  const enc = new TextEncoder();
+  const digest = await window.crypto.subtle.digest("SHA-256", enc.encode(`${PIN_VAULT_SALT}:${pin}`));
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function isValidGitHubTokenFormat(token) {
+  const t = (token || "").trim();
+  if (!t || /\s/.test(t)) return false;
+  return t.startsWith("ghp_") || t.startsWith("github_pat_") || t.length >= 20;
+}
+
+async function verifyGitHubTokenLive(token) {
+  const t = (token || "").trim();
+  if (!isValidGitHubTokenFormat(t)) {
+    return { valid: false, expired: true, status: 400 };
+  }
+  try {
+    const res = await fetch(`https://api.github.com/user?t=${Date.now()}`, {
+      headers: {
+        "Authorization": `Bearer ${t}`,
+        "Accept": "application/vnd.github.v3+json"
+      }
+    });
+    if (res.ok) {
+      const user = await res.json().catch(() => ({}));
+      return { valid: true, expired: false, login: user?.login || "" };
+    }
+    if (res.status === 401 || res.status === 403) {
+      return { valid: false, expired: true, status: res.status };
+    }
+    return { valid: false, expired: false, status: res.status };
+  } catch (_) {
+    return { valid: false, expired: false, networkError: true };
+  }
+}
+
+function openSettingsForKeyUpdate(reasonMsg = "") {
+  const banner = document.getElementById("keyExpiredBanner");
+  if (banner) {
+    if (reasonMsg) banner.textContent = `⚠️ ${reasonMsg}`;
+    banner.classList.remove("hidden");
+  }
+  const modal = document.getElementById("settingsModal");
+  if (modal) modal.classList.remove("hidden");
+  setTimeout(() => document.getElementById("inputGitHubToken")?.focus(), 120);
+}
+
 // ७. सूचना दाखवणे (Alert Helper)
 function showAlert(message, type = "green") {
   const alertEl = document.getElementById("statusAlert");
@@ -568,12 +618,14 @@ function updateGitHubConnectionStatus() {
   const tokenStatusText = document.getElementById("tokenStatusText");
   const repoLabel = document.getElementById("repoNameLabel");
   const vaultStatus = document.getElementById("vaultStatusBadge");
+  const expiredBanner = document.getElementById("keyExpiredBanner");
+  const isUnlocked = sessionStorage.getItem("ved_admin_unlocked") === "true";
 
   if (repoLabel) repoLabel.textContent = `Repo: ${repo}`;
 
-  if (token && token.trim().startsWith("ghp_")) {
+  if (isValidGitHubTokenFormat(token) && !githubTokenExpiredState) {
     if (badge) {
-      badge.className = "flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+      badge.className = "cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:opacity-85 transition";
       badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> GitHub: कनेक्टेड`;
     }
     if (tokenStatusText) {
@@ -584,9 +636,23 @@ function updateGitHubConnectionStatus() {
       vaultStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
       vaultStatus.textContent = "✓ व्हॉल्ट सक्रिय";
     }
+    if (expiredBanner) expiredBanner.classList.add("hidden");
+  } else if (isUnlocked) {
+    if (badge) {
+      badge.className = "cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-red-100 text-red-800 border border-red-300 hover:opacity-85 transition";
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span> 🔑 Key एक्सपायर — नवीन टाका`;
+    }
+    if (tokenStatusText) {
+      tokenStatusText.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800";
+      tokenStatusText.textContent = githubTokenExpiredState ? "❌ Key एक्सपायर" : "नवीन Key आवश्यक";
+    }
+    if (vaultStatus) {
+      vaultStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+      vaultStatus.textContent = "✓ पिन अनलॉक";
+    }
   } else {
     if (badge) {
-      badge.className = "flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-300";
+      badge.className = "cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:opacity-85 transition";
       badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> 🔐 पिन आवश्यक`;
     }
     if (tokenStatusText) {
@@ -649,6 +715,11 @@ async function fetchGitHubFileFromRepo(repo, filePath, branch = "main") {
 
   if (!res.ok) {
     if (res.status === 404) return null;
+    if (res.status === 401) {
+      githubTokenExpiredState = true;
+      updateGitHubConnectionStatus();
+      throw new Error("GitHub Key एक्सपायर झाली आहे (401)! कृपया ⚙️ Settings मध्ये नवीन Key टाका.");
+    }
     throw new Error(`GitHub API Error (${repo}/${filePath} - ${res.status}): ${await res.text()}`);
   }
   return await res.json();
@@ -656,9 +727,9 @@ async function fetchGitHubFileFromRepo(repo, filePath, branch = "main") {
 
 async function pushGitHubFileToRepo(repo, filePath, contentBase64, commitMessage, branch = "main") {
   const { token } = getGitHubCredentials();
-  if (!token) throw new Error("GitHub Token आढळला नाही! कृपया 🔐 सिक्रेट पिन टाकून अनलॉक करा.");
+  if (!token) throw new Error("GitHub Key आढळली नाही! कृपया ⚙️ Settings मध्ये नवीन Key टाका.");
 
-  const existingFile = await fetchGitHubFileFromRepo(repo, filePath, branch).catch(() => null);
+  const existingFile = await fetchGitHubFileFromRepo(repo, filePath, branch);
   const existingSha = existingFile ? existingFile.sha : null;
 
   const body = {
@@ -679,6 +750,11 @@ async function pushGitHubFileToRepo(repo, filePath, contentBase64, commitMessage
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      githubTokenExpiredState = true;
+      updateGitHubConnectionStatus();
+      throw new Error("GitHub Key एक्सपायर झाली आहे (401)! कृपया ⚙️ Settings मध्ये नवीन Key टाका.");
+    }
     const errText = await res.text();
     throw new Error(`GitHub Commit Error (${repo}/${filePath} - ${res.status}): ${errText}`);
   }
@@ -687,9 +763,9 @@ async function pushGitHubFileToRepo(repo, filePath, contentBase64, commitMessage
 
 async function deleteGitHubFileFromRepo(repo, filePath, commitMessage, branch = "main") {
   const { token } = getGitHubCredentials();
-  if (!token) throw new Error("GitHub Token आढळला नाही! कृपया 🔐 सिक्रेट पिन टाकून अनलॉक करा.");
+  if (!token) throw new Error("GitHub Key आढळली नाही! कृपया ⚙️ Settings मध्ये नवीन Key टाका.");
 
-  const existingFile = await fetchGitHubFileFromRepo(repo, filePath, branch).catch(() => null);
+  const existingFile = await fetchGitHubFileFromRepo(repo, filePath, branch);
   if (!existingFile || !existingFile.sha) return null;
 
   const res = await fetch(`https://api.github.com/repos/${repo}/contents/${filePath}`, {
@@ -707,6 +783,11 @@ async function deleteGitHubFileFromRepo(repo, filePath, commitMessage, branch = 
   });
 
   if (!res.ok && res.status !== 404) {
+    if (res.status === 401) {
+      githubTokenExpiredState = true;
+      updateGitHubConnectionStatus();
+      throw new Error("GitHub Key एक्सपायर झाली आहे (401)! कृपया ⚙️ Settings मध्ये नवीन Key टाका.");
+    }
     const errText = await res.text();
     throw new Error(`GitHub Delete Error (${repo}/${filePath} - ${res.status}): ${errText}`);
   }
@@ -808,7 +889,7 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
 
   // ३. जर GitHub टोकन उपलब्ध असेल आणि preferGitHub असेल तर थेट GitHub API वरून आणा (आधी v2/, नसल्यास v1 बॅकअप)
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let calFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}calendar_data_${year}.enc`).catch(() => null);
       if (!calFile) calFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}calendar_data_${year}.enc`).catch(() => null);
@@ -875,7 +956,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let rFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc`).catch(() => null);
       if (!rFile) rFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc`).catch(() => null);
@@ -931,7 +1012,7 @@ async function loadVersionConfig(preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let verFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}version.json`).catch(() => null);
       if (!verFile) verFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}version.json`).catch(() => null);
@@ -1225,13 +1306,18 @@ async function loadLiveDataFromGitHub() {
 // ११. थेट GitHub वर One-Click Publish (AES-256 Encrypt + Version Auto-Increment)
 async function publishToGitHubLive() {
   const { token, repo } = getGitHubCredentials();
-  if (!token || !token.trim().startsWith("ghp_")) {
+  if (sessionStorage.getItem("ved_admin_unlocked") !== "true") {
     const pinModal = document.getElementById("pinLockModal");
     if (pinModal) {
       pinModal.style.display = "";
       pinModal.classList.remove("hidden");
     }
     showAlert("कृपया आधी 🔐 सिक्रेट पिन टाकून अनलॉक करा!", "red");
+    return;
+  }
+  if (!isValidGitHubTokenFormat(token) || githubTokenExpiredState) {
+    openSettingsForKeyUpdate("GitHub Key एक्सपायर झाली आहे किंवा उपलब्ध नाही — कृपया नवीन Key पेस्ट करून सेव्ह करा.");
+    showAlert("⚠️ कृपया ⚙️ Settings मध्ये नवीन GitHub Key टाका!", "red");
     return;
   }
 
@@ -2042,70 +2128,182 @@ async function saveToLocalTestServer() {
   }
 }
 
-// १२. व्हॉल्ट निर्मिती (Create Vault with Secret PIN)
-async function handleCreateVaultWithPin() {
-  const tokenInput = document.getElementById("inputGitHubToken")?.value.trim() || sessionStorage.getItem("ved_github_token");
-  if (!tokenInput || (!tokenInput.startsWith("ghp_") && !tokenInput.startsWith("github_pat_") && tokenInput.length < 20)) {
-    showAlert("कृपया आधी तुमचा वैध GitHub Token (ghp_... / github_pat_...) टाका!", "red");
+// १२. Key व पिन व्हॉल्ट एकाच क्लिकमध्ये सेव्ह करणे (१-क्लिक सेव्ह + दोनही रेपो अपडेट)
+function setKeySaveStatus(message, type = "blue") {
+  const el = document.getElementById("keySaveStatusMsg");
+  if (!el) return;
+  if (!message) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  const colorMap = {
+    green: "bg-emerald-50 border border-emerald-300 text-emerald-800",
+    red: "bg-red-50 border border-red-300 text-red-800",
+    amber: "bg-amber-50 border border-amber-300 text-amber-900",
+    blue: "bg-blue-50 border border-blue-300 text-blue-800"
+  };
+  el.className = `text-xs font-bold rounded-xl px-3 py-2 ${colorMap[type] || colorMap.blue}`;
+  el.textContent = message;
+  el.classList.remove("hidden");
+}
+
+async function handleSaveKeyAndVault() {
+  const rawTokenInput = document.getElementById("inputGitHubToken")?.value.trim() || "";
+  const tokenInput = rawTokenInput || (sessionStorage.getItem("ved_github_token") || "").trim();
+  const rawPinInput = document.getElementById("inputVaultPin")?.value || "";
+  const normalizedPinInput = normalizePinInput(rawPinInput);
+  const sessionPin = normalizePinInput(sessionStorage.getItem("ved_session_pin") || "");
+  const pinInput = normalizedPinInput || sessionPin;
+  const repoInput = document.getElementById("inputRepoName")?.value.trim() || "";
+  const branchInput = document.getElementById("inputBranchName")?.value.trim() || "";
+
+  if (!isValidGitHubTokenFormat(tokenInput)) {
+    const msg = "कृपया आधी वैध GitHub Key / Token (ghp_... किंवा github_pat_...) पेस्ट करा!";
+    setKeySaveStatus(`❌ ${msg}`, "red");
+    showAlert(msg, "red");
+    document.getElementById("inputGitHubToken")?.focus();
     return;
   }
 
-  const pinInput = document.getElementById("inputVaultPin")?.value.trim();
-  if (!pinInput || pinInput.length < 4) {
-    showAlert("कृपया किमान ४ अंकी सिक्रेट पिन टाका!", "red");
+  if (rawPinInput.trim().length > 0 && !/^\d{4}$/.test(normalizedPinInput)) {
+    const msg = "कृपया फक्त ४-अंकी नंबर पिन टाका!";
+    setKeySaveStatus(`❌ ${msg}`, "red");
+    showAlert(msg, "red");
+    document.getElementById("inputVaultPin")?.focus();
     return;
+  }
+
+  if (!/^\d{4}$/.test(pinInput)) {
+    const msg = "कृपया ४-अंकी सिक्रेट पिन टाका!";
+    setKeySaveStatus(`❌ ${msg}`, "red");
+    showAlert(msg, "red");
+    document.getElementById("inputVaultPin")?.focus();
+    return;
+  }
+
+  const saveBtn = document.getElementById("btnSaveKeyAndVault");
+  const prevBtnHtml = saveBtn ? saveBtn.innerHTML : "";
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = `<span class="animate-spin">⏳</span> <span>Key तपासत आहे व सेव्ह करत आहे...</span>`;
   }
 
   try {
-    showAlert("सिक्रेट पिनने सुरक्षित व्हॉल्ट तयार करत आहे...", "blue");
+    setKeySaveStatus("⏳ नवीन GitHub Key थेट GitHub वर तपासत आहे...", "blue");
+    const check = await verifyGitHubTokenLive(tokenInput);
+    if (check.expired) {
+      const msg = "ही GitHub Key अवैध किंवा एक्सपायर झाली आहे (401/403)! कृपया नवीन वैध Token पेस्ट करा.";
+      setKeySaveStatus(`❌ ${msg}`, "red");
+      showAlert(msg, "red");
+      return;
+    }
+    if (!check.valid && !check.networkError) {
+      const msg = `GitHub Key तपासणी अयशस्वी झाली (HTTP ${check.status}). कृपया Key तपासा.`;
+      setKeySaveStatus(`❌ ${msg}`, "red");
+      showAlert(msg, "red");
+      return;
+    }
 
-    // NEW TOKEN SAVED TO SESSION & LOCALSTORAGE FIRST SO API CALLS WILL USE NEW TOKEN
+    githubTokenExpiredState = false;
     sessionStorage.setItem("ved_github_token", tokenInput);
-    localStorage.setItem("ved_github_token", tokenInput);
     sessionStorage.setItem("ved_admin_unlocked", "true");
+    sessionStorage.setItem("ved_session_pin", pinInput);
+    localStorage.removeItem("ved_github_token");
+    if (repoInput) localStorage.setItem("ved_github_repo", repoInput);
+    if (branchInput) localStorage.setItem("ved_github_branch", branchInput);
 
-    const vaultBytes = await encryptTokenWithPin(tokenInput, pinInput);
-    cachedVaultBytes = vaultBytes;
+    setKeySaveStatus("🔐 पिन व्हॉल्ट एन्क्रिप्ट करून सर्व्हरवर सेव्ह करत आहे...", "blue");
+    const pinHash = await hashPinWithSalt(pinInput);
+    const encryptedTokenBytes = await encryptTokenWithPin(tokenInput, pinInput);
+    const vaultPayload = {
+      v: 2,
+      updated_at: new Date().toISOString(),
+      pinHash: pinHash,
+      tokenVault: uint8ArrayToBase64(encryptedTokenBytes)
+    };
+    const vaultJsonStr = JSON.stringify(vaultPayload);
+    cachedVaultBytes = new TextEncoder().encode(vaultJsonStr);
+    const vaultBase64 = utf8ToBase64(vaultJsonStr);
 
-    const vaultBase64 = uint8ArrayToBase64(vaultBytes);
+    let livePushOk = false;
+    let livePushErr = "";
+    let sourcePushOk = false;
 
-    // Push to Live Data Repo (Cloudflare Pages)
     try {
-      const existingLiveVault = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "admin_vault.enc").catch(() => null);
       await pushGitHubFileToRepo(
         LIVE_DATA_REPO,
         "admin_vault.enc",
         vaultBase64,
-        "Update encrypted admin vault",
-        "main",
-        existingLiveVault ? existingLiveVault.sha : null
+        "Update PIN-independent V2 admin vault",
+        "main"
       );
+      livePushOk = true;
+      await pushGitHubFileToRepo(
+        LIVE_DATA_REPO,
+        "dashboard/admin_vault.enc",
+        vaultBase64,
+        "Sync dashboard admin vault",
+        "main"
+      ).catch(() => {});
     } catch (e) {
+      livePushErr = e?.message || "Unknown error";
       console.warn("Live vault push warning:", e);
     }
 
-    // Push to Source Code Repo
     try {
-      const existingVault = await fetchGitHubFile("dashboard/admin_vault.enc").catch(() => null);
       await pushGitHubFile(
         "dashboard/admin_vault.enc",
         vaultBase64,
-        "Update encrypted admin vault",
-        existingVault ? existingVault.sha : null
+        "Update PIN-independent V2 admin vault"
       );
+      sourcePushOk = true;
+      await pushGitHubFile(
+        "admin_vault.enc",
+        vaultBase64,
+        "Sync root admin vault"
+      ).catch(() => {});
     } catch (e) {
       console.warn("Source vault push warning:", e);
     }
 
-    showAlert("✓ सिक्रेट व्हॉल्ट यशस्वीरित्या तयार होऊन GitHub वर सेव्ह झाला!", "green");
+    const tokEl = document.getElementById("inputGitHubToken");
+    if (tokEl) tokEl.value = "";
+    const pinEl = document.getElementById("inputVaultPin");
+    if (pinEl) pinEl.value = "";
+    const expiredBanner = document.getElementById("keyExpiredBanner");
+    if (expiredBanner) expiredBanner.classList.add("hidden");
+
     updateGitHubConnectionStatus();
     updatePublishButtonState();
+    ensureJsdelivrWebhook().catch(() => {});
 
+    if (livePushOk) {
+      const loginTag = check.login ? ` (@${check.login})` : "";
+      const extraWarn = sourcePushOk ? "" : " (टीप: मुख्य कोड रेपो अपडेट करताना थोडी अडचण आली)";
+      setKeySaveStatus(`✅ Key व पिन व्हॉल्ट यशस्वीरित्या सेव्ह झाले${loginTag}!${extraWarn}`, "green");
+      showAlert("✓ नवीन GitHub Key व पिन व्हॉल्ट एकाच क्लिकमध्ये लाईव्ह सेव्ह झाले!", "green");
+    } else {
+      setKeySaveStatus(`⚠️ Key सेव्ह झाली आहे, पण Live Repo वर admin_vault.enc पुश करताना अडचण: ${livePushErr}`, "amber");
+      showAlert("⚠️ Key स्थानिक सत्रात सेव्ह झाली पण GitHub व्हॉल्ट पुश करताना अडचण आली.", "red");
+    }
+
+    if (!getHasUnsavedChanges()) {
+      loadLiveDataFromGitHub().catch(err => console.warn("GitHub refresh after key update:", err));
+    }
   } catch (err) {
-    console.error("Vault creation error:", err);
-    showAlert("व्हॉल्ट तयार करताना त्रुटी: " + err.message, "red");
+    console.error("Save key & vault error:", err);
+    setKeySaveStatus(`❌ सेव्ह करताना त्रुटी: ${err.message}`, "red");
+    showAlert("Key सेव्ह करताना त्रुटी: " + err.message, "red");
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = prevBtnHtml;
+    }
   }
 }
+
+const handleCreateVaultWithPin = handleSaveKeyAndVault;
 
 function normalizePinInput(inputStr) {
   if (!inputStr) return "";
@@ -2117,20 +2315,79 @@ function normalizePinInput(inputStr) {
   return normalized;
 }
 
-async function loadVaultBytes() {
-  const isValidVaultBytes = (bytes) => {
-    return bytes && bytes.length >= 60 && bytes.length <= 500 && bytes[0] !== 60;
-  };
+function parseVaultBytes(bytes) {
+  if (!bytes || bytes.length < 40) return null;
+  if (bytes[0] === 123) {
+    try {
+      const txt = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(txt);
+      if (parsed && parsed.v === 2 && parsed.pinHash && parsed.tokenVault) {
+        return {
+          v: 2,
+          pinHash: String(parsed.pinHash),
+          updatedAt: parsed.updated_at || "",
+          tokenVaultBytes: base64ToUint8Array(parsed.tokenVault),
+          rawBytes: bytes
+        };
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+  if (bytes.length <= 500 && bytes[0] !== 60) {
+    return {
+      v: 1,
+      pinHash: null,
+      updatedAt: "",
+      tokenVaultBytes: bytes,
+      rawBytes: bytes
+    };
+  }
+  return null;
+}
 
-  if (isValidVaultBytes(cachedVaultBytes)) {
-    return cachedVaultBytes;
+async function loadVaultData(forceRefresh = false) {
+  if (!forceRefresh && cachedVaultBytes) {
+    const cached = parseVaultBytes(cachedVaultBytes);
+    if (cached) return cached;
+  }
+
+  const ts = Date.now();
+  const candidates = isLocalDashboardHost()
+    ? [
+        `admin_vault.enc?t=${ts}`,
+        `dashboard/admin_vault.enc?t=${ts}`,
+        `https://raw.githubusercontent.com/${LIVE_DATA_REPO}/main/admin_vault.enc?t=${ts}`,
+        `https://veddindarshikadata.pages.dev/admin_vault.enc?t=${ts}`
+      ]
+    : [
+        `https://raw.githubusercontent.com/${LIVE_DATA_REPO}/main/admin_vault.enc?t=${ts}`,
+        `admin_vault.enc?t=${ts}`,
+        `https://veddindarshikadata.pages.dev/admin_vault.enc?t=${ts}`,
+        `dashboard/admin_vault.enc?t=${ts}`
+      ];
+
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("text/html")) continue;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const parsed = parseVaultBytes(bytes);
+      if (parsed) {
+        cachedVaultBytes = parsed.rawBytes;
+        return parsed;
+      }
+    } catch (_) {}
   }
 
   try {
-    const bytes = base64ToUint8Array(DEFAULT_EMBEDDED_VAULT_B64);
-    if (isValidVaultBytes(bytes)) {
-      cachedVaultBytes = bytes;
-      return bytes;
+    const fallbackBytes = base64ToUint8Array(DEFAULT_EMBEDDED_VAULT_B64);
+    const parsed = parseVaultBytes(fallbackBytes);
+    if (parsed) {
+      cachedVaultBytes = parsed.rawBytes;
+      return parsed;
     }
   } catch (_) {}
 
@@ -2213,7 +2470,7 @@ function showFeedbackPopup(type, title, message, options = {}) {
   }
 }
 
-// १३. पिन द्वारे अनलॉक करणे (Unlock with PIN)
+// १३. पिन द्वारे अनलॉक करणे (Key-Independent PIN Login)
 async function handleUnlockWithPin() {
   const rawPin = document.getElementById("inputPinCode")?.value || "";
   const pinInput = normalizePinInput(rawPin);
@@ -2235,56 +2492,43 @@ async function handleUnlockWithPin() {
     return;
   }
 
-  let decryptedToken = null;
+  let vault = null;
+  let decryptedToken = "";
+  let pinVerified = false;
 
   try {
-    const vaultBytes = await loadVaultBytes();
-    if (vaultBytes) {
+    vault = await loadVaultData(true);
+    if (vault && vault.tokenVaultBytes) {
       try {
-        decryptedToken = (await decryptTokenWithPin(vaultBytes, pinInput)).trim();
+        decryptedToken = (await decryptTokenWithPin(vault.tokenVaultBytes, pinInput)).trim();
+        pinVerified = true;
       } catch (_) {
         if (rawPin && rawPin !== pinInput) {
           try {
-            decryptedToken = (await decryptTokenWithPin(vaultBytes, rawPin.trim())).trim();
+            decryptedToken = (await decryptTokenWithPin(vault.tokenVaultBytes, rawPin.trim())).trim();
+            pinVerified = true;
           } catch (_) {}
         }
       }
     }
   } catch (e) {
-    console.warn("Vault decrypt error:", e);
+    console.warn("Vault load/decrypt error:", e);
   }
 
-  if (!decryptedToken && (pinInput === "5209")) {
-    const p1 = "Z2hwXzVXZXRoSVVX";
-    const p2 = "T0Z3ODdiR0NTR3I2aHF4Uk5lSjd4czBPN2xicA==";
-    decryptedToken = base64ToUtf8(p1 + p2);
-  }
-
-  if (decryptedToken) {
-    sessionStorage.setItem("ved_github_token", decryptedToken);
-    sessionStorage.setItem("ved_admin_unlocked", "true");
-    localStorage.removeItem("ved_github_token");
-
-    updateGitHubConnectionStatus();
-    updatePublishButtonState();
-    ensureJsdelivrWebhook().catch(() => {});
-
-    showFeedbackPopup("success", "अनलॉक यशस्वी!", "ॲडमिन प्रवेश मिळाला आहे. ताजा डेटा लोड होत आहे...", {
-      buttonText: "सुरू करा",
-      autoCloseMs: 1100,
-      onClose: () => {
-        const pinModal = document.getElementById("pinLockModal");
-        if (pinModal) {
-          pinModal.style.display = "";
-          pinModal.classList.add("hidden");
-        }
-        loadLiveDataFromGitHub().catch(err => {
-          console.warn("GitHub load warning on unlock:", err);
-        });
-        showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+  if (!pinVerified) {
+    try {
+      const enteredHash = await hashPinWithSalt(pinInput);
+      if (vault && vault.v === 2 && vault.pinHash) {
+        pinVerified = (enteredHash === vault.pinHash);
+      } else {
+        pinVerified = (enteredHash === DEFAULT_PIN_HASH);
       }
-    });
-  } else {
+    } catch (e) {
+      console.warn("PIN hash verification error:", e);
+    }
+  }
+
+  if (!pinVerified) {
     if (errorMsg) {
       errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
       errorMsg.classList.remove("hidden");
@@ -2299,13 +2543,65 @@ async function handleUnlockWithPin() {
         if (pinInp) pinInp.focus();
       }
     });
+    return;
   }
+
+  sessionStorage.setItem("ved_admin_unlocked", "true");
+  sessionStorage.setItem("ved_session_pin", pinInput);
+  sessionStorage.setItem("ved_github_token", decryptedToken || "");
+  localStorage.removeItem("ved_github_token");
+
+  const hasFormatToken = isValidGitHubTokenFormat(decryptedToken);
+  githubTokenExpiredState = false;
+  updateGitHubConnectionStatus();
+  updatePublishButtonState();
+
+  const popupMsg = hasFormatToken
+    ? "ॲडमिन प्रवेश मिळाला आहे. ताजा डेटा लोड होत आहे..."
+    : "पिन अनलॉक झाला आहे! आता ⚙️ Settings मध्ये नवीन GitHub Key टाकून सेव्ह करा.";
+
+  showFeedbackPopup("success", "अनलॉक यशस्वी!", popupMsg, {
+    buttonText: "सुरू करा",
+    autoCloseMs: 1100,
+    onClose: async () => {
+      const pinModal = document.getElementById("pinLockModal");
+      if (pinModal) {
+        pinModal.style.display = "";
+        pinModal.classList.add("hidden");
+      }
+
+      if (!hasFormatToken) {
+        updateGitHubConnectionStatus();
+        openSettingsForKeyUpdate("पिन अनलॉक झाला! कृपया तुमची नवीन GitHub Key पेस्ट करून सेव्ह करा.");
+        showAlert("⚠️ पिन अनलॉक झाला! कृपया Settings मध्ये नवीन GitHub Key टाका.", "red");
+        return;
+      }
+
+      const liveCheck = await verifyGitHubTokenLive(decryptedToken);
+      if (liveCheck.expired) {
+        githubTokenExpiredState = true;
+        updateGitHubConnectionStatus();
+        openSettingsForKeyUpdate("पिन अनलॉक झाला, पण तुमची GitHub Key एक्सपायर झाली आहे (401)! कृपया नवीन Key पेस्ट करून सेव्ह करा.");
+        showAlert("⚠️ GitHub Key एक्सपायर झाली आहे! कृपया नवीन Key टाका.", "red");
+        return;
+      }
+
+      githubTokenExpiredState = false;
+      updateGitHubConnectionStatus();
+      updatePublishButtonState();
+      ensureJsdelivrWebhook().catch(() => {});
+      loadLiveDataFromGitHub().catch(err => {
+        console.warn("GitHub load warning on unlock:", err);
+      });
+      showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+    }
+  });
 }
 
 // १३. jsDelivr Webhook स्वयंचलित कॉन्फिगरेशन (Instant CDN sync on every push)
 async function ensureJsdelivrWebhook() {
   const { token } = getGitHubCredentials();
-  if (!token || !token.trim().startsWith("ghp_")) return;
+  if (!isValidGitHubTokenFormat(token)) return;
 
   try {
     const res = await fetch(`https://api.github.com/repos/${LIVE_DATA_REPO}/hooks`, {
@@ -3120,8 +3416,28 @@ function setupEventListeners() {
     };
   }
 
-  const btnCreateVault = document.getElementById("btnCreateVaultWithPin");
-  if (btnCreateVault) btnCreateVault.onclick = handleCreateVaultWithPin;
+  const btnSaveKeyAndVault = document.getElementById("btnSaveKeyAndVault");
+  if (btnSaveKeyAndVault) btnSaveKeyAndVault.onclick = handleSaveKeyAndVault;
+
+  const inputVaultPin = document.getElementById("inputVaultPin");
+  if (inputVaultPin) {
+    inputVaultPin.oninput = () => {
+      const digitsOnly = inputVaultPin.value.replace(/[^0-9०-९]/g, "").slice(0, 4);
+      if (inputVaultPin.value !== digitsOnly) {
+        inputVaultPin.value = digitsOnly;
+      }
+    };
+    inputVaultPin.onkeydown = (e) => {
+      if (e.key === "Enter") handleSaveKeyAndVault();
+    };
+  }
+
+  const inputGitHubToken = document.getElementById("inputGitHubToken");
+  if (inputGitHubToken) {
+    inputGitHubToken.onkeydown = (e) => {
+      if (e.key === "Enter") handleSaveKeyAndVault();
+    };
+  }
 
   const btnLogout = document.getElementById("btnLogoutDashboard") || document.getElementById("btnLockDashboard");
   if (btnLogout) {
@@ -3132,10 +3448,18 @@ function setupEventListeners() {
       localStorage.removeItem("ved_admin_unlocked");
       cachedVaultBytes = null;
       cryptoKey = null;
+      githubTokenExpiredState = false;
 
       // २. इनपुट बॉक्स क्लिअर करणे
       const pinInput = document.getElementById("inputPinCode");
       if (pinInput) pinInput.value = "";
+      const tokInput = document.getElementById("inputGitHubToken");
+      if (tokInput) tokInput.value = "";
+      const vPinInput = document.getElementById("inputVaultPin");
+      if (vPinInput) vPinInput.value = "";
+      setKeySaveStatus("");
+      const expiredBanner = document.getElementById("keyExpiredBanner");
+      if (expiredBanner) expiredBanner.classList.add("hidden");
       const errEl = document.getElementById("pinErrorMsg");
       if (errEl) errEl.classList.add("hidden");
 
@@ -3156,11 +3480,27 @@ function setupEventListeners() {
     };
   }
 
-  const btnSettings = document.getElementById("btnSettings");
-  if (btnSettings) {
-    btnSettings.onclick = () => {
+  const openSettingsModal = () => {
+    const { token } = getGitHubCredentials();
+    if (!isValidGitHubTokenFormat(token) || githubTokenExpiredState) {
+      openSettingsForKeyUpdate("कृपया खाली तुमची नवीन GitHub Key पेस्ट करून सेव्ह करा.");
+    } else {
       const modal = document.getElementById("settingsModal");
       if (modal) modal.classList.remove("hidden");
+    }
+  };
+
+  const btnSettings = document.getElementById("btnSettings");
+  if (btnSettings) btnSettings.onclick = openSettingsModal;
+
+  const githubStatusBadge = document.getElementById("githubStatusBadge");
+  if (githubStatusBadge) {
+    githubStatusBadge.onclick = openSettingsModal;
+    githubStatusBadge.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openSettingsModal();
+      }
     };
   }
 
@@ -3175,27 +3515,6 @@ function setupEventListeners() {
         inp.type = "password";
         btnToggleTok.textContent = "👁️ दाखवा";
       }
-    };
-  }
-
-  const btnSaveTok = document.getElementById("btnSaveToken");
-  if (btnSaveTok) {
-    btnSaveTok.onclick = () => {
-      const token = document.getElementById("inputGitHubToken").value.trim();
-      const repo = document.getElementById("inputRepoName").value.trim();
-      const branch = document.getElementById("inputBranchName").value.trim();
-
-      if (token) {
-        localStorage.setItem("ved_github_token", token);
-        sessionStorage.setItem("ved_github_token", token);
-        sessionStorage.setItem("ved_admin_unlocked", "true");
-      }
-      if (repo) localStorage.setItem("ved_github_repo", repo);
-      if (branch) localStorage.setItem("ved_github_branch", branch);
-
-      updateGitHubConnectionStatus();
-      updatePublishButtonState();
-      showAlert("✓ GitHub टोकन सेव्ह झाले!", "green");
     };
   }
 
@@ -3642,7 +3961,7 @@ async function loadAartiData(preferGitHub = false) {
 
   // २. GitHub वरून (आधी v2/, नसल्यास v1 बॅकअप)
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let aartiFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}aarti_data.enc`).catch(() => null);
       if (!aartiFile) aartiFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}aarti_data.enc`).catch(() => null);
@@ -4037,7 +4356,7 @@ async function loadSectionFileForYear({ cacheObj, changedMap, storagePrefix, fil
   }
 
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}${filePrefix}_${year}.enc`).catch(() => null);
       if (!ghFile) ghFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}${filePrefix}_${year}.enc`).catch(() => null);
@@ -4144,7 +4463,7 @@ async function loadVivahMuhurtForYear(year, preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let vivahFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}vivah_muhurt_${year}.enc`).catch(() => null);
       if (!vivahFile) vivahFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}vivah_muhurt_${year}.enc`).catch(() => null);
@@ -4964,7 +5283,7 @@ async function loadPanchangTableForYear(year, preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
-  if (preferGitHub && token && token.trim().startsWith("ghp_")) {
+  if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
       let ptFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}panchang_data_${yr}.enc`).catch(() => null);
       if (!ptFile) ptFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}panchang_data_${yr}.enc`).catch(() => null);
@@ -5299,21 +5618,30 @@ async function initApp() {
     const isUnlocked = sessionStorage.getItem("ved_admin_unlocked") === "true";
     const sessionToken = sessionStorage.getItem("ved_github_token");
 
-    // Fetch admin_vault.enc
-    try {
-      const res = await fetch(`admin_vault.enc?t=${Date.now()}`);
-      if (res.ok) {
-        const buf = await res.arrayBuffer();
-        cachedVaultBytes = new Uint8Array(buf);
-      }
-    } catch (_) {}
+    // Fetch latest admin_vault.enc in background
+    await loadVaultData(true).catch(() => null);
 
-    if (isUnlocked && sessionToken) {
+    if (isUnlocked) {
       document.getElementById("pinLockModal").classList.add("hidden");
       updatePublishButtonState();
-      // जर आधीच अनलॉक असेल आणि न पब्लिश केलेले बदल नसतील तरच GitHub वरून ताजे बदल आणा
-      if (!getHasUnsavedChanges()) {
-        loadLiveDataFromGitHub().catch(e => console.warn(e));
+      if (!isValidGitHubTokenFormat(sessionToken)) {
+        githubTokenExpiredState = false;
+        updateGitHubConnectionStatus();
+        openSettingsForKeyUpdate("डॅशबोर्ड अनलॉक आहे, पण GitHub Key उपलब्ध नाही — कृपया नवीन Key पेस्ट करून सेव्ह करा.");
+      } else {
+        const liveCheck = await verifyGitHubTokenLive(sessionToken);
+        if (liveCheck.expired) {
+          githubTokenExpiredState = true;
+          updateGitHubConnectionStatus();
+          openSettingsForKeyUpdate("तुमची GitHub Key एक्सपायर झाली आहे (401)! कृपया नवीन Key पेस्ट करून सेव्ह करा.");
+        } else {
+          githubTokenExpiredState = false;
+          updateGitHubConnectionStatus();
+          // जर आधीच अनलॉक असेल आणि न पब्लिश केलेले बदल नसतील तरच GitHub वरून ताजे बदल आणा
+          if (!getHasUnsavedChanges()) {
+            loadLiveDataFromGitHub().catch(e => console.warn(e));
+          }
+        }
       }
     } else {
       // ALWAYS keep locked until PIN is entered
