@@ -102,11 +102,9 @@ fun DayDetailScreen(
         topBar = {
             DayDetailTopBar(
                 day = day,
-                isPastDate = isPastDate,
                 canGoPrevious = uiState.canGoPrevious,
                 canGoNext = uiState.canGoNext,
                 onBackClick = onBackClick,
-                onAddReminderClick = { viewModel.openAddNoteDialog() },
                 onShareStatusClick = { showStatusDialog = true },
                 onPreviousDate = { viewModel.navigateToPreviousDay() },
                 onNextDate = { viewModel.navigateToNextDay() }
@@ -299,11 +297,9 @@ fun DayDetailScreen(
 @Composable
 private fun DayDetailTopBar(
     day: CalendarDay?,
-    isPastDate: Boolean,
     canGoPrevious: Boolean,
     canGoNext: Boolean,
     onBackClick: () -> Unit,
-    onAddReminderClick: () -> Unit,
     onShareStatusClick: () -> Unit,
     onPreviousDate: () -> Unit,
     onNextDate: () -> Unit,
@@ -332,12 +328,9 @@ private fun DayDetailTopBar(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f, fill = false)
             ) {
-                IconButton(
-                    onClick = onBackClick,
-                    modifier = Modifier.size(40.dp)
-                ) {
+                IconButton(onClick = onBackClick) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = stringResource(R.string.btn_back),
@@ -346,62 +339,26 @@ private fun DayDetailTopBar(
                 }
                 Text(
                     text = titleText,
-                    fontSize = 16.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 2.dp, end = 6.dp)
+                    modifier = Modifier.padding(start = 2.dp)
                 )
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (day != null && !isPastDate) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = Color(0x33FFFFFF),
-                        border = BorderStroke(1.dp, VedAccentGold.copy(alpha = 0.85f)),
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .clip(RoundedCornerShape(50))
-                            .clickable(onClick = onAddReminderClick)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
-                        ) {
-                            Text(
-                                text = "नोंदी लिहा",
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                maxLines = 1
-                            )
-                            Icon(
-                                imageVector = Icons.Default.NotificationsActive,
-                                contentDescription = "नोंदी लिहा",
-                                tint = VedAccentGold,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
-                }
-                IconButton(
-                    onClick = onShareStatusClick,
-                    modifier = Modifier.size(36.dp)
-                ) {
+                IconButton(onClick = onShareStatusClick) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
+                        tint = Color.White
                     )
                 }
                 IconButton(
                     onClick = onPreviousDate,
-                    enabled = canGoPrevious,
-                    modifier = Modifier.size(36.dp)
+                    enabled = canGoPrevious
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronLeft,
@@ -411,8 +368,7 @@ private fun DayDetailTopBar(
                 }
                 IconButton(
                     onClick = onNextDate,
-                    enabled = canGoNext,
-                    modifier = Modifier.size(36.dp)
+                    enabled = canGoNext
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronRight,
@@ -584,7 +540,8 @@ private fun MainDateDisplayCard(
                         onClick = onAddReminderClick,
                         colors = ButtonDefaults.buttonColors(containerColor = KalnirnayPrimaryBlue),
                         shape = RoundedCornerShape(20.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,

@@ -48,7 +48,7 @@
     <string name="btn_back">मागे जा</string>
     <string name="detail_prev_date">मागील तारीख</string>
     <string name="detail_next_date">पुढील तारीख</string>
-    <string name="detail_add_reminder">+ Reminder/Notes</string>
+    <string name="detail_add_reminder">आजच्या दिवसाची नोंद लिहा</string>
     <string name="detail_share_status_btn">पंचांग व सुविचार स्टेटस शेअर करा</string>
     <string name="detail_sunrise">सूर्योदय</string>
     <string name="detail_sunset">सूर्यास्त</string>
@@ -61,7 +61,7 @@
     <string name="detail_rashtriya">राष्ट्रीय</string>
     <string name="detail_moonrise">चंद्रोदय</string>
     <string name="detail_notes_title">माझ्या नोंदी / रिमाइंडर्स</string>
-    <string name="detail_no_notes">या तारखेसाठी कोणतीही नोंद नाही. \'Reminder/Notes\' बटनावर क्लिक करून जोडा.</string>
+    <string name="detail_no_notes">या तारखेसाठी कोणतीही नोंद नाही. \'आजच्या दिवसाची नोंद लिहा\' बटनावर क्लिक करून जोडा.</string>
     <string name="detail_btn_add">जोडा</string>
     <string name="detail_btn_add_note">नोंद जोडा</string>
     <string name="detail_btn_delete">हटवा</string>
