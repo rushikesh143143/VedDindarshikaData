@@ -56,6 +56,7 @@ let ptSearchQuery = "";
 let editingPtDayIndex = null;
 
 // स्टेटस फोटो व्यवस्थापन व कार्ड जनरेटर स्टेट
+const SP_PHOTO_SUBDIR = "eventphoto/";
 let activeStatusPhotosManifest = { version: 1, last_updated: "", items: [] };
 const pendingStatusPhotoUploads = {}; // { fileName: base64 }
 const pendingStatusPhotoDeletes = new Set(); // fileName
@@ -63,6 +64,7 @@ let hasStatusPhotosChanges = false;
 let editingStatusPhotoId = null;
 let spModalProcessedBase64 = null;
 let spModalLoadedImage = null;
+let spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
 let spActiveSubTab = "preview";
 const spCachedImageObjects = {};
 
@@ -2792,6 +2794,7 @@ function saveModalChanges() {
   renderCalendarGrid();
   calendarDataCache[currentYear] = activeCalendarData;
   calendarChangedYears[currentYear] = true;
+  if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
   try {
     sessionStorage.setItem(`ved_cal_${currentYear}`, JSON.stringify(activeCalendarData));
     localStorage.setItem(`ved_draft_cal_${currentYear}`, JSON.stringify(activeCalendarData));
@@ -5826,6 +5829,17 @@ function getDayFestivalsList(dayObj) {
   return arr;
 }
 
+function getShareableDayFestivalsList(dayObj) {
+  if (!dayObj) return [];
+  if (Array.isArray(dayObj.shareableFestivals)) {
+    const allFests = getDayFestivalsList(dayObj);
+    return dayObj.shareableFestivals
+      .map(s => (s || "").trim())
+      .filter(s => s && (allFests.length === 0 || allFests.includes(s)));
+  }
+  return getDayFestivalsList(dayObj);
+}
+
 function cleanEventNameJS(raw) {
   let clean = (raw || "").trim();
   if (clean.includes("लक्ष्मीपूजन") && (clean.includes("अमावस्या") || clean.includes("अमावास्या"))) {
@@ -6008,7 +6022,31 @@ function drawFallbackSymbolJS(ctx, cx, cy, radius, sentiment) {
   ctx.fill();
 }
 
-function drawRoundPortraitPreviewJS(canvas, portraitImg, sentiment = "TRIBUTE") {
+function drawImageInCircleWithCropJS(ctx, img, cx, cy, radius, cropState = null) {
+  const D = radius * 2;
+  const zoom = cropState?.zoom || 1;
+  const panX = cropState?.panX || 0;
+  const panY = cropState?.panY || 0;
+  const baseScale = Math.max(D / img.width, D / img.height);
+  const effScale = baseScale * zoom;
+  const dw = img.width * effScale;
+  const dh = img.height * effScale;
+  const dx = cx - dw / 2 + panX * D;
+  const dy = cy - dh / 2 + panY * D;
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
+function bakeCroppedStatusPhotoBase64(img, cropState) {
+  const size = 600;
+  const off = document.createElement("canvas");
+  off.width = size;
+  off.height = size;
+  const oCtx = off.getContext("2d");
+  drawImageInCircleWithCropJS(oCtx, img, size / 2, size / 2, size / 2, cropState);
+  return off.toDataURL("image/png").split(",")[1];
+}
+
+function drawRoundPortraitPreviewJS(canvas, portraitImg, sentiment = "TRIBUTE", cropState = null) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
@@ -6026,9 +6064,7 @@ function drawRoundPortraitPreviewJS(canvas, portraitImg, sentiment = "TRIBUTE") 
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.clip();
   if (portraitImg) {
-    const scale = Math.max((r * 2) / portraitImg.width, (r * 2) / portraitImg.height);
-    const dw = portraitImg.width * scale, dh = portraitImg.height * scale;
-    ctx.drawImage(portraitImg, cx - dw / 2, cy - dh / 2, dw, dh);
+    drawImageInCircleWithCropJS(ctx, portraitImg, cx, cy, r - 2, cropState);
   } else {
     drawFallbackSymbolJS(ctx, cx, cy, r, sentiment);
   }
@@ -6100,9 +6136,7 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, radius - 3, 0, Math.PI * 2); ctx.clip();
   if (opts.portraitImg) {
-    const pScale = Math.max(((radius - 3) * 2) / opts.portraitImg.width, ((radius - 3) * 2) / opts.portraitImg.height);
-    const dw = opts.portraitImg.width * pScale, dh = opts.portraitImg.height * pScale;
-    ctx.drawImage(opts.portraitImg, cx - dw / 2, cy - dh / 2, dw, dh);
+    drawImageInCircleWithCropJS(ctx, opts.portraitImg, cx, cy, radius - 3, opts.cropState || null);
   } else {
     drawFallbackSymbolJS(ctx, cx, cy, radius, sentiment);
   }
@@ -6110,10 +6144,14 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.strokeStyle = "#D4AF37"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
 
-  // Small gold header (once)
-  ctx.fillStyle = "#E8C458";
-  ctx.font = "800 30px 'Mukta', sans-serif";
-  ctx.fillText(opts.salutation || "॥ पावन स्मृतीस शतशः प्रणाम ॥", lw / 2, 574);
+  // Small gold header (रिक्त असल्यास अजिबात दाखवू नये)
+  const hasSalutationProp = opts.salutation !== undefined && opts.salutation !== null;
+  const salutationText = hasSalutationProp ? String(opts.salutation).trim() : "॥ पावन स्मृतीस शतशः प्रणाम ॥";
+  if (salutationText) {
+    ctx.fillStyle = "#E8C458";
+    ctx.font = "800 30px 'Mukta', sans-serif";
+    ctx.fillText(salutationText, lw / 2, 574);
+  }
 
   // Big bold event title (once)
   const cleanTitle = cleanEventNameJS(opts.eventName || "दिनविशेष");
@@ -6121,7 +6159,7 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `800 ${titleSize}px 'Mukta', sans-serif`;
   const titleLines = wrapTextLinesJS(ctx, cleanTitle, 900);
-  let ty = 648;
+  let ty = salutationText ? 648 : 592;
   titleLines.forEach(line => {
     ctx.fillText(line, lw / 2, ty);
     ty += titleSize + 12;
@@ -6226,10 +6264,10 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
 
 function getDatesWithEventsForYearJS(year) {
   const arr = calendarDataCache[year] || [];
-  return arr.filter(d => getDayFestivalsList(d).length > 0).map(d => ({
+  return arr.filter(d => getShareableDayFestivalsList(d).length > 0).map(d => ({
     date: d.date,
     day: d,
-    festivals: getDayFestivalsList(d)
+    festivals: getShareableDayFestivalsList(d)
   }));
 }
 
@@ -6258,32 +6296,78 @@ function populateSpPreviewSelectors() {
 
   const selY = parseInt(yrSel.value, 10);
   const dates = getDatesWithEventsForYearJS(selY);
-  dtSel.innerHTML = dates.length
-    ? dates.map(item => `<option value="${item.date}">${toMarathiDigits(item.date)} — ${item.festivals[0]}</option>`).join("")
-    : `<option value="${selY}-12-06">${toMarathiDigits(selY)}-१२-०६</option>`;
+  const prevDate = dtSel.value;
+  if (dates.length > 0) {
+    dtSel.innerHTML = dates.map(item => `<option value="${item.date}">${toMarathiDigits(item.date)} — ${item.festivals[0]}</option>`).join("");
+    if (prevDate && dates.some(d => d.date === prevDate)) dtSel.value = prevDate;
+  } else {
+    dtSel.innerHTML = `<option value="">या वर्षी टिक केलेले सण नाहीत</option>`;
+  }
   populateSpPreviewEventSelector();
+}
+
+function selectSpPreviewEventText(eventName, fests = []) {
+  const evHidden = document.getElementById("spPreviewEvent");
+  const evTextEl = document.getElementById("spPreviewEventText");
+  const chipsEl = document.getElementById("spPreviewEventChips");
+  const dtSel = document.getElementById("spPreviewDate");
+  if (evHidden) evHidden.value = eventName || "";
+  if (evTextEl) {
+    evTextEl.textContent = eventName || "या तारखेसाठी कोणताही स्टेटस इव्हेंट टिक केलेला नाही";
+  }
+  if (chipsEl) {
+    if (fests.length > 1) {
+      chipsEl.classList.remove("hidden");
+      chipsEl.innerHTML = fests.map(f => {
+        const active = f === eventName;
+        return `<button type="button" data-ev="${f.replace(/"/g, "&quot;")}" class="sp-ev-chip px-2.5 py-1 text-[11px] font-bold rounded-lg border cursor-pointer transition ${
+          active ? "bg-pink-700 text-white border-pink-700 shadow-xs" : "bg-white text-slate-700 border-slate-300 hover:bg-pink-50"
+        }">${f}</button>`;
+      }).join("");
+      chipsEl.querySelectorAll(".sp-ev-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectSpPreviewEventText(btn.getAttribute("data-ev") || "", fests);
+          applySpPreviewEventDefaults();
+        });
+      });
+    } else {
+      chipsEl.classList.add("hidden");
+      chipsEl.innerHTML = "";
+    }
+  }
+  const uploadLbl = document.getElementById("btnSpUploadForSelectedEventLabel");
+  const uploadBtn = document.getElementById("btnSpUploadForSelectedEvent");
+  const dateStr = dtSel?.value || "";
+  const matched = eventName && dateStr ? findMatchingPhotoItemJS(dateStr, eventName) : null;
+  if (uploadLbl) {
+    uploadLbl.textContent = (matched && matched.date === dateStr)
+      ? "या इव्हेंटचा फोटो बदला / एडिट करा"
+      : "या इव्हेंटसाठी फोटो अपलोड करा";
+  }
+  if (uploadBtn) uploadBtn.disabled = !eventName || !dateStr;
 }
 
 function populateSpPreviewEventSelector() {
   const yrSel = document.getElementById("spPreviewYear");
   const dtSel = document.getElementById("spPreviewDate");
-  const evSel = document.getElementById("spPreviewEvent");
-  if (!yrSel || !dtSel || !evSel) return;
+  const evHidden = document.getElementById("spPreviewEvent");
+  if (!yrSel || !dtSel || !evHidden) return;
   const selY = parseInt(yrSel.value, 10);
   const dateStr = dtSel.value;
   const dayObj = (calendarDataCache[selY] || []).find(d => d.date === dateStr);
-  const fests = getDayFestivalsList(dayObj);
-  evSel.innerHTML = (fests.length ? fests : ["भारतरत्न डॉ. बाबासाहेब आंबेडकर महापरिनिर्वाण दिन"])
-    .map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("");
+  const fests = getShareableDayFestivalsList(dayObj);
+  const prevEv = evHidden.value;
+  const chosen = fests.includes(prevEv) ? prevEv : (fests[0] || "");
+  selectSpPreviewEventText(chosen, fests);
   applySpPreviewEventDefaults();
 }
 
 function applySpPreviewEventDefaults() {
-  const evSel = document.getElementById("spPreviewEvent");
+  const evHidden = document.getElementById("spPreviewEvent");
   const salInp = document.getElementById("spPreviewSalutation");
   const msgInp = document.getElementById("spPreviewGreeting");
-  if (!evSel) return;
-  const defs = getHonorificDefaultsJS(evSel.value);
+  if (!evHidden) return;
+  const defs = getHonorificDefaultsJS(evHidden.value);
   if (salInp) salInp.value = defs.salutation;
   if (msgInp) msgInp.value = defs.greeting;
   refreshSpMainCardPreview();
@@ -6292,23 +6376,25 @@ function applySpPreviewEventDefaults() {
 async function refreshSpMainCardPreview() {
   const yrSel = document.getElementById("spPreviewYear");
   const dtSel = document.getElementById("spPreviewDate");
-  const evSel = document.getElementById("spPreviewEvent");
+  const evHidden = document.getElementById("spPreviewEvent");
   const salInp = document.getElementById("spPreviewSalutation");
   const msgInp = document.getElementById("spPreviewGreeting");
   const sndInp = document.getElementById("spPreviewSenderName");
   const statusEl = document.getElementById("spPreviewPhotoStatus");
   const canvas = document.getElementById("spMainCardPreviewCanvas");
-  if (!canvas || !yrSel || !dtSel || !evSel) return;
+  if (!canvas || !yrSel || !dtSel || !evHidden) return;
 
   const selY = parseInt(yrSel.value, 10);
   const dateStr = dtSel.value;
-  const eventName = evSel.value;
+  const eventName = evHidden.value;
   const dayObj = (calendarDataCache[selY] || []).find(d => d.date === dateStr);
-  const matched = findMatchingPhotoItemJS(dateStr, eventName);
+  const matched = eventName ? findMatchingPhotoItemJS(dateStr, eventName) : null;
   const portraitImg = matched ? await loadSpImageByUrl(getStatusPhotoPreviewUrl(matched)) : null;
 
   if (statusEl) {
-    if (matched) {
+    if (!eventName) {
+      statusEl.textContent = "ℹ️ या तारखेसाठी स्टेटस चेकबॉक्स टिक केलेला इव्हेंट नाही.";
+    } else if (matched) {
       statusEl.textContent = matched.date === dateStr
         ? `✅ सर्व्हर फोटो मॅच झाला: ${matched.file_name}`
         : `🔁 दरवर्षी नियम (Repeat Yearly) नुसार फोटो वापरला: ${matched.file_name}`;
@@ -6319,8 +6405,8 @@ async function refreshSpMainCardPreview() {
 
   await renderStatusCardOnCanvasJS(canvas, {
     dateLabel: formatMarathiDateLabelJS(dayObj, dateStr),
-    eventName,
-    salutation: salInp?.value || "",
+    eventName: eventName || "दिनविशेष",
+    salutation: salInp ? salInp.value : "",
     greeting: msgInp?.value || "",
     senderName: sndInp?.value || "",
     portraitImg
@@ -6410,6 +6496,26 @@ function renderSpManageGrid() {
   }).join("");
 }
 
+function updateSpModalContextBanner(dateStr, eventName, lockSelectors) {
+  const banner = document.getElementById("spModalContextBanner");
+  const fields = document.getElementById("spModalSelectorFields");
+  const dText = document.getElementById("spModalContextDateText");
+  const eText = document.getElementById("spModalContextEventText");
+  if (dText) dText.textContent = `📅 दिनांक: ${toMarathiDigits(dateStr || "")}`;
+  if (eText) eText.textContent = eventName || "दिनविशेष";
+  if (banner) banner.classList.toggle("hidden", !lockSelectors);
+  if (fields) fields.classList.toggle("hidden", !!lockSelectors);
+}
+
+function syncSpModalCropControlsUI() {
+  const wrap = document.getElementById("spModalCropControls");
+  const zoomInp = document.getElementById("spModalZoomRange");
+  const zoomLbl = document.getElementById("spModalZoomLabel");
+  if (wrap) wrap.classList.toggle("hidden", !spModalLoadedImage);
+  if (zoomInp) zoomInp.value = String(spModalCropState.zoom || 1);
+  if (zoomLbl) zoomLbl.textContent = `${(spModalCropState.zoom || 1).toFixed(2)}×`;
+}
+
 function populateSpModalYearDatesAndEvents(preDate = null, preEvent = null) {
   const yrSel = document.getElementById("spModalYear");
   const dtSel = document.getElementById("spModalDate");
@@ -6453,7 +6559,7 @@ function populateSpModalEventsForCurrentDate(preEvent = null) {
   if (dtSel.value !== "__custom__" && customDateInp) customDateInp.value = effectiveDate;
   const selY = parseInt(effectiveDate.split("-")[0], 10) || parseInt(yrSel.value, 10);
   const dayObj = (calendarDataCache[selY] || []).find(d => d.date === effectiveDate);
-  const fests = getDayFestivalsList(dayObj);
+  const fests = getShareableDayFestivalsList(dayObj);
 
   evSel.innerHTML = fests.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("") +
     `<option value="__custom__">✏️ कस्टम इव्हेंटचे नाव लिहा...</option>`;
@@ -6489,7 +6595,12 @@ async function refreshSpModalDualPreviews() {
   const yr = parseInt(effectiveDate.split("-")[0], 10) || currentYear;
   const dayObj = (calendarDataCache[yr] || []).find(d => d.date === effectiveDate);
 
-  drawRoundPortraitPreviewJS(roundCanvas, spModalLoadedImage, defs.sentiment);
+  const dText = document.getElementById("spModalContextDateText");
+  const eText = document.getElementById("spModalContextEventText");
+  if (dText) dText.textContent = `📅 दिनांक: ${toMarathiDigits(effectiveDate)}`;
+  if (eText) eText.textContent = effectiveEvent;
+
+  drawRoundPortraitPreviewJS(roundCanvas, spModalLoadedImage, defs.sentiment, spModalCropState);
   await renderStatusCardOnCanvasJS(cardCanvas, {
     dateLabel: formatMarathiDateLabelJS(dayObj, effectiveDate),
     eventName: effectiveEvent,
@@ -6497,8 +6608,23 @@ async function refreshSpModalDualPreviews() {
     greeting: defs.greeting,
     senderName: "वेद दिनदर्शिका परिवार",
     portraitImg: spModalLoadedImage,
+    cropState: spModalCropState,
     sentiment: defs.sentiment
   });
+}
+
+function updateSpModalImageMetaFromCrop() {
+  const metaEl = document.getElementById("spModalImageMeta");
+  if (!metaEl || !spModalLoadedImage) return;
+  try {
+    const b64 = bakeCroppedStatusPhotoBase64(spModalLoadedImage, spModalCropState);
+    spModalProcessedBase64 = b64;
+    const kb = Math.round((b64.length * 3) / 4 / 1024);
+    metaEl.textContent = kb > 500
+      ? `⚠️ मूळ आकार ${spModalLoadedImage.width}×${spModalLoadedImage.height} → 600×600 PNG (${kb} KB). कृपया 500 KB पेक्षा लहान फोटो निवडा.`
+      : `✅ तयार: 600×600 px 32-bit PNG • ${kb} KB (सर्कलमध्ये ड्रॅग/झूम करून सेट करा)`;
+    metaEl.className = kb > 500 ? "text-[11px] text-amber-700 mt-1.5 font-bold" : "text-[11px] text-emerald-700 mt-1.5 font-bold";
+  } catch (_) {}
 }
 
 function processUploadedStatusPhotoFile(file) {
@@ -6508,33 +6634,11 @@ function processUploadedStatusPhotoFile(file) {
   reader.onload = ev => {
     const img = new Image();
     img.onload = () => {
-      const size = 600;
-      const off = document.createElement("canvas");
-      off.width = size; off.height = size;
-      const oCtx = off.getContext("2d");
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      oCtx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-      const dataUrl = off.toDataURL("image/png");
-      const b64 = dataUrl.split(",")[1];
-      const kb = Math.round((b64.length * 3) / 4 / 1024);
-      spModalProcessedBase64 = b64;
-
-      const previewImg = new Image();
-      previewImg.onload = () => {
-        spModalLoadedImage = previewImg;
-        refreshSpModalDualPreviews();
-      };
-      previewImg.src = dataUrl;
-
-      if (metaEl) {
-        metaEl.textContent = kb > 500
-          ? `⚠️ मूळ आकार ${img.width}×${img.height} → 600×600 PNG (${kb} KB). कृपया 500 KB पेक्षा लहान फोटो निवडा.`
-          : `✅ तयार: 600×600 px 32-bit PNG • ${kb} KB (मूळ: ${img.width}×${img.height})`;
-        metaEl.className = kb > 500 ? "text-[11px] text-amber-700 mt-1.5 font-bold" : "text-[11px] text-emerald-700 mt-1.5 font-bold";
-      }
+      spModalLoadedImage = img;
+      spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: true };
+      syncSpModalCropControlsUI();
+      updateSpModalImageMetaFromCrop();
+      refreshSpModalDualPreviews();
     };
     img.src = ev.target.result;
   };
@@ -6545,6 +6649,8 @@ function openStatusPhotoModalForAdd() {
   editingStatusPhotoId = null;
   spModalProcessedBase64 = null;
   spModalLoadedImage = null;
+  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  syncSpModalCropControlsUI();
   const titleEl = document.getElementById("spModalTitle");
   if (titleEl) titleEl.textContent = "📸 नवीन स्टेटस फोटो अपलोड करा";
   const fileInp = document.getElementById("spModalFileInput");
@@ -6554,6 +6660,41 @@ function openStatusPhotoModalForAdd() {
   const chkRepeat = document.getElementById("spModalRepeatYearly");
   if (chkRepeat) chkRepeat.checked = false;
   populateSpModalYearDatesAndEvents();
+  const dtSel = document.getElementById("spModalDate");
+  const evSel = document.getElementById("spModalEvent");
+  updateSpModalContextBanner(dtSel?.value || "", evSel?.value || "", false);
+  document.getElementById("statusPhotoModal")?.classList.remove("hidden");
+}
+
+function openStatusPhotoModalForSelectedContext() {
+  const dtSel = document.getElementById("spPreviewDate");
+  const evHidden = document.getElementById("spPreviewEvent");
+  const dateStr = dtSel?.value || "";
+  const eventName = evHidden?.value || "";
+  if (!dateStr || !eventName) {
+    openStatusPhotoModalForAdd();
+    return;
+  }
+  const matched = findMatchingPhotoItemJS(dateStr, eventName);
+  if (matched && matched.date === dateStr) {
+    window.openStatusPhotoModalForEdit(matched.id);
+    return;
+  }
+  editingStatusPhotoId = null;
+  spModalProcessedBase64 = null;
+  spModalLoadedImage = null;
+  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  syncSpModalCropControlsUI();
+  const titleEl = document.getElementById("spModalTitle");
+  if (titleEl) titleEl.textContent = "📸 इव्हेंटसाठी फोटो अपलोड करा";
+  const fileInp = document.getElementById("spModalFileInput");
+  if (fileInp) fileInp.value = "";
+  const metaEl = document.getElementById("spModalImageMeta");
+  if (metaEl) metaEl.textContent = "";
+  const chkRepeat = document.getElementById("spModalRepeatYearly");
+  if (chkRepeat) chkRepeat.checked = false;
+  populateSpModalYearDatesAndEvents(dateStr, eventName);
+  updateSpModalContextBanner(dateStr, eventName, true);
   document.getElementById("statusPhotoModal")?.classList.remove("hidden");
 }
 
@@ -6562,20 +6703,23 @@ window.openStatusPhotoModalForEdit = async function(itemId) {
   if (!item) return;
   editingStatusPhotoId = item.id;
   spModalProcessedBase64 = null;
+  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
   const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = "✏️ स्टेटस फोटो एडिट करा";
+  if (titleEl) titleEl.textContent = "✏️ स्टेटस फोटो एडिट / क्रॉप करा";
   const fileInp = document.getElementById("spModalFileInput");
   if (fileInp) fileInp.value = "";
   const chkRepeat = document.getElementById("spModalRepeatYearly");
   if (chkRepeat) chkRepeat.checked = !!item.repeat_yearly;
 
   spModalLoadedImage = await loadSpImageByUrl(getStatusPhotoPreviewUrl(item));
+  syncSpModalCropControlsUI();
   const metaEl = document.getElementById("spModalImageMeta");
   if (metaEl) {
-    metaEl.textContent = `सध्याची फाइल: ${item.file_name} (बदलायची नसल्यास फाइल रिकामी ठेवा)`;
+    metaEl.textContent = `सध्याची फाइल: ${item.file_name} (वरच्या सर्कलमध्ये हलवून पुन्हा सेव्ह किंवा नवीन फाइल निवडू शकता)`;
     metaEl.className = "text-[11px] text-slate-600 mt-1.5 font-semibold";
   }
   populateSpModalYearDatesAndEvents(item.date, item.event);
+  updateSpModalContextBanner(item.date, item.event, true);
   document.getElementById("statusPhotoModal")?.classList.remove("hidden");
 };
 
@@ -6594,6 +6738,7 @@ window.deleteStatusPhotoItem = function(itemId) {
   saveStatusPhotosDraft();
   renderSpManageGrid();
   refreshSpMainCardPreview();
+  populateSpPreviewEventSelector();
   showAlert("🗑️ फोटो डिलीट यादीत जोडला! बदल लागू करण्यासाठी वरून लोकल टेस्ट सेव्ह किंवा लाईव्ह पब्लिश करा.", "amber");
 };
 
@@ -6611,20 +6756,35 @@ function saveStatusPhotoModalItem() {
 
   const items = activeStatusPhotosManifest.items || (activeStatusPhotosManifest.items = []);
   const existing = editingStatusPhotoId ? items.find(it => it.id === editingStatusPhotoId) : null;
-  if (!existing && !spModalProcessedBase64) {
+  if (!existing && !spModalLoadedImage && !spModalProcessedBase64) {
     showAlert("कृपया अपलोडसाठी फोटो फाइल निवडा!", "red");
     return;
   }
 
+  if (spModalLoadedImage && (spModalProcessedBase64 || spModalCropState.dirty)) {
+    try {
+      spModalProcessedBase64 = bakeCroppedStatusPhotoBase64(spModalLoadedImage, spModalCropState);
+    } catch (e) {
+      if (!existing) {
+        showAlert("फोटो प्रोसेस करताना त्रुटी आली, कृपया फाइल पुन्हा निवडा.", "red");
+        return;
+      }
+      if (spModalCropState.dirty) {
+        showAlert("जुना फोटो सर्व्हरवरून क्रॉप करता आला नाही — कृपया फाइल पुन्हा निवडा.", "amber");
+        return;
+      }
+    }
+  }
+
   const nowIso = new Date().toISOString().slice(0, 10);
-  let fileName = existing ? existing.file_name : `status_photo_${effectiveDate.replace(/-/g, "")}_${Date.now()}.png`;
+  let fileName = existing ? existing.file_name : `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${Date.now()}.png`;
   if (spModalProcessedBase64) {
     if (existing && existing.file_name && existing.file_name !== fileName) {
       pendingStatusPhotoDeletes.add(existing.file_name);
     }
     if (existing) {
       pendingStatusPhotoDeletes.add(existing.file_name);
-      fileName = `status_photo_${effectiveDate.replace(/-/g, "")}_${Date.now()}.png`;
+      fileName = `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${Date.now()}.png`;
     }
     pendingStatusPhotoDeletes.delete(fileName);
     pendingStatusPhotoUploads[fileName] = spModalProcessedBase64;
@@ -6650,8 +6810,48 @@ function saveStatusPhotoModalItem() {
   saveStatusPhotosDraft();
   document.getElementById("statusPhotoModal")?.classList.add("hidden");
   renderSpManageGrid();
+  populateSpPreviewEventSelector();
   refreshSpMainCardPreview();
   showAlert("✅ स्टेटस फोटो जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.", "green");
+}
+
+function bindSpCircleCropInteractions() {
+  const roundCanvas = document.getElementById("spModalRoundPreviewCanvas");
+  if (!roundCanvas) return;
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  roundCanvas.addEventListener("pointerdown", e => {
+    if (!spModalLoadedImage) return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    roundCanvas.setPointerCapture?.(e.pointerId);
+  });
+
+  roundCanvas.addEventListener("pointermove", e => {
+    if (!dragging || !spModalLoadedImage) return;
+    const rect = roundCanvas.getBoundingClientRect();
+    const cssDiameter = Math.max(80, rect.width * 0.84);
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    const maxPan = 0.85 * (spModalCropState.zoom || 1);
+    spModalCropState.panX = Math.max(-maxPan, Math.min(maxPan, spModalCropState.panX + dx / cssDiameter));
+    spModalCropState.panY = Math.max(-maxPan, Math.min(maxPan, spModalCropState.panY + dy / cssDiameter));
+    spModalCropState.dirty = true;
+    refreshSpModalDualPreviews();
+  });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    updateSpModalImageMetaFromCrop();
+  };
+  roundCanvas.addEventListener("pointerup", endDrag);
+  roundCanvas.addEventListener("pointercancel", endDrag);
 }
 
 let spUiListenersBound = false;
@@ -6660,6 +6860,10 @@ function initStatusPhotosSectionUI() {
   if (!spUiListenersBound) {
     spUiListenersBound = true;
     document.getElementById("btnOpenStatusPhotoModal")?.addEventListener("click", openStatusPhotoModalForAdd);
+    document.getElementById("btnSpUploadForSelectedEvent")?.addEventListener("click", openStatusPhotoModalForSelectedContext);
+    document.getElementById("btnSpToggleSelectors")?.addEventListener("click", () => {
+      document.getElementById("spModalSelectorFields")?.classList.toggle("hidden");
+    });
     document.getElementById("btnCloseStatusPhotoModal")?.addEventListener("click", () => document.getElementById("statusPhotoModal")?.classList.add("hidden"));
     document.getElementById("btnCancelStatusPhotoModal")?.addEventListener("click", () => document.getElementById("statusPhotoModal")?.classList.add("hidden"));
     document.getElementById("btnSaveStatusPhotoModal")?.addEventListener("click", saveStatusPhotoModalItem);
@@ -6669,7 +6873,6 @@ function initStatusPhotosSectionUI() {
 
     document.getElementById("spPreviewYear")?.addEventListener("change", populateSpPreviewSelectors);
     document.getElementById("spPreviewDate")?.addEventListener("change", populateSpPreviewEventSelector);
-    document.getElementById("spPreviewEvent")?.addEventListener("change", applySpPreviewEventDefaults);
     document.getElementById("btnSpRefreshPreview")?.addEventListener("click", refreshSpMainCardPreview);
     document.getElementById("btnSpDownloadFullCard")?.addEventListener("click", downloadSpMainCardPng);
     ["spPreviewSalutation", "spPreviewGreeting", "spPreviewSenderName"].forEach(id => {
@@ -6688,6 +6891,22 @@ function initStatusPhotosSectionUI() {
     });
     document.getElementById("spModalCustomEvent")?.addEventListener("input", refreshSpModalDualPreviews);
     document.getElementById("spModalFileInput")?.addEventListener("change", e => processUploadedStatusPhotoFile(e.target.files?.[0]));
+
+    document.getElementById("spModalZoomRange")?.addEventListener("input", e => {
+      spModalCropState.zoom = parseFloat(e.target.value) || 1;
+      spModalCropState.dirty = true;
+      const zoomLbl = document.getElementById("spModalZoomLabel");
+      if (zoomLbl) zoomLbl.textContent = `${spModalCropState.zoom.toFixed(2)}×`;
+      refreshSpModalDualPreviews();
+    });
+    document.getElementById("spModalZoomRange")?.addEventListener("change", updateSpModalImageMetaFromCrop);
+    document.getElementById("btnSpModalResetCrop")?.addEventListener("click", () => {
+      spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: true };
+      syncSpModalCropControlsUI();
+      updateSpModalImageMetaFromCrop();
+      refreshSpModalDualPreviews();
+    });
+    bindSpCircleCropInteractions();
   }
   switchSpSubTab(spActiveSubTab);
   refreshSpMainCardPreview();

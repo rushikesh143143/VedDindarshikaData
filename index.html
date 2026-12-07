@@ -686,13 +686,19 @@
           </div>
 
           <div>
-            <label class="block font-bold text-slate-700 mb-1">इव्हेंट निवडा</label>
-            <select id="spPreviewEvent" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+            <label class="block font-bold text-slate-700 mb-1">इव्हेंट:</label>
+            <input type="hidden" id="spPreviewEvent" value="">
+            <div id="spPreviewEventText" class="w-full bg-pink-50/70 border border-pink-200 rounded-xl px-3 py-2 font-extrabold text-pink-950 text-xs leading-relaxed"></div>
+            <div id="spPreviewEventChips" class="hidden flex flex-wrap gap-1.5 mt-1.5"></div>
+            <button id="btnSpUploadForSelectedEvent" type="button" class="mt-2 w-full py-2 px-3 bg-pink-700 hover:bg-pink-800 text-white font-extrabold rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 text-xs">
+              <span>📸</span>
+              <span id="btnSpUploadForSelectedEventLabel">या इव्हेंटसाठी फोटो अपलोड करा</span>
+            </button>
           </div>
 
           <div>
             <label class="block font-bold text-slate-700 mb-1">शीर्षक ओळ (सोनेरी हेडर)</label>
-            <input type="text" id="spPreviewSalutation" placeholder="॥ पावन स्मृतीस शतशः प्रणाम ॥" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+            <input type="text" id="spPreviewSalutation" placeholder="रिक्त ठेवल्यास कार्डवर ओळ दिसणार नाही" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
           </div>
 
           <div>
@@ -1708,30 +1714,41 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-6 space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">वर्ष निवडा</label>
-                <select id="spModalYear" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+            <!-- निवडलेल्या इव्हेंटचा सारांश (इव्हेंटखालील बटणावरून आल्यास पुन्हा निवडायची गरज नाही) -->
+            <div id="spModalContextBanner" class="hidden bg-pink-50 border border-pink-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p id="spModalContextDateText" class="text-[11px] font-bold text-pink-700"></p>
+                <p id="spModalContextEventText" class="text-xs font-extrabold text-slate-900 truncate"></p>
               </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">सण-दिनांक निवडा</label>
-                <select id="spModalDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+              <button id="btnSpToggleSelectors" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-pink-300 text-pink-700 hover:bg-pink-100 shrink-0 cursor-pointer">✏️ बदला</button>
+            </div>
+
+            <div id="spModalSelectorFields" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">वर्ष निवडा</label>
+                  <select id="spModalYear" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">सण-दिनांक निवडा</label>
+                  <select id="spModalDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">किंवा कोणतीही तारीख निवडा (Custom Date)</label>
-              <input type="date" id="spModalCustomDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold">
-            </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">किंवा कोणतीही तारीख निवडा (Custom Date)</label>
+                <input type="date" id="spModalCustomDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+              </div>
 
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">इव्हेंट निवडा</label>
-              <select id="spModalEvent" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
-            </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">इव्हेंट निवडा</label>
+                <select id="spModalEvent" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+              </div>
 
-            <div id="spModalCustomEventWrap" class="hidden">
-              <label class="block font-bold text-slate-700 mb-1">कस्टम इव्हेंटचे नाव</label>
-              <input type="text" id="spModalCustomEvent" placeholder="उदा. श्री छत्रपती शिवाजी महाराज जयंती" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+              <div id="spModalCustomEventWrap" class="hidden">
+                <label class="block font-bold text-slate-700 mb-1">कस्टम इव्हेंटचे नाव</label>
+                <input type="text" id="spModalCustomEvent" placeholder="उदा. श्री छत्रपती शिवाजी महाराज जयंती" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+              </div>
             </div>
 
             <!-- Option 2: Repeat Yearly Tick Box -->
@@ -1748,14 +1765,27 @@
               <input type="file" id="spModalFileInput" accept="image/png,image/jpeg,image/webp" class="w-full text-xs bg-slate-50 border-2 border-dashed border-pink-300 rounded-xl p-3 cursor-pointer">
               <p id="spModalImageMeta" class="text-[11px] text-slate-500 mt-1.5 font-semibold"></p>
             </div>
+
+            <!-- Circle Pan & Zoom Controls -->
+            <div id="spModalCropControls" class="hidden bg-slate-100 border border-slate-200 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-700">🔍 झूम व पोझिशन (सर्कलमध्ये फोटो ड्रॅग करून सरकवा)</span>
+                <button id="btnSpModalResetCrop" type="button" class="px-2 py-0.5 text-[10.5px] font-bold bg-white border border-slate-300 hover:bg-slate-50 rounded-lg text-slate-700 cursor-pointer">↺ मध्यभागी</button>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <input id="spModalZoomRange" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-pink-700 cursor-pointer">
+                <span id="spModalZoomLabel" class="text-[11px] font-extrabold text-pink-800 w-12 text-right">1.00×</span>
+              </div>
+            </div>
           </div>
 
-          <!-- Dual Preview: Round Portrait + Full Card -->
+          <!-- Dual Preview: Interactive Circle Crop + Full Card -->
           <div class="lg:col-span-6 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
             <div class="flex flex-col sm:flex-row items-center gap-4">
               <div class="flex flex-col items-center gap-1.5">
-                <span class="text-[11px] font-extrabold text-slate-700">⭕ गोलाकार पोर्ट्रेट प्रीव्ह्यू</span>
-                <canvas id="spModalRoundPreviewCanvas" width="240" height="240" class="w-32 h-32 rounded-full shadow-md border-2 border-amber-400 bg-[#0D1C3A]"></canvas>
+                <span class="text-[11px] font-extrabold text-slate-700">⭕ गोलाकार पोर्ट्रेट (ड्रॅग करा)</span>
+                <canvas id="spModalRoundPreviewCanvas" width="240" height="240" class="w-36 h-36 rounded-full shadow-md border-2 border-amber-400 bg-[#0D1C3A] cursor-grab active:cursor-grabbing touch-none select-none"></canvas>
+                <span class="text-[10px] text-slate-500 text-center">बोटाने/माऊसने हलवा • असाच ॲपमध्ये दिसेल</span>
               </div>
               <div class="flex-1 flex flex-col items-center gap-1.5">
                 <span class="text-[11px] font-extrabold text-slate-700">📱 संपूर्ण कार्ड प्रीव्ह्यू</span>
@@ -1774,6 +1804,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=147"></script>
+  <script src="app.js?v=148"></script>
 </body>
 </html>
