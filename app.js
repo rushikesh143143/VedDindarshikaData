@@ -6179,7 +6179,7 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.fillStyle = "#FFFFFF";
   ctx.font = `800 ${titleSize}px 'Mukta', sans-serif`;
   const titleLines = wrapTextLinesJS(ctx, cleanTitle, 900);
-  let ty = salutationText ? 648 : 592;
+  let ty = 648;
   titleLines.forEach(line => {
     ctx.fillText(line, lw / 2, ty);
     ty += titleSize + 12;
