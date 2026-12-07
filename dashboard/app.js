@@ -6036,14 +6036,34 @@ function drawImageInCircleWithCropJS(ctx, img, cx, cy, radius, cropState = null)
   ctx.drawImage(img, dx, dy, dw, dh);
 }
 
+const SP_CIRCLE_EXPORT_SIZE = 432; // कार्डवरील 1728x2466 मधील गोलाकार फ्रेमच्या आकाराशी 1:1 मॅच
+const SP_MAX_FILE_KB = 1024; // कमाल 1 MB
+
+function bakeCroppedStatusPhotoMeta(img, cropState) {
+  const candidateSizes = [SP_CIRCLE_EXPORT_SIZE, 360, 300];
+  let lastResult = { b64: "", kb: 0, size: SP_CIRCLE_EXPORT_SIZE };
+  for (const size of candidateSizes) {
+    const off = document.createElement("canvas");
+    off.width = size;
+    off.height = size;
+    const oCtx = off.getContext("2d");
+    oCtx.clearRect(0, 0, size, size);
+    oCtx.save();
+    oCtx.beginPath();
+    oCtx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    oCtx.clip();
+    drawImageInCircleWithCropJS(oCtx, img, size / 2, size / 2, size / 2, cropState);
+    oCtx.restore();
+    const b64 = off.toDataURL("image/png").split(",")[1];
+    const kb = Math.round((b64.length * 3) / 4 / 1024);
+    lastResult = { b64, kb, size };
+    if (kb <= SP_MAX_FILE_KB) break;
+  }
+  return lastResult;
+}
+
 function bakeCroppedStatusPhotoBase64(img, cropState) {
-  const size = 600;
-  const off = document.createElement("canvas");
-  off.width = size;
-  off.height = size;
-  const oCtx = off.getContext("2d");
-  drawImageInCircleWithCropJS(oCtx, img, size / 2, size / 2, size / 2, cropState);
-  return off.toDataURL("image/png").split(",")[1];
+  return bakeCroppedStatusPhotoMeta(img, cropState).b64;
 }
 
 function drawRoundPortraitPreviewJS(canvas, portraitImg, sentiment = "TRIBUTE", cropState = null) {
@@ -6466,7 +6486,7 @@ function renderSpManageGrid() {
   }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
   if (items.length === 0) {
-    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">अजून कोणताही स्टेटस फोटो अपलोड केलेला नाही. वरच्या "+ नवीन फोटो अपलोड करा" बटणावर क्लिक करा.</div>`;
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">अजून कोणताही स्टेटस फोटो अपलोड केलेला नाही. "🎨 कार्ड जनरेटर व लाइव प्रीव्ह्यू" टॅबमध्ये इव्हेंटखालील "📸 या इव्हेंटसाठी फोटो अपलोड करा" बटणावर क्लिक करा.</div>`;
     return;
   }
 
@@ -6478,7 +6498,7 @@ function renderSpManageGrid() {
     return `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
         <div class="flex items-center gap-3">
-          <img src="${imgUrl}" alt="${(it.event || "").replace(/"/g, "&quot;")}" class="w-16 h-16 rounded-full object-cover border-2 border-amber-400 bg-slate-100 shrink-0">
+          <img src="${imgUrl}" alt="${(it.event || "").replace(/"/g, "&quot;")}" class="w-16 h-16 rounded-full object-cover border-2 border-amber-400 bg-[#FAF3E5] shrink-0">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5 mb-1">
               <span class="text-[11px] font-extrabold text-pink-700 bg-pink-50 px-2 py-0.5 rounded-lg">${toMarathiDigits(it.date || "")}</span>
@@ -6617,13 +6637,12 @@ function updateSpModalImageMetaFromCrop() {
   const metaEl = document.getElementById("spModalImageMeta");
   if (!metaEl || !spModalLoadedImage) return;
   try {
-    const b64 = bakeCroppedStatusPhotoBase64(spModalLoadedImage, spModalCropState);
+    const { b64, kb, size } = bakeCroppedStatusPhotoMeta(spModalLoadedImage, spModalCropState);
     spModalProcessedBase64 = b64;
-    const kb = Math.round((b64.length * 3) / 4 / 1024);
-    metaEl.textContent = kb > 500
-      ? `⚠️ मूळ आकार ${spModalLoadedImage.width}×${spModalLoadedImage.height} → 600×600 PNG (${kb} KB). कृपया 500 KB पेक्षा लहान फोटो निवडा.`
-      : `✅ तयार: 600×600 px 32-bit PNG • ${kb} KB (सर्कलमध्ये ड्रॅग/झूम करून सेट करा)`;
-    metaEl.className = kb > 500 ? "text-[11px] text-amber-700 mt-1.5 font-bold" : "text-[11px] text-emerald-700 mt-1.5 font-bold";
+    metaEl.textContent = kb > SP_MAX_FILE_KB
+      ? `⚠️ मूळ आकार ${spModalLoadedImage.width}×${spModalLoadedImage.height} → ${size}×${size} गोलाकार PNG (${kb} KB). फोटो 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा मोठा नसावा.`
+      : `✅ तयार: ${size}×${size} px गोलाकार PNG • ${kb} KB (मूळ: ${spModalLoadedImage.width}×${spModalLoadedImage.height} • सर्कलमध्ये ड्रॅग/झूम करून सेट करा)`;
+    metaEl.className = kb > SP_MAX_FILE_KB ? "text-[11px] text-red-700 mt-1.5 font-bold" : "text-[11px] text-emerald-700 mt-1.5 font-bold";
   } catch (_) {}
 }
 
@@ -6763,7 +6782,12 @@ function saveStatusPhotoModalItem() {
 
   if (spModalLoadedImage && (spModalProcessedBase64 || spModalCropState.dirty)) {
     try {
-      spModalProcessedBase64 = bakeCroppedStatusPhotoBase64(spModalLoadedImage, spModalCropState);
+      const baked = bakeCroppedStatusPhotoMeta(spModalLoadedImage, spModalCropState);
+      if (baked.kb > SP_MAX_FILE_KB) {
+        showAlert(`⚠️ फोटो साईज ${baked.kb} KB आहे! कृपया 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा लहान फोटो निवडा.`, "red");
+        return;
+      }
+      spModalProcessedBase64 = baked.b64;
     } catch (e) {
       if (!existing) {
         showAlert("फोटो प्रोसेस करताना त्रुटी आली, कृपया फाइल पुन्हा निवडा.", "red");
@@ -6859,7 +6883,6 @@ function initStatusPhotosSectionUI() {
   populateSpPreviewSelectors();
   if (!spUiListenersBound) {
     spUiListenersBound = true;
-    document.getElementById("btnOpenStatusPhotoModal")?.addEventListener("click", openStatusPhotoModalForAdd);
     document.getElementById("btnSpUploadForSelectedEvent")?.addEventListener("click", openStatusPhotoModalForSelectedContext);
     document.getElementById("btnSpToggleSelectors")?.addEventListener("click", () => {
       document.getElementById("spModalSelectorFields")?.classList.toggle("hidden");
