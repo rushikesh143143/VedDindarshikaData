@@ -24,6 +24,12 @@ interface CalendarDao {
     @Query("SELECT * FROM calendar_days WHERE date = :date LIMIT 1")
     suspend fun getDayByDate(date: String): CalendarDayEntity?
 
+    @Query("SELECT date FROM calendar_days WHERE date >= :currentDate AND (isPurnima = 1 OR isPournima = 1 OR tithi LIKE '%पौर्णिमा%' OR tithi LIKE '%पूर्णिमा%') ORDER BY date ASC LIMIT 1")
+    suspend fun getNextPurnimaDate(currentDate: String): String?
+
+    @Query("SELECT date FROM calendar_days WHERE date >= :currentDate AND (isAmavasya = 1 OR tithi LIKE '%अमावास्या%' OR tithi LIKE '%अमावस्या%') ORDER BY date ASC LIMIT 1")
+    suspend fun getNextAmavasyaDate(currentDate: String): String?
+
     @Query("SELECT COUNT(*) FROM calendar_days WHERE year = :year")
     suspend fun getDayCountForYear(year: Int): Int
 

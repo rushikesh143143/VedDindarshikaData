@@ -18,4 +18,5 @@ interface CalendarRepository {
     suspend fun saveUserNote(note: UserNote)
     suspend fun deleteUserNote(noteId: String)
     fun getPanchangTable(year: Int): Flow<com.marathi.vedcalendar.domain.model.PanchangDoc?>
+    suspend fun getNextLunarMilestoneDates(currentDate: String): Pair<String?, String?> = null to null
 }

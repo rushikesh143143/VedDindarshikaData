@@ -92,11 +92,40 @@ object StatusPhotoRepository {
         }
     }
 
+    private fun parseManifestJson(jsonString: String): StatusPhotosManifest {
+        val text = jsonString.trim().removePrefix("\uFEFF")
+        var element: com.google.gson.JsonElement? = try {
+            gson.fromJson(text, com.google.gson.JsonElement::class.java)
+        } catch (_: Exception) {
+            null
+        }
+
+        var depth = 0
+        while (element != null && element.isJsonPrimitive && element.asJsonPrimitive.isString && depth < 3) {
+            val unwrapped = element.asString.trim().removePrefix("\uFEFF")
+            if (unwrapped.startsWith("{") || unwrapped.startsWith("\"")) {
+                element = try {
+                    gson.fromJson(unwrapped, com.google.gson.JsonElement::class.java)
+                } catch (_: Exception) {
+                    break
+                }
+            } else {
+                break
+            }
+            depth++
+        }
+
+        if (element != null && element.isJsonObject) {
+            return gson.fromJson(element, StatusPhotosManifest::class.java) ?: StatusPhotosManifest()
+        }
+        return gson.fromJson(text, StatusPhotosManifest::class.java) ?: StatusPhotosManifest()
+    }
+
     fun readLocalManifest(context: Context): StatusPhotosManifest? {
         return try {
             val manifestFile = File(getCacheDir(context), MANIFEST_FILE_NAME)
             if (!manifestFile.exists()) return null
-            gson.fromJson(manifestFile.readText(Charsets.UTF_8), StatusPhotosManifest::class.java)
+            parseManifestJson(manifestFile.readText(Charsets.UTF_8))
         } catch (e: Exception) {
             Log.w(TAG, "Failed to read local status photos manifest: ${e.message}")
             null
@@ -144,8 +173,7 @@ object StatusPhotoRepository {
 
             if (manifestJson.isBlank()) return@withContext
 
-            val manifest = gson.fromJson(manifestJson, StatusPhotosManifest::class.java)
-                ?: StatusPhotosManifest()
+            val manifest = parseManifestJson(manifestJson)
 
             // सर्व्हर मॅनिफेस्ट जतन करा
             manifestFile.writeText(manifestJson, Charsets.UTF_8)

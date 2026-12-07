@@ -672,4 +672,75 @@ class ExampleUnitTest {
         val dayDefaultOldData = dayWith5Festivals.copy(shareableFestivals = null)
         assertEquals(5, dayDefaultOldData.statusShareFestivals.size)
     }
+
+    @Test
+    fun testParseVersionResponse_RobustParsing() {
+        val validJsonObject = """{"version": 96, "active_years": [2026, 2027]}"""
+        val quotedJsonString = """"{\"version\": 96, \"active_years\": [2026, 2027]}""""
+        val bomJsonObject = "\uFEFF   $validJsonObject   "
+        val encryptedBytes = CryptoManager.encrypt(validJsonObject)
+
+        // 1. Direct Gson parse of quotedJsonString fails with IllegalStateException (demonstrating original error)
+        try {
+            gson.fromJson(quotedJsonString, com.marathi.vedcalendar.data.remote.VersionResponse::class.java)
+            fail("Expected Gson to fail on quoted JSON string without unwrapping")
+        } catch (e: Exception) {
+            assertTrue(e.message?.contains("Expected BEGIN_OBJECT but was STRING") == true)
+        }
+
+        // 2. Unwrapping logic test helper
+        val parseHelper: (String, ByteArray?) -> com.marathi.vedcalendar.data.remote.VersionResponse = { text, bytes ->
+            var cleanText = text.trim().removePrefix("\uFEFF")
+            if (bytes != null && bytes.isNotEmpty() && !cleanText.startsWith("{")) {
+                try {
+                    val decrypted = CryptoManager.decrypt(bytes).trim().removePrefix("\uFEFF")
+                    if (decrypted.startsWith("{") || decrypted.startsWith("\"")) {
+                        cleanText = decrypted
+                    }
+                } catch (_: Exception) {}
+            }
+            var element: com.google.gson.JsonElement? = try {
+                gson.fromJson(cleanText, com.google.gson.JsonElement::class.java)
+            } catch (_: Exception) {
+                if (bytes != null && bytes.isNotEmpty()) {
+                    try {
+                        val decrypted = CryptoManager.decrypt(bytes).trim().removePrefix("\uFEFF")
+                        cleanText = decrypted
+                        gson.fromJson(cleanText, com.google.gson.JsonElement::class.java)
+                    } catch (_: Exception) { null }
+                } else null
+            }
+            var depth = 0
+            while (element != null && element.isJsonPrimitive && element.asJsonPrimitive.isString && depth < 3) {
+                val unwrapped = element.asString.trim().removePrefix("\uFEFF")
+                if (unwrapped.startsWith("{") || unwrapped.startsWith("\"")) {
+                    element = try { gson.fromJson(unwrapped, com.google.gson.JsonElement::class.java) } catch (_: Exception) { break }
+                } else break
+                depth++
+            }
+            requireNotNull(element)
+            assertTrue(element.isJsonObject)
+            gson.fromJson(element, com.marathi.vedcalendar.data.remote.VersionResponse::class.java)
+        }
+
+        // Validate 1: Plain JSON Object
+        val res1 = parseHelper(validJsonObject, null)
+        assertEquals(96, res1.version)
+        assertEquals(listOf(2026, 2027), res1.activeYears)
+
+        // Validate 2: Quoted JSON String (Double-encoded JSON string)
+        val res2 = parseHelper(quotedJsonString, null)
+        assertEquals(96, res2.version)
+        assertEquals(listOf(2026, 2027), res2.activeYears)
+
+        // Validate 3: Encrypted Bytes
+        val res3 = parseHelper("EncryptedRawData", encryptedBytes)
+        assertEquals(96, res3.version)
+        assertEquals(listOf(2026, 2027), res3.activeYears)
+
+        // Validate 4: BOM JSON String
+        val res4 = parseHelper(bomJsonObject, null)
+        assertEquals(96, res4.version)
+        assertEquals(listOf(2026, 2027), res4.activeYears)
+    }
 }

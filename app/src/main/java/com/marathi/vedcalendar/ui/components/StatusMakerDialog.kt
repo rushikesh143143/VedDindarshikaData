@@ -597,7 +597,19 @@ fun StatusMakerDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // ८.१ दैनिक पंचांग व सुविचार टॅबमधील मोकळ्या जागेत पॉलिसी-कम्प्लायंट Native Video/Media Ad
+                if (selectedType == StatusShareType.DAILY_PANCHANG) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
+                        slotKey = "status_maker_slot"
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                } else {
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
 
                 // ९. थेट शेअर बटणे
                 Button(

@@ -368,6 +368,32 @@ class CalendarLocalDataSource(private val context: Context) {
         }
     }
 
+    suspend fun getNextLunarMilestoneDates(currentDate: String): Pair<String?, String?> {
+        return try {
+            val dao = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context).calendarDao()
+            val nextPurnima = dao.getNextPurnimaDate(currentDate)
+            val nextAmavasya = dao.getNextAmavasyaDate(currentDate)
+            if (nextPurnima != null || nextAmavasya != null) {
+                nextPurnima to nextAmavasya
+            } else {
+                findLunarMilestonesInMemory(currentDate)
+            }
+        } catch (_: Exception) {
+            findLunarMilestonesInMemory(currentDate)
+        }
+    }
+
+    private fun findLunarMilestonesInMemory(currentDate: String): Pair<String?, String?> {
+        val futureDays = getAllDays().filter { it.date >= currentDate }.sortedBy { it.date }
+        val pDate = futureDays.firstOrNull { d ->
+            d.hasPurnima || (d.tithi?.contains("पौर्णिमा") == true) || (d.tithi?.contains("पूर्णिमा") == true)
+        }?.date
+        val aDate = futureDays.firstOrNull { d ->
+            d.hasAmavasya || (d.tithi?.contains("अमावास्या") == true) || (d.tithi?.contains("अमावस्या") == true)
+        }?.date
+        return pDate to aDate
+    }
+
     fun clearCache() {
         daysCacheByYear.clear()
         monthDataCache.clear()

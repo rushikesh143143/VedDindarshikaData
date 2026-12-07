@@ -74,4 +74,9 @@ class CalendarRepositoryImpl(
     override fun getPanchangTable(year: Int): Flow<com.marathi.vedcalendar.domain.model.PanchangDoc?> {
         return localDataSource.getPanchangTable(year).flowOn(Dispatchers.IO)
     }
+
+    override suspend fun getNextLunarMilestoneDates(currentDate: String): Pair<String?, String?> =
+        withContext(Dispatchers.IO) {
+            localDataSource.getNextLunarMilestoneDates(currentDate)
+        }
 }

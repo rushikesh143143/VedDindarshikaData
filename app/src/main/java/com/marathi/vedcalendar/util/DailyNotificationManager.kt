@@ -19,10 +19,13 @@ class DailyNotificationManager(private val context: Context) {
         const val ACTION_DAILY_ALERT = "com.marathi.vedcalendar.ACTION_DAILY_ALERT"
         const val EXTRA_SLOT = "extra_notification_slot"
 
-        const val SLOT_7AM = 1  // ०७:०० AM - शुभ सकाळ व आजचा सुविचार
-        const val SLOT_9AM = 2  // ०९:०० AM - आजचे सविस्तर पंचांग
-        const val SLOT_4PM = 3  // ०४:०० PM - उद्याच्या सणाचा पहिला अलार्म (संकष्टी / एकादशी)
-        const val SLOT_9PM = 4  // ०९:०० PM - उद्याच्या सणाचा दुसरा अलार्म (चंद्रोदय वेळ / स्मरण)
+        const val SLOT_7AM = 1   // ०७:०० AM - शुभ सकाळ व आजचा सुविचार
+        const val SLOT_8AM = 5   // ०८:०० AM - आजचे सण व उत्सव (केवळ इव्हेंट्स असल्यासच)
+        const val SLOT_9AM = 2   // ०९:०० AM - आजचे सविस्तर पंचांग
+        const val SLOT_4PM = 3   // ०४:०० PM - उद्याच्या सणाचा पहिला अलार्म (संकष्टी / एकादशी)
+        const val SLOT_6PM = 6   // ०६:०० PM - शुभ संध्याकाळ व आजचा सुविचार
+        const val SLOT_9PM = 4   // ०९:०० PM - उद्याच्या सणाचा दुसरा अलार्म (चंद्रोदय वेळ / स्मरण)
+        const val SLOT_10PM = 7  // १०:०० PM - शुभ रात्री व दररोज वेगळा शुभ संदेश
 
         private const val REQUEST_CODE_BASE = 8800
     }
@@ -51,15 +54,19 @@ class DailyNotificationManager(private val context: Context) {
 
     /**
      * Android 14+ (HyperOS/OneUI), सर्व Android OS साठी अचूक अलार्म शेड्युल करणे
-     * स्लॉट्स: ०७:०० AM, ०९:०० AM, ०४:०० PM (१६:००), ०९:०० PM (२१:००)
+     * स्लॉट्स: ०७:०० AM, ०८:०० AM, ०९:०० AM, ०४:०० PM (१६:००), ०६:०० PM (१८:००), ०९:०० PM (२१:००), १०:०० PM (२२:००)
      */
-    fun scheduleNextDailyNotification() {
+    fun scheduleNextDailyNotification(justFiredSlot: Int? = null) {
         val now = Calendar.getInstance()
+        if (justFiredSlot != null) {
+            // अलार्म काही सेकंद आधी वाजला तरी तोच स्लॉट पुन्हा शेड्युल होऊ नये म्हणून २ मिनिटांचा बफर
+            now.add(Calendar.MINUTE, 2)
+        }
         val currentHour = now.get(Calendar.HOUR_OF_DAY)
         val currentMinute = now.get(Calendar.MINUTE)
         val currentTimeInMinutes = currentHour * 60 + currentMinute
 
-        val targetCal = Calendar.getInstance().apply {
+        val targetCal = (now.clone() as Calendar).apply {
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
@@ -71,6 +78,11 @@ class DailyNotificationManager(private val context: Context) {
                 targetCal.set(Calendar.MINUTE, 0)
                 targetSlot = SLOT_7AM
             }
+            currentTimeInMinutes < 8 * 60 -> {
+                targetCal.set(Calendar.HOUR_OF_DAY, 8)
+                targetCal.set(Calendar.MINUTE, 0)
+                targetSlot = SLOT_8AM
+            }
             currentTimeInMinutes < 9 * 60 -> {
                 targetCal.set(Calendar.HOUR_OF_DAY, 9)
                 targetCal.set(Calendar.MINUTE, 0)
@@ -81,10 +93,20 @@ class DailyNotificationManager(private val context: Context) {
                 targetCal.set(Calendar.MINUTE, 0)
                 targetSlot = SLOT_4PM
             }
+            currentTimeInMinutes < 18 * 60 -> {
+                targetCal.set(Calendar.HOUR_OF_DAY, 18)
+                targetCal.set(Calendar.MINUTE, 0)
+                targetSlot = SLOT_6PM
+            }
             currentTimeInMinutes < 21 * 60 -> {
                 targetCal.set(Calendar.HOUR_OF_DAY, 21)
                 targetCal.set(Calendar.MINUTE, 0)
                 targetSlot = SLOT_9PM
+            }
+            currentTimeInMinutes < 22 * 60 -> {
+                targetCal.set(Calendar.HOUR_OF_DAY, 22)
+                targetCal.set(Calendar.MINUTE, 0)
+                targetSlot = SLOT_10PM
             }
             else -> {
                 // आजचे सर्व स्लॉट्स संपले असल्यास उद्या सकाळी ७:०० वाजता

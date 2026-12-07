@@ -23,6 +23,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
@@ -101,9 +102,11 @@ fun DayDetailScreen(
         topBar = {
             DayDetailTopBar(
                 day = day,
+                isPastDate = isPastDate,
                 canGoPrevious = uiState.canGoPrevious,
                 canGoNext = uiState.canGoNext,
                 onBackClick = onBackClick,
+                onAddReminderClick = { viewModel.openAddNoteDialog() },
                 onShareStatusClick = { showStatusDialog = true },
                 onPreviousDate = { viewModel.navigateToPreviousDay() },
                 onNextDate = { viewModel.navigateToNextDay() }
@@ -152,6 +155,7 @@ fun DayDetailScreen(
                     MainDateDisplayCard(
                         day = day,
                         isPastDate = isPastDate,
+                        lunarCountdownLabel = uiState.lunarCountdownLabel,
                         onAddReminderClick = { viewModel.openAddNoteDialog() },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -295,9 +299,11 @@ fun DayDetailScreen(
 @Composable
 private fun DayDetailTopBar(
     day: CalendarDay?,
+    isPastDate: Boolean,
     canGoPrevious: Boolean,
     canGoNext: Boolean,
     onBackClick: () -> Unit,
+    onAddReminderClick: () -> Unit,
     onShareStatusClick: () -> Unit,
     onPreviousDate: () -> Unit,
     onNextDate: () -> Unit,
@@ -326,9 +332,12 @@ private fun DayDetailTopBar(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier.weight(1f)
             ) {
-                IconButton(onClick = onBackClick) {
+                IconButton(
+                    onClick = onBackClick,
+                    modifier = Modifier.size(40.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = stringResource(R.string.btn_back),
@@ -337,25 +346,62 @@ private fun DayDetailTopBar(
                 }
                 Text(
                     text = titleText,
-                    fontSize = 18.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     maxLines = 1,
-                    modifier = Modifier.padding(start = 2.dp)
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 2.dp, end = 6.dp)
                 )
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onShareStatusClick) {
+                if (day != null && !isPastDate) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color(0x33FFFFFF),
+                        border = BorderStroke(1.dp, VedAccentGold.copy(alpha = 0.85f)),
+                        modifier = Modifier
+                            .padding(end = 4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .clickable(onClick = onAddReminderClick)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = "नोंदी लिहा",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1
+                            )
+                            Icon(
+                                imageVector = Icons.Default.NotificationsActive,
+                                contentDescription = "नोंदी लिहा",
+                                tint = VedAccentGold,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
+                }
+                IconButton(
+                    onClick = onShareStatusClick,
+                    modifier = Modifier.size(36.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
-                        tint = Color.White
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 IconButton(
                     onClick = onPreviousDate,
-                    enabled = canGoPrevious
+                    enabled = canGoPrevious,
+                    modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronLeft,
@@ -365,7 +411,8 @@ private fun DayDetailTopBar(
                 }
                 IconButton(
                     onClick = onNextDate,
-                    enabled = canGoNext
+                    enabled = canGoNext,
+                    modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronRight,
@@ -385,6 +432,7 @@ private fun DayDetailTopBar(
 private fun MainDateDisplayCard(
     day: CalendarDay,
     isPastDate: Boolean,
+    lunarCountdownLabel: String,
     onAddReminderClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -727,7 +775,10 @@ private fun MainDateDisplayCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             // चंद्राची कला व चंद्रोदय वेळ (Moon Phase Visualizer)
-            MoonPhaseVisualizerCard(day = day)
+            MoonPhaseVisualizerCard(
+                day = day,
+                lunarCountdownLabel = lunarCountdownLabel
+            )
         }
     }
 }
@@ -1543,34 +1594,41 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
  * चंद्राची कला व चंद्रोदय वेळ कार्ड (Moon Phase Visualizer)
  */
 @Composable
-private fun MoonPhaseVisualizerCard(day: CalendarDay) {
+private fun MoonPhaseVisualizerCard(
+    day: CalendarDay,
+    lunarCountdownLabel: String
+) {
     val tithiText = day.tithi ?: ""
 
-    val isPurnima = day.hasPurnima || tithiText.contains("पौर्णिमा")
-    val isAmavasya = day.hasAmavasya || tithiText.contains("अमावस्या")
+    val isPurnima = day.hasPurnima || tithiText.contains("पौर्णिमा") || tithiText.contains("पूर्णिमा")
+    val isAmavasya = day.hasAmavasya || tithiText.contains("अमावास्या") || tithiText.contains("अमावस्या")
     val isShukla = tithiText.contains("शु.") || tithiText.contains("शुक्ल") || (!isAmavasya && !tithiText.contains("व.") && !tithiText.contains("कृ."))
 
-    val (moonEmoji, phaseName, illumination) = when {
-        isPurnima -> Triple("🌕", "पौर्णिमा (पूर्ण चंद्रबिंब)", "१००%")
-        isAmavasya -> Triple("🌑", "अमावस्या (दर्श चंद्र)", "०%")
+    val (moonEmoji, phaseName) = when {
+        isPurnima -> "🌕" to "पौर्णिमा (पूर्ण चंद्रबिंब)"
+        isAmavasya -> "🌑" to "अमावस्या (दर्श चंद्र)"
         isShukla -> {
             when {
-                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> Triple("🌒", "शुक्ल पक्ष (बालचंद्र)", "१०-१५%")
-                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> Triple("🌒", "शुक्ल पक्ष (वाढती कोर)", "२५-३५%")
-                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> Triple("🌓", "शुक्ल अष्टमी (अर्धचंद्र)", "५०%")
-                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> Triple("🌔", "शुक्ल पक्ष (कुबडा चंद्र)", "७०-८०%")
-                else -> Triple("🌔", "शुक्ल त्रयोदशी/चतुर्दशी", "८५-९५%")
+                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> "🌒" to "शुक्ल पक्ष (बालचंद्र)"
+                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> "🌒" to "शुक्ल पक्ष (वाढती कोर)"
+                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> "🌓" to "शुक्ल अष्टमी (अर्धचंद्र)"
+                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> "🌔" to "शुक्ल पक्ष (कुबडा चंद्र)"
+                else -> "🌔" to "शुक्ल त्रयोदशी/चतुर्दशी"
             }
         }
         else -> {
             when {
-                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> Triple("🌖", "कृष्ण पक्ष (उतरता चंद्र)", "९०-८५%")
-                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> Triple("🌖", "कृष्ण पक्ष (उतरती कला)", "७५-६५%")
-                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> Triple("🌗", "कृष्ण अष्टमी (अर्धचंद्र)", "५०%")
-                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> Triple("🌘", "कृष्ण पक्ष (कमी होणारी कोर)", "३०-२०%")
-                else -> Triple("🌘", "कृष्ण त्रयोदशी/चतुर्दशी", "१५-५%")
+                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> "🌖" to "कृष्ण पक्ष (उतरता चंद्र)"
+                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> "🌖" to "कृष्ण पक्ष (उतरती कला)"
+                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> "🌗" to "कृष्ण अष्टमी (अर्धचंद्र)"
+                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> "🌘" to "कृष्ण पक्ष (कमी होणारी कोर)"
+                else -> "🌘" to "कृष्ण त्रयोदशी/चतुर्दशी"
             }
         }
+    }
+
+    val badgeText = lunarCountdownLabel.ifBlank {
+        com.marathi.vedcalendar.util.MoonPhaseCountdownHelper.formatCountdown(day, null, null)
     }
 
     Surface(
@@ -1586,7 +1644,10 @@ private fun MoonPhaseVisualizerCard(day: CalendarDay) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f).padding(end = 6.dp)
+            ) {
                 Text(text = moonEmoji, fontSize = 16.sp)
                 Spacer(modifier = Modifier.width(6.dp))
                 Column {
@@ -1612,11 +1673,11 @@ private fun MoonPhaseVisualizerCard(day: CalendarDay) {
                 border = BorderStroke(0.6.dp, Color(0xFF94A3B8))
             ) {
                 Text(
-                    text = "प्रकाश $illumination",
+                    text = badgeText,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF334155),
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                 )
             }
         }

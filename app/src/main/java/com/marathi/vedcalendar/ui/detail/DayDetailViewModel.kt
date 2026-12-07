@@ -17,6 +17,7 @@ import java.util.Locale
 data class DayDetailUiState(
     val currentDay: CalendarDay? = null,
     val userNotes: List<UserNote> = emptyList(),
+    val lunarCountdownLabel: String = "",
     val isLoading: Boolean = false,
     val showAddNoteDialog: Boolean = false,
     val canGoPrevious: Boolean = true,
@@ -54,9 +55,20 @@ class DayDetailViewModel(
             val day = getDayDetailUseCase(clampedDate)
             val canPrev = clampedDate > minDate
             val canNext = clampedDate < maxDate
+            val countdownLabel = if (day != null) {
+                val (nextPurnima, nextAmavasya) = calendarRepository?.getNextLunarMilestoneDates(day.date) ?: (null to null)
+                com.marathi.vedcalendar.util.MoonPhaseCountdownHelper.formatCountdown(
+                    day = day,
+                    nextPurnimaDate = nextPurnima,
+                    nextAmavasyaDate = nextAmavasya
+                )
+            } else {
+                ""
+            }
 
             _uiState.value = _uiState.value.copy(
                 currentDay = day,
+                lunarCountdownLabel = countdownLabel,
                 isLoading = false,
                 canGoPrevious = canPrev,
                 canGoNext = canNext

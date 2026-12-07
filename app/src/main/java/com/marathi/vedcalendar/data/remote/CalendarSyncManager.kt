@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
 import com.google.gson.Gson
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import com.marathi.vedcalendar.data.local.dao.CalendarDao
@@ -136,8 +137,8 @@ class CalendarSyncManager(private val context: Context) {
         if (!force && cached != null && (now - lastVersionFetchTime) < VERSION_CACHE_TTL_MS) {
             return cached
         }
-        val versionJsonString = fetchLatestVersionJson()
-        val versionResponse = gson.fromJson(versionJsonString, VersionResponse::class.java)
+        val (versionJsonString, rawBytes) = fetchLatestVersionData()
+        val versionResponse = parseVersionResponse(versionJsonString, rawBytes)
         cachedVersionResponse = versionResponse
         lastVersionFetchTime = now
         return versionResponse
@@ -543,23 +544,86 @@ class CalendarSyncManager(private val context: Context) {
         )
     }
 
-    private fun fetchLatestVersionJson(): String {
+    private fun fetchLatestVersionData(): Pair<String, ByteArray?> {
         val timestamp = System.currentTimeMillis()
         if (IS_LOCAL_TEST_MODE) {
-            return downloadText("$PRIMARY_VERSION_URL?nocache=$timestamp")
+            val bytes = downloadBytes("$PRIMARY_VERSION_URL?nocache=$timestamp")
+            return Pair(String(bytes, Charsets.UTF_8), bytes)
         }
         return try {
-            downloadText("$PRIMARY_VERSION_URL?nocache=$timestamp")
+            val bytes = downloadBytes("$PRIMARY_VERSION_URL?nocache=$timestamp")
+            Pair(String(bytes, Charsets.UTF_8), bytes)
         } catch (e: Exception) {
             Log.w(TAG, "Primary raw fetch failed (${e.message}), trying jsdelivr CDN...")
             try {
-                downloadText("$FALLBACK_VERSION_URL?nocache=$timestamp")
+                val bytes = downloadBytes("$FALLBACK_VERSION_URL?nocache=$timestamp")
+                Pair(String(bytes, Charsets.UTF_8), bytes)
             } catch (ex: Exception) {
                 Log.w(TAG, "CDN fetch failed (${ex.message}), trying fastly fallback...")
                 val fastlyV2Url = AppSecurityConfig.DATA_VERSION_CHECK_URL.replace("/version.json", "/${DATA_API_PREFIX}version.json")
-                downloadText("${fastlyV2Url}$timestamp")
+                val bytes = downloadBytes("${fastlyV2Url}$timestamp")
+                Pair(String(bytes, Charsets.UTF_8), bytes)
             }
         }
+    }
+
+    internal fun parseVersionResponse(rawString: String, rawBytes: ByteArray? = null): VersionResponse {
+        var text = rawString.trim().removePrefix("\uFEFF")
+
+        // 1. यदि पाठ्य में सीधे { से शुरुआत नहीं हो रही है और rawBytes उपलब्ध हैं, तो कूटबद्धता (Decryption) जांचें
+        if (rawBytes != null && rawBytes.isNotEmpty() && !text.startsWith("{")) {
+            try {
+                val decrypted = CryptoManager.decrypt(rawBytes)
+                val cleanDecrypted = decrypted.trim().removePrefix("\uFEFF")
+                if (cleanDecrypted.startsWith("{") || cleanDecrypted.startsWith("\"")) {
+                    text = cleanDecrypted
+                }
+            } catch (_: Exception) {
+                // Decryption not applicable, proceed with raw text
+            }
+        }
+
+        // 2. JsonElement द्वारा पार्सिंग (डबल-एन्कोडेड JSON स्ट्रिंग किंवा प्रिमिटिव्ह स्ट्रिंग हाताळण्यासाठी)
+        var element: JsonElement? = null
+        try {
+            element = gson.fromJson(text, JsonElement::class.java)
+        } catch (_: Exception) {
+            if (rawBytes != null && rawBytes.isNotEmpty()) {
+                try {
+                    val decrypted = CryptoManager.decrypt(rawBytes)
+                    text = decrypted.trim().removePrefix("\uFEFF")
+                    element = gson.fromJson(text, JsonElement::class.java)
+                } catch (_: Exception) {
+                    // Ignore
+                }
+            }
+        }
+
+        // 3. स्ट्रिंग प्रिमिटिव्हमध्ये वेढलेले स्ट्रिंग्स (e.g. "{\"version\": 96...}") unwrapping
+        var depth = 0
+        while (element != null && element.isJsonPrimitive && element.asJsonPrimitive.isString && depth < 3) {
+            val unwrapped = element.asString.trim().removePrefix("\uFEFF")
+            if (unwrapped.startsWith("{") || unwrapped.startsWith("\"")) {
+                element = try {
+                    gson.fromJson(unwrapped, JsonElement::class.java)
+                } catch (_: Exception) {
+                    break
+                }
+            } else {
+                break
+            }
+            depth++
+        }
+
+        if (element != null && element.isJsonObject) {
+            return gson.fromJson(element, VersionResponse::class.java)
+        }
+
+        if (element != null && element.isJsonPrimitive) {
+            throw IOException("Expected JSON object for VersionResponse, but received primitive string: ${element.asString.take(100)}")
+        }
+
+        return gson.fromJson(text, VersionResponse::class.java)
     }
 
     private fun applyFeatureFlags(response: VersionResponse) {
