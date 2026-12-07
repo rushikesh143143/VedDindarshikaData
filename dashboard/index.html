@@ -651,11 +651,6 @@
               <p class="text-xs text-slate-500">सर्व्हरवर उपलब्ध फोटोच ॲपमध्ये दिसतात; येथून डिलीट केल्यास ॲपमधूनही फोटो काढला जातो.</p>
             </div>
           </div>
-
-          <button id="btnOpenStatusPhotoModal" type="button" class="px-4 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white shadow transition cursor-pointer flex items-center gap-1.5">
-            <span>＋</span>
-            <span>नवीन फोटो अपलोड करा</span>
-          </button>
         </div>
 
         <!-- Sub-tabs -->
@@ -1706,9 +1701,9 @@
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-amber-950 space-y-1">
           <p class="font-extrabold text-xs flex items-center gap-1.5"><span>📏</span> फोटो अपलोडसाठी आवश्यक नियम (Image Specifications):</p>
           <ul class="list-disc pl-5 space-y-0.5 text-[11.5px]">
-            <li><strong>फॉर्मेट (Format):</strong> <code>PNG (32-bit RGBA)</code>, <code>WebP</code> किंवा <code>JPG</code> (पारदर्शक किंवा स्वच्छ पार्श्वभूमीसाठी PNG उत्तम).</li>
-            <li><strong>आकार (Width × Height):</strong> शिफारस केलेला आकार <strong>600 × 600 px (1:1 चौकोनी)</strong>; कोणताही फोटो अपलोड केल्यावर डॅशबोर्ड आपोआप <strong>600 × 600 px PNG</strong> मध्ये Center-Crop करतो.</li>
-            <li><strong>फाइल साईज (Max Size):</strong> जास्तीत जास्त <strong>500 KB</strong> (ॲपमध्ये जलद डाउनलोड व कमी डेटासाठी).</li>
+            <li><strong>फॉर्मेट व आकार:</strong> कोणतीही Width × Height असलेला <code>PNG</code>, <code>JPG</code> किंवा <code>WebP</code> फोटो चालेल.</li>
+            <li><strong>गोलाकार सेव्ह (Exact Circle Size):</strong> तुम्ही खालील सर्कलमध्ये फोटो जसा ड्रॅग/झूम करून सेट कराल, तसाच बरोबर कार्ड सर्कलच्या आकाराचा (<strong>432 × 432 px गोलाकार PNG</strong>) फोटो सर्व्हरवर सेव्ह होईल.</li>
+            <li><strong>फाइल साईज (Max Size):</strong> फोटो जास्तीत जास्त <strong>1 MB (1024 KB)</strong> पेक्षा मोठा नसावा.</li>
           </ul>
         </div>
 
@@ -1804,6 +1799,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=148"></script>
+  <script src="app.js?v=149"></script>
 </body>
 </html>
