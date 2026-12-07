@@ -1,6 +1,6 @@
 {
-  "version": 96,
-  "last_updated": "2026-12-06",
+  "version": 105,
+  "last_updated": "2026-12-07",
   "active_years": [
     2026,
     2027
@@ -10,15 +10,15 @@
   "enable_status_share": true,
   "enable_today_marquee": true,
   "enable_gold_silver": true,
-  "enable_ads": false,
-  "enable_banner_ads": false,
-  "enable_interstitial_ads": false,
-  "enable_native_ads": false,
+  "enable_ads": true,
+  "enable_banner_ads": true,
+  "enable_interstitial_ads": true,
+  "enable_native_ads": true,
   "force_test_ads": false,
-  "interstitial_interval": 3,
+  "interstitial_interval": 2,
   "years": {
     "2026": {
-      "version": 55,
+      "version": 64,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
@@ -26,10 +26,10 @@
       "govt_holidays_file": "govt_holidays_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
       "panchang_table_file": "panchang_data_2026.enc",
-      "rashi_version": 2
+      "rashi_version": 3
     },
     "2027": {
-      "version": 31,
+      "version": 32,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
@@ -37,10 +37,10 @@
       "govt_holidays_file": "govt_holidays_2027.enc",
       "rashi_file": "rashi_bhavishya_2027.enc",
       "panchang_table_file": "panchang_data_2027.enc",
-      "rashi_version": 2
+      "rashi_version": 3
     }
   },
-  "rashi_version": 3,
-  "status_photos_version": 2,
+  "rashi_version": 4,
+  "status_photos_version": 6,
   "status_photos_file": "status_photos_manifest.json"
 }
