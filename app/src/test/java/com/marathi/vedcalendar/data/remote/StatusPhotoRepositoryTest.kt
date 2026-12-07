@@ -64,4 +64,17 @@ class StatusPhotoRepositoryTest {
         assertTrue(active.exists())
         assertFalse(deleted.exists())
     }
+
+    @Test
+    fun pruneDeletedCachedPhotos_handlesEventphotoSubfolderPaths() {
+        val cacheDir = tempFolder.newFolder("status_photos_cache_sub")
+        val subDir = File(cacheDir, "eventphoto").apply { mkdirs() }
+        val activeNested = File(subDir, "status_photo_active.png").apply { writeBytes(byteArrayOf(1, 2)) }
+        val staleNested = File(subDir, "status_photo_stale.png").apply { writeBytes(byteArrayOf(3, 4)) }
+
+        StatusPhotoRepository.pruneDeletedCachedPhotos(cacheDir, setOf("eventphoto/status_photo_active.png"))
+
+        assertTrue(activeNested.exists())
+        assertFalse(staleNested.exists())
+    }
 }

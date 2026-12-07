@@ -81,13 +81,19 @@ object StatusPhotoRepository {
 
     internal fun pruneDeletedCachedPhotos(cacheDir: File, validFileNames: Set<String>) {
         if (!cacheDir.exists()) return
-        val files = cacheDir.listFiles() ?: return
-        for (file in files) {
+        val normalizedValid = validFileNames.map { it.trim().replace('\\', '/').trimStart('/') }.toSet()
+        for (file in cacheDir.walkTopDown()) {
             if (!file.isFile) continue
-            if (file.name == MANIFEST_FILE_NAME) continue
-            if (file.name !in validFileNames) {
+            val relPath = file.relativeTo(cacheDir).path.replace('\\', '/')
+            if (relPath == MANIFEST_FILE_NAME) continue
+            if (relPath !in normalizedValid) {
                 val deleted = file.delete()
-                safeLogD("Pruned deleted status photo '${file.name}': $deleted")
+                safeLogD("Pruned deleted status photo '$relPath': $deleted")
+            }
+        }
+        cacheDir.walkBottomUp().forEach { dir ->
+            if (dir.isDirectory && dir != cacheDir && (dir.listFiles()?.isEmpty() == true)) {
+                dir.delete()
             }
         }
     }
@@ -179,19 +185,24 @@ object StatusPhotoRepository {
             manifestFile.writeText(manifestJson, Charsets.UTF_8)
 
             // सर्व्हरवर नसलेले सर्व जुने फोटो लोकल कॅशमधून त्वरित डिलीट करा
-            val validFiles = manifest.items.map { it.fileName.trim() }.filter { it.isNotBlank() }.toSet()
+            val validFiles = manifest.items
+                .map { it.fileName.trim().replace('\\', '/').trimStart('/') }
+                .filter { it.isNotBlank() }
+                .toSet()
             pruneDeletedCachedPhotos(cacheDir, validFiles)
 
             // नवीन किंवा मिसिंग फोटो डाउनलोड करा
             for (item in manifest.items) {
-                val fileName = item.fileName.trim()
+                val fileName = item.fileName.trim().replace('\\', '/').trimStart('/')
                 if (fileName.isBlank()) continue
                 val targetFile = File(cacheDir, fileName)
                 if (forceDownload || !targetFile.exists() || targetFile.length() <= 0L || remoteVersion > localVersion) {
                     try {
                         val bytes = downloadBytes(fileName)
                         if (bytes.isNotEmpty()) {
+                            targetFile.parentFile?.mkdirs()
                             val tmpFile = File(cacheDir, "$fileName.tmp")
+                            tmpFile.parentFile?.mkdirs()
                             tmpFile.writeBytes(bytes)
                             if (targetFile.exists()) targetFile.delete()
                             tmpFile.renameTo(targetFile)
