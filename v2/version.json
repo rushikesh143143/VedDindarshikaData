@@ -1,5 +1,5 @@
 {
-  "version": 108,
+  "version": 109,
   "last_updated": "2026-12-08",
   "active_years": [
     2026,
@@ -18,7 +18,7 @@
   "interstitial_interval": 2,
   "years": {
     "2026": {
-      "version": 67,
+      "version": 68,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
@@ -41,8 +41,8 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 8,
+  "status_photos_version": 9,
   "status_photos_file": "status_photos_manifest.json",
-  "status_titles_version": 3,
+  "status_titles_version": 4,
   "status_titles_file": "status_titles.json"
 }
