@@ -70,6 +70,32 @@ let spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
 let spActiveSubTab = "preview";
 const spCachedImageObjects = {};
 
+// मुख्य शीर्षक मास्टर यादी व इव्हेंट-निहाय शीर्षक मॅपिंग स्टेट
+const DEFAULT_MASTER_TITLES = [
+  "॥ श्री गणेशाय नमः ॥",
+  "॥ पावन स्मृतीस शतशः प्रणाम ॥",
+  "॥ विनम्र अभिवादन ॥",
+  "॥ भावपूर्ण श्रद्धांजली ॥",
+  "॥ जय हिंद • वंदे मातरम् ॥",
+  "॥ जय जय महाराष्ट्र माझा ॥",
+  "॥ जय भवानी • जय शिवाजी ॥",
+  "॥ गणपती बाप्पा मोरया ॥",
+  "॥ जय श्री राम ॥",
+  "॥ जय श्री कृष्ण ॥",
+  "॥ जय हरी विठ्ठल ॥",
+  "॥ श्री गुरुदेव दत्त ॥",
+  "॥ उदो बोला उदो अंबेचा ॥",
+  "॥ शुभ दीपावली ॥",
+  "॥ नूतन वर्षाभिनंदन ॥",
+  "॥ हर हर महादेव ॥",
+  "॥ नमो बुद्धाय ॥",
+  "॥ सत्यमेव जयते ॥"
+];
+let activeStatusTitlesConfig = { version: 1, last_updated: "", master_titles: [...DEFAULT_MASTER_TITLES], event_titles: {} };
+let hasStatusTitlesChanges = false;
+let etpCurrentEventName = "";
+let etpDraftSelectedSet = new Set();
+
 const MARATHI_WEEKDAYS = ["रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 
 // राशीभविष्य व्यवस्थापन स्टेट
@@ -1185,6 +1211,7 @@ async function loadBothYears(preferGitHub = false) {
     renderExtrasSection();
     renderPanchangTableSection();
     await loadStatusPhotosManifest(preferGitHub);
+    await loadStatusTitlesConfig(preferGitHub);
     updateVersionAndFlagsUI();
 
     showLoadingProgress("✓ सर्व डेटा यशस्वीरीत्या लोड झाला!", 100);
@@ -1283,10 +1310,12 @@ async function loadLiveDataFromGitHub() {
     Object.keys(pendingStatusPhotoUploads).forEach(k => delete pendingStatusPhotoUploads[k]);
     pendingStatusPhotoDeletes.clear();
     hasStatusPhotosChanges = false;
+    hasStatusTitlesChanges = false;
     try {
       localStorage.removeItem("ved_draft_version_config");
       localStorage.removeItem("ved_pending_deleted_years");
       localStorage.removeItem("ved_draft_status_photos_manifest");
+      localStorage.removeItem("ved_draft_status_titles");
     } catch (_) {}
     setHasUnsavedChanges(false);
   }
@@ -1618,6 +1647,26 @@ async function publishToGitHubLive() {
       } catch (_) {}
     }
 
+    // २.५ मुख्य शीर्षक मास्टर यादी व इव्हेंट मॅपिंग (status_titles.json) पुश करणे
+    if (hasStatusTitlesChanges) {
+      setStepActive(stepPushCal, `थेट सर्व्हरवर मुख्य शीर्षक यादी (status_titles.json) सिंक करत आहे...`);
+      activeStatusTitlesConfig.version = (activeStatusTitlesConfig.version || 1) + 1;
+      const dNowT = new Date();
+      activeStatusTitlesConfig.last_updated = `${dNowT.getFullYear()}-${String(dNowT.getMonth() + 1).padStart(2, "0")}-${String(dNowT.getDate()).padStart(2, "0")}`;
+      const titlesJsonStr = JSON.stringify(activeStatusTitlesConfig, null, 2);
+      const titlesB64 = utf8ToBase64(titlesJsonStr);
+      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}status_titles.json`, titlesB64, `Update ${DATA_V2_PREFIX}status_titles.json via Admin Dashboard`);
+      try { await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}status_titles.json`, titlesB64, `Update data/${DATA_V2_PREFIX}status_titles.json via Admin Dashboard`); } catch (_) {}
+
+      activeVersionConfig.status_titles_version = activeStatusTitlesConfig.version;
+      activeVersionConfig.status_titles_file = "status_titles.json";
+      hasStatusTitlesChanges = false;
+      try {
+        sessionStorage.setItem("ved_status_titles", titlesJsonStr);
+        localStorage.removeItem("ved_draft_status_titles");
+      } catch (_) {}
+    }
+
     setStepDone(stepPushCal);
 
     // स्टेप ३: v2/version.json चे व्हर्जन +१ करणे (आधी v2/version.json पुश करून नंतर v2 मधील हटवलेल्या वर्षांच्या फाइल्स डिलीट करणे)
@@ -1774,7 +1823,8 @@ async function publishToGitHubLive() {
       const purgeUrls = [
         `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}version.json`,
         `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}aarti_data.enc`,
-        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}status_photos_manifest.json`
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}status_photos_manifest.json`,
+        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}status_titles.json`
       ];
       (activeStatusPhotosManifest?.items || []).forEach(it => {
         if (it?.file_name) purgeUrls.push(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}${it.file_name}`);
@@ -1979,6 +2029,21 @@ async function saveToLocalTestServer() {
       try {
         sessionStorage.setItem("ved_status_photos_manifest", manifestJsonStr);
         localStorage.removeItem("ved_draft_status_photos_manifest");
+      } catch (_) {}
+    }
+
+    if (hasStatusTitlesChanges) {
+      activeStatusTitlesConfig.version = (activeStatusTitlesConfig.version || 1) + 1;
+      const dNowT = new Date();
+      activeStatusTitlesConfig.last_updated = `${dNowT.getFullYear()}-${String(dNowT.getMonth() + 1).padStart(2, "0")}-${String(dNowT.getDate()).padStart(2, "0")}`;
+      const titlesJsonStr = JSON.stringify(activeStatusTitlesConfig, null, 2);
+      filesToSave.push({ name: `${DATA_V2_PREFIX}status_titles.json`, contentBase64: utf8ToBase64(titlesJsonStr) });
+      activeVersionConfig.status_titles_version = activeStatusTitlesConfig.version;
+      activeVersionConfig.status_titles_file = "status_titles.json";
+      hasStatusTitlesChanges = false;
+      try {
+        sessionStorage.setItem("ved_status_titles", titlesJsonStr);
+        localStorage.removeItem("ved_draft_status_titles");
       } catch (_) {}
     }
 
@@ -3011,29 +3076,53 @@ function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
       isChecked = selectedDayData.shareableFestivals.includes(fest);
     }
 
-    const wrapper = document.createElement("label");
-    wrapper.className = `flex items-center justify-between p-2.5 rounded-xl border transition cursor-pointer select-none ${
+    const wrapper = document.createElement("div");
+    wrapper.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition select-none ${
       isChecked
         ? "bg-amber-50/90 border-amber-300 shadow-xs"
-        : "bg-slate-50 border-slate-200 opacity-60 hover:opacity-100"
+        : "bg-slate-50 border-slate-200 opacity-70 hover:opacity-100"
     }`;
 
+    const assignedTitles = resolveEventTitlesJS(fest);
+    const titleBadgeText = isChecked
+      ? `🏷️ शीर्षके (${toMarathiDigits(assignedTitles.length)})`
+      : "🏷️ शीर्षके निवडा";
+
     wrapper.innerHTML = `
-      <div class="flex items-center gap-2.5 flex-1 min-w-0 pr-2">
-        <input type="checkbox" value="${fest}" class="status-fest-checkbox w-4 h-4 text-orange-600 rounded focus:ring-orange-500 cursor-pointer" ${isChecked ? "checked" : ""}>
+      <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+        <input type="checkbox" value="${fest.replace(/"/g, "&quot;")}" class="status-fest-checkbox w-4 h-4 text-orange-600 rounded focus:ring-orange-500 cursor-pointer shrink-0" ${isChecked ? "checked" : ""}>
         <span class="text-xs font-bold text-slate-800 truncate">${fest}</span>
+      </label>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" class="btn-pick-event-titles text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+          isChecked
+            ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600 shadow-xs"
+            : "bg-white hover:bg-indigo-50 text-indigo-700 border-indigo-200"
+        }">${titleBadgeText}</button>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
+          isChecked ? "bg-orange-100 text-orange-800" : "bg-slate-200 text-slate-600"
+        }">
+          ${isChecked ? "✓ दिसेल" : "✗ लपवले"}
+        </span>
       </div>
-      <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
-        isChecked ? "bg-orange-100 text-orange-800" : "bg-slate-200 text-slate-600"
-      }">
-        ${isChecked ? "✓ स्टेटसमध्ये दिसेल" : "✗ स्टेटसमध्ये लपवले जाईल"}
-      </span>
     `;
 
     const cb = wrapper.querySelector("input[type='checkbox']");
     cb.onchange = () => {
+      const nowChecked = cb.checked;
       renderStatusFestivalCheckboxes();
+      if (nowChecked) {
+        openEventTitlesPickerModal(fest);
+      }
     };
+    const pickBtn = wrapper.querySelector(".btn-pick-event-titles");
+    if (pickBtn) {
+      pickBtn.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        openEventTitlesPickerModal(fest);
+      };
+    }
 
     container.appendChild(wrapper);
   });
@@ -5601,6 +5690,7 @@ async function initApp() {
 
     setupMonthTabs();
     setupEventListeners();
+    initEventTitlesModalUI();
     initMarathiPhoneticTyping();
 
     const savedRepo = localStorage.getItem("ved_github_repo") || "rushikesh143143/VedDindarshika";
@@ -6147,6 +6237,270 @@ function saveStatusPhotosDraft() {
   updateStatusPhotosBadges();
 }
 
+function normalizeTitleEventKeyJS(val) {
+  return (val || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+async function loadStatusTitlesConfig(preferGitHub = false) {
+  try {
+    if (!preferGitHub) {
+      const draftRaw = localStorage.getItem("ved_draft_status_titles");
+      if (draftRaw) {
+        const parsed = JSON.parse(draftRaw);
+        if (parsed && Array.isArray(parsed.master_titles)) {
+          activeStatusTitlesConfig = parsed;
+          if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
+          return;
+        }
+      }
+    }
+  } catch (_) {}
+
+  if (preferGitHub) {
+    try {
+      const ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}status_titles.json`).catch(() => null);
+      if (ghFile && ghFile.content) {
+        const parsed = JSON.parse(base64ToUtf8(ghFile.content));
+        if (parsed && Array.isArray(parsed.master_titles)) {
+          activeStatusTitlesConfig = parsed;
+          if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
+          sessionStorage.setItem("ved_status_titles", JSON.stringify(activeStatusTitlesConfig));
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const loaded = await fetchDashboardDataFile("status_titles.json", "json");
+    if (loaded && Array.isArray(loaded.master_titles)) {
+      activeStatusTitlesConfig = loaded;
+      if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
+      sessionStorage.setItem("ved_status_titles", JSON.stringify(loaded));
+      return;
+    }
+  } catch (_) {}
+
+  activeStatusTitlesConfig = { version: 1, last_updated: "", master_titles: [...DEFAULT_MASTER_TITLES], event_titles: {} };
+}
+
+function saveStatusTitlesDraft() {
+  try {
+    localStorage.setItem("ved_draft_status_titles", JSON.stringify(activeStatusTitlesConfig));
+  } catch (_) {}
+  hasStatusTitlesChanges = true;
+  setHasUnsavedChanges(true);
+}
+
+function findEventTitlesMapKeyJS(eventName) {
+  const map = activeStatusTitlesConfig?.event_titles || {};
+  const rawN = normalizeTitleEventKeyJS(eventName);
+  const cleanN = normalizeTitleEventKeyJS(cleanEventNameJS(eventName));
+  if (!rawN) return null;
+  for (const k of Object.keys(map)) {
+    if (normalizeTitleEventKeyJS(k) === rawN) return k;
+  }
+  for (const k of Object.keys(map)) {
+    const kR = normalizeTitleEventKeyJS(k);
+    const kC = normalizeTitleEventKeyJS(cleanEventNameJS(k));
+    if (kR === cleanN || kC === rawN || kC === cleanN) return k;
+  }
+  return null;
+}
+
+function resolveEventTitlesJS(eventName) {
+  if (!eventName) return [];
+  const existingKey = findEventTitlesMapKeyJS(eventName);
+  if (existingKey && Array.isArray(activeStatusTitlesConfig.event_titles[existingKey])) {
+    return activeStatusTitlesConfig.event_titles[existingKey].map(t => (t || "").trim()).filter(Boolean);
+  }
+  const defs = getHonorificDefaultsJS(eventName);
+  return defs.salutation ? [defs.salutation] : [];
+}
+
+function openEventTitlesPickerModal(eventName) {
+  etpCurrentEventName = (eventName || "").trim();
+  if (!Array.isArray(activeStatusTitlesConfig.master_titles) || activeStatusTitlesConfig.master_titles.length === 0) {
+    activeStatusTitlesConfig.master_titles = [...DEFAULT_MASTER_TITLES];
+  }
+  if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
+
+  const subEl = document.getElementById("etpEventSubtitle");
+  if (subEl) {
+    subEl.textContent = etpCurrentEventName ? `प्रसंग: ${etpCurrentEventName}` : "मास्टर शीर्षक यादी व्यवस्थापन";
+  }
+
+  const currentAssigned = etpCurrentEventName ? resolveEventTitlesJS(etpCurrentEventName) : [];
+  currentAssigned.forEach(t => {
+    if (!activeStatusTitlesConfig.master_titles.includes(t)) {
+      activeStatusTitlesConfig.master_titles.unshift(t);
+    }
+  });
+  etpDraftSelectedSet = new Set(currentAssigned);
+
+  const inp = document.getElementById("etpNewTitleInput");
+  if (inp) inp.value = "";
+  renderEventTitlesPickerList();
+  document.getElementById("eventTitlesPickerModal")?.classList.remove("hidden");
+}
+
+function renderEventTitlesPickerList() {
+  const container = document.getElementById("etpMasterListContainer");
+  const cntEl = document.getElementById("etpSelectedCount");
+  if (!container) return;
+
+  const master = activeStatusTitlesConfig.master_titles || [];
+  if (cntEl) cntEl.textContent = toMarathiDigits(etpDraftSelectedSet.size);
+
+  if (master.length === 0) {
+    container.innerHTML = `<div class="p-4 text-center text-slate-400 italic border border-dashed border-slate-300 rounded-xl">मास्टर यादी रिकामी आहे. वरून नवीन शीर्षक जोडा.</div>`;
+    return;
+  }
+
+  container.innerHTML = "";
+  master.forEach((titleStr, idx) => {
+    const isSel = etpDraftSelectedSet.has(titleStr);
+    const row = document.createElement("div");
+    row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+      isSel ? "bg-indigo-50/90 border-indigo-300 shadow-xs" : "bg-slate-50 border-slate-200 hover:bg-slate-100/70"
+    }`;
+
+    const label = document.createElement("label");
+    label.className = "flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "w-4 h-4 accent-indigo-700 rounded cursor-pointer shrink-0";
+    cb.checked = isSel;
+    cb.onchange = () => {
+      if (cb.checked) etpDraftSelectedSet.add(titleStr);
+      else etpDraftSelectedSet.delete(titleStr);
+      renderEventTitlesPickerList();
+    };
+    const span = document.createElement("span");
+    span.className = `text-xs font-bold truncate ${isSel ? "text-indigo-950" : "text-slate-700"}`;
+    span.textContent = titleStr;
+    label.appendChild(cb);
+    label.appendChild(span);
+
+    const actions = document.createElement("div");
+    actions.className = "flex items-center gap-1 shrink-0";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer";
+    editBtn.textContent = "✏️";
+    editBtn.title = "शीर्षक बदला";
+    editBtn.onclick = () => {
+      const updated = prompt("शीर्षक संपादित करा:", titleStr);
+      if (updated === null) return;
+      const cleanUpd = updated.trim();
+      if (!cleanUpd || cleanUpd === titleStr) return;
+      activeStatusTitlesConfig.master_titles[idx] = cleanUpd;
+      if (etpDraftSelectedSet.has(titleStr)) {
+        etpDraftSelectedSet.delete(titleStr);
+        etpDraftSelectedSet.add(cleanUpd);
+      }
+      Object.keys(activeStatusTitlesConfig.event_titles || {}).forEach(k => {
+        activeStatusTitlesConfig.event_titles[k] = (activeStatusTitlesConfig.event_titles[k] || []).map(x => x === titleStr ? cleanUpd : x);
+      });
+      saveStatusTitlesDraft();
+      renderEventTitlesPickerList();
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "px-2 py-1 text-[11px] font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer";
+    delBtn.textContent = "🗑️";
+    delBtn.title = "मास्टर यादीतून काढा";
+    delBtn.onclick = () => {
+      if (!confirm(`"${titleStr}" हे शीर्षक मास्टर यादीतून कायमचे काढायचे का?`)) return;
+      activeStatusTitlesConfig.master_titles.splice(idx, 1);
+      etpDraftSelectedSet.delete(titleStr);
+      Object.keys(activeStatusTitlesConfig.event_titles || {}).forEach(k => {
+        activeStatusTitlesConfig.event_titles[k] = (activeStatusTitlesConfig.event_titles[k] || []).filter(x => x !== titleStr);
+      });
+      saveStatusTitlesDraft();
+      renderEventTitlesPickerList();
+    };
+
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    row.appendChild(label);
+    row.appendChild(actions);
+    container.appendChild(row);
+  });
+
+  // मास्टर यादीच्या शेवटी 'नवीन शीर्षक जोडा' पर्याय / बटण
+  const addFooterBtn = document.createElement("button");
+  addFooterBtn.type = "button";
+  addFooterBtn.className = "w-full py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-xs rounded-xl border border-dashed border-indigo-300 flex items-center justify-center gap-1.5 cursor-pointer mt-2 transition";
+  addFooterBtn.innerHTML = `<span>➕ नवीन शीर्षक जोडा</span>`;
+  addFooterBtn.onclick = () => {
+    const val = prompt("नवीन मुख्य शीर्षक टाका (उदा. ॥ शुभ दीपावली ॥):");
+    if (!val) return;
+    const cleanVal = val.trim();
+    if (!cleanVal) return;
+    if (!Array.isArray(activeStatusTitlesConfig.master_titles)) activeStatusTitlesConfig.master_titles = [];
+    if (!activeStatusTitlesConfig.master_titles.includes(cleanVal)) {
+      activeStatusTitlesConfig.master_titles.push(cleanVal);
+    }
+    etpDraftSelectedSet.add(cleanVal);
+    saveStatusTitlesDraft();
+    renderEventTitlesPickerList();
+  };
+  container.appendChild(addFooterBtn);
+}
+
+function addNewMasterTitleFromPicker() {
+  const inp = document.getElementById("etpNewTitleInput");
+  const raw = (inp?.value || "").trim();
+  if (!raw) return;
+  if (!Array.isArray(activeStatusTitlesConfig.master_titles)) activeStatusTitlesConfig.master_titles = [];
+  if (!activeStatusTitlesConfig.master_titles.includes(raw)) {
+    activeStatusTitlesConfig.master_titles.unshift(raw);
+  }
+  etpDraftSelectedSet.add(raw);
+  if (inp) inp.value = "";
+  saveStatusTitlesDraft();
+  renderEventTitlesPickerList();
+}
+
+function saveEventTitlesPickerSelection() {
+  if (etpCurrentEventName) {
+    if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
+    const existingKey = findEventTitlesMapKeyJS(etpCurrentEventName);
+    const targetKey = existingKey || etpCurrentEventName;
+    const ordered = (activeStatusTitlesConfig.master_titles || []).filter(t => etpDraftSelectedSet.has(t));
+    activeStatusTitlesConfig.event_titles[targetKey] = ordered;
+    saveStatusTitlesDraft();
+  }
+  document.getElementById("eventTitlesPickerModal")?.classList.add("hidden");
+  renderStatusFestivalCheckboxes();
+  if (typeof applySpPreviewEventDefaults === "function") applySpPreviewEventDefaults();
+  showAlert("✓ या इव्हेंटसाठी मुख्य शीर्षके जतन झाली! (लोकल सेव्ह / पब्लिश केल्यावर ॲपमध्ये अपडेट होईल)", "green");
+}
+
+let etpListenersBound = false;
+function initEventTitlesModalUI() {
+  if (etpListenersBound) return;
+  etpListenersBound = true;
+  document.getElementById("btnCloseEventTitlesModal")?.addEventListener("click", () => document.getElementById("eventTitlesPickerModal")?.classList.add("hidden"));
+  document.getElementById("btnCancelEventTitlesModal")?.addEventListener("click", () => document.getElementById("eventTitlesPickerModal")?.classList.add("hidden"));
+  document.getElementById("btnSaveEventTitlesModal")?.addEventListener("click", saveEventTitlesPickerSelection);
+  document.getElementById("btnEtpAddMasterTitle")?.addEventListener("click", addNewMasterTitleFromPicker);
+  document.getElementById("etpNewTitleInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); addNewMasterTitleFromPicker(); }
+  });
+  document.getElementById("btnEtpSelectAll")?.addEventListener("click", () => {
+    (activeStatusTitlesConfig.master_titles || []).forEach(t => etpDraftSelectedSet.add(t));
+    renderEventTitlesPickerList();
+  });
+  document.getElementById("btnEtpClearAll")?.addEventListener("click", () => {
+    etpDraftSelectedSet.clear();
+    renderEventTitlesPickerList();
+  });
+}
+
 function getDayFestivalsList(dayObj) {
   if (!dayObj) return [];
   const arr = [];
@@ -6260,6 +6614,34 @@ function loadSpQrCodeImg() {
   });
 }
 
+let spFloralArchCachedImg = null;
+function loadSpFloralArchImg() {
+  if (spFloralArchCachedImg && spFloralArchCachedImg.complete && spFloralArchCachedImg.naturalWidth > 0) {
+    return Promise.resolve(spFloralArchCachedImg);
+  }
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => { spFloralArchCachedImg = img; resolve(img); };
+    img.onerror = () => resolve(null);
+    img.src = "assets/floral_arch.png";
+  });
+}
+
+let spAppIconCachedImg = null;
+function loadSpAppIconImg() {
+  if (spAppIconCachedImg && spAppIconCachedImg.complete && spAppIconCachedImg.naturalWidth > 0) {
+    return Promise.resolve(spAppIconCachedImg);
+  }
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => { spAppIconCachedImg = img; resolve(img); };
+    img.onerror = () => resolve(null);
+    img.src = "assets/app_icon_2027.png";
+  });
+}
+
 function wrapTextLinesJS(ctx, text, maxWidth) {
   const words = (text || "").trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
@@ -6293,7 +6675,15 @@ function drawRoundedRectPathJS(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawFloralArchJS(ctx, cx, cy, radius) {
+function drawFloralArchJS(ctx, cx, cy, radius, archImg = null) {
+  if (archImg && archImg.naturalWidth > 0 && archImg.naturalHeight > 0) {
+    const archW = radius * 2.66;
+    const archH = archW * (archImg.naturalHeight / archImg.naturalWidth);
+    const archX = cx - archW * 0.5000;
+    const archY = cy - archH * 1.3853;
+    ctx.drawImage(archImg, archX, archY, archW, archH);
+    return;
+  }
   const angles = [-135, -112, -90, -68, -45];
   angles.forEach((deg, idx) => {
     const rad = (deg * Math.PI) / 180;
@@ -6430,7 +6820,10 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   const lw = 1080, lh = 1541.25;
   const scale = outW / lw;
 
-  const qrImg = await loadSpQrCodeImg();
+  const [qrImg, appIconImg] = await Promise.all([
+    loadSpQrCodeImg(),
+    loadSpAppIconImg()
+  ]);
 
   ctx.save();
   ctx.scale(scale, scale);
@@ -6441,14 +6834,21 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
 
   const bgGrad = ctx.createLinearGradient(0, 0, 0, lh);
   if (isTribute) {
-    bgGrad.addColorStop(0, "#1B365D"); bgGrad.addColorStop(0.55, "#0D1C3A"); bgGrad.addColorStop(1, "#060D1E");
+    bgGrad.addColorStop(0, "#162E54"); bgGrad.addColorStop(0.55, "#0D1C3A"); bgGrad.addColorStop(1, "#060D1E");
   } else if (isNational) {
-    bgGrad.addColorStop(0, "#183268"); bgGrad.addColorStop(0.55, "#0D1B3E"); bgGrad.addColorStop(1, "#070F24");
+    bgGrad.addColorStop(0, "#163062"); bgGrad.addColorStop(0.55, "#0D1B3E"); bgGrad.addColorStop(1, "#060E22");
   } else {
     bgGrad.addColorStop(0, "#6E0D1B"); bgGrad.addColorStop(0.55, "#4A0712"); bgGrad.addColorStop(1, "#2B030A");
   }
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, lw, lh);
+
+  // Subtle center radial glow behind medallion
+  const glowGrad = ctx.createRadialGradient(lw / 2, 434, 20, lw / 2, 434, 520);
+  glowGrad.addColorStop(0, (isTribute || isNational) ? "rgba(96,165,250,0.15)" : "rgba(255,213,79,0.16)");
+  glowGrad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(0, 0, lw, 860);
 
   // Double gold borders
   ctx.strokeStyle = "#D4AF37"; ctx.lineWidth = 3;
@@ -6458,24 +6858,30 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
 
   // Top app title
   ctx.fillStyle = "#E8C458";
-  ctx.font = "800 44px 'Mukta', sans-serif";
+  ctx.font = "800 48px 'Mukta', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("॥ वेद दिनदर्शिका ॥", lw / 2, 106);
+  ctx.fillText("॥ वेद दिनदर्शिका ॥", lw / 2, 114);
 
-  // Date pill
+  // Date pill (slightly larger & bold)
   const pillText = opts.dateLabel || "६ डिसेंबर २०२६ • रविवार • कार्तिक कृ. १३";
-  ctx.font = "700 26px 'Mukta', sans-serif";
-  const pillW = Math.min(920, Math.max(480, ctx.measureText(pillText).width + 72));
+  ctx.font = "800 33px 'Mukta', sans-serif";
+  const pillW = Math.min(960, Math.max(520, ctx.measureText(pillText).width + 92));
+  const pillTop = 156, pillH = 68;
   ctx.fillStyle = "rgba(255,255,255,0.16)";
-  drawRoundedRectPathJS(ctx, (lw - pillW) / 2, 138, pillW, 60, 30); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1.5;
-  drawRoundedRectPathJS(ctx, (lw - pillW) / 2, 138, pillW, 60, 30); ctx.stroke();
+  drawRoundedRectPathJS(ctx, (lw - pillW) / 2, pillTop, pillW, pillH, 34); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1.6;
+  drawRoundedRectPathJS(ctx, (lw - pillW) / 2, pillTop, pillW, pillH, 34); ctx.stroke();
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillText(pillText, lw / 2, 177);
+  ctx.fillText(pillText, lw / 2, pillTop + 44);
 
-  // Circular portrait medallion + floral arch
-  const cx = lw / 2, cy = 376, radius = 136;
-  drawFloralArchJS(ctx, cx, cy, radius);
+  // Clean circular portrait medallion (no floral arch)
+  const cx = lw / 2, cy = 434, radius = 152;
+  const haloGrad = ctx.createRadialGradient(cx, cy, radius * 0.75, cx, cy, radius + 18);
+  haloGrad.addColorStop(0, "rgba(253,230,138,0.22)");
+  haloGrad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = haloGrad;
+  ctx.beginPath(); ctx.arc(cx, cy, radius + 18, 0, Math.PI * 2); ctx.fill();
+
   const pGrad = ctx.createRadialGradient(cx, cy - 20, 10, cx, cy, radius);
   pGrad.addColorStop(0, "#FAF3E5"); pGrad.addColorStop(1, "#E3D5BE");
   ctx.fillStyle = pGrad;
@@ -6492,77 +6898,98 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.strokeStyle = "#D4AF37"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
 
-  // Small gold header (रिक्त असल्यास अजिबात दाखवू नये)
+  // Small gold header (बोल्ड; रिक्त असल्यास दाखवू नये, पण खालचा मजकूर सरकू नये)
   const hasSalutationProp = opts.salutation !== undefined && opts.salutation !== null;
   const salutationText = hasSalutationProp ? String(opts.salutation).trim() : "॥ पावन स्मृतीस शतशः प्रणाम ॥";
   if (salutationText) {
     ctx.fillStyle = "#E8C458";
-    ctx.font = "800 30px 'Mukta', sans-serif";
-    ctx.fillText(salutationText, lw / 2, 574);
+    ctx.font = `800 ${salutationText.length > 38 ? 29 : 35}px 'Mukta', sans-serif`;
+    ctx.fillText(salutationText, lw / 2, 658);
   }
 
-  // Big bold event title (once)
+  // Big extra-bold event title with generous vertical spacing between wrapped lines
   const cleanTitle = cleanEventNameJS(opts.eventName || "दिनविशेष");
-  const titleSize = cleanTitle.length > 36 ? 46 : (cleanTitle.length > 22 ? 56 : 64);
+  let titleSize = cleanTitle.length <= 24 ? 68 : 66;
+  let titleLines = [];
+  while (true) {
+    ctx.font = `800 ${titleSize}px 'Mukta', sans-serif`;
+    titleLines = wrapTextLinesJS(ctx, cleanTitle, 940);
+    if (titleLines.length <= 2 || titleSize <= 46) break;
+    titleSize -= 2;
+  }
+  const lineStep = titleSize + 26;
+  let ty = titleLines.length === 1 ? 772 : 748;
+  ctx.save();
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = `800 ${titleSize}px 'Mukta', sans-serif`;
-  const titleLines = wrapTextLinesJS(ctx, cleanTitle, 900);
-  let ty = 648;
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = "round";
   titleLines.forEach(line => {
+    ctx.strokeText(line, lw / 2, ty);
     ctx.fillText(line, lw / 2, ty);
-    ty += titleSize + 12;
+    ty += lineStep;
   });
+  ctx.restore();
 
   // Gold diamond divider
-  const divY = Math.max(775, ty - 14);
-  const divGrad = ctx.createLinearGradient(lw / 2 - 340, divY, lw / 2 + 340, divY);
+  const titleBottom = ty - lineStep + Math.round(titleSize * 0.25);
+  const divY = Math.max(titleLines.length === 1 ? 830 : 898, titleBottom + 36);
+  const divGrad = ctx.createLinearGradient(lw / 2 - 350, divY, lw / 2 + 350, divY);
   divGrad.addColorStop(0, "transparent"); divGrad.addColorStop(0.5, "#D4AF37"); divGrad.addColorStop(1, "transparent");
   ctx.strokeStyle = divGrad; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(lw / 2 - 340, divY); ctx.lineTo(lw / 2 - 14, divY); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(lw / 2 + 14, divY); ctx.lineTo(lw / 2 + 340, divY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lw / 2 - 350, divY); ctx.lineTo(lw / 2 - 16, divY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lw / 2 + 16, divY); ctx.lineTo(lw / 2 + 350, divY); ctx.stroke();
   ctx.fillStyle = "#E8C458";
   ctx.beginPath();
-  ctx.moveTo(lw / 2, divY - 7); ctx.lineTo(lw / 2 + 7, divY); ctx.lineTo(lw / 2, divY + 7); ctx.lineTo(lw / 2 - 7, divY);
+  ctx.moveTo(lw / 2, divY - 7.5); ctx.lineTo(lw / 2 + 7.5, divY); ctx.lineTo(lw / 2, divY + 7.5); ctx.lineTo(lw / 2 - 7.5, divY);
   ctx.closePath(); ctx.fill();
 
-  // Single message on open canvas
+  // Single message on open canvas (evenly centered)
   const msgText = opts.greeting || "";
-  ctx.font = "500 30px 'Mukta', sans-serif";
-  const msgLines = wrapTextLinesJS(ctx, msgText, 860);
+  const msgSize = msgText.length > 130 ? 28 : (msgText.length > 105 ? 31 : 35);
+  const msgLineH = Math.round(msgSize * 1.42);
+  ctx.font = `600 ${msgSize}px 'Mukta', sans-serif`;
+  const msgLines = wrapTextLinesJS(ctx, msgText, 880);
   const hasSender = !!(opts.senderName && opts.senderName.trim());
-  const qrTop = 1286;
-  const senderH = hasSender ? 144 : 0;
-  const senderTop = qrTop - senderH - (hasSender ? 34 : 0);
-  const msgBlockH = msgLines.length * 42;
-  const availTop = divY + 34;
-  const availBot = hasSender ? senderTop - 24 : qrTop - 32;
-  let my = availTop + Math.max(0, (availBot - availTop - msgBlockH) / 2) + 24;
+  const qrTop = 1280;
+  const qrH = 172;
+  const senderH = hasSender ? 172 : 0;
+  const senderTop = qrTop - senderH - (hasSender ? 42 : 0);
+  const msgBlockH = msgLines.length * msgLineH;
+  const availTop = divY + 26;
+  const availBot = hasSender ? senderTop - 26 : qrTop - 32;
+  let my = availTop + Math.max(0, (availBot - availTop - msgBlockH) / 2) + Math.round(msgSize * 0.85);
   ctx.fillStyle = "#F1F5F9";
   msgLines.forEach(line => {
     ctx.fillText(line, lw / 2, my);
-    my += 42;
+    my += msgLineH;
   });
 
-  // Sender glass box
+  // Sender glass box (rounded corners + ExtraBold user name)
   if (hasSender) {
     ctx.fillStyle = "rgba(255,255,255,0.16)";
-    drawRoundedRectPathJS(ctx, 72, senderTop, lw - 144, senderH, 24); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.6;
-    drawRoundedRectPathJS(ctx, 72, senderTop, lw - 144, senderH, 24); ctx.stroke();
+    drawRoundedRectPathJS(ctx, 72, senderTop, lw - 144, senderH, 48); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 1.8;
+    drawRoundedRectPathJS(ctx, 72, senderTop, lw - 144, senderH, 48); ctx.stroke();
     ctx.fillStyle = "#E8C458";
-    ctx.font = "700 24px 'Mukta', sans-serif";
-    ctx.fillText(isTribute ? "विनम्र अभिवादक" : "शुभेच्छुक", lw / 2, senderTop + 48);
+    ctx.font = "700 29px 'Mukta', sans-serif";
+    ctx.fillText(isTribute ? "विनम्र अभिवादक" : "शुभेच्छुक", lw / 2, senderTop + 56);
+    const trimmedSender = opts.senderName.trim();
+    let senderNameSize = 52;
+    ctx.font = `800 ${senderNameSize}px 'Mukta', sans-serif`;
+    while (senderNameSize > 30 && ctx.measureText(trimmedSender).width > 840) {
+      senderNameSize -= 2;
+      ctx.font = `800 ${senderNameSize}px 'Mukta', sans-serif`;
+    }
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "800 40px 'Mukta', sans-serif";
-    ctx.fillText(opts.senderName.trim(), lw / 2, senderTop + 106);
+    ctx.fillText(trimmedSender, lw / 2, senderTop + 128);
   }
 
   // Compact white Play Store QR strip
-  const qrH = 174;
   ctx.fillStyle = "#FFFFFF";
   drawRoundedRectPathJS(ctx, 72, qrTop, lw - 144, qrH, 26); ctx.fill();
 
-  const qrSize = 132, qrX = 94, qrY = qrTop + (qrH - qrSize) / 2;
+  const qrSize = 136, qrX = 92, qrY = qrTop + (qrH - qrSize) / 2;
   if (qrImg) {
     ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
   } else {
@@ -6572,32 +6999,31 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
     ctx.fillText("QR", qrX + qrSize / 2, qrY + qrSize / 2 + 6);
   }
 
-  // Self-contained vector Ved Dindarshika app badge
-  const icX = qrX + qrSize + 20, icY = qrTop + 30, icS = 86;
+  // Real App Icon (fallback to vector badge if image fails)
+  const icX = qrX + qrSize + 16, icY = qrTop + 20, icS = 94;
   const icCx = icX + icS / 2, icCy = icY + icS / 2;
-  const icGrad = ctx.createLinearGradient(icX, icY, icX, icY + icS);
-  icGrad.addColorStop(0, "#F59E0B"); icGrad.addColorStop(1, "#991B1B");
-  ctx.fillStyle = icGrad;
-  ctx.beginPath(); ctx.arc(icCx, icCy, icS / 2, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#D4AF37"; ctx.lineWidth = 2.5;
+  if (appIconImg) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(icCx, icCy, icS / 2, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(appIconImg, icX, icY, icS, icS);
+    ctx.restore();
+  } else {
+    const icGrad = ctx.createLinearGradient(icX, icY, icX, icY + icS);
+    icGrad.addColorStop(0, "#F59E0B"); icGrad.addColorStop(1, "#991B1B");
+    ctx.fillStyle = icGrad;
+    ctx.beginPath(); ctx.arc(icCx, icCy, icS / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 28px 'Mukta', sans-serif";
+    ctx.fillText("वेद", icCx, icCy + 10);
+  }
+  ctx.strokeStyle = "#D4AF37"; ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.arc(icCx, icCy, icS / 2, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 28px 'Mukta', sans-serif";
-  ctx.fillText("वेद", icCx, icCy + 10);
-  ctx.fillStyle = "#1E293B";
-  ctx.font = "700 14px 'Mukta', sans-serif";
+  ctx.fillStyle = "#0F172A";
+  ctx.font = "700 16px 'Mukta', sans-serif";
   ctx.fillText("वेद दिनदर्शिका", icCx, icY + icS + 24);
 
-  // CTA Text
-  const ctaX = icX + icS + 20;
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#0F172A";
-  ctx.font = "800 21.5px 'Mukta', sans-serif";
-  ctx.fillText("अचूक पंचांग व दिनविशेषांसाठी", ctaX, qrTop + 76);
-  ctx.fillText("मोफत मराठी ॲप डाउनलोड करा", ctaX, qrTop + 112);
-
   // Play Store Button
-  const btnW = 196, btnH = 48, btnX = lw - 72 - 22 - btnW, btnY = qrTop + (qrH - btnH) / 2;
+  const btnW = 198, btnH = 54, btnX = lw - 72 - 20 - btnW, btnY = qrTop + (qrH - btnH) / 2;
   const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX, btnY + btnH);
   btnGrad.addColorStop(0, "#16A34A"); btnGrad.addColorStop(1, "#15803D");
   ctx.fillStyle = btnGrad;
@@ -6605,7 +7031,26 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "700 17.5px 'Poppins', sans-serif";
-  ctx.fillText("▶ Google Play Store", btnX + btnW / 2, btnY + 30);
+  ctx.fillText("▶ Google Play Store", btnX + btnW / 2, btnY + 33.5);
+
+  // CTA Text (Larger ExtraBold, centered cleanly between icon and Play Store button)
+  const ctaAreaLeft = icX + icS + 14;
+  const ctaAreaRight = btnX - 14;
+  const maxCtaW = ctaAreaRight - ctaAreaLeft;
+  const ctaLine1 = "अचूक पंचांग व दिनविशेषांसाठी";
+  const ctaLine2 = "मोफत मराठी ॲप डाउनलोड करा";
+  let ctaSize = 31;
+  ctx.font = `800 ${ctaSize}px 'Mukta', sans-serif`;
+  while (ctaSize > 18 && (ctx.measureText(ctaLine1).width > maxCtaW || ctx.measureText(ctaLine2).width > maxCtaW)) {
+    ctaSize -= 0.5;
+    ctx.font = `800 ${ctaSize}px 'Mukta', sans-serif`;
+  }
+  const ctaCx = (ctaAreaLeft + ctaAreaRight) / 2;
+  const ctaMidY = qrTop + qrH / 2;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#0F172A";
+  ctx.fillText(ctaLine1, ctaCx, ctaMidY - 12);
+  ctx.fillText(ctaLine2, ctaCx, ctaMidY + (ctaSize * 0.72) + 10);
 
   ctx.restore();
 }
@@ -6714,10 +7159,27 @@ function applySpPreviewEventDefaults() {
   const evHidden = document.getElementById("spPreviewEvent");
   const salInp = document.getElementById("spPreviewSalutation");
   const msgInp = document.getElementById("spPreviewGreeting");
+  const chipsWrap = document.getElementById("spPreviewTitleChips");
   if (!evHidden) return;
-  const defs = getHonorificDefaultsJS(evHidden.value);
-  if (salInp) salInp.value = defs.salutation;
+  const evName = evHidden.value;
+  const defs = getHonorificDefaultsJS(evName);
+  const assignedTitles = resolveEventTitlesJS(evName);
+  if (salInp) salInp.value = assignedTitles.length > 0 ? assignedTitles[0] : defs.salutation;
   if (msgInp) msgInp.value = defs.greeting;
+  if (chipsWrap) {
+    chipsWrap.innerHTML = "";
+    assignedTitles.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "px-2 py-0.5 text-[10.5px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer";
+      btn.textContent = t;
+      btn.onclick = () => {
+        if (salInp) salInp.value = t;
+        refreshSpMainCardPreview();
+      };
+      chipsWrap.appendChild(btn);
+    });
+  }
   refreshSpMainCardPreview();
 }
 
@@ -7211,6 +7673,10 @@ function initStatusPhotosSectionUI() {
   populateSpPreviewSelectors();
   if (!spUiListenersBound) {
     spUiListenersBound = true;
+    initEventTitlesModalUI();
+    document.getElementById("btnSpManageEventTitles")?.addEventListener("click", () => {
+      openEventTitlesPickerModal(document.getElementById("spPreviewEvent")?.value || "");
+    });
     document.getElementById("btnSpUploadForSelectedEvent")?.addEventListener("click", openStatusPhotoModalForSelectedContext);
     document.getElementById("btnSpToggleSelectors")?.addEventListener("click", () => {
       document.getElementById("spModalSelectorFields")?.classList.toggle("hidden");
@@ -7262,3 +7728,4 @@ function initStatusPhotosSectionUI() {
   switchSpSubTab(spActiveSubTab);
   refreshSpMainCardPreview();
 }
+

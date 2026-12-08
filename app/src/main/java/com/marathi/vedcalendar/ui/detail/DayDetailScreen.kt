@@ -161,7 +161,6 @@ fun DayDetailScreen(
                     // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button) - जर डॅशबोर्डवर enable_status_share ऑन असेल तरच दिसेल
                     if (FeatureFlags.isStatusShareEnabled) {
                         Spacer(modifier = Modifier.height(14.dp))
-                        val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = Color(0xFF25D366),

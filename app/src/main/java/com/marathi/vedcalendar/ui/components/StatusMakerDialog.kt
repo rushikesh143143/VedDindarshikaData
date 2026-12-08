@@ -3,9 +3,7 @@ package com.marathi.vedcalendar.ui.components
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,12 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -36,6 +31,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.remote.CalendarSyncManager
 import com.marathi.vedcalendar.data.remote.StatusPhotoRepository
+import com.marathi.vedcalendar.data.remote.StatusTitleRepository
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
@@ -98,21 +94,32 @@ fun StatusMakerDialog(
 
     val isTribute = honorificInfo.sentimentType == EventSentimentType.TRIBUTE
 
-    // २. संपादनयोग्य आदरार्थी मुख्य ओळ व मजकूर (Editable Salutation & Greeting)
-    var customSalutation by remember(selectedFestival, userSentimentOverride) {
-        mutableStateOf(honorificInfo.mangalacharan)
+    // २. डॅशबोर्डवरून सिंक केलेली मुख्य शीर्षक यादी व संपादनयोग्य मजकूर
+    var statusTitlesConfig by remember {
+        mutableStateOf(StatusTitleRepository.readLocalConfig(context))
+    }
+    val availableTitles = remember(selectedFestival, statusTitlesConfig, honorificInfo) {
+        StatusTitleRepository.resolveTitlesForEvent(
+            config = statusTitlesConfig,
+            eventName = selectedFestival,
+            fallbackDefault = honorificInfo.mangalacharan
+        )
+    }
+    var selectedSalutation by remember(selectedFestival, availableTitles) {
+        mutableStateOf(availableTitles.firstOrNull() ?: "")
     }
     var customGreeting by remember(selectedFestival, userSentimentOverride) {
         mutableStateOf(honorificInfo.defaultGreetingText)
     }
 
-    // ३. सर्व्हरवरील स्टेटस फोटो सिंक व कॅश लोडिंग (हटवलेले फोटो आपोआप काढले जातात)
+    // ३. सर्व्हरवरील स्टेटस फोटो व मुख्य शीर्षक यादी सिंक व कॅश लोडिंग
     var portraitBitmap by remember(day.date, selectedFestival) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(day.date, selectedFestival) {
         portraitBitmap = StatusPhotoRepository.getPortraitForEvent(context, day.date, selectedFestival)
         val synced = CalendarSyncManager(context).syncStatusPhotosOnly(force = false)
         if (synced || portraitBitmap == null) {
             portraitBitmap = StatusPhotoRepository.getPortraitForEvent(context, day.date, selectedFestival)
+            statusTitlesConfig = StatusTitleRepository.readLocalConfig(context)
         }
     }
 
@@ -306,18 +313,6 @@ fun StatusMakerDialog(
                                             lineHeight = 18.sp,
                                             modifier = Modifier.weight(1f)
                                         )
-                                        Surface(
-                                            shape = RoundedCornerShape(4.dp),
-                                            color = if (itemIsTribute) Color(0xFFDBEAFE) else Color(0xFFFEF3C7)
-                                        ) {
-                                            Text(
-                                                text = if (itemIsTribute) "अभिवादन" else "शुभेच्छा",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (itemIsTribute) Color(0xFF1D4ED8) else Color(0xFFB45309),
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
                                     }
                                 }
                             }
@@ -353,35 +348,63 @@ fun StatusMakerDialog(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // ४. मुख्य आदरार्थी ओळ (Editable Salutation Line)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    // ४. मुख्य शीर्षक निवड (डॅशबोर्डवरून या इव्हेंटसाठी निवडलेली रेडिओ बटण यादी)
+                    if (availableTitles.isNotEmpty()) {
                         Text(
-                            text = "मुख्य शीर्षक (संपादित करा):",
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF334155)
+                            text = "मुख्य शीर्षक निवडा:",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1E293B)
                         )
-                        Text(
-                            text = "✏️ बदलू शकता",
-                            fontSize = 11.sp,
-                            color = Color(0xFF2563EB)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    OutlinedTextField(
-                        value = customSalutation,
-                        onValueChange = { customSalutation = it },
-                        singleLine = false,
-                        maxLines = 2,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            availableTitles.forEach { titleOpt ->
+                                val isTitleSelected = titleOpt == selectedSalutation
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (isTitleSelected) (if (isTribute) Color(0xFFEFF6FF) else Color(0xFFFEF9C3)) else Color(0xFFF8FAFC),
+                                    border = BorderStroke(
+                                        width = if (isTitleSelected) 1.5.dp else 1.dp,
+                                        color = if (isTitleSelected) (if (isTribute) Color(0xFF3B82F6) else Color(0xFFCA8A04)) else Color(0xFFE2E8F0)
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { selectedSalutation = titleOpt }
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = isTitleSelected,
+                                            onClick = { selectedSalutation = titleOpt },
+                                            colors = RadioButtonDefaults.colors(
+                                                selectedColor = if (isTribute) Color(0xFF2563EB) else Color(0xFFCA8A04),
+                                                unselectedColor = Color(0xFF94A3B8)
+                                            ),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(
+                                            text = titleOpt,
+                                            fontSize = 13.sp,
+                                            fontWeight = if (isTitleSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (isTitleSelected) (if (isTribute) Color(0xFF1E3A8A) else Color(0xFF78350F)) else Color(0xFF1E293B),
+                                            lineHeight = 18.sp,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
 
                     // ६. सदिच्छा / आदरांजली संदेश मजकूर (Editable Greeting Text)
                     Row(
@@ -409,122 +432,6 @@ fun StatusMakerDialog(
                         maxLines = 4,
                         shape = RoundedCornerShape(10.dp)
                     )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // ७. लाइव्ह कार्ड प्रीव्ह्यू (नवीन गोलाकार मेडलियन + मॉडर्न कार्ड प्रीव्ह्यू)
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (isTribute) Color(0xFF0D1C3A) else if (honorificInfo.sentimentType == EventSentimentType.NATIONAL_DAY) Color(0xFF0D1B3E) else Color(0xFF4A0712),
-                        border = BorderStroke(1.5.dp, Color(0xFFD4AF37)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "॥ वेद दिनदर्शिका ॥",
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFE8C458)
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = Color(0x2AFFFFFF),
-                                border = BorderStroke(0.8.dp, Color(0x4DFFFFFF))
-                            ) {
-                                val tithiSuffix = day.tithi?.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
-                                Text(
-                                    text = "${day.dayMarathi} $monthName ${day.yearMarathi} • ${day.dayOfWeek}$tithiSuffix",
-                                    fontSize = 9.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFF6EFE2))
-                                    .border(2.dp, Color(0xFFD4AF37), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                val loadedPortrait = portraitBitmap
-                                if (loadedPortrait != null) {
-                                    Image(
-                                        bitmap = loadedPortrait.asImageBitmap(),
-                                        contentDescription = selectedFestival,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                } else {
-                                    Text(
-                                        text = when (honorificInfo.sentimentType) {
-                                            EventSentimentType.TRIBUTE -> "🪷"
-                                            EventSentimentType.NATIONAL_DAY -> "🇮🇳"
-                                            EventSentimentType.CELEBRATION -> "🪔"
-                                        },
-                                        fontSize = 30.sp
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = customSalutation.ifBlank { honorificInfo.mangalacharan },
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFE8C458),
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = EventHonorificEngine.cleanFestivalNameForBanner(selectedFestival),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = customGreeting,
-                                fontSize = 10.5.sp,
-                                lineHeight = 15.sp,
-                                color = Color(0xFFF1F5F9),
-                                textAlign = TextAlign.Center
-                            )
-                            if (senderName.isNotBlank()) {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = Color(0x2AFFFFFF),
-                                    border = BorderStroke(0.8.dp, Color(0x4DFFFFFF)),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(vertical = 6.dp, horizontal = 10.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक",
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color(0xFFE8C458)
-                                        )
-                                        Text(
-                                            text = senderName.trim(),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
                 } else {
                     // दैनिक पंचांग प्रीव्ह्यू माहिती
                     Surface(
@@ -573,50 +480,48 @@ fun StatusMakerDialog(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // ८. नाव / शुभेच्छुक
-                Text(
-                    text = if (isTribute && selectedType == StatusShareType.FESTIVAL_BANNER) "विनम्र अभिवादक (आपले नाव / कुटुंब):" else "शुभेच्छुक (आपले नाव / कुटुंब):",
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF334155)
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                OutlinedTextField(
-                    value = senderName,
-                    onValueChange = { senderName = it },
-                    placeholder = { Text(stringResource(R.string.status_sender_name_hint)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            tint = Color(0xFF64748B)
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // ८. नाव / शुभेच्छुक (फक्त सण / उत्सव कार्डसाठी; दैनिक पंचांगसाठी नाही)
+                if (selectedType == StatusShareType.FESTIVAL_BANNER) {
+                    Text(
+                        text = if (isTribute) "विनम्र अभिवादक (आपले नाव / कुटुंब):" else "शुभेच्छुक (आपले नाव / कुटुंब):",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF334155)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = senderName,
+                        onValueChange = { senderName = it },
+                        placeholder = { Text(stringResource(R.string.status_sender_name_hint)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = null,
+                                tint = Color(0xFF64748B)
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
 
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // ८.१ दैनिक पंचांग व सुविचार टॅबमधील मोकळ्या जागेत पॉलिसी-कम्प्लायंट Native Video/Media Ad
-                if (selectedType == StatusShareType.DAILY_PANCHANG) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                } else {
+                    // ८.१ दैनिक पंचांग व सुविचार टॅबमधील मोकळ्या जागेत पॉलिसी-कम्प्लायंट Native Video/Media Ad
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
                         showMedia = true,
                         slotKey = "status_maker_slot"
                     )
                     Spacer(modifier = Modifier.height(14.dp))
-                } else {
-                    Spacer(modifier = Modifier.height(4.dp))
                 }
 
                 // ९. थेट शेअर बटणे
                 Button(
                     onClick = {
-                        saveSenderName()
-                        val finalName = senderName.trim().takeIf { it.isNotBlank() }
                         if (selectedType == StatusShareType.FESTIVAL_BANNER) {
+                            saveSenderName()
+                            val finalName = senderName.trim().takeIf { it.isNotBlank() }
                             StatusImageGenerator.generateAndShareFestivalBanner(
                                 context = context,
                                 day = day,
@@ -625,7 +530,7 @@ fun StatusMakerDialog(
                                 customGreeting = customGreeting.trim(),
                                 senderName = finalName,
                                 isWhatsAppOnly = true,
-                                customSalutation = customSalutation.trim(),
+                                customSalutation = selectedSalutation.trim(),
                                 userSentimentOverride = honorificInfo.sentimentType,
                                 portraitBitmap = portraitBitmap
                             )
@@ -634,7 +539,7 @@ fun StatusMakerDialog(
                                 context = context,
                                 day = day,
                                 monthName = monthName,
-                                senderName = finalName,
+                                senderName = null,
                                 isWhatsAppOnly = true
                             )
                         }
@@ -666,9 +571,9 @@ fun StatusMakerDialog(
 
                 OutlinedButton(
                     onClick = {
-                        saveSenderName()
-                        val finalName = senderName.trim().takeIf { it.isNotBlank() }
                         if (selectedType == StatusShareType.FESTIVAL_BANNER) {
+                            saveSenderName()
+                            val finalName = senderName.trim().takeIf { it.isNotBlank() }
                             StatusImageGenerator.generateAndShareFestivalBanner(
                                 context = context,
                                 day = day,
@@ -677,7 +582,7 @@ fun StatusMakerDialog(
                                 customGreeting = customGreeting.trim(),
                                 senderName = finalName,
                                 isWhatsAppOnly = false,
-                                customSalutation = customSalutation.trim(),
+                                customSalutation = selectedSalutation.trim(),
                                 userSentimentOverride = honorificInfo.sentimentType,
                                 portraitBitmap = portraitBitmap
                             )
@@ -686,7 +591,7 @@ fun StatusMakerDialog(
                                 context = context,
                                 day = day,
                                 monthName = monthName,
-                                senderName = finalName,
+                                senderName = null,
                                 isWhatsAppOnly = false
                             )
                         }

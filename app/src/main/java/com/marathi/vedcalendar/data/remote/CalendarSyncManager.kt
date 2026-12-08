@@ -29,6 +29,8 @@ data class VersionResponse(
     @SerializedName("aarti_file") val aartiFile: String = "aarti_data.enc",
     @SerializedName("status_photos_version") val statusPhotosVersion: Int = 1,
     @SerializedName("status_photos_file") val statusPhotosFile: String = "status_photos_manifest.json",
+    @SerializedName("status_titles_version") val statusTitlesVersion: Int = 1,
+    @SerializedName("status_titles_file") val statusTitlesFile: String = "status_titles.json",
     @SerializedName("enable_status_share") val enableStatusShare: Boolean = true,
     @SerializedName("enable_today_marquee") val enableTodayMarquee: Boolean = false,
     @SerializedName("enable_gold_silver") val enableGoldSilver: Boolean = false,
@@ -540,6 +542,13 @@ class CalendarSyncManager(private val context: Context) {
             manifestFileName = versionResponse.statusPhotosFile.ifBlank { "status_photos_manifest.json" },
             downloadText = { fileName -> downloadFileTextWithFallback(fileName, versionResponse.statusPhotosVersion) },
             downloadBytes = { fileName -> downloadFileBytesWithFallback(fileName, versionResponse.statusPhotosVersion) },
+            forceDownload = forceDownload
+        )
+        StatusTitleRepository.syncConfig(
+            context = context,
+            remoteVersion = versionResponse.statusTitlesVersion,
+            fileName = versionResponse.statusTitlesFile.ifBlank { "status_titles.json" },
+            downloadText = { fileName -> downloadFileTextWithFallback(fileName, versionResponse.statusTitlesVersion) },
             forceDownload = forceDownload
         )
     }

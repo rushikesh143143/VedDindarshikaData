@@ -42,5 +42,7 @@
   },
   "rashi_version": 4,
   "status_photos_version": 7,
-  "status_photos_file": "status_photos_manifest.json"
+  "status_photos_file": "status_photos_manifest.json",
+  "status_titles_version": 1,
+  "status_titles_file": "status_titles.json"
 }

@@ -8,6 +8,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -232,31 +233,21 @@ object StatusImageGenerator {
         val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val timeGreeting = getTimeOfDayGreeting(currentHour)
 
+        // दैनिक पंचांग शेअर करताना इमेज व मजकुरामध्ये 'शुभेच्छुक' नाव दाखवायचे नाही
         val bitmap = renderDailyPanchangBitmap(
             context = context,
             day = day,
             monthName = monthName,
-            senderName = senderName,
+            senderName = null,
             timeGreeting = timeGreeting
         )
 
-        val rawShareText = String.format(
-            context.getString(R.string.status_share_template),
-            day.dayMarathi,
-            monthName,
-            day.yearMarathi,
-            day.dayOfWeek,
-            day.tithi ?: "",
-            if (day.safeFestivals.isNotEmpty()) context.getString(R.string.status_festival_line, day.safeFestivals.joinToString(", ")) else "",
-            day.suvichar,
-            timeGreeting.shareMessage
-        ).replace("\n\n\n", "\n\n")
-
-        val finalShareText = if (!senderName.isNullOrBlank()) {
-            "$rawShareText\n\nशुभेच्छुक: ${senderName.trim()}"
-        } else {
-            rawShareText
-        }
+        val finalShareText = buildDailyPanchangShareText(
+            context = context,
+            day = day,
+            monthName = monthName,
+            timeGreeting = timeGreeting
+        )
 
         dispatchShare(
             context = context,
@@ -265,6 +256,34 @@ object StatusImageGenerator {
             shareText = finalShareText,
             isWhatsAppOnly = isWhatsAppOnly
         )
+    }
+
+    internal fun buildDailyPanchangShareText(
+        context: Context,
+        day: CalendarDay,
+        monthName: String,
+        timeGreeting: TimeOfDayGreeting
+    ): String {
+        val pkg = context.packageName.ifBlank { "com.marathi.vedcalendar" }
+        val tithiLine = day.tithi?.takeIf { it.isNotBlank() } ?: ""
+        return buildString {
+            appendLine("॥ वेद दिनदर्शिका ॥")
+            appendLine("📅 ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
+            if (tithiLine.isNotEmpty()) {
+                appendLine("✨ तिथी: $tithiLine")
+            }
+            if (day.safeFestivals.isNotEmpty()) {
+                appendLine("आज : ${day.safeFestivals.joinToString(", ")}")
+            }
+            appendLine()
+            appendLine("💭 सुविचार:")
+            appendLine("\"${day.suvichar}\"")
+            appendLine()
+            appendLine(timeGreeting.shareMessage)
+            appendLine()
+            appendLine("📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*")
+            append("https://play.google.com/store/apps/details?id=$pkg")
+        }
     }
 
     internal fun renderDailyPanchangBitmap(
@@ -718,7 +737,7 @@ object StatusImageGenerator {
         val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val timeGreeting = getTimeOfDayGreeting(currentHour)
 
-        val salutationText = customSalutation?.takeIf { it.isNotBlank() } ?: honorific.mangalacharan
+        val salutationText = customSalutation ?: honorific.mangalacharan
         val finalGreeting = customGreeting?.takeIf { it.isNotBlank() } ?: honorific.defaultGreetingText
 
         val bitmap = renderFestivalBannerBitmap(
@@ -754,6 +773,14 @@ object StatusImageGenerator {
         )
     }
 
+    internal fun formatTitleWithDanda(rawTitle: String): String {
+        val core = rawTitle.trim()
+            .trimStart('॥', '।', '|', '!', ' ')
+            .trimEnd('॥', '।', '|', '!', ' ')
+            .trim()
+        return if (core.isEmpty()) "" else "॥ $core ॥"
+    }
+
     internal fun buildFestivalShareCaption(
         salutationText: String,
         finalGreeting: String,
@@ -765,10 +792,12 @@ object StatusImageGenerator {
         timeGreeting: TimeOfDayGreeting,
         packageName: String
     ): String {
-        val symbolEmoji = if (isTribute) "🌸" else if (isNational) "🇮🇳" else "🪔"
+        val formattedTitle = formatTitleWithDanda(salutationText)
         return buildString {
-            appendLine("$symbolEmoji $salutationText $symbolEmoji")
-            appendLine()
+            if (formattedTitle.isNotEmpty()) {
+                appendLine(formattedTitle)
+                appendLine()
+            }
             appendLine(finalGreeting)
             appendLine()
             appendLine("📅 तारीख: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
@@ -783,6 +812,14 @@ object StatusImageGenerator {
             appendLine()
             appendLine("📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*")
             append("https://play.google.com/store/apps/details?id=$packageName")
+        }
+    }
+
+    private fun loadBannerTypeface(context: Context, fontResId: Int, fallbackStyle: Int = Typeface.BOLD): Typeface {
+        return try {
+            ResourcesCompat.getFont(context, fontResId) ?: Typeface.create(Typeface.DEFAULT, fallbackStyle)
+        } catch (_: Exception) {
+            Typeface.create(Typeface.DEFAULT, fallbackStyle)
         }
     }
 
@@ -801,6 +838,10 @@ object StatusImageGenerator {
         val isNational = honorific.sentimentType == EventSentimentType.NATIONAL_DAY
         val hasSender = !senderName.isNullOrBlank()
 
+        val tfExtraBold = loadBannerTypeface(context, R.font.mukta_extrabold, Typeface.BOLD)
+        val tfBold = loadBannerTypeface(context, R.font.mukta_bold, Typeface.BOLD)
+        val tfSemiBold = loadBannerTypeface(context, R.font.mukta_semibold, Typeface.BOLD)
+
         val outW = 1728
         val outH = 2466
         val scale = 1.6f
@@ -812,8 +853,8 @@ object StatusImageGenerator {
         canvas.scale(scale, scale)
 
         val bgColors = when {
-            isTribute -> intArrayOf(Color.parseColor("#1B365D"), Color.parseColor("#0D1C3A"), Color.parseColor("#060D1E"))
-            isNational -> intArrayOf(Color.parseColor("#183268"), Color.parseColor("#0D1B3E"), Color.parseColor("#070F24"))
+            isTribute -> intArrayOf(Color.parseColor("#162E54"), Color.parseColor("#0D1C3A"), Color.parseColor("#060D1E"))
+            isNational -> intArrayOf(Color.parseColor("#163062"), Color.parseColor("#0D1B3E"), Color.parseColor("#060E22"))
             else -> intArrayOf(Color.parseColor("#6E0D1B"), Color.parseColor("#4A0712"), Color.parseColor("#2B030A"))
         }
         canvas.drawRect(
@@ -823,11 +864,11 @@ object StatusImageGenerator {
             }
         )
         canvas.drawRect(
-            0f, 0f, lw, 720f,
+            0f, 0f, lw, 860f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = RadialGradient(
-                    lw / 2f, 340f, 520f,
-                    Color.parseColor(if (isTribute || isNational) "#2260A5FA" else "#26FFD54F"),
+                    lw / 2f, 434f, 520f,
+                    Color.parseColor(if (isTribute || isNational) "#2660A5FA" else "#28FFD54F"),
                     Color.TRANSPARENT, Shader.TileMode.CLAMP
                 )
             }
@@ -849,47 +890,48 @@ object StatusImageGenerator {
         canvas.drawText(
             context.getString(R.string.status_header_title),
             lw / 2f,
-            106f,
+            114f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#E8C458")
-                textSize = 44f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textSize = 48f
+                typeface = tfExtraBold
                 textAlign = Paint.Align.CENTER
                 setShadowLayer(6f, 0f, 2f, Color.parseColor("#66000000"))
             }
         )
 
-        // २. Oval आकारात तारीख • वार • तिथी
+        // २. Oval आकारात तारीख • वार • तिथी (थोडी मोठी व ठळक बोल्ड अक्षरे)
         val tithiPart = day.tithi?.takeIf { it.isNotBlank() }?.let { " • $it" } ?: ""
         val datePillText = "${day.dayMarathi} $monthName ${day.yearMarathi} • ${day.dayOfWeek}$tithiPart"
         val dateTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
-            textSize = 27f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = 33f
+            typeface = tfExtraBold
             textAlign = Paint.Align.CENTER
         }
-        val pillWidth = (dateTextPaint.measureText(datePillText) + 72f).coerceIn(480f, 920f)
-        val pillRect = RectF((lw - pillWidth) / 2f, 138f, (lw + pillWidth) / 2f, 198f)
+        val pillWidth = (dateTextPaint.measureText(datePillText) + 92f).coerceIn(520f, 960f)
+        val pillTop = 156f
+        val pillH = 68f
+        val pillRect = RectF((lw - pillWidth) / 2f, pillTop, (lw + pillWidth) / 2f, pillTop + pillH)
         canvas.drawRoundRect(
-            pillRect, 30f, 30f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2AFFFFFF") }
+            pillRect, 34f, 34f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#28FFFFFF") }
         )
         canvas.drawRoundRect(
-            pillRect, 30f, 30f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#4DFFFFFF"); style = Paint.Style.STROKE; strokeWidth = 1.5f }
+            pillRect, 34f, 34f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#52FFFFFF"); style = Paint.Style.STROKE; strokeWidth = 1.6f }
         )
-        canvas.drawText(datePillText, lw / 2f, 177f, dateTextPaint)
+        canvas.drawText(datePillText, lw / 2f, pillTop + 44f, dateTextPaint)
 
-        // ३. गोलाकार मेडलियन पोर्ट्रेट फ्रेम + फुलांची कमान
+        // ३. स्वच्छ गोलाकार मेडलियन पोर्ट्रेट फ्रेम (फुलांच्या कमानीशिवाय)
         val cx = lw / 2f
-        val cy = 376f
-        val radius = 136f
-        drawDelicateFloralArch(canvas, cx, cy, radius)
+        val cy = 434f
+        val radius = 152f
 
         canvas.drawCircle(
-            cx, cy, radius + 12f,
+            cx, cy, radius + 18f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(cx, cy, radius + 14f, Color.parseColor("#38FDE68A"), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                shader = RadialGradient(cx, cy, radius + 18f, Color.parseColor("#38FDE68A"), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             }
         )
         canvas.drawCircle(
@@ -911,106 +953,121 @@ object StatusImageGenerator {
 
         canvas.drawCircle(
             cx, cy, radius,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF37"); style = Paint.Style.STROKE; strokeWidth = 5f }
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = goldPrimary; style = Paint.Style.STROKE; strokeWidth = 5f }
         )
 
-        // ४. लहान सोनेरी हेडर (एकदाच)
-        val topHeaderLine = salutationText.takeIf { it.isNotBlank() } ?: honorific.mangalacharan
-        canvas.drawText(
-            topHeaderLine,
-            lw / 2f,
-            574f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#E8C458")
-                textSize = if (topHeaderLine.length > 36) 27f else 31f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                textAlign = Paint.Align.CENTER
-            }
-        )
-
-        // ५. मुख्य ठळक इव्हेंट नाव (एकदाच)
-        val cleanTitle = EventHonorificEngine.cleanFestivalNameForBanner(festivalTitle)
-        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = when {
-                cleanTitle.length > 36 -> 46f
-                cleanTitle.length > 22 -> 56f
-                else -> 64f
-            }
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            setShadowLayer(8f, 0f, 3f, Color.parseColor("#66000000"))
+        // ४. लहान सोनेरी हेडर (बोल्ड; रिक्त असल्यास दाखवू नये, पण खालचा मजकूर सरकू नये)
+        val topHeaderLine = salutationText.trim()
+        if (topHeaderLine.isNotEmpty()) {
+            canvas.drawText(
+                topHeaderLine,
+                lw / 2f,
+                658f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.parseColor("#E8C458")
+                    textSize = if (topHeaderLine.length > 38) 29f else 35f
+                    typeface = tfExtraBold
+                    textAlign = Paint.Align.CENTER
+                }
+            )
         }
-        val titleLayout = StaticLayout.Builder.obtain(cleanTitle, 0, cleanTitle.length, titlePaint, 920)
-            .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(6f, 1f)
-            .build()
-        val titleTop = 602f
+
+        // ५. मुख्य ठळक इव्हेंट नाव (अधिक बोल्ड व २ ओळींमध्ये स्पष्ट अंतर)
+        val cleanTitle = EventHonorificEngine.cleanFestivalNameForBanner(festivalTitle)
+        var titleSize = if (cleanTitle.length <= 24) 68f else 66f
+        lateinit var titlePaint: TextPaint
+        lateinit var titleLayout: StaticLayout
+        while (true) {
+            titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = titleSize
+                typeface = tfExtraBold
+                style = Paint.Style.FILL
+                setShadowLayer(8f, 0f, 3f, Color.parseColor("#66000000"))
+            }
+            titleLayout = StaticLayout.Builder.obtain(cleanTitle, 0, cleanTitle.length, titlePaint, 940)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setLineSpacing(-24f, 0.84f)
+                .build()
+            if (titleLayout.lineCount <= 2 || titleSize <= 46f) break
+            titleSize -= 2f
+        }
+        val titleTop = if (titleLayout.lineCount == 1) 708f else 684f
         canvas.save()
-        canvas.translate((lw - 920f) / 2f, titleTop)
+        canvas.translate((lw - 940f) / 2f, titleTop)
         titleLayout.draw(canvas)
         canvas.restore()
 
         // ६. सुवर्ण डायमंड डिव्हायडर
-        val dividerY = (titleTop + titleLayout.height + 28f).coerceAtLeast(775f)
-        drawGoldDiamondDivider(canvas, lw / 2f, dividerY, 340f)
+        val dividerY = (titleTop + titleLayout.height + 34f).coerceAtLeast(if (titleLayout.lineCount == 1) 830f else 898f)
+        drawGoldDiamondDivider(canvas, lw / 2f, dividerY, 350f)
 
-        // ७. एकच भावपूर्ण संदेश (ओपन कॅनव्हासवर)
+        // ७. एकच भावपूर्ण संदेश (वाचनीय फॉन्टमध्ये, मध्यभागी संतुलित अंतरासह)
+        val msgSize = when {
+            finalGreeting.length > 130 -> 28f
+            finalGreeting.length > 105 -> 31f
+            else -> 35f
+        }
         val msgPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#F1F5F9")
-            textSize = if (finalGreeting.length > 110) 27f else 30.5f
+            textSize = msgSize
+            typeface = tfSemiBold
         }
-        val msgLayout = StaticLayout.Builder.obtain(finalGreeting, 0, finalGreeting.length, msgPaint, 860)
+        val msgLayout = StaticLayout.Builder.obtain(finalGreeting, 0, finalGreeting.length, msgPaint, 880)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setLineSpacing(8f, 1f)
             .build()
-        val qrTop = 1286f
-        val senderBoxH = if (hasSender) 144f else 0f
-        val senderTop = qrTop - senderBoxH - (if (hasSender) 34f else 0f)
-        val availableMsgTop = dividerY + 28f
-        val availableMsgBottom = if (hasSender) senderTop - 24f else qrTop - 32f
-        val msgTop = (availableMsgTop + ((availableMsgBottom - availableMsgTop - msgLayout.height).coerceAtLeast(0f) / 2f))
+        val qrTop = 1280f
+        val qrH = 172f
+        val senderBoxH = if (hasSender) 172f else 0f
+        val senderTop = qrTop - senderBoxH - (if (hasSender) 42f else 0f)
+        val availableMsgTop = dividerY + 26f
+        val availableMsgBottom = if (hasSender) senderTop - 26f else qrTop - 32f
+        val msgTop = availableMsgTop + ((availableMsgBottom - availableMsgTop - msgLayout.height).coerceAtLeast(0f) / 2f)
         canvas.save()
-        canvas.translate((lw - 860f) / 2f, msgTop)
+        canvas.translate((lw - 880f) / 2f, msgTop)
         msgLayout.draw(canvas)
         canvas.restore()
 
-        // ८. ग्लास बॉक्समध्ये विनम्र अभिवादक / शुभेच्छुक
+        // ८. गोलाकार कोपरे असलेला ग्लास बॉक्स (विनम्र अभिवादक / शुभेच्छुक + बोल्ड युजर नाव)
         if (hasSender) {
             val senderRect = RectF(72f, senderTop, lw - 72f, senderTop + senderBoxH)
             canvas.drawRoundRect(
-                senderRect, 24f, 24f,
+                senderRect, 48f, 48f,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#2AFFFFFF") }
             )
             canvas.drawRoundRect(
-                senderRect, 24f, 24f,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#4DFFFFFF"); style = Paint.Style.STROKE; strokeWidth = 1.6f }
+                senderRect, 48f, 48f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#56FFFFFF"); style = Paint.Style.STROKE; strokeWidth = 1.8f }
             )
             canvas.drawText(
                 if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक",
                 lw / 2f,
-                senderTop + 48f,
+                senderTop + 56f,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = Color.parseColor("#E8C458")
-                    textSize = 24f
-                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    textSize = 29f
+                    typeface = tfBold
                     textAlign = Paint.Align.CENTER
                 }
             )
-            canvas.drawText(
-                senderName?.trim() ?: "",
-                lw / 2f,
-                senderTop + 106f,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.WHITE
-                    textSize = 40f
-                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                    textAlign = Paint.Align.CENTER
-                }
-            )
+            val trimmedSender = senderName.trim()
+            var senderNameSize = 52f
+            val senderNamePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = senderNameSize
+                typeface = tfExtraBold
+                textAlign = Paint.Align.CENTER
+            }
+            while (senderNameSize > 30f && senderNamePaint.measureText(trimmedSender) > 840f) {
+                senderNameSize -= 2f
+                senderNamePaint.textSize = senderNameSize
+            }
+            canvas.drawText(trimmedSender, lw / 2f, senderTop + 128f, senderNamePaint)
         }
 
-        // ९. तळाशी कॉम्पॅक्ट 1-Row Play Store QR + App Icon + CTA पट्टी (कार्डवर शुभ प्रभात नाही)
-        drawCompactQrStrip(canvas, context, 72f, lw - 72f, qrTop, 174f)
+        // ९. तळाशी कॉम्पॅक्ट 1-Row Play Store QR + अ‍ॅप आयकॉन + मोठा बोल्ड CTA पट्टी
+        drawCompactQrStrip(canvas, context, 72f, lw - 72f, qrTop, qrH, tfBold, tfExtraBold)
 
         return bitmap
     }
@@ -1022,32 +1079,6 @@ object StatusImageGenerator {
         val drawH = src.height * scale
         val dst = RectF(cx - drawW / 2f, cy - drawH / 2f, cx + drawW / 2f, cy + drawH / 2f)
         canvas.drawBitmap(src, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-    }
-
-    private fun drawDelicateFloralArch(canvas: Canvas, cx: Float, cy: Float, radius: Float) {
-        val leafPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#4E7D5B") }
-        val petalPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#F5E9DC") }
-        val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF37") }
-        val angles = listOf(-135.0, -112.0, -90.0, -68.0, -45.0)
-        angles.forEachIndexed { idx, deg ->
-            val rad = Math.toRadians(deg)
-            val r = radius + if (idx == 2) 10f else 6f
-            val fx = cx + (Math.cos(rad) * r).toFloat()
-            val fy = cy + (Math.sin(rad) * r).toFloat()
-            canvas.drawCircle(fx - 10f, fy + 4f, 6.5f, leafPaint)
-            canvas.drawCircle(fx + 10f, fy + 4f, 6.5f, leafPaint)
-            val flowerR = if (idx == 2) 12f else 9f
-            for (p in 0 until 5) {
-                val pRad = Math.toRadians(p * 72.0)
-                canvas.drawCircle(
-                    fx + (Math.cos(pRad) * flowerR * 0.6f).toFloat(),
-                    fy + (Math.sin(pRad) * flowerR * 0.6f).toFloat(),
-                    flowerR * 0.55f,
-                    petalPaint
-                )
-            }
-            canvas.drawCircle(fx, fy, flowerR * 0.35f, centerPaint)
-        }
     }
 
     private fun drawCategoryFallbackEmblem(
@@ -1126,10 +1157,10 @@ object StatusImageGenerator {
             )
             strokeWidth = 2f
         }
-        canvas.drawLine(cx - halfWidth, y, cx - 14f, y, linePaint)
-        canvas.drawLine(cx + 14f, y, cx + halfWidth, y, linePaint)
+        canvas.drawLine(cx - halfWidth, y, cx - 16f, y, linePaint)
+        canvas.drawLine(cx + 16f, y, cx + halfWidth, y, linePaint)
 
-        val d = 6.5f
+        val d = 7.5f
         val diamond = Path().apply {
             moveTo(cx, y - d); lineTo(cx + d, y); lineTo(cx, y + d); lineTo(cx - d, y); close()
         }
@@ -1142,22 +1173,24 @@ object StatusImageGenerator {
         left: Float,
         right: Float,
         top: Float,
-        height: Float
+        height: Float,
+        tfBold: Typeface,
+        tfExtraBold: Typeface
     ) {
         val rect = RectF(left, top, right, top + height)
         canvas.drawRoundRect(rect, 26f, 26f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
 
-        val qrSize = 132
-        val qrLeft = left + 22f
+        val qrSize = 136
+        val qrLeft = left + 20f
         val qrTop = top + (height - qrSize) / 2f
         val appPkg = context.packageName.ifBlank { "com.marathi.vedcalendar" }
         generateQrBitmap("https://play.google.com/store/apps/details?id=$appPkg", qrSize)?.let { qr ->
             canvas.drawBitmap(qr, qrLeft, qrTop, null)
         }
 
-        val iconSize = 86
-        val iconLeft = qrLeft + qrSize + 20f
-        val iconTop = top + 30f
+        val iconSize = 94
+        val iconLeft = qrLeft + qrSize + 16f
+        val iconTop = top + 20f
         val iconCx = iconLeft + iconSize / 2f
         val iconCy = iconTop + iconSize / 2f
         loadAppIconBitmap(context, iconSize)?.let { icon ->
@@ -1169,23 +1202,23 @@ object StatusImageGenerator {
         }
         canvas.drawCircle(
             iconCx, iconCy, iconSize / 2f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF37"); style = Paint.Style.STROKE; strokeWidth = 2.5f }
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF37"); style = Paint.Style.STROKE; strokeWidth = 2.2f }
         )
         canvas.drawText(
             "वेद दिनदर्शिका",
             iconCx,
             iconTop + iconSize + 24f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#1E293B")
-                textSize = 14f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                color = Color.parseColor("#0F172A")
+                textSize = 16f
+                typeface = tfBold
                 textAlign = Paint.Align.CENTER
             }
         )
 
-        val btnW = 196f
-        val btnH = 48f
-        val btnRight = right - 22f
+        val btnW = 198f
+        val btnH = 54f
+        val btnRight = right - 20f
         val btnLeft = btnRight - btnW
         val btnTop = top + (height - btnH) / 2f
         val btnRect = RectF(btnLeft, btnTop, btnRight, btnTop + btnH)
@@ -1198,7 +1231,7 @@ object StatusImageGenerator {
         canvas.drawText(
             "▶  Google Play Store",
             btnRect.centerX(),
-            btnTop + 31f,
+            btnTop + 33.5f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.WHITE
                 textSize = 17.5f
@@ -1207,14 +1240,26 @@ object StatusImageGenerator {
             }
         )
 
-        val ctaLeft = iconLeft + iconSize + 20f
+        val ctaAreaLeft = iconLeft + iconSize + 14f
+        val ctaAreaRight = btnLeft - 14f
+        val maxCtaW = ctaAreaRight - ctaAreaLeft
+        val ctaLine1 = "अचूक पंचांग व दिनविशेषांसाठी"
+        val ctaLine2 = "मोफत मराठी ॲप डाउनलोड करा"
+        var ctaSize = 31f
         val ctaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#0F172A")
-            textSize = 21.5f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = ctaSize
+            typeface = tfExtraBold
+            textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("अचूक पंचांग व दिनविशेषांसाठी", ctaLeft, top + 76f, ctaPaint)
-        canvas.drawText("मोफत मराठी ॲप डाउनलोड करा", ctaLeft, top + 112f, ctaPaint)
+        while (ctaSize > 18f && (ctaPaint.measureText(ctaLine1) > maxCtaW || ctaPaint.measureText(ctaLine2) > maxCtaW)) {
+            ctaSize -= 0.5f
+            ctaPaint.textSize = ctaSize
+        }
+        val ctaCx = (ctaAreaLeft + ctaAreaRight) / 2f
+        val ctaMidY = top + height / 2f
+        canvas.drawText(ctaLine1, ctaCx, ctaMidY - 12f, ctaPaint)
+        canvas.drawText(ctaLine2, ctaCx, ctaMidY + (ctaSize * 0.72f) + 10f, ctaPaint)
     }
 
     private fun dispatchShare(

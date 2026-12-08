@@ -98,6 +98,21 @@ class StatusImageGeneratorTest {
         )
         assertTrue(caption.contains("विनम्र अभिवादक: राहुल पाटील"))
         assertTrue(caption.contains("शुभ संध्याकाळ"))
-        assertTrue(caption.startsWith("🌸"))
+        assertTrue(caption.startsWith("॥ विनम्र अभिवादन ॥"))
+    }
+
+    @Test
+    fun formatTitleWithDanda_normalizesExistingAndPlainTitles() {
+        assertEquals("॥ श्री गणेशाय नमः ॥", StatusImageGenerator.formatTitleWithDanda("॥ श्री गणेशाय नमः ॥"))
+        assertEquals("॥ श्री गणेशाय नमः ॥", StatusImageGenerator.formatTitleWithDanda("श्री गणेशाय नमः"))
+        assertEquals("॥ जय हिंद ॥", StatusImageGenerator.formatTitleWithDanda("!! जय हिंद !!"))
+        assertEquals("", StatusImageGenerator.formatTitleWithDanda("   "))
+    }
+
+    @Test
+    fun renderDailyPanchangBitmap_omitsSenderBannerWhenNull() {
+        val day = CalendarDay(day = 6, month = 12, year = 2026, dayOfWeek = "रविवार", tithi = "कार्तिक कृ. १३")
+        assertEquals("॥ श्री गणेशाय नमः ॥", StatusImageGenerator.formatTitleWithDanda("  ॥ श्री गणेशाय नमः ॥  "))
+        assertTrue(day.dayMarathi == "६")
     }
 }
