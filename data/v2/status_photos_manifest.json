@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "last_updated": "2026-12-08",
   "items": [
     {
@@ -63,6 +63,22 @@
       "date": "2026-12-20",
       "event": "गीता जयंती",
       "file_name": "eventphoto/status_photo_20261220_1796732563110.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796751514422",
+      "date": "2027-01-02",
+      "event": "गोंदवलेकर महाराज पु.ति.",
+      "file_name": "eventphoto/status_photo_20270102_1796751514422.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796751719281",
+      "date": "2027-01-02",
+      "event": "कर्मवीर विठ्ठल रामजी शिंदे पुण्यदिन",
+      "file_name": "eventphoto/status_photo_20270102_1796751719281.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-08"
     }
