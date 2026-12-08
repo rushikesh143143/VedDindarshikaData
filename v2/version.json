@@ -1,5 +1,5 @@
 {
-  "version": 109,
+  "version": 110,
   "last_updated": "2026-12-08",
   "active_years": [
     2026,
@@ -15,10 +15,10 @@
   "enable_interstitial_ads": true,
   "enable_native_ads": true,
   "force_test_ads": false,
-  "interstitial_interval": 2,
+  "interstitial_interval": 4,
   "years": {
     "2026": {
-      "version": 68,
+      "version": 69,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
