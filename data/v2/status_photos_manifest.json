@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "last_updated": "2026-12-08",
   "items": [
     {
@@ -31,6 +31,14 @@
       "date": "2026-12-23",
       "event": "श्री दत्त जयंती",
       "file_name": "eventphoto/status_photo_20261223_1796723353982.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796730596895",
+      "date": "2026-12-24",
+      "event": "साने गुरुजी जयंती",
+      "file_name": "eventphoto/status_photo_20261224_1796730596895.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-08"
     }
