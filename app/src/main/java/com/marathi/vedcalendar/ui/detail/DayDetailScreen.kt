@@ -163,7 +163,7 @@ fun DayDetailScreen(
                         Spacer(modifier = Modifier.height(14.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF25D366),
+                            color = KalnirnayPrimaryBlue,
                             shadowElevation = 3.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
