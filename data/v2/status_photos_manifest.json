@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "last_updated": "2026-12-08",
   "items": [
     {
@@ -39,6 +39,14 @@
       "date": "2026-12-24",
       "event": "साने गुरुजी जयंती",
       "file_name": "eventphoto/status_photo_20261224_1796730596895.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796731424167",
+      "date": "2026-12-20",
+      "event": "संत गाडगे महाराज पुण्यतिथी",
+      "file_name": "eventphoto/status_photo_20261220_1796731424167.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-08"
     }
