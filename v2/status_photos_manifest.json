@@ -1,0 +1,30 @@
+{
+  "version": 7,
+  "last_updated": "2026-12-08",
+  "items": [
+    {
+      "id": "sp_1796647358399",
+      "date": "2026-12-06",
+      "event": "भारतरत्न डॉ. बाबासाहेब आंबेडकर महापरिनिर्वाण दिन",
+      "file_name": "status_photo_20261206_1796647358399.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-07"
+    },
+    {
+      "id": "sp_1796648831643",
+      "date": "2026-10-02",
+      "event": "महात्मा गांधी जयंती",
+      "file_name": "status_photo_20261002_1796648831643.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-07"
+    },
+    {
+      "id": "sp_1796696534742",
+      "date": "2026-12-08",
+      "event": "श्री संताजी महाराज जगनाडे जयंती (तारखेप्रमाणे)",
+      "file_name": "eventphoto/status_photo_20261208_1796696534742.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    }
+  ]
+}
