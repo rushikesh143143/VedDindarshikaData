@@ -1,5 +1,5 @@
 {
-  "version": 114,
+  "version": 115,
   "last_updated": "2026-12-08",
   "active_years": [
     2026,
@@ -11,7 +11,7 @@
   "enable_today_marquee": true,
   "enable_gold_silver": true,
   "enable_ads": true,
-  "enable_banner_ads": true,
+  "enable_banner_ads": false,
   "enable_interstitial_ads": true,
   "enable_native_ads": true,
   "force_test_ads": false,
@@ -29,7 +29,7 @@
       "rashi_version": 3
     },
     "2027": {
-      "version": 34,
+      "version": 35,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
@@ -41,8 +41,8 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 11,
+  "status_photos_version": 12,
   "status_photos_file": "status_photos_manifest.json",
-  "status_titles_version": 7,
+  "status_titles_version": 8,
   "status_titles_file": "status_titles.json"
 }
