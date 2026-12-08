@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "last_updated": "2026-12-08",
   "items": [
     {
@@ -47,6 +47,22 @@
       "date": "2026-12-20",
       "event": "संत गाडगे महाराज पुण्यतिथी",
       "file_name": "eventphoto/status_photo_20261220_1796731424167.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796732458118",
+      "date": "2026-12-13",
+      "event": "विनायक चतुर्थी",
+      "file_name": "eventphoto/status_photo_20261213_1796732458118.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796732563110",
+      "date": "2026-12-20",
+      "event": "गीता जयंती",
+      "file_name": "eventphoto/status_photo_20261220_1796732563110.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-08"
     }
