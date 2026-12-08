@@ -197,12 +197,14 @@ fun DayDetailScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // पॉलिसी-कम्प्लायंट Native Video/Media Ad (शेअर बटणाखाली)
-                    com.marathi.vedcalendar.util.NativeAdCardView(
-                        modifier = Modifier.fillMaxWidth(),
-                        showMedia = true,
-                        slotKey = "day_detail_slot"
-                    )
+                    // पॉलिसी-कम्प्लायंट Native Video/Media Ad (शेअर बटणाखाली - डायलॉग उघडा असताना ओव्हरलॅप टाळण्यासाठी लपवणे)
+                    if (!showStatusDialog) {
+                        com.marathi.vedcalendar.util.NativeAdCardView(
+                            modifier = Modifier.fillMaxWidth(),
+                            showMedia = true,
+                            slotKey = "day_detail_slot"
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(14.dp))
 
