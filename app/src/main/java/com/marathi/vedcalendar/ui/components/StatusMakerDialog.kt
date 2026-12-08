@@ -139,12 +139,14 @@ fun StatusMakerDialog(
             tonalElevation = 6.dp,
             border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
             modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .fillMaxHeight(0.92f)
+                .fillMaxWidth(0.94f)
+                .wrapContentHeight()
+                .heightIn(max = 680.dp)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .wrapContentHeight()
                     .padding(horizontal = 18.dp, vertical = 16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
