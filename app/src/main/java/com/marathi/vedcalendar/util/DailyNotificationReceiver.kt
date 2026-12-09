@@ -17,6 +17,7 @@ import com.marathi.vedcalendar.data.datasource.DinvisheshProvider
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import java.util.Calendar
 import java.util.Locale
 
@@ -28,6 +29,24 @@ data class BuiltDailyNotification(
 )
 
 object DailyNotificationContentBuilder {
+
+    private fun getMarathiMonthName(month: Int): String {
+        return when (month) {
+            1 -> "जानेवारी"
+            2 -> "फेब्रुवारी"
+            3 -> "मार्च"
+            4 -> "एप्रिल"
+            5 -> "मे"
+            6 -> "जून"
+            7 -> "जुलै"
+            8 -> "ऑगस्ट"
+            9 -> "सप्टेंबर"
+            10 -> "ऑक्टोबर"
+            11 -> "नोव्हेंबर"
+            12 -> "डिसेंबर"
+            else -> ""
+        }
+    }
 
     fun formatDisplayDate(dateStr: String): String {
         val parts = dateStr.split("-")
@@ -50,12 +69,19 @@ object DailyNotificationContentBuilder {
         return when (slot) {
             DailyNotificationManager.SLOT_7AM -> {
                 val suvichar = todayDay.suvichar.takeIf { it.isNotBlank() }
-                    ?: "आपला आजचा दिवस आनंदाचा, आरोग्याचा आणि भरभराटीचा जावो!"
-                val body = if (todayDay.suvichar.isNotBlank()) "\"$suvichar\"" else suvichar
+                    ?: "सकारात्मक विचार आणि प्रामाणिक प्रयत्न हेच यशाची गुरुकिल्ली आहेत!"
+                val warText = todayDay.dayOfWeek.ifBlank { "शुभ दिवस" }
+                val monthName = getMarathiMonthName(todayDay.month)
+                val marathiDate = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
+
+                val line1 = "📅 आजचा वार: $warText | दिनांक: $marathiDate"
+                val line2 = "✨ \"$suvichar\""
+                val fullText = "$line1\n$line2"
+
                 BuiltDailyNotification(
-                    title = "🌸 शुभ प्रभात! आजचा सुविचार",
-                    summaryText = body,
-                    expandedText = body,
+                    title = "🌸 शुभ प्रभात! आजचा दिवस मंगलमय जावो 🚩",
+                    summaryText = line1,
+                    expandedText = fullText,
                     targetDateForClick = todayStr
                 )
             }
@@ -119,33 +145,20 @@ object DailyNotificationContentBuilder {
                     val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") } ?: ""
                     title = "🌺 उद्या संकष्टी चतुर्थी आहे!"
                     body = if (moonTime.isNotBlank()) {
-                        "उद्या संकष्टी चतुर्थी आहे. चंद्रोदय वेळ: $moonTime. सविस्तर माहितीसाठी टॅप करा."
+                        "🌙 चंद्रोदय वेळ: $moonTime | बाप्पाच्या पूजेची तयारी ठेवा."
                     } else {
-                        "उद्या संकष्टी चतुर्थी आहे. चंद्रोदय व पंचांग वेळ पाहण्यासाठी येथे टॅप करा."
+                        "🌙 चंद्रोदय वेळ पाहण्यासाठी व पंचांग माहितीसाठी येथे टॅप करा."
                     }
                 } else {
-                    val ekadashiName = tomorrowDay.safeFestivals.firstOrNull { it.contains("एकादशी") } ?: "पवित्र एकादशी"
-                    title = "🚩 उद्या एकादशी आहे! ($ekadashiName)"
-                    body = "उद्या $ekadashiName आहे. उपवास, तिथी व शुभ वेळेची माहिती पाहण्यासाठी टॅप करा."
+                    val ekadashiName = tomorrowDay.safeFestivals.firstOrNull { it.contains("एकादशी") } ?: "एकादशी"
+                    title = "🚩 उद्या $ekadashiName आहे!"
+                    body = "🙏 उपवास तिथी, पारणा वेळ व शुभ मुहूर्त पाहण्यासाठी टॅप करा."
                 }
                 BuiltDailyNotification(
                     title = title,
                     summaryText = body,
                     expandedText = body,
                     targetDateForClick = tomorrowStr.ifBlank { tomorrowDay.date }
-                )
-            }
-
-            DailyNotificationManager.SLOT_6PM -> {
-                // सायंकाळी ०६:०० PM - शुभ संध्याकाळ व आजचा सुविचार
-                val suvichar = todayDay.suvichar.takeIf { it.isNotBlank() }
-                    ?: "सकारात्मक विचारांनी संध्याकाळ प्रसन्न आणि आनंददायी बनवा!"
-                val body = "\"$suvichar\""
-                BuiltDailyNotification(
-                    title = "🌆 शुभ संध्याकाळ!",
-                    summaryText = body,
-                    expandedText = "✨ आजचा सुविचार:\n$body",
-                    targetDateForClick = todayStr
                 )
             }
 
@@ -158,17 +171,17 @@ object DailyNotificationContentBuilder {
                 val title: String
                 val body: String
                 if (isSankashti) {
-                    val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") }
+                    val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") } ?: ""
                     title = "🌺 उद्याच्या संकष्टी चतुर्थीचे स्मरण"
-                    body = if (!moonTime.isNullOrBlank()) {
-                        "उद्या संकष्टी चतुर्थी असून चंद्रोदय $moonTime वाजता होईल."
+                    body = if (moonTime.isNotBlank()) {
+                        "🌙 चंद्रोदय वेळ: $moonTime | बाप्पाच्या पूजेची तयारी ठेवा."
                     } else {
-                        "उद्या संकष्टी चतुर्थी आहे. बाप्पाच्या पूजेची व चंद्रोदयाची तयारी ठेवा."
+                        "🌙 बाप्पाच्या पूजेची व चंद्रोदयाची तयारी ठेवा. सविस्तर वेळेसाठी टॅप करा."
                     }
                 } else {
                     val ekadashiName = tomorrowDay.safeFestivals.firstOrNull { it.contains("एकादशी") } ?: "एकादशी"
-                    title = "🚩 उद्याच्या एकादशीचे स्मरण"
-                    body = "उद्या $ekadashiName आहे. सर्व भाविकांना मंगलमय शुभेच्छा!"
+                    title = "🚩 उद्याच्या $ekadashiName चे स्मरण"
+                    body = "🙏 उपवास तिथी, पारणा वेळ व शुभ मुहूर्त पाहण्यासाठी टॅप करा."
                 }
                 BuiltDailyNotification(
                     title = title,
@@ -179,14 +192,49 @@ object DailyNotificationContentBuilder {
             }
 
             DailyNotificationManager.SLOT_10PM -> {
-                // रात्री १०:०० PM - शुभ रात्री व दररोज वेगळा शुभ संदेश
-                val msg = DinvisheshProvider.getGoodNightMessage(todayDay.day, todayDay.month)
-                BuiltDailyNotification(
-                    title = "🌙 शुभ रात्री!",
-                    summaryText = msg,
-                    expandedText = msg,
-                    targetDateForClick = todayStr
-                )
+                // रात्री ११:०० PM - शुभ रात्री, उद्याचे पंचांग व सण आणि शुभ संदेश
+                val defaultQuote = "आजचा दिवस कसाही गेला असो, उद्याची नवीन सकाळ नवीन आशा घेऊन येईल. शांत झोप घ्या!"
+                val customMsg = DinvisheshProvider.getGoodNightMessage(todayDay.day, todayDay.month)
+                val nightQuote = if (customMsg.isNotBlank() && customMsg != "शुभ रात्री! गोड स्वप्ने पाहा.") {
+                    customMsg
+                } else {
+                    defaultQuote
+                }
+
+                val title = "🌙 शुभ रात्री!"
+                val line3 = "✨ \"$nightQuote\""
+
+                if (tomorrowDay != null) {
+                    val tomorrowWar = tomorrowDay.dayOfWeek.ifBlank { "शुभ दिवस" }
+                    val tomorrowMonthName = getMarathiMonthName(tomorrowDay.month)
+                    val tomorrowMarathiDate = "${tomorrowDay.day.toMarathiDigits()} $tomorrowMonthName ${tomorrowDay.year.toMarathiDigits()}"
+                    val line1 = "📅 उद्या: $tomorrowWar | दिनांक: $tomorrowMarathiDate"
+
+                    val tomorrowEvents = tomorrowDay.safeFestivals
+                    val line2 = if (tomorrowEvents.isNotEmpty()) {
+                        "🎉 सण: ${tomorrowEvents.joinToString(", ")}"
+                    } else null
+
+                    val fullText = if (line2 != null) {
+                        "$line1\n$line2\n$line3"
+                    } else {
+                        "$line1\n$line3"
+                    }
+
+                    BuiltDailyNotification(
+                        title = title,
+                        summaryText = line1,
+                        expandedText = fullText,
+                        targetDateForClick = tomorrowStr.ifBlank { tomorrowDay.date }
+                    )
+                } else {
+                    BuiltDailyNotification(
+                        title = title,
+                        summaryText = line3,
+                        expandedText = line3,
+                        targetDateForClick = todayStr
+                    )
+                }
             }
 
             else -> null

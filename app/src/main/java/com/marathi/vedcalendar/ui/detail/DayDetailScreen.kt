@@ -1627,15 +1627,14 @@ private fun MoonPhaseVisualizerCard(
 
             Surface(
                 shape = RoundedCornerShape(6.dp),
-                color = Color.White,
-                border = BorderStroke(0.6.dp, Color(0xFF94A3B8))
+                color = KalnirnayPrimaryBlue
             ) {
                 Text(
                     text = badgeText,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF334155),
-                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
                 )
             }
         }

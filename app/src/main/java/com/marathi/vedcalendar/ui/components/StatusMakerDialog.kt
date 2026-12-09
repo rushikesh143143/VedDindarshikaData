@@ -540,7 +540,7 @@ fun StatusMakerDialog(
                         onSharedSuccessfully()
                         onDismiss()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
+                    colors = ButtonDefaults.buttonColors(containerColor = KalnirnayPrimaryBlue),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
