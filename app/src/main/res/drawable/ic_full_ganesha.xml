@@ -1,0 +1,69 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- शीर्ष तिलक मुकुट (Top Oval & Tilak) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M256,36 C240,36 230,56 230,80 C230,104 240,124 256,124 C272,124 282,104 282,80 C282,56 272,36 256,36 Z M256,58 C263,58 268,69 268,80 C268,91 263,102 256,102 C249,102 244,91 244,80 C244,69 249,58 256,58 Z" />
+
+    <!-- शिराभोवतीचे सुबक वर्तुळ (Halo Arc) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="18"
+        android:strokeLineCap="round"
+        android:pathData="M165,128 C205,80 307,80 347,128" />
+
+    <!-- मुकुटाची वक्राकार रेषा (Crown Wave) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:pathData="M210,118 C226,104 286,104 302,118" />
+
+    <!-- मध्यवर्ती तिलक ठिपका व स्तंभ (Tilak Dot & Stem) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M256,138 C247,138 240,145 240,154 C240,163 247,170 256,170 C265,170 272,163 272,154 C272,145 265,138 256,138 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:pathData="M256,176 L256,204" />
+
+    <!-- डावा मोठा कान (Left Ear Outer Curve & Detail) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="22"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M215,180 C135,135 90,195 118,260 C146,305 198,285 230,320" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:pathData="M142,208 C158,188 188,208 172,238" />
+
+    <!-- उजवा मोठा कान (Right Ear Outer Curve & Detail) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="22"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M297,180 C377,135 422,195 394,260 C366,305 314,285 282,320" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="16"
+        android:strokeLineCap="round"
+        android:pathData="M370,208 C354,188 324,208 340,238" />
+
+    <!-- लांब सुबक सोंड (Long Curved S-Trunk) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="22"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M246,208 C238,265 298,310 298,382 C298,445 242,488 234,496 C228,502 220,496 226,488 C248,448 268,410 268,370 C268,312 226,275 226,208" />
+</vector>

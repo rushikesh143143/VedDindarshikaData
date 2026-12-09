@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.domain.model.MonthCalendarData
+import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -59,7 +60,6 @@ fun KalnirnayVerticalGrid(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
-            .border(width = 1.dp, color = VedGridLine)
     ) {
         for (rowIndex in 0 until 7) {
             val shortDayLabel = MonthCalendarData.DAY_SHORT_LABELS.getOrElse(rowIndex) { "" }
@@ -130,10 +130,36 @@ private fun WeekdayRibbon(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxHeight()
-            .background(bgColor)
-            .border(width = 0.5.dp, color = Color.White.copy(alpha = 0.3f)),
+            .background(bgColor),
         contentAlignment = Alignment.Center
     ) {
+        // सर्व वारांच्या (रवि, सोम, मंगळ, बुध...) प्रत्येक बॉक्सच्या वर-खाली ०.७.dp ची नाजूक पांढरी विभाजन रेषा
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokeW = 0.7.dp.toPx()
+            val halfW = strokeW / 2f
+
+            // १. वरची पांढरी विभाजन रेषा
+            drawLine(
+                color = Color.White.copy(alpha = 0.85f),
+                start = Offset(0f, halfW),
+                end = Offset(size.width, halfW),
+                strokeWidth = strokeW
+            )
+            // २. खालची पांढरी विभाजन रेषा
+            drawLine(
+                color = Color.White.copy(alpha = 0.85f),
+                start = Offset(0f, size.height - halfW),
+                end = Offset(size.width, size.height - halfW),
+                strokeWidth = strokeW
+            )
+            // ३. उजवीकडील सूक्ष्म विभाजन रेषा
+            drawLine(
+                color = Color.White.copy(alpha = 0.40f),
+                start = Offset(size.width - halfW, 0f),
+                end = Offset(size.width - halfW, size.height),
+                strokeWidth = strokeW
+            )
+        }
         val ribbonHeight = maxHeight
         val shortLabelSize = if (ribbonHeight < 60.dp) 18.sp else 22.sp
         val fullNameSize = if (ribbonHeight < 60.dp) 8.5.sp else 10.sp
@@ -698,11 +724,12 @@ private fun EmptyGridCell(
 @Composable
 private fun CornerFlourishOverlay(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val color = VedCornerFlourish.copy(alpha = 0.28f)
-        val strokeW = 0.7.dp.toPx()
-        val armLen = 5.dp.toPx()
-        val curveR = 2.5.dp.toPx()
-        val dotR = 0.75.dp.toPx()
+        val color = KalnirnayPrimaryBlue.copy(alpha = 0.55f)
+        val strokeW = 1.2.dp.toPx()
+        val armLen = 7.5.dp.toPx()
+        val curveR = 3.5.dp.toPx()
+        val dotR = 1.2.dp.toPx()
+        val offset = 2.5.dp.toPx()
 
         val w = size.width
         val h = size.height
@@ -715,7 +742,7 @@ private fun CornerFlourishOverlay(modifier: Modifier = Modifier) {
             lineTo(armLen, 0f)
         }
         drawPath(pathTL, color = color, style = Stroke(width = strokeW))
-        drawCircle(color = color, radius = dotR, center = Offset(2.dp.toPx(), 2.dp.toPx()))
+        drawCircle(color = color, radius = dotR, center = Offset(offset, offset))
 
         // २. वर-उजवा कोपरा (Top-Right Corner Motif)
         val pathTR = Path().apply {
@@ -725,7 +752,7 @@ private fun CornerFlourishOverlay(modifier: Modifier = Modifier) {
             lineTo(w, armLen)
         }
         drawPath(pathTR, color = color, style = Stroke(width = strokeW))
-        drawCircle(color = color, radius = dotR, center = Offset(w - 2.dp.toPx(), 2.dp.toPx()))
+        drawCircle(color = color, radius = dotR, center = Offset(w - offset, offset))
 
         // ३. खाली-डावा कोपरा (Bottom-Left Corner Motif)
         val pathBL = Path().apply {
@@ -735,7 +762,7 @@ private fun CornerFlourishOverlay(modifier: Modifier = Modifier) {
             lineTo(armLen, h)
         }
         drawPath(pathBL, color = color, style = Stroke(width = strokeW))
-        drawCircle(color = color, radius = dotR, center = Offset(2.dp.toPx(), h - 2.dp.toPx()))
+        drawCircle(color = color, radius = dotR, center = Offset(offset, h - offset))
 
         // ४. खाली-उजवा कोपरा (Bottom-Right Corner Motif)
         val pathBR = Path().apply {
@@ -745,6 +772,6 @@ private fun CornerFlourishOverlay(modifier: Modifier = Modifier) {
             lineTo(w, h - armLen)
         }
         drawPath(pathBR, color = color, style = Stroke(width = strokeW))
-        drawCircle(color = color, radius = dotR, center = Offset(w - 2.dp.toPx(), h - 2.dp.toPx()))
+        drawCircle(color = color, radius = dotR, center = Offset(w - offset, h - offset))
     }
 }

@@ -22,7 +22,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
-import com.marathi.vedcalendar.ui.theme.VedAccentGold
 
 @Composable
 fun DownloadProgressDialog(
@@ -100,9 +99,9 @@ fun DownloadProgressDialog(
                     progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = VedAccentGold,
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp)),
+                    color = KalnirnayPrimaryBlue,
                     trackColor = Color(0xFFEEEEEE),
                 )
 
@@ -110,9 +109,9 @@ fun DownloadProgressDialog(
 
                 Text(
                     text = "${(animatedProgress * 100).toInt()}% पूर्ण",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.Gray
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = KalnirnayPrimaryBlue
                 )
             }
         }

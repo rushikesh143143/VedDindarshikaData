@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.GoldSilverRates
+import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 
 /**
@@ -93,18 +94,18 @@ fun GoldSilverLiveTicker(
                 )
             }
 
-            // उजवीकडे: लहान दिशादर्शक ॲरो बटण (Arrow Button)
+            // उजवीकडे: 'तपशील ❯' बटण (Primary Blue background + White text & arrow)
             Surface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
-                color = Color(0xFFFEF3C7),
+                color = KalnirnayPrimaryBlue,
                 modifier = Modifier.padding(start = 6.dp)
             ) {
                 Text(
                     text = stringResource(R.string.gold_silver_ticker_details),
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFFB45309),
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
             }
         }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.domain.model.CalendarDay
+import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 
 /**
  * थेट सोने-चांदी पट्टीखाली आजचे सर्व सण, तिथी व उत्सव स्क्रोल करणारी मार्की पट्टी (Marquee Ticker)
@@ -89,49 +90,47 @@ fun TodayEventMarqueeTicker(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        color = Color(0xFFFFF7ED), // हलका आकर्षक भगवा/क्रीम रंग (Warm Festive Peach/Cream)
+        color = Color(0xFFF8FAFC),
         shadowElevation = 0.5.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // वरची सूक्ष्म भगवी विभाजन रेषा (Top Divider)
+            // वरची सूक्ष्म विभाजन रेषा (Top Divider)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(0.6.dp)
-                    .background(Color(0xFFFED7AA))
+                    .background(Color(0xFFE2E8F0))
             )
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // डावीकडे: स्थिर/Sticky '🚩 आज :' लेबल (नेहमी डावीकडे स्थिर राहील)
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = Color(0xFFC2410C), // गडद भगवा/सिंदूरी रंग (Rich Saffron / Terracotta)
-                    modifier = Modifier.padding(end = 8.dp)
+                // डावीकडे: स्क्रीनच्या डाव्या काठाला लागून असलेली आणि ४२.dp रुंदीची 'आज' रिबन (खालील रविवारच्या कॉलमनुसार तंतोतंत जुळणारी)
+                Box(
+                    modifier = Modifier
+                        .width(42.dp)
+                        .height(28.dp)
+                        .background(KalnirnayPrimaryBlue),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = "🚩 आज :",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
-                        )
-                    }
+                    Text(
+                        text = "आज",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        textAlign = TextAlign.Center
+                    )
                 }
 
-                // उजवीकडे: सतत स्क्रोल होणारा मजकूर (Continuous Marquee Ticker)
+                Spacer(modifier = Modifier.width(6.dp))
+
+                // उजवीकडे: सतत स्क्रोल होणारा मजकूर (Primary Blue Color)
                 Text(
                     text = tickerText,
                     fontSize = 12.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF7C2D12), // गडद कथ्था/तपकिरी रंग (High contrast, easy to read)
+                    fontWeight = FontWeight.Bold,
+                    color = KalnirnayPrimaryBlue,
                     maxLines = 1,
                     modifier = Modifier
                         .weight(1f)
@@ -144,13 +143,13 @@ fun TodayEventMarqueeTicker(
                         )
                 )
 
-                // अगदी लहान उजवीकडील सूक्ष्म ॲरो/टॅप चिन्ह
+                // उजवीकडील सूक्ष्म ॲरो चिन्ह
                 Text(
                     text = "❯",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFEA580C).copy(alpha = 0.5f),
-                    modifier = Modifier.padding(start = 4.dp)
+                    color = KalnirnayPrimaryBlue.copy(alpha = 0.6f),
+                    modifier = Modifier.padding(start = 4.dp, end = 6.dp)
                 )
             }
         }

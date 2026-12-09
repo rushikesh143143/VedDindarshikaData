@@ -15,13 +15,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
-import com.marathi.vedcalendar.ui.theme.VedAccentGold
+import com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme
 
 @Composable
 fun MandatoryPermissionDialog(
@@ -72,18 +73,48 @@ fun MandatoryPermissionDialog(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                Text(
-                    text = stringResource(R.string.permission_notif_dialog_desc),
-                    fontSize = 14.sp,
-                    color = Color.DarkGray,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 20.sp
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "🔔", fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "दररोज सकाळी अचूक पंचांग",
+                            fontSize = 14.sp,
+                            color = Color.DarkGray,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "🚩", fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "संकष्टी चतुर्थी व एकादशी स्मरणपत्र",
+                            fontSize = 14.sp,
+                            color = Color.DarkGray,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "🎉", fontSize = 16.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "महत्त्वाचे सण व सुट्ट्यांच्या अपडेट्स",
+                            fontSize = 14.sp,
+                            color = Color.DarkGray,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
+                // Button 1: Allow Permission (Primary Blue Container with White Text)
                 Button(
                     onClick = onGrantPermission,
                     modifier = Modifier
@@ -92,29 +123,50 @@ fun MandatoryPermissionDialog(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = KalnirnayPrimaryBlue,
-                        contentColor = VedAccentGold
+                        contentColor = Color.White
                     )
                 ) {
                     Text(
                         text = stringResource(R.string.permission_notif_btn_allow),
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                TextButton(
+                // Button 2: Skip / Later (Primary Blue Container with White Text)
+                Button(
                     onClick = onSkipPermission,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = KalnirnayPrimaryBlue,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text(
                         text = stringResource(R.string.permission_notif_btn_later),
                         fontSize = 14.sp,
-                        color = Color.Gray
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
                     )
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun MandatoryPermissionDialogPreview() {
+    MarathiCalendarTheme {
+        MandatoryPermissionDialog(
+            onGrantPermission = {},
+            onSkipPermission = {}
+        )
     }
 }

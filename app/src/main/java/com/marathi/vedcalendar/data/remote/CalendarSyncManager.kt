@@ -205,7 +205,7 @@ class CalendarSyncManager(private val context: Context) {
                 throw IOException("इंटरनेट कनेक्शन उपलब्ध नाही. कृपया इंटरनेट चालू करा.")
             }
 
-            onProgress(0.05f, "सर्व्हरवरून आवृत्ती तपासत आहे...")
+            onProgress(0.05f, "नवीन माहिती तपासत आहे...")
             val versionResponse = getOrFetchVersionResponse(force = forceDownload)
             applyFeatureFlags(versionResponse)
 
@@ -238,7 +238,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (calFileName.isNotBlank()) {
                         onProgress(
                             (0.05f + (currentStep.toFloat() / totalSteps) * 0.9f).coerceAtMost(0.95f),
-                            "$year दिनदर्शिका पंचांग डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
 
                         try {
@@ -271,7 +271,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (!vivahFileName.isNullOrBlank()) {
                         onProgress(
                             0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
-                            "$year विवाह मुहूर्त डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
                         try {
                             val vivahJson = if (vivahFileName.endsWith(".enc")) {
@@ -299,7 +299,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (!chaturthiFileName.isNullOrBlank()) {
                         onProgress(
                             0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
-                            "$year चतुर्थी माहिती डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
                         try {
                             val chaturthiJson = if (chaturthiFileName.endsWith(".enc")) {
@@ -327,7 +327,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (!ekadashiFileName.isNullOrBlank()) {
                         onProgress(
                             0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
-                            "$year एकादशी माहिती डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
                         try {
                             val ekadashiJson = if (ekadashiFileName.endsWith(".enc")) {
@@ -355,7 +355,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (!govtHolidaysFileName.isNullOrBlank()) {
                         onProgress(
                             0.05f + (currentStep.toFloat() / totalSteps) * 0.9f,
-                            "$year शासकीय सुट्ट्या डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
                         try {
                             val govtJson = if (govtHolidaysFileName.endsWith(".enc")) {
@@ -383,7 +383,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (rashiFileName.isNotBlank()) {
                         onProgress(
                             (0.05f + (currentStep.toFloat() / totalSteps) * 0.9f).coerceAtMost(0.95f),
-                            "$year राशी भविष्य डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
                         try {
                             val rashiJson = if (rashiFileName.endsWith(".enc")) {
@@ -407,7 +407,7 @@ class CalendarSyncManager(private val context: Context) {
                     if (!panchangTableFileName.isNullOrBlank()) {
                         onProgress(
                             (0.05f + (currentStep.toFloat() / totalSteps) * 0.9f).coerceAtMost(0.95f),
-                            "$year पंचांग तक्ता डाऊनलोड होत आहे..."
+                            "पंचांग व सण-उत्सव अद्ययावत करत आहे..."
                         )
                         try {
                             val tableJson = if (panchangTableFileName.endsWith(".enc")) {
@@ -447,7 +447,7 @@ class CalendarSyncManager(private val context: Context) {
             if (forceDownload || !aartiLocalFile.exists() || remoteAartiVersion > localAartiVersion) {
                 try {
                     val aartiFileName = versionResponse.aartiFile.ifBlank { "aarti_data.enc" }
-                    onProgress(0.95f, "आरती संग्रह डाऊनलोड होत आहे...")
+                    onProgress(0.95f, "पंचांग व सण-उत्सव अद्ययावत करत आहे...")
                     val aartiJson = if (aartiFileName.endsWith(".enc")) {
                         val encryptedBytes = downloadFileBytesWithFallback(aartiFileName, versionResponse.version)
                         CryptoManager.decrypt(encryptedBytes)

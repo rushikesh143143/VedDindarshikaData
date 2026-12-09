@@ -56,6 +56,7 @@ fun SplashScreen(
     val strErrorDefault = stringResource(R.string.error_no_internet_message)
 
     var showPermissionDialog by remember { mutableStateOf(false) }
+    var isDbEmptyState by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
     var downloadProgress by remember { mutableFloatStateOf(0f) }
     var downloadStatusText by remember { mutableStateOf(strStatusChecking) }
@@ -150,41 +151,39 @@ fun SplashScreen(
             loadingStatusText = strLoading2
             delay(200)
 
-            val isDbEmpty = syncManager.isDatabaseEmpty()
-            if (isDbEmpty) {
-                // First time launch: Prompt mandatory notification permission first
-                val hasPermission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                    androidx.core.content.ContextCompat.checkSelfPermission(
-                        context,
-                        android.Manifest.permission.POST_NOTIFICATIONS
-                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                } else true
+            isDbEmptyState = syncManager.isDatabaseEmpty()
+            val shouldShowNotifPrompt = com.marathi.vedcalendar.ui.sync.NotificationPromptManager.shouldShowPrompt(context)
 
-                if (!hasPermission && onRequestPermission != null) {
+            if (isDbEmptyState) {
+                if (shouldShowNotifPrompt && onRequestPermission != null) {
                     showPermissionDialog = true
                 } else {
                     startDownloadProcess()
                 }
             } else {
-                // Subsequent launch: Lightning-fast entry (< 350ms) using cached offline DB
-                loaderProgress = 0.85f
-                loadingStatusText = strLoading4
+                if (shouldShowNotifPrompt && onRequestPermission != null) {
+                    showPermissionDialog = true
+                } else {
+                    // Subsequent launch: Lightning-fast entry (< 350ms) using cached offline DB
+                    loaderProgress = 0.85f
+                    loadingStatusText = strLoading4
 
-                // Check for updates asynchronously in background without delaying user startup
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                    try {
-                        if (syncManager.hasNewDataVersion()) {
-                            syncManager.syncData(forceDownload = false) { _, _ -> }
+                    // Check for updates asynchronously in background without delaying user startup
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                        try {
+                            if (syncManager.hasNewDataVersion()) {
+                                syncManager.syncData(forceDownload = false) { _, _ -> }
+                            }
+                        } catch (_: Exception) {
+                            com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
                         }
-                    } catch (_: Exception) {
-                        com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
                     }
-                }
 
-                delay(120)
-                loaderProgress = 1f
-                delay(60)
-                onSplashFinished()
+                    delay(120)
+                    loaderProgress = 1f
+                    delay(60)
+                    onSplashFinished()
+                }
             }
         }
     }
@@ -340,7 +339,7 @@ fun SplashScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 44.dp)
+                    .padding(bottom = 36.dp)
                     .alpha(initialAlpha.value),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -365,9 +364,9 @@ fun SplashScreen(
                             .background(
                                 brush = Brush.horizontalGradient(
                                     colors = listOf(
-                                        Color(0xFFFDE047),
-                                        Color(0xFFF59E0B),
-                                        Color(0xFFEF4444)
+                                        Color(0xFF60A5FA),
+                                        KalnirnayPrimaryBlue,
+                                        Color(0xFF2563EB)
                                     )
                                 )
                             )
@@ -380,17 +379,37 @@ fun SplashScreen(
                     text = loadingStatusText,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = VedGoldYellow,
+                    color = Color.White.copy(alpha = 0.95f),
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = stringResource(R.string.copyright_text),
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Normal,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = Color.White.copy(alpha = 0.85f),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = stringResource(R.string.powered_by_label),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color.White.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Text(
+                    text = stringResource(R.string.developer_name),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     textAlign = TextAlign.Center
                 )
             }
@@ -402,12 +421,27 @@ fun SplashScreen(
                 onGrantPermission = {
                     showPermissionDialog = false
                     onRequestPermission?.invoke {
-                        startDownloadProcess()
-                    } ?: startDownloadProcess()
+                        if (isDbEmptyState) {
+                            startDownloadProcess()
+                        } else {
+                            onSplashFinished()
+                        }
+                    } ?: run {
+                        if (isDbEmptyState) {
+                            startDownloadProcess()
+                        } else {
+                            onSplashFinished()
+                        }
+                    }
                 },
                 onSkipPermission = {
                     showPermissionDialog = false
-                    startDownloadProcess()
+                    com.marathi.vedcalendar.ui.sync.NotificationPromptManager.recordPromptDismissed(context)
+                    if (isDbEmptyState) {
+                        startDownloadProcess()
+                    } else {
+                        onSplashFinished()
+                    }
                 }
             )
         }

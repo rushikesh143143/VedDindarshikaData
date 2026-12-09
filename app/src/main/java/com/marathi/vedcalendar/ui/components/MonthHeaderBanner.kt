@@ -49,35 +49,34 @@ fun MonthHeaderBanner(
                 .padding(vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // १. डावीकडे: खालील 'वार रिबन'शी (४२.dp) तंतोतंत मध्यभागी अलाईन केलेला महिना क्रमांक बॅज
+            // १. डावीकडे: महिना क्रमांक बॅज (रॉयल प्रायमरी ब्लू + पांढरी बॉर्डर व मोठा पांढरा आकडा)
             Box(
                 modifier = Modifier
-                    .width(42.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .width(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .clickable { onHeaderClick() },
                 contentAlignment = Alignment.Center
             ) {
-                // ओव्हल / कॅप्सूल आकाराचा महिना क्रमांक बॅज (रॉयल नेव्ही + सोनेरी बॉर्डर व आकडा)
                 Box(
                     modifier = Modifier
-                        .height(28.dp)
-                        .width(36.dp)
+                        .height(34.dp)
+                        .width(42.dp)
                         .background(
                             color = KalnirnayPrimaryBlue,
-                            shape = RoundedCornerShape(50)
+                            shape = RoundedCornerShape(10.dp)
                         )
                         .border(
                             width = 1.5.dp,
-                            color = KalnirnayAccentGold,
-                            shape = RoundedCornerShape(50)
+                            color = Color.White,
+                            shape = RoundedCornerShape(10.dp)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = monthNumber.toMarathiDigits(),
-                        fontSize = 18.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = KalnirnayAccentGold,
+                        color = Color.White,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -112,25 +111,25 @@ fun MonthHeaderBanner(
 
             Spacer(modifier = Modifier.weight(1f, fill = true))
 
-            // ३. उजवीकडे: हिंदू चांद्रमास / शके संवत तपशील (स्टायलिश सौम्य बॅजमध्ये, लहान स्क्रीनवर कट न होता सुरक्षित बसेल)
+            // ३. उजवीकडे: हिंदू चांद्रमास / शके संवत तपशील (रॉयल प्रायमरी ब्लू बॅकग्राउंड + पांढरा टेक्स्ट)
             Surface(
-                shape = RoundedCornerShape(50),
-                color = Color(0xFFFEF2F2),
-                border = BorderStroke(0.8.dp, Color(0xFFFECACA)),
+                shape = RoundedCornerShape(8.dp),
+                color = KalnirnayPrimaryBlue,
+                border = BorderStroke(1.dp, Color.White),
                 modifier = Modifier
                     .padding(end = 8.dp)
-                    .widthIn(max = 165.dp)
+                    .widthIn(max = 175.dp)
             ) {
                 Text(
                     text = shakaSamvat,
-                    fontSize = 10.5.sp,
-                    lineHeight = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = KalnirnayCrimsonRed,
+                    fontSize = 12.5.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
                 )
             }
         }

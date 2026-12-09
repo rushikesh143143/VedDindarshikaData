@@ -1,11 +1,12 @@
 <resources>
     <!-- App Name & General Info -->
     <string name="app_name">वेद दिनदर्शिका २०२७</string>
+    <string name="top_bar_title">वेद दिनदर्शिका व पंचांग २०२७</string>
     <string name="app_tagline">मराठी पंचांग व दिनदर्शिका २०२६ - २०२७</string>
-    <string name="app_sub_tagline">शुभ दिवस • सण • वार • तिथी • विवाह मुहूर्त</string>
+    <string name="app_sub_tagline">अचूक पंचांग • सण-उत्सव • शुभ मुहूर्त • राशीभविष्य • आरती संग्रह</string>
     <string name="app_share_text">🚩 *वेद मराठी दिनदर्शिका २०२६ - २०२७* 🚩\n\nअस्सल पारंपरिक मराठी कॅलेंडर व पंचांग ॲप!\n\n✨ दररोजचे अचूक पंचांग व शुभ-अशुभ वेळा\n🎉 सण, उत्सव व शासकीय सुट्ट्यांची यादी\n🌙 संकष्टी चतुर्थीच्या सर्व शहरांतील चंद्रोदय वेळा\n🚩 सर्व एकादशी, पौर्णिमा व अमावस्या निर्णय\n💍 २०२६-२०२७ चे सर्व शुभ विवाह मुहूर्त\n🔮 १२ राशींचे संपूर्ण राशीभविष्य\n🪔 नित्य पठणासाठी संपूर्ण आरती संग्रह\n\n📲 *आत्ताच मोफत डाऊनलोड करा (Offline चालते):*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="app_share_chooser_title">वेद दिनदर्शिका शेअर करा</string>
-    <string name="copyright_text">सर्व अधिकार सुरक्षित • वेद दिनदर्शिका</string>
+    <string name="copyright_text">© २०२६ सर्व अधिकार सुरक्षित</string>
     <string name="month_november_default">नोव्हेंबर</string>
     <string name="app_default_year">२०२६</string>
     <string name="om_symbol">ॐ</string>
@@ -27,10 +28,10 @@
     <string name="menu_app_demo">ॲप कसे वापरावे (डेमो)</string>
 
     <!-- Bottom Navigation Tabs -->
-    <string name="tab_home">होम</string>
-    <string name="tab_back_page">अधिक</string>
+    <string name="tab_home">दिनदर्शिका</string>
+    <string name="tab_back_page">विशेष</string>
     <string name="tab_panchang">पंचांग</string>
-    <string name="tab_notes">नोंदी</string>
+    <string name="tab_notes">माझ्या नोंदी</string>
     <string name="tab_settings">सेटिंग्ज</string>
 
     <!-- Calendar Screen -->
@@ -365,17 +366,19 @@
     <string name="error_icon_desc">इंटरनेट त्रुटी</string>
 
     <!-- Sync Dialogs -->
-    <string name="download_progress_title">पंचांग डेटा डाऊनलोड होत आहे</string>
+    <string name="download_progress_title">पंचांग माहिती लोड होत आहे</string>
     <string name="permission_notif_icon_desc">सूचना परवानगी</string>
-    <string name="permission_notif_dialog_title">दैनिक सूचना परवानगी</string>
+    <string name="permission_notif_dialog_title">दैनंदिन पंचांग व सणांच्या सूचना</string>
     <string name="permission_notif_dialog_desc">दररोज सकाळी तिथी, वार, सण आणि संकष्टी/एकादशीची आठवण करून देण्यासाठी सूचना (Notifications) चालू करा.</string>
-    <string name="permission_notif_btn_allow">परवानगी द्या (Allow)</string>
-    <string name="permission_notif_btn_later">नको, नंतर चालू करेन</string>
+    <string name="permission_notif_btn_allow">होय, सूचना चालू करा</string>
+    <string name="permission_notif_btn_later">नंतर आठवण करून द्या</string>
 
     <!-- Splash Screen Status -->
-    <string name="splash_status_checking_data">डेटा तपासत आहे...</string>
-    <string name="splash_status_fetching_server">सर्व्हरवरून पंचांग माहिती आणत आहे...</string>
+    <string name="splash_status_checking_data">नवीन माहिती तपासत आहे...</string>
+    <string name="splash_status_fetching_server">पंचांग व सण-उत्सव अद्ययावत करत आहे...</string>
     <string name="splash_error_no_internet">इंटरनेट कनेक्शन उपलब्ध नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करा.</string>
+    <string name="powered_by_label">Powered by</string>
+    <string name="developer_name">Shreement Developers</string>
 
     <!-- Native Ad Label -->
     <string name="ad_badge_label">जाहिरात</string>
