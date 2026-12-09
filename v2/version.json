@@ -1,6 +1,6 @@
 {
-  "version": 115,
-  "last_updated": "2026-12-08",
+  "version": 116,
+  "last_updated": "2026-12-10",
   "active_years": [
     2026,
     2027
@@ -11,14 +11,14 @@
   "enable_today_marquee": true,
   "enable_gold_silver": true,
   "enable_ads": true,
-  "enable_banner_ads": false,
+  "enable_banner_ads": true,
   "enable_interstitial_ads": true,
   "enable_native_ads": true,
   "force_test_ads": false,
-  "interstitial_interval": 4,
+  "interstitial_interval": 3,
   "years": {
     "2026": {
-      "version": 71,
+      "version": 72,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
