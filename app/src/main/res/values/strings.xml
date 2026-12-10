@@ -378,7 +378,7 @@
     <string name="splash_status_fetching_server">पंचांग व सण-उत्सव अद्ययावत करत आहे...</string>
     <string name="splash_error_no_internet">इंटरनेट कनेक्शन उपलब्ध नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करा.</string>
     <string name="powered_by_label">Powered by</string>
-    <string name="developer_name">Shreement Developers</string>
+    <string name="developer_name">Shreemant Developers</string>
 
     <!-- Native Ad Label -->
     <string name="ad_badge_label">जाहिरात</string>
