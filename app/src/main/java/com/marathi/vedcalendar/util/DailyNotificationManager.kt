@@ -52,7 +52,7 @@ class DailyNotificationManager(private val context: Context) {
 
     /**
      * Android 14+ (HyperOS/OneUI), सर्व Android OS साठी अचूक अलार्म शेड्युल करणे
-     * स्लॉट्स: ०६:३० AM, ०८:०० AM, ०९:०० AM, ०४:०० PM (१६:००), ०६:०० PM (१८:००), ०९:०० PM (२१:००), १०:०० PM (२२:००)
+     * स्लॉट्स: ०६:३० AM (SLOT_7AM), ०७:३० AM (SLOT_8AM), ०९:०० AM (SLOT_9AM), ०४:०० PM (SLOT_4PM), ०९:०० PM (SLOT_9PM), ११:०० PM (SLOT_10PM)
      */
     fun scheduleNextDailyNotification(justFiredSlot: Int? = null) {
         val now = Calendar.getInstance()

@@ -64,8 +64,6 @@ object DailyNotificationContentBuilder {
         todayStr: String = todayDay.date,
         tomorrowStr: String = tomorrowDay?.date ?: ""
     ): BuiltDailyNotification? {
-        val formattedDate = formatDisplayDate(todayStr)
-
         return when (slot) {
             DailyNotificationManager.SLOT_7AM -> {
                 val suvichar = todayDay.suvichar.takeIf { it.isNotBlank() }
@@ -87,9 +85,12 @@ object DailyNotificationContentBuilder {
             }
 
             DailyNotificationManager.SLOT_8AM -> {
-                // सकाळी ०८:०० AM - आजचे सण व उत्सव (८ पैकी किमान १ तरी इव्हेंट असेल तरच)
+                // सकाळी ०७:३० AM - आजचे सण व उत्सव (८ पैकी किमान १ तरी इव्हेंट असेल तरच)
                 val events = todayDay.safeFestivals
                 if (events.isEmpty()) return null
+
+                val monthName = getMarathiMonthName(todayDay.month)
+                val marathiDate = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
 
                 val summary = if (events.size == 1) {
                     events.first()
@@ -98,7 +99,7 @@ object DailyNotificationContentBuilder {
                 }
                 val expanded = events.joinToString("\n") { "• $it" }
                 BuiltDailyNotification(
-                    title = "🎉 आजचे सण व उत्सव • $formattedDate",
+                    title = "🎉 आजचे सण व उत्सव • $marathiDate",
                     summaryText = summary,
                     expandedText = expanded,
                     targetDateForClick = todayStr
@@ -107,6 +108,8 @@ object DailyNotificationContentBuilder {
 
             DailyNotificationManager.SLOT_9AM -> {
                 // सकाळी ०९:०० AM - आजचे पंचांग (ज्याची व्हॅल्यू ब्लँक आहे ते दिसणार नाही)
+                val monthName = getMarathiMonthName(todayDay.month)
+                val marathiDate = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
                 val clickPrompt = "डिटेलमध्ये आजचे पंचांग बघायचे असेल तर या नोटिफिकेशनवर क्लिक करा."
                 val panchangLines = buildList {
                     todayDay.tithi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🕉️ तिथी: $it") }
@@ -126,7 +129,7 @@ object DailyNotificationContentBuilder {
                 }
 
                 BuiltDailyNotification(
-                    title = "📅 आजचे पंचांग $formattedDate",
+                    title = "📅 आजचे पंचांग • $marathiDate",
                     summaryText = clickPrompt,
                     expandedText = expanded,
                     targetDateForClick = todayStr

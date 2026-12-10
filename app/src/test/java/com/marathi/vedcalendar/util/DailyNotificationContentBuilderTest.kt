@@ -85,16 +85,70 @@ class DailyNotificationContentBuilderTest {
     }
 
     @Test
-    fun slot6PmHasEveningHeaderAndSuvichar() {
-        val day = CalendarDay(date = "2026-12-07", day = 7, month = 12)
+    fun slot7AmHasMorningHeaderAndSuvichar() {
+        val day = CalendarDay(
+            date = "2026-12-07",
+            day = 7,
+            month = 12
+        )
         val built = DailyNotificationContentBuilder.build(
-            slot = DailyNotificationManager.SLOT_6PM,
+            slot = DailyNotificationManager.SLOT_7AM,
             todayDay = day,
             tomorrowDay = null
         )
         assertNotNull(built)
-        assertTrue(built!!.title.contains("शुभ संध्याकाळ"))
-        assertTrue(built.expandedText.contains(day.suvichar))
+        assertTrue(built!!.title.contains("शुभ प्रभात"))
+        assertTrue(built.expandedText.contains("आजचा वार"))
+    }
+
+    @Test
+    fun slot4PmReturnsNullWhenNoChaturthiOrEkadashiTomorrow() {
+        val today = CalendarDay(date = "2026-12-07", day = 7, month = 12)
+        val tomorrow = CalendarDay(date = "2026-12-08", day = 8, month = 12)
+        val built = DailyNotificationContentBuilder.build(
+            slot = DailyNotificationManager.SLOT_4PM,
+            todayDay = today,
+            tomorrowDay = tomorrow
+        )
+        assertNull(built)
+    }
+
+    @Test
+    fun slot4PmReturnsNotificationWhenSankashtiTomorrow() {
+        val today = CalendarDay(date = "2026-12-07", day = 7, month = 12)
+        val tomorrow = CalendarDay(
+            date = "2026-12-08",
+            day = 8,
+            month = 12,
+            isSankashti = true,
+            festival1 = "संकष्टी चतुर्थी"
+        )
+        val built = DailyNotificationContentBuilder.build(
+            slot = DailyNotificationManager.SLOT_4PM,
+            todayDay = today,
+            tomorrowDay = tomorrow
+        )
+        assertNotNull(built)
+        assertTrue(built!!.title.contains("संकष्टी चतुर्थी"))
+    }
+
+    @Test
+    fun slot9PmReturnsNotificationWhenEkadashiTomorrow() {
+        val today = CalendarDay(date = "2026-12-07", day = 7, month = 12)
+        val tomorrow = CalendarDay(
+            date = "2026-12-08",
+            day = 8,
+            month = 12,
+            isEkadashi = true,
+            festival1 = "मोक्षदा एकादशी"
+        )
+        val built = DailyNotificationContentBuilder.build(
+            slot = DailyNotificationManager.SLOT_9PM,
+            todayDay = today,
+            tomorrowDay = tomorrow
+        )
+        assertNotNull(built)
+        assertTrue(built!!.title.contains("मोक्षदा एकादशी"))
     }
 
     @Test

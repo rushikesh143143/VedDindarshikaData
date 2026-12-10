@@ -133,6 +133,7 @@ fun CalendarScreen(
     val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
 
     var showGoldSilverDialog by rememberSaveable { mutableStateOf(false) }
+    var showTopBarShareDialog by rememberSaveable { mutableStateOf(false) }
     var goldSilverRates by remember {
         mutableStateOf(com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.getRates(context))
     }
@@ -155,11 +156,7 @@ fun CalendarScreen(
             KalnirnayTopBar(
                 currentTab = currentTab,
                 onShareClick = {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
+                    showTopBarShareDialog = true
                 },
                 onSearchClick = {
                     if (onSearchClick != null) {
@@ -502,6 +499,14 @@ fun CalendarScreen(
                         showSpotlight = true
                     }
                 }
+            )
+        }
+
+        // Top Bar Unsaved WhatsApp Share Dialog
+        if (showTopBarShareDialog) {
+            com.marathi.vedcalendar.ui.components.TopBarShareDialog(
+                shareText = shareText,
+                onDismiss = { showTopBarShareDialog = false }
             )
         }
     }
