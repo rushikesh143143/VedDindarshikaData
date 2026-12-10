@@ -2775,9 +2775,9 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
         item {
             Card(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                colors = CardDefaults.cardColors(containerColor = KalnirnayPrimaryBlue.copy(alpha = 0.05f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                border = BorderStroke(1.dp, KalnirnayPrimaryBlue.copy(alpha = 0.2f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -2793,7 +2793,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                                 text = stringResource(R.string.gold_silver_live_section_title),
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF92400E)
+                                color = KalnirnayPrimaryBlue
                             )
                         }
 
@@ -2891,7 +2891,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                                 text = stringResource(R.string.gold_card_header),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFB45309)
+                                color = KalnirnayPrimaryBlue
                             )
                         }
                         Surface(
@@ -2961,7 +2961,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                                 text = stringResource(R.string.silver_card_header_backpage),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF334155)
+                                color = KalnirnayPrimaryBlue
                             )
                         }
                         Surface(
