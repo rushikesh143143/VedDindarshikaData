@@ -531,7 +531,7 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "${rashi.nameMarathi} (${rashi.nameEnglish})",
+                                text = rashi.nameMarathi,
                                 fontSize = 16.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryMaroon
@@ -543,7 +543,7 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                                 border = BorderStroke(0.6.dp, Color(0xFFBFDBFE))
                             ) {
                                 Text(
-                                    text = rashi.rashiSymbolName,
+                                    text = rashi.nameEnglish,
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = KalnirnayVibrantBlue,
@@ -720,7 +720,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "${rashi.nameMarathi} (${rashi.nameEnglish})",
+                                text = rashi.nameMarathi,
                                 fontSize = 16.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryMaroon
@@ -732,7 +732,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                                 border = BorderStroke(0.6.dp, Color(0xFFBFDBFE))
                             ) {
                                 Text(
-                                    text = rashi.rashiSymbolName,
+                                    text = rashi.nameEnglish,
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = KalnirnayVibrantBlue,
@@ -2874,7 +2874,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, KalnirnayPrimaryBlue.copy(alpha = 0.2f)),
+                border = BorderStroke(0.dp, KalnirnayPrimaryBlue.copy(alpha = 0.2f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
