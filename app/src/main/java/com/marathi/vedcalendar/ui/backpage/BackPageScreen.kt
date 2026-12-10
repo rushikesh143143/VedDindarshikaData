@@ -2847,10 +2847,10 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isSelected) Color(0xFFB45309) else Color.White)
+                                    .background(if (isSelected) KalnirnayPrimaryBlue else Color.White)
                                     .border(
                                         1.dp,
-                                        if (isSelected) Color(0xFFB45309) else Color(0xFFFDE68A),
+                                        if (isSelected) KalnirnayPrimaryBlue else Color(0xFFFDE68A),
                                         RoundedCornerShape(8.dp)
                                     )
                                     .clickable { selectedCity = city }

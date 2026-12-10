@@ -43,8 +43,8 @@ object GoldSilverRateDataSource {
         }
 
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val timestamp = prefs.getLong(KEY_RATES_TIMESTAMP, 0L)
-        val json = prefs.getString(KEY_RATES_JSON, null)
+        val timestamp = prefs.getLong("${KEY_RATES_TIMESTAMP}_$city", 0L)
+        val json = prefs.getString("${KEY_RATES_JSON}_$city", null)
         if (!json.isNullOrBlank() && isCacheValid(timestamp)) {
             try {
                 val parsed = gson.fromJson(json, GoldSilverRates::class.java)
@@ -137,8 +137,8 @@ object GoldSilverRateDataSource {
                     cachedRates = updatedRates
                     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     prefs.edit()
-                        .putString(KEY_RATES_JSON, gson.toJson(updatedRates))
-                        .putLong(KEY_RATES_TIMESTAMP, System.currentTimeMillis())
+                        .putString("${KEY_RATES_JSON}_$city", gson.toJson(updatedRates))
+                        .putLong("${KEY_RATES_TIMESTAMP}_$city", System.currentTimeMillis())
                         .apply()
                     return@withContext updatedRates
                 }
@@ -188,8 +188,8 @@ object GoldSilverRateDataSource {
                     cachedRates = updatedRates
                     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     prefs.edit()
-                        .putString(KEY_RATES_JSON, gson.toJson(updatedRates))
-                        .putLong(KEY_RATES_TIMESTAMP, System.currentTimeMillis())
+                        .putString("${KEY_RATES_JSON}_$city", gson.toJson(updatedRates))
+                        .putLong("${KEY_RATES_TIMESTAMP}_$city", System.currentTimeMillis())
                         .apply()
                     return@withContext updatedRates
                 }
