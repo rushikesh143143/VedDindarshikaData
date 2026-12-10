@@ -48,7 +48,7 @@ object GoldSilverRateDataSource {
         if (!json.isNullOrBlank() && isCacheValid(timestamp)) {
             try {
                 val parsed = gson.fromJson(json, GoldSilverRates::class.java)
-                if (parsed != null && (parsed.city == city || city == "मुंबई / पुणे")) {
+                if (parsed != null && parsed.city == city) {
                     cachedRates = parsed
                     return parsed
                 }
@@ -79,6 +79,21 @@ object GoldSilverRateDataSource {
      * थेट इंटरनेटवरून (Official IBJA API + Live Global Spot Fallback) आजचे ताजे सराफा दर फेच करणे
      */
     suspend fun fetchLatestRates(context: Context, city: String = "मुंबई / पुणे"): GoldSilverRates = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val timestamp = prefs.getLong("${KEY_RATES_TIMESTAMP}_$city", 0L)
+        val json = prefs.getString("${KEY_RATES_JSON}_$city", null)
+        
+        // जर मागील ३० मिनिटांतील दर आधीपासून कॅशमध्ये असतील, तर पुन्हा API ला कॉल करू नये
+        if (!json.isNullOrBlank() && isCacheValid(timestamp)) {
+            try {
+                val parsed = gson.fromJson(json, GoldSilverRates::class.java)
+                if (parsed != null && parsed.city == city) {
+                    cachedRates = parsed
+                    return@withContext parsed
+                }
+            } catch (_: Exception) {}
+        }
+
         // १. प्रथम अधिकृत IBJA API वरून AM/PM दर मिळवणे (सुरक्षित एनक्रिप्टेड URLs द्वारे)
         try {
             val goldDeferred = async { fetchJson(com.marathi.vedcalendar.data.remote.AppSecurityConfig.IBJA_GOLD_URL) }
