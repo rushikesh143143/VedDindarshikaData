@@ -72,7 +72,7 @@ class DailyNotificationContentBuilderTest {
             tomorrowDay = null
         )
         assertNotNull(built)
-        assertEquals("📅 आजचे पंचांग 07-12-2026", built!!.title)
+        assertEquals("📅 आजचे पंचांग • ७ डिसेंबर २०२६", built!!.title)
         assertTrue(built.summaryText.contains("क्लिक करा"))
         assertTrue(built.expandedText.contains("तिथी: मार्गशीर्ष कृ. १३"))
         assertTrue(built.expandedText.contains("नक्षत्र: विशाखा"))
