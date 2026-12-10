@@ -1,5 +1,5 @@
 {
-  "version": 116,
+  "version": 117,
   "last_updated": "2026-12-10",
   "active_years": [
     2026,
@@ -29,7 +29,7 @@
       "rashi_version": 3
     },
     "2027": {
-      "version": 35,
+      "version": 36,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
@@ -43,6 +43,6 @@
   "rashi_version": 4,
   "status_photos_version": 12,
   "status_photos_file": "status_photos_manifest.json",
-  "status_titles_version": 8,
+  "status_titles_version": 9,
   "status_titles_file": "status_titles.json"
 }
