@@ -2777,6 +2777,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = KalnirnayPrimaryBlue.copy(alpha = 0.05f)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
+                border = BorderStroke(1.dp, KalnirnayPrimaryBlue.copy(alpha = 0.2f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -2874,7 +2875,7 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.5.dp),
-                border = BorderStroke(1.dp, KalnirnayPrimaryBlue.copy(alpha = 0.2f)),
+                border = BorderStroke(0.dp, KalnirnayPrimaryBlue.copy(alpha = 0.2f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
