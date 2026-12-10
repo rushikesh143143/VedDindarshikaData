@@ -2848,11 +2848,6 @@ private fun GoldSilverSection(isVisible: Boolean = true) {
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(if (isSelected) KalnirnayPrimaryBlue else Color.White)
-                                    .border(
-                                        1.dp,
-                                        if (isSelected) KalnirnayPrimaryBlue else KalnirnayPrimaryBlue.copy(alpha = 0.5f),
-                                        RoundedCornerShape(8.dp)
-                                    )
                                     .clickable { selectedCity = city }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
