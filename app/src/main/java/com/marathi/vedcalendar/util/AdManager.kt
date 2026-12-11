@@ -155,23 +155,11 @@ object AdManager {
     }
     fun getAdaptiveAdSize(context: Context): AdSize {
         return try {
-            val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as? android.view.WindowManager
-            val adWidthPixels: Float = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R && windowManager != null) {
-                val windowMetrics = windowManager.currentWindowMetrics
-                val bounds = windowMetrics.bounds
-                val insets = windowMetrics.windowInsets.getInsetsIgnoringVisibility(
-                    android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout()
-                )
-                (bounds.width() - insets.left - insets.right).toFloat()
-            } else {
-                @Suppress("DEPRECATION")
-                val displayMetrics = context.resources.displayMetrics
-                displayMetrics.widthPixels.toFloat()
-            }
-
-            val density = context.resources.displayMetrics.density
-            val adWidth = if (density > 0f) (adWidthPixels / density).toInt() else 360
-            val effectiveWidth = if (adWidth > 0) adWidth else 360
+            val displayMetrics = context.resources.displayMetrics
+            val density = displayMetrics.density
+            val widthPixels = displayMetrics.widthPixels.toFloat()
+            val adWidth = if (density > 0f) (widthPixels / density).toInt() else 360
+            val effectiveWidth = maxOf(320, adWidth)
             AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, effectiveWidth)
         } catch (e: Exception) {
             Log.w(TAG, "Fallback to default banner size due to error: ${e.message}")
@@ -251,15 +239,14 @@ fun BannerAdView(
     }
 
     var isAdLoaded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-
-    val adSize = androidx.compose.runtime.remember(context) {
-        AdManager.getAdaptiveAdSize(context)
+    var currentAdSize by androidx.compose.runtime.remember(context) {
+        androidx.compose.runtime.mutableStateOf(AdManager.getAdaptiveAdSize(context))
     }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(if (isAdLoaded) adSize.height.dp else 0.dp)
+            .height(if (isAdLoaded) currentAdSize.height.dp else 0.dp)
             .background(if (isAdLoaded) Color.White else Color.Transparent),
         contentAlignment = Alignment.Center
     ) {
@@ -267,26 +254,32 @@ fun BannerAdView(
             modifier = Modifier.fillMaxWidth(),
             factory = { ctx ->
                 AdView(ctx).apply {
-                    setAdSize(adSize)
+                    setAdSize(currentAdSize)
                     this.adUnitId = adUnitId
                     adListener = object : AdListener() {
                         override fun onAdLoaded() {
                             isAdLoaded = true
-                            Log.d("AdManager", "Adaptive Banner ad successfully loaded ($adSize) [Unit: $adUnitId]")
+                            Log.d("AdManager", "Banner ad successfully loaded ($currentAdSize) [Unit: $adUnitId]")
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
-                            isAdLoaded = false
-                            Log.w("AdManager", "Adaptive Banner ad failed to load: ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
+                            Log.w("AdManager", "Banner ad failed to load ($currentAdSize): ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
+                            // Adaptive Banner अयशस्वी झाल्यास Standard BANNER (320x50) वर फॉलबॅक करणे
+                            if (currentAdSize != AdSize.BANNER) {
+                                currentAdSize = AdSize.BANNER
+                                setAdSize(AdSize.BANNER)
+                                loadAd(AdRequest.Builder().build())
+                            } else {
+                                isAdLoaded = false
+                            }
                         }
                     }
                     loadAd(AdRequest.Builder().build())
                 }
             },
             update = { adView ->
-                // जर AdSize किंवा युनिट आयडी री-कंपोझ झाला तर योग्य साईझ सेट ठेवणे
-                if (adView.adSize != adSize) {
-                    adView.setAdSize(adSize)
+                if (adView.adSize != currentAdSize) {
+                    adView.setAdSize(currentAdSize)
                 }
             },
             onRelease = { adView ->
