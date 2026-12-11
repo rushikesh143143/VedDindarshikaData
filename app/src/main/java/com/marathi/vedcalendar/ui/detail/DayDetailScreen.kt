@@ -1,5 +1,11 @@
 package com.marathi.vedcalendar.ui.detail
 
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -122,137 +128,255 @@ fun DayDetailScreen(
                     CircularProgressIndicator(color = VedPrimaryMaroon)
                 }
             } else if (day != null) {
+                val scrollState = rememberScrollState()
+                val coroutineScope = rememberCoroutineScope()
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(day.date) {
-                            detectHorizontalDragGestures(
-                                onDragStart = { totalDragX = 0f },
-                                onHorizontalDrag = { _, dragAmount ->
-                                    totalDragX += dragAmount
-                                },
-                                onDragEnd = {
-                                    // डावीकडे ओढले (drag < -50px) -> पुढील दिवस
-                                    if (totalDragX < -50f && uiState.canGoNext) {
-                                        viewModel.navigateToNextDay()
-                                    }
-                                    // उजवीकडे ओढले (drag > 50px) -> मागील दिवस
-                                    else if (totalDragX > 50f && uiState.canGoPrevious) {
-                                        viewModel.navigateToPreviousDay()
-                                    }
-                                    totalDragX = 0f
-                                },
-                                onDragCancel = { totalDragX = 0f }
-                            )
+                // तारीख बदलल्यावर (Swipe Left/Right केल्यावर) स्क्रीन व चिप्स पहिल्या पोझिशनवर (आजचा दिवस) रिसेट करणे
+                LaunchedEffect(day.date) {
+                    scrollState.scrollTo(0)
+                }
+
+                var card0Y by remember(day.date) { mutableStateOf(0) }
+                var card1Y by remember(day.date) { mutableStateOf(0) }
+                var card2Y by remember(day.date) { mutableStateOf(0) }
+                var card3Y by remember(day.date) { mutableStateOf(0) }
+                var card4Y by remember(day.date) { mutableStateOf(0) }
+                var card5Y by remember(day.date) { mutableStateOf(0) }
+                var card6Y by remember(day.date) { mutableStateOf(0) }
+
+                val currentScroll = scrollState.value
+                val isAtBottom = currentScroll > 0 && currentScroll >= scrollState.maxValue - 80
+                val showNotesChip = !isPastDate || uiState.userNotes.isNotEmpty()
+
+                val activeChipIndex = when {
+                    isAtBottom && showNotesChip -> 6
+                    isAtBottom && !showNotesChip -> 5
+                    card6Y > 0 && currentScroll >= card6Y - 180 -> 6
+                    card5Y > 0 && currentScroll >= card5Y - 180 -> 5
+                    card4Y > 0 && currentScroll >= card4Y - 180 -> 4
+                    card3Y > 0 && currentScroll >= card3Y - 180 -> 3
+                    card2Y > 0 && currentScroll >= card2Y - 180 -> 2
+                    card1Y > 0 && currentScroll >= card1Y - 180 -> 1
+                    else -> 0
+                }
+
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // १. नवीन अँकर चिप्स बार (Detail Navigation Chips Row)
+                    DetailNavigationChipsRow(
+                        selectedChipIndex = activeChipIndex,
+                        showStatusChip = FeatureFlags.isStatusShareEnabled,
+                        showNotesChip = !isPastDate || uiState.userNotes.isNotEmpty(),
+                        onChipClick = { chipIdx ->
+                            coroutineScope.launch {
+                                val targetY = when (chipIdx) {
+                                    0 -> 0
+                                    1 -> card1Y
+                                    2 -> card2Y
+                                    3 -> card3Y
+                                    4 -> card4Y
+                                    5 -> card5Y
+                                    6 -> card6Y
+                                    else -> 0
+                                }
+                                scrollState.animateScrollTo((targetY - 12).coerceAtLeast(0))
+                            }
                         }
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    // १. मुख्य तारीख कार्ड (Big Date Display Card - मागील तारखेला रिमाइंडर बटन दिसणार नाही)
-                    MainDateDisplayCard(
-                        day = day,
-                        isPastDate = isPastDate,
-                        lunarCountdownLabel = uiState.lunarCountdownLabel,
-                        onAddReminderClick = { viewModel.openAddNoteDialog() },
-                        modifier = Modifier.fillMaxWidth()
                     )
 
-                    // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button) - जर डॅशबोर्डवर enable_status_share ऑन असेल तरच दिसेल
-                    if (FeatureFlags.isStatusShareEnabled) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = KalnirnayPrimaryBlue,
-                            shadowElevation = 3.dp,
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(day.date) {
+                                detectHorizontalDragGestures(
+                                    onDragStart = { totalDragX = 0f },
+                                    onHorizontalDrag = { _, dragAmount ->
+                                        totalDragX += dragAmount
+                                    },
+                                    onDragEnd = {
+                                        // डावीकडे ओढले (drag < -50px) -> पुढील दिवस
+                                        if (totalDragX < -50f && uiState.canGoNext) {
+                                            viewModel.navigateToNextDay()
+                                        }
+                                        // उजवीकडे ओढले (drag > 50px) -> मागील दिवस
+                                        else if (totalDragX > 50f && uiState.canGoPrevious) {
+                                            viewModel.navigateToPreviousDay()
+                                        }
+                                        totalDragX = 0f
+                                    },
+                                    onDragCancel = { totalDragX = 0f }
+                                )
+                            }
+                            .verticalScroll(scrollState)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        // १. मुख्य तारीख कार्ड (Big Date Display Card - मागील तारखेला रिमाइंडर बटन दिसणार नाही)
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    showStatusDialog = true
+                                .onGloballyPositioned { coordinates ->
+                                    card0Y = coordinates.positionInParent().y.toInt()
                                 }
                         ) {
-                            Row(
+                            MainDateDisplayCard(
+                                day = day,
+                                isPastDate = isPastDate,
+                                lunarCountdownLabel = uiState.lunarCountdownLabel,
+                                onAddReminderClick = { viewModel.openAddNoteDialog() },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        // व्हॉट्सॲप स्टेटस शेअर करा (WhatsApp Status Share Button) - जर डॅशबोर्डवर enable_status_share ऑन असेल तरच दिसेल
+                        if (FeatureFlags.isStatusShareEnabled) {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = KalnirnayPrimaryBlue,
+                                shadowElevation = 3.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 12.dp, horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
+                                    .onGloballyPositioned { coordinates ->
+                                        card1Y = coordinates.positionInParent().y.toInt()
+                                    }
+                                    .clickable {
+                                        showStatusDialog = true
+                                    }
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(
-                                    text = "व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 12.dp, horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Share,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = "व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯",
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // पॉलिसी-कम्प्लायंट Native Video/Media Ad (शेअर बटणाखाली - डायलॉग उघडा असताना ओव्हरलॅप टाळण्यासाठी लपवणे)
+                        if (!showStatusDialog) {
+                            com.marathi.vedcalendar.util.NativeAdCardView(
+                                modifier = Modifier.fillMaxWidth(),
+                                showMedia = true,
+                                slotKey = "day_detail_slot"
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // २. संपूर्ण पंचांग तपशील टेबल कार्ड (Panchang Details Table)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { coordinates ->
+                                    card2Y = coordinates.positionInParent().y.toInt()
+                                }
+                        ) {
+                            PanchangDetailsTableCard(
+                                day = day,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // २.१ थेट राहुकाळ व चोघडिया घड्याळ कार्ड (Point 4: Live Tracker)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { coordinates ->
+                                    card3Y = coordinates.positionInParent().y.toInt()
+                                }
+                        ) {
+                            LiveRahukaalChoghadiyaTrackerCard(
+                                day = day,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // ३. शुभ मुहूर्त व राहुकाळ कार्ड (Shubh Muhurat & Rahukaal Card)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { coordinates ->
+                                    card4Y = coordinates.positionInParent().y.toInt()
+                                }
+                        ) {
+                            ShubhMuhuratCard(
+                                day = day,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // ४. आजचा सुविचार व दिनविशेष कार्ड (Suvichar & Dinvishesh Card)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onGloballyPositioned { coordinates ->
+                                    card5Y = coordinates.positionInParent().y.toInt()
+                                }
+                        ) {
+                            SuvicharAndDinvisheshCard(
+                                day = day,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // ४.५ दुसरी सेफ नेटीव्ह जाहिरात (Native Ad #2 - सुविचार व नोंदींच्या मध्ये)
+                        if (!showStatusDialog) {
+                            com.marathi.vedcalendar.util.NativeAdCardView(
+                                modifier = Modifier.fillMaxWidth(),
+                                showMedia = true,
+                                slotKey = "day_detail_bottom_slot"
+                            )
+                            Spacer(modifier = Modifier.height(14.dp))
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // ५. युझरच्या नोंदी / रिमाइंडर्स (User Notes / Reminders)
+                        // मागील तारीख असेल आणि कोणतीही नोंद नसेल तर हे कार्ड न दाखवणे
+                        if (!isPastDate || uiState.userNotes.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .onGloballyPositioned { coordinates ->
+                                        card6Y = coordinates.positionInParent().y.toInt()
+                                    }
+                            ) {
+                                UserNotesCard(
+                                    notes = uiState.userNotes,
+                                    isPastDate = isPastDate,
+                                    onDeleteNote = { noteId -> viewModel.deleteNote(noteId) },
+                                    onAddNoteClick = { viewModel.openAddNoteDialog() },
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(350.dp))
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // पॉलिसी-कम्प्लायंट Native Video/Media Ad (शेअर बटणाखाली - डायलॉग उघडा असताना ओव्हरलॅप टाळण्यासाठी लपवणे)
-                    if (!showStatusDialog) {
-                        com.marathi.vedcalendar.util.NativeAdCardView(
-                            modifier = Modifier.fillMaxWidth(),
-                            showMedia = true,
-                            slotKey = "day_detail_slot"
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // २. संपूर्ण पंचांग तपशील टेबल कार्ड (Panchang Details Table)
-                    PanchangDetailsTableCard(
-                        day = day,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // २.१ थेट राहुकाळ व चोघडिया घड्याळ कार्ड (Point 4: Live Tracker)
-                    LiveRahukaalChoghadiyaTrackerCard(
-                        day = day,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // ३. शुभ मुहूर्त व राहुकाळ कार्ड (Shubh Muhurat & Rahukaal Card)
-                    ShubhMuhuratCard(
-                        day = day,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // ४. आजचा सुविचार व दिनविशेष कार्ड (Suvichar & Dinvishesh Card)
-                    SuvicharAndDinvisheshCard(
-                        day = day,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // ५. युझरच्या नोंदी / रिमाइंडर्स (User Notes / Reminders)
-                    // मागील तारीख असेल आणि कोणतीही नोंद नसेल तर हे कार्ड न दाखवणे
-                    if (!isPastDate || uiState.userNotes.isNotEmpty()) {
-                        UserNotesCard(
-                            notes = uiState.userNotes,
-                            isPastDate = isPastDate,
-                            onDeleteNote = { noteId -> viewModel.deleteNote(noteId) },
-                            onAddNoteClick = { viewModel.openAddNoteDialog() },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(28.dp))
                 }
             }
 
@@ -1640,4 +1764,76 @@ private fun MoonPhaseVisualizerCard(
         }
     }
 }
+
+/**
+ * डिटेल स्क्रीनसाठी सुटसुटीत ७ अँकर नेव्हिगेशन चिप्स बार
+ */
+@Composable
+private fun DetailNavigationChipsRow(
+    selectedChipIndex: Int,
+    showStatusChip: Boolean,
+    showNotesChip: Boolean,
+    onChipClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val chips = remember(showStatusChip, showNotesChip) {
+        buildList {
+            add(0 to "📅 आजचा दिवस")
+            if (showStatusChip) add(1 to "🌺 व्हॉट्सॲप स्टेटस शेअर करा")
+            add(2 to "🕉️ आजचे पंचांग")
+            add(3 to "⏰ आजची चोघडिया")
+            add(4 to "✨ आजचे मुहूर्त")
+            add(5 to "📜 आजचा सुविचार")
+            if (showNotesChip) add(6 to "📝 आजच्या माझ्या नोंदी")
+        }
+    }
+
+    val lazyListState = rememberLazyListState()
+
+    LaunchedEffect(selectedChipIndex) {
+        val targetIndex = chips.indexOfFirst { it.first == selectedChipIndex }
+        if (targetIndex >= 0) {
+            lazyListState.animateScrollToItem(targetIndex)
+        }
+    }
+
+    Surface(
+        color = Color(0xFFF1F5F9),
+        shadowElevation = 2.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        LazyRow(
+            state = lazyListState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(chips, key = { it.first }) { (chipIndex, label) ->
+                val isSelected = selectedChipIndex == chipIndex
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (isSelected) KalnirnayPrimaryBlue else Color.White,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isSelected) KalnirnayPrimaryBlue else Color(0xFFCBD5E1)
+                    ),
+                    shadowElevation = if (isSelected) 2.dp else 0.dp,
+                    modifier = Modifier.clickable { onChipClick(chipIndex) }
+                ) {
+                    Text(
+                        text = label,
+                        fontSize = 12.5.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) Color.White else Color(0xFF334155),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
 
