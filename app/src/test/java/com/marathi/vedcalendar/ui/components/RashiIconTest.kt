@@ -26,5 +26,11 @@ class RashiIconTest {
         assertEquals(R.drawable.ic_rashi_kumbh, rashiDrawableRes("kumbh"))
         assertEquals(R.drawable.ic_rashi_meen, rashiDrawableRes("meen"))
         assertEquals(R.drawable.ic_rashi_meen, rashiDrawableRes("♓"))
+        // English transliterated rashi values from generated English panchang
+        assertEquals(R.drawable.ic_rashi_tula, rashiDrawableRes("Tula (14.59 -> Vrishchika)"))
+        assertEquals(R.drawable.ic_rashi_vrushabh, rashiDrawableRes("Vrishabha (07.12 -> Mithuna)"))
+        assertEquals(R.drawable.ic_rashi_kark, rashiDrawableRes("Karka"))
+        assertEquals(R.drawable.ic_rashi_dhanu, rashiDrawableRes("Dhanu"))
+        assertEquals(R.drawable.ic_rashi_meen, rashiDrawableRes("Meena"))
     }
 }

@@ -56,6 +56,9 @@ fun KalnirnayVerticalGrid(
         sdf.format(Date())
     }
 
+    val currentLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
+    val isEnglish = currentLang == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -63,7 +66,7 @@ fun KalnirnayVerticalGrid(
     ) {
         for (rowIndex in 0 until 7) {
             val shortDayLabel = MonthCalendarData.DAY_SHORT_LABELS.getOrElse(rowIndex) { "" }
-            val fullDayName = MonthCalendarData.DAY_NAMES.getOrElse(rowIndex) { "" }
+            val fullDayName = MonthCalendarData.DAY_RIBBON_LABELS.getOrElse(rowIndex) { "" }
             val isSunday = rowIndex == 0
             val rowDays = gridMatrix.getOrElse(rowIndex) { emptyList() }
 
@@ -77,7 +80,8 @@ fun KalnirnayVerticalGrid(
                     shortLabel = shortDayLabel,
                     fullName = fullDayName,
                     isSunday = isSunday,
-                    modifier = Modifier.width(46.dp)
+                    modifier = Modifier.width(46.dp),
+                    isEnglish = isEnglish
                 )
 
                 // आठवड्यानुसार दिवसांचे सेल्स (Week Columns)
@@ -123,7 +127,8 @@ private fun WeekdayRibbon(
     shortLabel: String,
     fullName: String,
     isSunday: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isEnglish: Boolean = false
 ) {
     val bgColor = if (isSunday) WeekdayRibbonSundayRed else WeekdayRibbonWeekday
 
@@ -163,8 +168,8 @@ private fun WeekdayRibbon(
         val ribbonHeight = maxHeight
         val shortLabelSize = if (ribbonHeight < 60.dp) 18.sp else 21.sp
         val baseFullNameSize = if (ribbonHeight < 60.dp) 8.5.sp else 10.sp
-        val fullNameSize = if (fullName.length > 6 && com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
-            7.5.sp
+        val fullNameSize = if (isEnglish) {
+            if (ribbonHeight < 60.dp) 8.5.sp else 9.5.sp
         } else {
             baseFullNameSize
         }
@@ -185,7 +190,7 @@ private fun WeekdayRibbon(
             Text(
                 text = fullName,
                 fontSize = fullNameSize,
-                fontWeight = FontWeight.Medium,
+                fontWeight = if (isEnglish) FontWeight.SemiBold else FontWeight.Medium,
                 color = Color.White.copy(alpha = 0.95f),
                 textAlign = TextAlign.Center,
                 maxLines = 1,

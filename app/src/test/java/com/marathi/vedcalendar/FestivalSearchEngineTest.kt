@@ -501,4 +501,92 @@ class FestivalSearchEngineTest {
         assertTrue(FestivalSearchEngine.searchDays("शिमगा", real2027LikeDays, "2026-12-05").any { it.date == "2027-03-22" })
         assertTrue(FestivalSearchEngine.searchDays("विजयादशमी", real2027LikeDays, "2026-12-05").any { it.date == "2027-10-10" })
     }
+
+    @Test
+    fun testEnglishFilterChipsWorkWithTranslatedEnglishDays() {
+        val englishDays = listOf(
+            CalendarDay(
+                date = "2026-12-20",
+                day = 20,
+                month = 12,
+                year = 2026,
+                dayOfWeek = "Sunday",
+                festival1 = "Mokshada Ekadashi",
+                isEkadashi = true
+            ),
+            CalendarDay(
+                date = "2026-12-27",
+                day = 27,
+                month = 12,
+                year = 2026,
+                dayOfWeek = "Sunday",
+                festival1 = "Sankashti Chaturthi"
+            ),
+            CalendarDay(
+                date = "2026-12-23",
+                day = 23,
+                month = 12,
+                year = 2026,
+                dayOfWeek = "Wednesday",
+                festival1 = "Margashirsha Purnima"
+            ),
+            CalendarDay(
+                date = "2026-12-09",
+                day = 9,
+                month = 12,
+                year = 2026,
+                dayOfWeek = "Wednesday",
+                festival1 = "Amavasya"
+            ),
+            CalendarDay(
+                date = "2026-12-16",
+                day = 16,
+                month = 12,
+                year = 2026,
+                dayOfWeek = "Wednesday",
+                festival1 = "Shubh Diwas",
+                isShubhDiwas = true
+            )
+        )
+
+        val ekadashi = FestivalSearchEngine.analyzeAndSearch(
+            rawQuery = "",
+            allDays = englishDays,
+            todayDateStr = "2026-12-01",
+            filterType = FestivalSearchEngine.SearchFilterType.EKADASHI
+        )
+        assertEquals(listOf("2026-12-20"), ekadashi.days.map { it.date })
+
+        val sankashti = FestivalSearchEngine.analyzeAndSearch(
+            rawQuery = "",
+            allDays = englishDays,
+            todayDateStr = "2026-12-01",
+            filterType = FestivalSearchEngine.SearchFilterType.SANKASHTI
+        )
+        assertEquals(listOf("2026-12-27"), sankashti.days.map { it.date })
+
+        val pournima = FestivalSearchEngine.analyzeAndSearch(
+            rawQuery = "",
+            allDays = englishDays,
+            todayDateStr = "2026-12-01",
+            filterType = FestivalSearchEngine.SearchFilterType.POURNIMA
+        )
+        assertEquals(listOf("2026-12-23"), pournima.days.map { it.date })
+
+        val amavasya = FestivalSearchEngine.analyzeAndSearch(
+            rawQuery = "",
+            allDays = englishDays,
+            todayDateStr = "2026-12-01",
+            filterType = FestivalSearchEngine.SearchFilterType.AMAVASYA
+        )
+        assertEquals(listOf("2026-12-09"), amavasya.days.map { it.date })
+
+        val shubh = FestivalSearchEngine.analyzeAndSearch(
+            rawQuery = "",
+            allDays = englishDays,
+            todayDateStr = "2026-12-01",
+            filterType = FestivalSearchEngine.SearchFilterType.SHUBH_DIVAS
+        )
+        assertEquals(listOf("2026-12-16"), shubh.days.map { it.date })
+    }
 }

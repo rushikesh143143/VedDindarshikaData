@@ -272,18 +272,18 @@ data class CalendarDay(
         get() {
             val r = displayRashi
             return when {
-                r.startsWith("मेष") || r.contains("Aries", true) || (r.contains("मेष") && !r.contains("नं.")) -> "♈"
-                r.startsWith("वृषभ") || r.contains("Taurus", true) || (r.contains("वृषभ") && !r.contains("नं.")) -> "♉"
-                r.startsWith("मिथुन") || r.contains("Gemini", true) || (r.contains("मिथुन") && !r.contains("नं.")) -> "♊"
-                r.startsWith("कर्क") || r.contains("Cancer", true) || (r.contains("कर्क") && !r.contains("नं.")) -> "♋"
-                r.startsWith("सिंह") || r.contains("Leo", true) || (r.contains("सिंह") && !r.contains("नं.")) -> "♌"
-                r.startsWith("कन्या") || r.contains("Virgo", true) || (r.contains("कन्या") && !r.contains("नं.")) -> "♍"
-                r.startsWith("तूळ") || r.contains("Libra", true) || (r.contains("तूळ") && !r.contains("नं.")) -> "♎"
-                r.startsWith("वृश्चिक") || r.contains("Scorpio", true) || (r.contains("वृश्चिक") && !r.contains("नं.")) -> "♏"
-                r.startsWith("धनू") || r.startsWith("धनु") || r.contains("Sagittarius", true) || ((r.contains("धनू") || r.contains("धनु")) && !r.contains("नं.")) -> "♐"
-                r.startsWith("मकर") || r.contains("Capricorn", true) || (r.contains("मकर") && !r.contains("नं.")) -> "♑"
-                r.startsWith("कुंभ") || r.contains("Aquarius", true) || (r.contains("कुंभ") && !r.contains("नं.")) -> "♒"
-                r.startsWith("मीन") || r.contains("Pisces", true) || (r.contains("मीन") && !r.contains("नं.")) -> "♓"
+                r.startsWith("मेष") || r.startsWith("Mesh", true) || r.contains("Aries", true) || (r.contains("मेष") && !r.contains("नं.")) -> "♈"
+                r.startsWith("वृषभ") || r.startsWith("Vrishabh", true) || r.startsWith("Vrushabh", true) || r.contains("Taurus", true) || (r.contains("वृषभ") && !r.contains("नं.")) -> "♉"
+                r.startsWith("मिथुन") || r.startsWith("Mithun", true) || r.contains("Gemini", true) || (r.contains("मिथुन") && !r.contains("नं.")) -> "♊"
+                r.startsWith("कर्क") || r.startsWith("Kark", true) || r.contains("Cancer", true) || (r.contains("कर्क") && !r.contains("नं.")) -> "♋"
+                r.startsWith("सिंह") || r.startsWith("Simha", true) || r.contains("Leo", true) || (r.contains("सिंह") && !r.contains("नं.")) -> "♌"
+                r.startsWith("कन्या") || r.startsWith("Kanya", true) || r.contains("Virgo", true) || (r.contains("कन्या") && !r.contains("नं.")) -> "♍"
+                r.startsWith("तूळ") || r.startsWith("Tula", true) || r.contains("Libra", true) || (r.contains("तूळ") && !r.contains("नं.")) -> "♎"
+                r.startsWith("वृश्चिक") || r.startsWith("Vrishchik", true) || r.startsWith("Vrushchik", true) || r.contains("Scorpio", true) || (r.contains("वृश्चिक") && !r.contains("नं.")) -> "♏"
+                r.startsWith("धनू") || r.startsWith("धनु") || r.startsWith("Dhanu", true) || r.contains("Sagittarius", true) || ((r.contains("धनू") || r.contains("धनु")) && !r.contains("नं.")) -> "♐"
+                r.startsWith("मकर") || r.startsWith("Makar", true) || r.contains("Capricorn", true) || (r.contains("मकर") && !r.contains("नं.")) -> "♑"
+                r.startsWith("कुंभ") || r.startsWith("Kumbh", true) || r.contains("Aquarius", true) || (r.contains("कुंभ") && !r.contains("नं.")) -> "♒"
+                r.startsWith("मीन") || r.startsWith("Meen", true) || r.contains("Pisces", true) || (r.contains("मीन") && !r.contains("नं.")) -> "♓"
                 else -> "♈"
             }
         }

@@ -88,6 +88,19 @@ enum class BackPageSection {
     }
 }
 
+internal fun visibleBackPageSections(
+    isGoldSilverEnabled: Boolean,
+    isEnglish: Boolean
+): List<BackPageSection> {
+    return BackPageSection.entries.filter { section ->
+        when (section) {
+            BackPageSection.GOLD_SILVER -> isGoldSilverEnabled
+            BackPageSection.AARTI_SANGRAH -> !isEnglish
+            else -> true
+        }
+    }
+}
+
 /**
  * 'मागील पान / अधिक' स्क्रीन (पारंपारिक पंचांग लेख, राशीभविष्य, विवाह मुहूर्त, चतुर्थी वेळा, एकादशी, सुट्ट्या)
  */
@@ -106,10 +119,10 @@ fun BackPageScreen(
         value = PanchangExtrasDataSource.getAvailableYearsSuspend(context)
     }
     val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
-    val sections = remember(isGoldSilverEnabled) {
-        BackPageSection.entries.filter { section ->
-            section != BackPageSection.GOLD_SILVER || isGoldSilverEnabled
-        }
+    val isEnglish = com.marathi.vedcalendar.util.LanguageManager.currentLangState ==
+        com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
+    val sections = remember(isGoldSilverEnabled, isEnglish) {
+        visibleBackPageSections(isGoldSilverEnabled = isGoldSilverEnabled, isEnglish = isEnglish)
     }
     val pagerState = rememberPagerState(initialPage = 0) { sections.size }
     LaunchedEffect(sections.size) {
@@ -1625,7 +1638,7 @@ private fun ChaturthiCardView(
     isPast: Boolean
 ) {
     val context = LocalContext.current
-    val isAngarki = item.isAngarki || item.hinduMonth.contains("अंगारकी")
+    val isAngarki = item.isAngarki || item.hinduMonth.contains("अंगारकी") || item.hinduMonth.contains("Angarki", ignoreCase = true)
     val isVinayak = !item.isSankashti
     val chaturthiShareTitle = stringResource(R.string.backpage_chaturthi_share_title)
     val chaturthiTemplate = stringResource(R.string.backpage_share_chaturthi_template)

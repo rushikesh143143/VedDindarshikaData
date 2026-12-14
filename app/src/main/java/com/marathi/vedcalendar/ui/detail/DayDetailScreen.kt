@@ -1716,27 +1716,30 @@ private fun MoonPhaseVisualizerCard(
 
     val isPurnima = day.hasPurnima || tithiText.contains("पौर्णिमा") || tithiText.contains("पूर्णिमा") || tithiText.contains("Purnima", ignoreCase = true)
     val isAmavasya = day.hasAmavasya || tithiText.contains("अमावास्या") || tithiText.contains("अमावस्या") || tithiText.contains("Amavasya", ignoreCase = true)
-    val isKrishna = tithiText.contains("व.") || tithiText.contains("कृ.") || tithiText.contains("कृष्ण") || tithiText.contains("Krishna", ignoreCase = true)
-    val isShukla = tithiText.contains("शु.") || tithiText.contains("शुक्ल") || tithiText.contains("Shukla", ignoreCase = true) || (!isAmavasya && !isKrishna)
+    val isKrishna = tithiText.contains("व.") || tithiText.contains("कृ.") || tithiText.contains("Kr.", ignoreCase = true) || tithiText.contains("कृष्ण") || tithiText.contains("Krishna", ignoreCase = true)
+    val isShukla = tithiText.contains("शु.") || tithiText.contains("Sh.", ignoreCase = true) || tithiText.contains("शुक्ल") || tithiText.contains("Shukla", ignoreCase = true) || (!isAmavasya && !isKrishna)
+    val tithiNum = remember(tithiText) {
+        Regex("\\b(\\d{1,2})\\b").find(tithiText)?.groupValues?.getOrNull(1)?.toIntOrNull()
+    }
 
     val (moonEmoji, phaseResId) = when {
         isPurnima -> "🌕" to R.string.detail_moon_purnima
         isAmavasya -> "🌑" to R.string.detail_moon_amavasya
         isShukla -> {
             when {
-                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") || tithiText.contains("Pratipada", ignoreCase = true) || tithiText.contains("Dwitiya", ignoreCase = true) -> "🌒" to R.string.detail_moon_shukla_bal
-                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") || tithiText.contains("Tritiya", ignoreCase = true) || tithiText.contains("Chaturthi", ignoreCase = true) || tithiText.contains("Panchami", ignoreCase = true) -> "🌒" to R.string.detail_moon_shukla_wadh
-                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") || tithiText.contains("Shashthi", ignoreCase = true) || tithiText.contains("Saptami", ignoreCase = true) || tithiText.contains("Ashtami", ignoreCase = true) -> "🌓" to R.string.detail_moon_shukla_half
-                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") || tithiText.contains("Navami", ignoreCase = true) || tithiText.contains("Dashami", ignoreCase = true) || tithiText.contains("Ekadashi", ignoreCase = true) -> "🌔" to R.string.detail_moon_shukla_gibbous
+                tithiNum in 1..2 || tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") || tithiText.contains("Pratipada", ignoreCase = true) || tithiText.contains("Dwitiya", ignoreCase = true) -> "🌒" to R.string.detail_moon_shukla_bal
+                tithiNum in 3..5 || tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") || tithiText.contains("Tritiya", ignoreCase = true) || tithiText.contains("Chaturthi", ignoreCase = true) || tithiText.contains("Panchami", ignoreCase = true) -> "🌒" to R.string.detail_moon_shukla_wadh
+                tithiNum in 6..8 || tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") || tithiText.contains("Shashthi", ignoreCase = true) || tithiText.contains("Saptami", ignoreCase = true) || tithiText.contains("Ashtami", ignoreCase = true) -> "🌓" to R.string.detail_moon_shukla_half
+                tithiNum in 9..11 || tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") || tithiText.contains("Navami", ignoreCase = true) || tithiText.contains("Dashami", ignoreCase = true) || tithiText.contains("Ekadashi", ignoreCase = true) -> "🌔" to R.string.detail_moon_shukla_gibbous
                 else -> "🌔" to R.string.detail_moon_shukla_late
             }
         }
         else -> {
             when {
-                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") || tithiText.contains("Pratipada", ignoreCase = true) || tithiText.contains("Dwitiya", ignoreCase = true) -> "🌖" to R.string.detail_moon_krishna_early
-                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") || tithiText.contains("Tritiya", ignoreCase = true) || tithiText.contains("Chaturthi", ignoreCase = true) || tithiText.contains("Panchami", ignoreCase = true) -> "🌖" to R.string.detail_moon_krishna_waning
-                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") || tithiText.contains("Shashthi", ignoreCase = true) || tithiText.contains("Saptami", ignoreCase = true) || tithiText.contains("Ashtami", ignoreCase = true) -> "🌗" to R.string.detail_moon_krishna_half
-                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") || tithiText.contains("Navami", ignoreCase = true) || tithiText.contains("Dashami", ignoreCase = true) || tithiText.contains("Ekadashi", ignoreCase = true) -> "🌘" to R.string.detail_moon_krishna_crescent
+                tithiNum in 1..2 || tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") || tithiText.contains("Pratipada", ignoreCase = true) || tithiText.contains("Dwitiya", ignoreCase = true) -> "🌖" to R.string.detail_moon_krishna_early
+                tithiNum in 3..5 || tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") || tithiText.contains("Tritiya", ignoreCase = true) || tithiText.contains("Chaturthi", ignoreCase = true) || tithiText.contains("Panchami", ignoreCase = true) -> "🌖" to R.string.detail_moon_krishna_waning
+                tithiNum in 6..8 || tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") || tithiText.contains("Shashthi", ignoreCase = true) || tithiText.contains("Saptami", ignoreCase = true) || tithiText.contains("Ashtami", ignoreCase = true) -> "🌗" to R.string.detail_moon_krishna_half
+                tithiNum in 9..11 || tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") || tithiText.contains("Navami", ignoreCase = true) || tithiText.contains("Dashami", ignoreCase = true) || tithiText.contains("Ekadashi", ignoreCase = true) -> "🌘" to R.string.detail_moon_krishna_crescent
                 else -> "🌘" to R.string.detail_moon_krishna_late
             }
         }

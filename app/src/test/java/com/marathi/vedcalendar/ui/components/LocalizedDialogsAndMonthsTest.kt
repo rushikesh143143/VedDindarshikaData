@@ -2,10 +2,14 @@ package com.marathi.vedcalendar.ui.components
 
 import com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource
 import com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource
+import com.marathi.vedcalendar.domain.model.MonthCalendarData
+import com.marathi.vedcalendar.ui.backpage.BackPageSection
+import com.marathi.vedcalendar.ui.backpage.visibleBackPageSections
 import com.marathi.vedcalendar.ui.sync.LanguageOnboardingTest
 import com.marathi.vedcalendar.util.LanguageManager
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -61,5 +65,51 @@ class LocalizedDialogsAndMonthsTest {
         assertEquals("मुंबई / पुणे", mrRates.city)
         assertEquals("पुणे", GoldSilverRateDataSource.localizeCityName("Pune", isEnglish = false))
         assertTrue(mrRates.gold24k.any { it in '०'..'९' })
+    }
+
+    @Test
+    fun weekdayRibbonLabels_useShortLettersAndThreeLetterUppercaseInEnglishOnly() {
+        val ctx = LanguageOnboardingTest.createMockPrefsContext(prefsStore)
+
+        LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_ENGLISH, markChosen = true)
+        assertEquals(listOf("S", "M", "T", "W", "T", "F", "S"), MonthCalendarData.DAY_SHORT_LABELS)
+        assertEquals(
+            listOf("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"),
+            MonthCalendarData.DAY_RIBBON_LABELS
+        )
+
+        LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_MARATHI, markChosen = true)
+        assertEquals(listOf("र", "सो", "मं", "बु", "गु", "शु", "श"), MonthCalendarData.DAY_SHORT_LABELS)
+        assertEquals(
+            listOf("रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"),
+            MonthCalendarData.DAY_RIBBON_LABELS
+        )
+    }
+
+    @Test
+    fun shakaBannerFormatting_splitsOnSecondLineInEnglishAndStaysSingleLineInMarathi() {
+        assertEquals(
+            "Kartik / Margashirsha\nShaka 1948",
+            formatShakaSamvatForBanner("Kartik / Margashirsha Shaka 1948", isEnglish = true)
+        )
+        assertEquals(
+            "Margashirsha\nShaka 1948",
+            formatShakaSamvatForBanner("Margashirsha Shaka 1948", isEnglish = true)
+        )
+        assertEquals(
+            "कार्तिक / मार्गशीर्ष शके १९४८",
+            formatShakaSamvatForBanner("कार्तिक / मार्गशीर्ष शके १९४८", isEnglish = false)
+        )
+    }
+
+    @Test
+    fun backPageSections_hidesAartiInEnglishAndKeepsItInMarathi() {
+        val englishSections = visibleBackPageSections(isGoldSilverEnabled = true, isEnglish = true)
+        assertFalse(englishSections.contains(BackPageSection.AARTI_SANGRAH))
+        assertTrue(englishSections.contains(BackPageSection.RASHI_BHAVISHYA))
+        assertTrue(englishSections.contains(BackPageSection.GOLD_SILVER))
+
+        val marathiSections = visibleBackPageSections(isGoldSilverEnabled = true, isEnglish = false)
+        assertTrue(marathiSections.contains(BackPageSection.AARTI_SANGRAH))
     }
 }

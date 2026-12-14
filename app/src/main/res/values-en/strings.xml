@@ -3,8 +3,8 @@
     <string name="app_name">Ved Calendar 2027</string>
     <string name="top_bar_title">Ved Calendar &amp; Panchang 2027</string>
     <string name="app_tagline">Hindu Panchang &amp; Calendar 2026 - 2027</string>
-    <string name="app_sub_tagline">Accurate Panchang • Festivals • Auspicious Muhurat • Horoscope • Aarti</string>
-    <string name="app_share_text">🚩 *Ved Calendar &amp; Panchang 2026 - 2027* 🚩\n\nAuthentic Hindu Calendar &amp; Panchang App!\n\n✨ Daily accurate Panchang, Shubh &amp; Ashubh timings\n🎉 Festivals, Fasting Days &amp; Public Holidays list\n🌙 Sankashti Chaturthi moonrise timings\n🚩 All Ekadashi, Purnima &amp; Amavasya dates\n💍 2026-2027 Auspicious Vivah Muhurat\n🔮 Complete 12 Rashi Horoscope\n🪔 Complete Aarti collection for daily prayers\n\n📲 *Download Free Now (Works Offline):*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="app_sub_tagline">Accurate Panchang • Festivals • Auspicious Muhurat • Horoscope</string>
+    <string name="app_share_text">🚩 *Ved Calendar &amp; Panchang 2026 - 2027* 🚩\n\nAuthentic Hindu Calendar &amp; Panchang App!\n\n✨ Daily accurate Panchang, Shubh &amp; Ashubh timings\n🎉 Festivals, Fasting Days &amp; Public Holidays list\n🌙 Sankashti Chaturthi moonrise timings\n🚩 All Ekadashi, Purnima &amp; Amavasya dates\n💍 2026-2027 Auspicious Vivah Muhurat\n🔮 Complete 12 Rashi Horoscope\n\n📲 *Download Free Now (Works Offline):*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
     <string name="app_share_chooser_title">Share Ved Calendar</string>
     <string name="copyright_text">© 2026 All Rights Reserved</string>
     <string name="month_november_default">November</string>
@@ -286,8 +286,8 @@
     <string name="shortcut_search_long">Search Festivals, Ekadashi &amp; Sankashti</string>
     <string name="shortcut_notes_short">Notes &amp; Alerts</string>
     <string name="shortcut_notes_long">My Notes &amp; Reminders</string>
-    <string name="shortcut_rashi_short">Rashi &amp; Aarti</string>
-    <string name="shortcut_rashi_long">Daily Horoscope, Muhurat &amp; Aarti</string>
+    <string name="shortcut_rashi_short">Rashi &amp; Muhurat</string>
+    <string name="shortcut_rashi_long">Daily Horoscope, Muhurat &amp; Holidays</string>
 
     <!-- Status Image Generator Strings -->
     <string name="status_header_title">॥ Ved Calendar ॥</string>

@@ -1216,25 +1216,31 @@ object FestivalSearchEngine {
                 if (rawQuery.isBlank()) yearFiltered.filter { isFestivalOrEventDay(it) } else yearFiltered
             }
             SearchFilterType.EKADASHI -> yearFiltered.filter {
-                it.hasEkadashi || it.safeFestivals.any { f -> f.contains("एकादशी") }
+                it.hasEkadashi || it.safeFestivals.any { f ->
+                    f.contains("एकादशी") || f.contains("Ekadashi", ignoreCase = true)
+                }
             }
             SearchFilterType.SANKASHTI -> yearFiltered.filter {
                 it.hasChaturthi || it.safeFestivals.any { f ->
-                    f.contains("संकष्टी") || f.contains("चतुर्थी") || f.contains("अंगारकी")
+                    f.contains("संकष्टी") || f.contains("चतुर्थी") || f.contains("अंगारकी") ||
+                        f.contains("Sankashti", ignoreCase = true) || f.contains("Chaturthi", ignoreCase = true) || f.contains("Angarki", ignoreCase = true)
                 }
             }
             SearchFilterType.POURNIMA -> yearFiltered.filter {
                 it.hasPurnima || it.safeFestivals.any { f ->
-                    f.contains("पौर्णिमा") || f.contains("पूर्णिमा")
+                    f.contains("पौर्णिमा") || f.contains("पूर्णिमा") ||
+                        f.contains("Purnima", ignoreCase = true) || f.contains("Pournima", ignoreCase = true)
                 }
             }
             SearchFilterType.AMAVASYA -> yearFiltered.filter {
                 it.hasAmavasya || it.safeFestivals.any { f ->
-                    f.contains("अमावस्या") || f.contains("अमावास्या")
+                    f.contains("अमावस्या") || f.contains("अमावास्या") || f.contains("Amavasya", ignoreCase = true)
                 }
             }
             SearchFilterType.SHUBH_DIVAS -> yearFiltered.filter {
-                it.isShubhDiwas || it.safeFestivals.any { f -> f.contains("शुभ दिवस") }
+                it.isShubhDiwas || it.safeFestivals.any { f ->
+                    f.contains("शुभ दिवस") || f.contains("Shubh", ignoreCase = true)
+                }
             }
         }
 
