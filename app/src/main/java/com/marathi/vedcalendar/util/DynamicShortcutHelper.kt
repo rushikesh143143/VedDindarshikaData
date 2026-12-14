@@ -21,8 +21,9 @@ object DynamicShortcutHelper {
 
     fun updateDynamicShortcuts(context: Context) {
         try {
+            val lCtx = LanguageManager.wrapContext(context)
             val upcoming = UpcomingEventHelper
-                .findUpcomingSpecialDays(context = context, maxCount = 1, includeStartDate = true)
+                .findUpcomingSpecialDays(context = lCtx, maxCount = 1, includeStartDate = true)
                 .firstOrNull { it.daysUntil <= 21 }
 
             val dynamicShortcut = if (upcoming != null) {
@@ -32,45 +33,45 @@ object DynamicShortcutHelper {
                     ?.trim()
                     .orEmpty()
                     .take(18)
-                    .ifBlank { "आगामी सण" }
+                    .ifBlank { lCtx.getString(R.string.shortcut_upcoming_default) }
 
                 val shortLabel = when {
-                    upcoming.isToday -> "$baseName (आज)"
-                    upcoming.isTomorrow -> "$baseName (उद्या)"
+                    upcoming.isToday -> "$baseName (${lCtx.getString(R.string.search_chip_today)})"
+                    upcoming.isTomorrow -> "$baseName (${lCtx.getString(R.string.search_chip_tomorrow)})"
                     else -> "$baseName (${upcoming.countdownLabel})"
                 }.take(26)
 
                 val longLabel = "${upcoming.title} • ${upcoming.shortDateLabel}"
 
-                val intent = Intent(context, MainActivity::class.java).apply {
+                val intent = Intent(lCtx, MainActivity::class.java).apply {
                     action = AppLaunchContract.ACTION_OPEN_DATE
                     putExtra(AppLaunchContract.EXTRA_SELECTED_DATE, upcoming.date)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 }
 
-                ShortcutInfoCompat.Builder(context, ID_UPCOMING_EVENT)
+                ShortcutInfoCompat.Builder(lCtx, ID_UPCOMING_EVENT)
                     .setShortLabel(shortLabel)
                     .setLongLabel(longLabel)
-                    .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_festival))
+                    .setIcon(IconCompat.createWithResource(lCtx, R.drawable.ic_shortcut_festival))
                     .setIntent(intent)
                     .setRank(0)
                     .build()
             } else {
-                val rashiIntent = Intent(context, MainActivity::class.java).apply {
+                val rashiIntent = Intent(lCtx, MainActivity::class.java).apply {
                     action = AppLaunchContract.ACTION_OPEN_BACKPAGE
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 }
 
-                ShortcutInfoCompat.Builder(context, ID_RASHI_AARTI)
-                    .setShortLabel(context.getString(R.string.shortcut_rashi_short))
-                    .setLongLabel(context.getString(R.string.shortcut_rashi_long))
-                    .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_rashi))
+                ShortcutInfoCompat.Builder(lCtx, ID_RASHI_AARTI)
+                    .setShortLabel(lCtx.getString(R.string.shortcut_rashi_short))
+                    .setLongLabel(lCtx.getString(R.string.shortcut_rashi_long))
+                    .setIcon(IconCompat.createWithResource(lCtx, R.drawable.ic_shortcut_rashi))
                     .setIntent(rashiIntent)
                     .setRank(0)
                     .build()
             }
 
-            ShortcutManagerCompat.setDynamicShortcuts(context, listOf(dynamicShortcut))
+            ShortcutManagerCompat.setDynamicShortcuts(lCtx, listOf(dynamicShortcut))
         } catch (_: Exception) {
             // लाँचर शॉर्टकट्स सपोर्ट करत नसल्यास सुरक्षितपणे दुर्लक्ष करा
         }

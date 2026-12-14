@@ -36,13 +36,14 @@ class DailyNotificationManager(private val context: Context) {
 
     fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val lCtx = LanguageManager.wrapContext(context)
+            val notificationManager = lCtx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.notif_channel_daily_name),
+                lCtx.getString(R.string.notif_channel_daily_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = context.getString(R.string.notif_channel_daily_desc)
+                description = lCtx.getString(R.string.notif_channel_daily_desc)
                 enableVibration(true)
                 setShowBadge(true)
             }

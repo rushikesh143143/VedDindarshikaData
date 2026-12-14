@@ -1,11 +1,10 @@
 package com.marathi.vedcalendar.data.local.entity
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "vivah_muhurt")
+@Entity(tableName = "vivah_muhurt", primaryKeys = ["language", "year"])
 data class VivahMuhurtEntity(
-    @PrimaryKey
+    val language: String = "mr",
     val year: Int,
     val jsonContent: String
 )

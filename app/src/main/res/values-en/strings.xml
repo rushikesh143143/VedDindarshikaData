@@ -1,0 +1,707 @@
+<resources>
+    <!-- App Name & General Info -->
+    <string name="app_name">Ved Calendar 2027</string>
+    <string name="top_bar_title">Ved Calendar &amp; Panchang 2027</string>
+    <string name="app_tagline">Hindu Panchang &amp; Calendar 2026 - 2027</string>
+    <string name="app_sub_tagline">Accurate Panchang • Festivals • Auspicious Muhurat • Horoscope • Aarti</string>
+    <string name="app_share_text">🚩 *Ved Calendar &amp; Panchang 2026 - 2027* 🚩\n\nAuthentic Hindu Calendar &amp; Panchang App!\n\n✨ Daily accurate Panchang, Shubh &amp; Ashubh timings\n🎉 Festivals, Fasting Days &amp; Public Holidays list\n🌙 Sankashti Chaturthi moonrise timings\n🚩 All Ekadashi, Purnima &amp; Amavasya dates\n💍 2026-2027 Auspicious Vivah Muhurat\n🔮 Complete 12 Rashi Horoscope\n🪔 Complete Aarti collection for daily prayers\n\n📲 *Download Free Now (Works Offline):*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="app_share_chooser_title">Share Ved Calendar</string>
+    <string name="copyright_text">© 2026 All Rights Reserved</string>
+    <string name="month_november_default">November</string>
+    <string name="app_default_year">2026</string>
+    <string name="om_symbol">ॐ</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_loading_initial">Loading Panchang &amp; Calendar...</string>
+    <string name="splash_loading_data">Loading Calendar data...</string>
+    <string name="splash_loading_festivals">Preparing festivals, dates &amp; tithi...</string>
+    <string name="splash_loading_ready">Getting ready...</string>
+
+    <!-- Top Bar & Menu -->
+    <string name="top_bar_share">Share</string>
+    <string name="top_bar_share_desc">Share</string>
+    <string name="top_bar_search_desc">Search</string>
+    <string name="top_bar_more_desc">More options</string>
+    <string name="menu_today">Today</string>
+    <string name="menu_search_festivals">Search Festivals &amp; Holidays</string>
+    <string name="menu_about">About Ved Calendar</string>
+    <string name="menu_app_demo">How to Use App (Demo)</string>
+
+    <!-- Bottom Navigation Tabs -->
+    <string name="tab_home">Calendar</string>
+    <string name="tab_back_page">Specials</string>
+    <string name="tab_panchang">Panchang</string>
+    <string name="tab_notes">My Notes</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Calendar Screen -->
+    <string name="calendar_prev_month">Previous Month</string>
+    <string name="calendar_next_month">Next Month</string>
+    <string name="calendar_select_month">Select Month</string>
+    <string name="shubh_divas">Shubh Day</string>
+    <string name="sunday_holiday">Sunday Holiday</string>
+    <string name="icon_sankashti_moon">Sankashti Moon</string>
+    <string name="icon_purnima">Purnima</string>
+    <string name="icon_amavasya">Amavasya</string>
+    <string name="icon_ekadashi">Ekadashi</string>
+
+    <!-- Day Detail Screen -->
+    <string name="btn_back">Go Back</string>
+    <string name="detail_prev_date">Previous Date</string>
+    <string name="detail_next_date">Next Date</string>
+    <string name="detail_add_reminder">Write a note for today</string>
+    <string name="detail_share_status_btn">Share Panchang &amp; Quote Status</string>
+    <string name="detail_sunrise">Sunrise</string>
+    <string name="detail_sunset">Sunset</string>
+    <string name="detail_rashi">Rashi</string>
+    <string name="detail_panchang_title">Panchang Details</string>
+    <string name="detail_tithi">Tithi</string>
+    <string name="detail_nakshatra">Nakshatra</string>
+    <string name="detail_yoga">Yoga</string>
+    <string name="detail_karana">Karana</string>
+    <string name="detail_rashtriya">Shaka</string>
+    <string name="detail_moonrise">Moonrise</string>
+    <string name="detail_notes_title">My Notes / Reminders</string>
+    <string name="detail_no_notes">No notes for this date yet. Tap \'Write a note for today\' to add one.</string>
+    <string name="detail_btn_add">Add</string>
+    <string name="detail_btn_add_note">Add Note</string>
+    <string name="detail_btn_delete">Delete</string>
+    <string name="detail_muhurat_rahukaal_title">Auspicious Muhurat &amp; Rahukaal</string>
+    <string name="detail_amrit_kaal_label">Auspicious Time (Amrit Kaal)</string>
+    <string name="detail_amrit_kaal_badge">Shubh</string>
+    <string name="detail_abhijit_muhurat_label">Abhijit Muhurat</string>
+    <string name="detail_abhijit_muhurat_badge">Best</string>
+    <string name="detail_rahukaal_label">Inauspicious Time (Rahukaal)</string>
+    <string name="detail_rahukaal_badge">Avoid</string>
+    <string name="detail_gulika_kaal_label">Gulika Kaal</string>
+    <string name="detail_gulika_kaal_badge">Moderate</string>
+    <string name="detail_suvichar_title">Thought of the Day</string>
+    <string name="detail_dinvishesh_title">Day Special</string>
+
+    <!-- Add Note Dialog -->
+    <string name="dialog_add_note_title">Add Note / Reminder</string>
+    <string name="dialog_note_title_hint">Title (e.g. Birthday, Puja, Event)</string>
+    <string name="dialog_note_desc_hint">Details (Optional)</string>
+    <string name="reminder_time_label">Reminder Time (Alarm)</string>
+    <string name="reminder_change_time">Change Time</string>
+    <string name="reminder_channel_name">Calendar Reminders</string>
+    <string name="reminder_channel_desc">Notifications for important festivals, events, and personal notes</string>
+    <string name="reminder_time_past_warning">⚠️ Selected time has already passed. Please choose a future time.</string>
+    <string name="reminder_date_past_warning">⚠️ Notes or reminders cannot be added for past dates.</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_save">Save</string>
+
+    <!-- Search Dialog -->
+    <string name="search_dialog_title">Search Festivals &amp; Holidays</string>
+    <string name="search_hint">Search festival, tithi or date (e.g. Diwali, Ekadashi)...</string>
+    <string name="search_input_placeholder">Search or speak (e.g. Diwali, Ekadashi)...</string>
+    <string name="search_voice_prompt">Speak a festival name or question (e.g. When is Diwali)...</string>
+    <string name="search_voice_unavailable">Voice search is not available</string>
+    <string name="search_voice_desc">Voice Search</string>
+    <string name="search_no_results">No matching festival or date found.</string>
+    <string name="btn_close">Close</string>
+    <string name="chip_ekadashi">Ekadashi</string>
+    <string name="chip_sankashti">Sankashti</string>
+    <string name="chip_holiday">Holiday</string>
+    <string name="chip_shubh_divas">Shubh Day</string>
+    <string name="chip_purnima">Purnima</string>
+    <string name="chip_amavasya">Amavasya</string>
+
+    <!-- Spotlight Feature Discovery -->
+    <string name="spotlight_step1_title">Home (Calendar)</string>
+    <string name="spotlight_step1_subtitle">Traditional Panchang Calendar</string>
+    <string name="spotlight_step1_desc">View the full monthly calendar with accurate Tithi, Nakshatra, festivals, Ekadashi, Sankashti, and auspicious days clearly.</string>
+
+    <string name="spotlight_step2_title">Specials (Back Page)</string>
+    <string name="spotlight_step2_subtitle">Panchang &amp; Auspicious Dates</string>
+    <string name="spotlight_step2_desc">Explore monthly Horoscope for all 12 Rashis, Vivah Muhurat dates, Chaturthi moonrise times, 24 Ekadashis, and Government Holidays.</string>
+
+    <string name="spotlight_step_panchang_title">Panchang (Table)</string>
+    <string name="spotlight_step_panchang_subtitle">Monthly Panchang Sheet (14 Columns)</string>
+    <string name="spotlight_step_panchang_desc">Access the complete monthly Panchang table — Tithi, Nakshatra, Yoga, Karana, Moon Rashi, Sunrise-Sunset, and Shaka dates in one view!</string>
+
+    <string name="spotlight_step3_title">My Notes &amp; Reminders</string>
+    <string name="spotlight_step3_subtitle">Important Notes &amp; Alerts</string>
+    <string name="spotlight_step3_desc">See all your personal notes, reminders, and scheduled alerts organized neatly in one place.</string>
+
+    <string name="spotlight_step4_title">Settings</string>
+    <string name="spotlight_step4_subtitle">App Options &amp; Language</string>
+    <string name="spotlight_step4_desc">Switch app language, enable notification auto-start permissions, rate the app 5 stars, and share it with friends.</string>
+
+    <string name="spotlight_step5_title">More Options (3-Dot Menu)</string>
+    <string name="spotlight_step5_subtitle">Quick Shortcuts</string>
+    <string name="spotlight_step5_desc">Jump directly to today\'s date, replay this interactive demo, or view details about Ved Calendar.</string>
+
+    <string name="spotlight_step6_title">Share App</string>
+    <string name="spotlight_step6_subtitle">Send to Friends &amp; Family</string>
+    <string name="spotlight_step6_desc">Share this Calendar &amp; Panchang app with your friends and family on WhatsApp in one tap.</string>
+
+    <string name="spotlight_step7_title">Search Festivals &amp; Holidays</string>
+    <string name="spotlight_step7_subtitle">Instant &amp; Voice Search</string>
+    <string name="spotlight_step7_desc">Find any festival, Ekadashi, Sankashti, or holiday across the year in seconds.</string>
+    <string name="spotlight_step7_extra">Tap the mic icon to use Voice Search too!</string>
+
+    <string name="spotlight_step8_title">Month &amp; Year Selector</string>
+    <string name="spotlight_step8_subtitle">Jump to Any Month or Year</string>
+    <string name="spotlight_step8_desc">Tap the dropdown arrow (▼) or month title to open the Month &amp; Year picker and browse 2026, 2027, or any available year.</string>
+    <string name="spotlight_step8_extra">You can also jump straight back to the current month from this dialog.</string>
+
+    <string name="spotlight_step_gold_silver_title">Live Gold &amp; Silver Rates</string>
+    <string name="spotlight_step_gold_silver_subtitle">Daily Official Bullion Prices</string>
+    <string name="spotlight_step_gold_silver_desc">Check live daily 24K Gold, 22K Gold, and Silver market rates right on the home screen.</string>
+    <string name="spotlight_step_gold_silver_extra">Rates update automatically twice a day based on official IBJA benchmarks.</string>
+
+    <string name="spotlight_step_gold_details_title">Gold &amp; Silver Details</string>
+    <string name="spotlight_step_gold_details_subtitle">24K, 22K, 18K &amp; City Rates</string>
+    <string name="spotlight_step_gold_details_desc">Tap \'Details\' to view 24K Pure Gold, 22K Jewellery Gold, 18K Hallmark, 1 KG &amp; 10 GM Silver rates, and city-wise prices.</string>
+    <string name="spotlight_step_gold_details_extra">Switch your preferred city anytime to view local bullion rates.</string>
+
+    <string name="spotlight_btn_prev">← Prev</string>
+    <string name="spotlight_btn_skip">Skip</string>
+    <string name="spotlight_btn_next">Next →</string>
+    <string name="spotlight_btn_done">Got It • Start ✓</string>
+    <string name="spotlight_tip_label">Tip</string>
+
+    <!-- App Rating Dialog -->
+    <string name="rating_dialog_title">Enjoying Ved Calendar?</string>
+    <string name="rating_dialog_subtitle_high">Your 5-star rating helps us bring this app to more people!</string>
+    <string name="rating_dialog_subtitle_low">How can we improve? Please share your valuable feedback with us.</string>
+    <string name="rating_star_desc">%d Stars</string>
+    <string name="rating_star_5">Excellent! ⭐⭐⭐⭐⭐</string>
+    <string name="rating_star_4">Great! ⭐⭐⭐⭐</string>
+    <string name="rating_star_3">Good ⭐⭐⭐</string>
+    <string name="rating_star_2">Needs Improvement ⭐⭐</string>
+    <string name="rating_star_1">Not Satisfied ⭐</string>
+    <string name="rating_feedback_hint">Write your valuable feedback or suggestions here...</string>
+    <string name="rating_btn_play_store">Rate on Google Play ⭐</string>
+    <string name="rating_btn_send_feedback">Send Feedback</string>
+    <string name="rating_toast_thanks">Thank you for your valuable feedback!</string>
+    <string name="rating_btn_remind_later">Remind Me Later</string>
+
+    <!-- Back Page Screen -->
+    <string name="backpage_tab_rashibhavishya">Horoscope</string>
+    <string name="backpage_tab_muhurta">Vivah Muhurat</string>
+    <string name="backpage_tab_chaturthi">Chaturthi</string>
+    <string name="backpage_tab_ekadashi">Ekadashi</string>
+    <string name="backpage_tab_holidays">Holidays</string>
+    <string name="backpage_rashi_header">Monthly Horoscope %s</string>
+    <string name="backpage_rashi_swami_tatva">Lord: %1$s • Element: %2$s</string>
+    <string name="backpage_rashi_share_title">Share Horoscope</string>
+    <string name="backpage_shubh_ank">Lucky No.: </string>
+    <string name="backpage_shubh_rang">Lucky Color: </string>
+    <string name="backpage_muhurta_header">Vivah Muhurat • %s</string>
+    <string name="backpage_muhurta_subtitle">Auspicious marriage dates per Dharmasindhu &amp; Nirnayasindhu</string>
+    <string name="backpage_muhurta_months_count">%d Months</string>
+    <string name="backpage_muhurta_dates_label">Auspicious Dates: </string>
+    <string name="backpage_muhurta_time_label">Auspicious Time: %s</string>
+    <string name="backpage_muhurta_nakshatra_label">Nakshatra: %s</string>
+    <string name="backpage_muhurta_share_title">Share Vivah Muhurat</string>
+    <string name="backpage_chaturthi_header">Chaturthi Dates &amp; Timings • %s</string>
+    <string name="backpage_chaturthi_subtitle">All Sankashti, Angaraki &amp; Vinayak Chaturthi</string>
+    <string name="backpage_sankashti_count_badge">%d Sankashti</string>
+    <string name="backpage_filter_all">All</string>
+    <string name="backpage_filter_all_count">All (%d)</string>
+    <string name="backpage_filter_sankashti">Sankashti</string>
+    <string name="backpage_filter_sankashti_count">Sankashti (%d)</string>
+    <string name="backpage_filter_vinayak">Vinayak</string>
+    <string name="backpage_filter_vinayak_count">Vinayak (%d)</string>
+    <string name="backpage_badge_mahaparva">Mahaparva</string>
+    <string name="backpage_badge_vinayak">Vinayak</string>
+    <string name="backpage_moonrise_time_label">Moonrise</string>
+    <string name="backpage_pooja_time_label">Puja Time</string>
+    <string name="backpage_ekadashi_header">Ekadashi Vrat Dates • %s</string>
+    <string name="backpage_ekadashi_subtitle">All 24 Ekadashis • Ashadhi &amp; Kartiki Maha Ekadashi</string>
+    <string name="backpage_ekadashi_count_badge">%d Ekadashis</string>
+    <string name="backpage_filter_shukla">Shukla</string>
+    <string name="backpage_filter_shukla_paksha">Shukla Paksha</string>
+    <string name="backpage_filter_krishna">Krishna</string>
+    <string name="backpage_filter_krishna_paksha">Krishna Paksha</string>
+    <string name="backpage_filter_maha_ekadashi">Maha Ekadashi</string>
+    <string name="backpage_filter_maha_ekadashi_count">Maha Ekadashi (2)</string>
+    <string name="backpage_badge_maha_ekadashi">Maha Ekadashi</string>
+    <string name="backpage_ekadashi_share_title">Share Ekadashi</string>
+    <string name="backpage_share_rashi_template">🌟 Ved Calendar - Monthly Horoscope (%1$s %2$s)\n\n✨ Rashi: %3$s (%4$s %5$s)\n🪐 Lord: %6$s | Element: %7$s\n🔢 Lucky No.: %8$s | 🎨 Lucky Color: %9$s\n\n🔮 Forecast:\n%10$s\n\n📲 Download Free App:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_share_muhurta_template">✨ Auspicious Vivah Muhurat (%1$s)\n\n📅 Dates: %2$s\n⏰ Time: %3$s\n🌟 Nakshatra: %4$s\n🌙 Hindu Month: %5$s\n\n📲 Download Ved Calendar App:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_maha_ekadashi_info_title">॥ Ashadhi &amp; Kartiki Maha Ekadashi Significance ॥</string>
+    <string name="backpage_maha_ekadashi_info_desc">Ashadhi Ekadashi (Devshayani) and Kartiki Ekadashi (Prabodhini) are the two most sacred Maha Ekadashis of the year, celebrated with grand Pandharpur Wari devotion.</string>
+    <string name="backpage_share_ekadashi_template">🚩 %1$s (%2$s)\n\n📅 Date: %2$s (%3$s)\n🌙 Paksha: %4$s\n✨ Significance: %5$s\n\n📲 Download Ved Calendar App:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_share_template">॥ Ved Calendar ॥\n📅 %1$s %2$s %3$s (%4$s)\n✨ Tithi: %5$s\n%6$s\n\n💭 Thought of the Day:\n\"%7$s\"\n\n%8$s\n\n📲 *Download now for accurate Panchang &amp; Festivals:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_festival_line">Today: %s</string>
+    <string name="backpage_holidays_header">Government &amp; Public Holidays • %s</string>
+    <string name="backpage_holidays_subtitle">Official Central &amp; State Public Holidays list</string>
+    <string name="backpage_holidays_count_badge">%d Holidays</string>
+    <string name="backpage_holiday_national">National Holiday</string>
+
+    <!-- My Notes & Reminders Screen -->
+    <string name="notes_title">My Notes &amp; Reminders</string>
+    <string name="notes_subtitle">All your important notes and reminders in one place</string>
+    <string name="notes_empty_title">No notes saved yet</string>
+    <string name="notes_empty_desc">Tap any date in the calendar or the button below to save birthdays, pujas, events, or personal reminders.</string>
+    <string name="notes_add_btn">+ Add New Note</string>
+    <string name="notes_tip_text">Set a reminder time when adding a note to receive an automatic alarm and notification on time.</string>
+    <string name="notes_tip_label">Tip:</string>
+    <string name="notes_count_format">%s Notes</string>
+    <string name="notes_delete_confirm_title">Delete Note?</string>
+    <string name="notes_delete_confirm_msg">Are you sure you want to permanently delete this note?</string>
+    <string name="notes_btn_delete">Delete</string>
+    <string name="notes_btn_cancel">Cancel</string>
+    <string name="notes_view_detail_hint">Tap to view details →</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_app_info_section">App Information</string>
+    <string name="settings_rate_app_title">Rate App 5 Stars</string>
+    <string name="settings_rate_app_subtitle">Leave your review on Google Play Store</string>
+    <string name="settings_demo_title">How to Use Search (Demo)</string>
+    <string name="settings_demo_subtitle">Tutorial for searching festivals &amp; holidays</string>
+    <string name="settings_share_app">Share App with Friends</string>
+    <string name="settings_share_subtitle">Share Ved Calendar</string>
+    <string name="settings_app_version">Ved Calendar Version</string>
+    <string name="settings_about_title">About Ved Calendar</string>
+    <string name="settings_about_desc">Ved Calendar is a complete traditional Hindu Calendar &amp; Panchang app featuring accurate Tithi, Nakshatra, festivals, auspicious Muhurats, Sankashti timings, and daily horoscope.</string>
+
+    <!-- Daily Notifications & Reminders -->
+    <string name="notif_channel_daily_name">Daily Panchang &amp; Quotes</string>
+    <string name="notif_channel_daily_desc">Daily morning Panchang, positive thoughts, and festival notifications</string>
+    <string name="notif_reminder_title_prefix">Ved Calendar: %s</string>
+    <string name="notif_reminder_default_title">Reminder</string>
+    <string name="notif_reminder_default_content">Important reminder for %s today!</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_shubh_divas">✨ Today is an Auspicious Day</string>
+    <string name="widget_default_greeting">🚩 Ved Calendar - Have a blessed day</string>
+    <string name="widget_panchang_desc">Today\'s Panchang, Tithi, Nakshatra, Rahukaal, and festivals with prev/next day controls</string>
+    <string name="widget_upcoming_desc">Countdown to upcoming festivals, Ekadashi, Sankashti, and Purnima</string>
+    <string name="widget_prev_day_desc">Previous Day</string>
+    <string name="widget_next_day_desc">Next Day</string>
+    <string name="widget_today_btn">Today</string>
+    <string name="widget_upcoming_header">🎉 Upcoming Festivals &amp; Fasts</string>
+    <string name="widget_upcoming_search_btn">Search 🔍</string>
+    <string name="widget_upcoming_empty">Loading upcoming festivals...</string>
+
+    <!-- App Icon Long-Press Shortcuts -->
+    <string name="shortcut_today_short">Today Panchang</string>
+    <string name="shortcut_today_long">Today\'s Panchang &amp; Rahukaal</string>
+    <string name="shortcut_search_short">Search Festivals</string>
+    <string name="shortcut_search_long">Search Festivals, Ekadashi &amp; Sankashti</string>
+    <string name="shortcut_notes_short">Notes &amp; Alerts</string>
+    <string name="shortcut_notes_long">My Notes &amp; Reminders</string>
+    <string name="shortcut_rashi_short">Rashi &amp; Aarti</string>
+    <string name="shortcut_rashi_long">Daily Horoscope, Muhurat &amp; Aarti</string>
+
+    <!-- Status Image Generator Strings -->
+    <string name="status_header_title">॥ Ved Calendar ॥</string>
+    <string name="status_subheader_title">Hindu Panchang, Quotes &amp; Specials</string>
+    <string name="status_festivals_header">✨ Today\'s Specials ✨</string>
+    <string name="status_suvichar_header">💭 Thought of the Day</string>
+    <string name="status_footer_app_name">Ved Calendar - Panchang App</string>
+    <string name="status_share_chooser_title">Share Panchang Status</string>
+
+    <!-- In-App Immediate Update Dialog -->
+    <string name="update_required_title">New Update Available</string>
+    <string name="update_required_desc">A newer and improved version of Ved Calendar is available. Please update now to continue viewing the calendar, accurate Panchang, and festivals smoothly.</string>
+    <string name="btn_update_now">Update Now</string>
+    <string name="update_checking">Checking for update...</string>
+
+    <!-- Month & Year Selector Dialog -->
+    <string name="select_month_year_dialog_title">Select Year / Month</string>
+    <string name="btn_today_date">Today\'s Date</string>
+    <string name="btn_apply_change">Apply</string>
+
+    <!-- App Exit Dialog -->
+    <string name="exit_dialog_title">Exit App?</string>
+    <string name="exit_dialog_desc">Do you want to exit the \'Ved Calendar\' app?</string>
+    <string name="btn_exit_yes">Yes</string>
+    <string name="btn_exit_no">No</string>
+    <string name="icon_ganesha_desc">Shri Ganesha</string>
+    <string name="backpage_chaturthi_share_title">Share Chaturthi Date &amp; Timing</string>
+    <string name="backpage_share_chaturthi_template">🌺 %1$s 🌺\n\n📅 Date: %2$s (%3$s)\n🌙 Month &amp; Tithi: %4$s\n⏰ %5$s: %6$s\n\n📲 Download Ved Calendar App:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Status Maker Dialog -->
+    <string name="status_maker_dialog_title">Daily Panchang &amp; Festival Card</string>
+    <string name="status_tab_panchang_suvichar">Panchang &amp; Quote</string>
+    <string name="status_tab_festivals">Festival Wishes</string>
+    <string name="status_tab_festivals_count">Festival Wishes (%d)</string>
+    <string name="status_select_festival_label">Select Festival or Occasion:</string>
+    <string name="status_festival_name_field">Festival / Event Name</string>
+    <string name="status_custom_wish_label">Greeting Message (Optional):</string>
+    <string name="status_default_greeting_message">Wishing you and your family happiness, peace, good health, and prosperity on this auspicious day!</string>
+    <string name="status_default_festival_name">Auspicious Day</string>
+    <string name="status_sender_name_title">Your Name / Family (Shown on banner):</string>
+    <string name="status_sender_name_hint">Enter your name here</string>
+    <string name="status_btn_share_whatsapp_label">Share on WhatsApp</string>
+    <string name="status_btn_share_other_label">Share via Other Apps</string>
+
+    <!-- Search Dialog & Full-Screen Search Items -->
+    <string name="search_chip_today">Today</string>
+    <string name="search_chip_upcoming">Upcoming</string>
+    <string name="search_tithi_format">Tithi: %s</string>
+    <string name="search_screen_title">Search Festivals &amp; Events</string>
+    <string name="search_screen_placeholder">Search festival, event or tithi...</string>
+    <string name="search_chip_all_festivals">All Festivals</string>
+    <string name="search_year_all">All</string>
+    <string name="search_popular_title">Popular Festivals</string>
+    <string name="search_upcoming_header">Upcoming Festivals &amp; Events (%s)</string>
+    <string name="search_results_count_format">%s days found</string>
+    <string name="search_past_section_header">Past Festivals / Dates</string>
+    <string name="search_chip_tomorrow">Tomorrow</string>
+    <string name="search_chip_days_left">In %s days</string>
+    <string name="search_chip_past">Passed</string>
+    <string name="search_reset_filters">View All Festivals</string>
+    <string name="search_empty_query_title">No festival or event found</string>
+    <string name="search_empty_query_desc">Please try searching with a different keyword or festival name.</string>
+    <string name="search_month_count_format">%s days</string>
+    <string name="search_smart_answer_label">Quick Answer</string>
+    <string name="search_tts_listen">Listen</string>
+    <string name="search_tts_stop">Stop</string>
+    <string name="search_tts_unavailable">Voice playback (TTS) is unavailable on this device.</string>
+    <string name="search_did_you_mean_format">Did you mean ‘%s’?</string>
+    <string name="search_smart_answer_open_day">View Details</string>
+
+    <!-- Download & Sync Error Screen -->
+    <string name="error_no_internet_title">No Internet Connection</string>
+    <string name="error_no_internet_message">An internet connection is required to download Panchang and Calendar data. Please check your connection and try again.</string>
+    <string name="error_details_format">Details: %s</string>
+    <string name="btn_try_again">Try Again</string>
+    <string name="error_icon_desc">Internet Error</string>
+
+    <!-- Sync Dialogs -->
+    <string name="download_progress_title">Loading Panchang Data</string>
+    <string name="permission_notif_icon_desc">Notification Permission</string>
+    <string name="permission_notif_dialog_title">Daily Panchang &amp; Festival Alerts</string>
+    <string name="permission_notif_dialog_desc">Enable notifications to receive daily morning Tithi, festival alerts, and Sankashti/Ekadashi reminders.</string>
+    <string name="permission_notif_btn_allow">Yes, Enable Notifications</string>
+    <string name="permission_notif_btn_later">Remind Me Later</string>
+
+    <!-- Splash Screen Status -->
+    <string name="splash_status_checking_data">Checking for updates...</string>
+    <string name="splash_status_fetching_server">Updating Panchang &amp; festivals...</string>
+    <string name="splash_error_no_internet">No internet connection. Please turn on Mobile Data or Wi-Fi.</string>
+    <string name="powered_by_label">Powered by</string>
+    <string name="developer_name">Shreemant Developers</string>
+
+    <!-- Native Ad Label -->
+    <string name="ad_badge_label">Ad</string>
+    <string name="ad_cta_fallback">Learn More</string>
+
+    <!-- BackPage Tabs -->
+    <string name="backpage_tab_gold_silver">Bullion Rates</string>
+    <string name="backpage_tab_aarti">Aarti Collection</string>
+
+    <!-- Gold & Silver Live Rates -->
+    <string name="gold_silver_default_city">Mumbai / Pune</string>
+    <string name="gold_silver_dialog_title">Today\'s Gold &amp; Silver Rates</string>
+    <string name="gold_silver_bazaar_suffix">Bullion Market</string>
+    <string name="gold_silver_bazaar_update_format">%1$s • %2$s</string>
+    <string name="gold_silver_update_label">Latest Gold &amp; Silver rates • Updated: %s</string>
+    <string name="gold_silver_live_section_title">Live Bullion Market Rates</string>
+    <string name="gold_silver_btn_refresh">Refresh Rates</string>
+    <string name="gold_silver_btn_close">Close</string>
+    <string name="gold_silver_btn_understood">Got It</string>
+    <string name="gold_silver_live_badge">LIVE</string>
+    <string name="gold_silver_ticker_format">🪙 Gold: ₹%1$s • ⚪ Silver: ₹%2$s</string>
+    <string name="gold_silver_ticker_details">Details ❯</string>
+
+    <string name="gold_card_header">✨ Gold per 10 Grams</string>
+    <string name="gold_rate_24k_label">24K (Pure Gold):</string>
+    <string name="gold_rate_22k_label">22K (Jewellery Gold):</string>
+    <string name="gold_rate_18k_label">18K (Hallmark):</string>
+    <string name="gold_rate_value_format">₹%s</string>
+
+    <string name="silver_card_header">⚪ Silver</string>
+    <string name="silver_rate_1kg_label">Per 1 Kilogram (1 KG):</string>
+    <string name="silver_rate_10g_label">Per 10 Grams (10 GM):</string>
+
+    <string name="gold_silver_disclaimer">* GST (3%) and making charges may apply separately. Rates are indicative bullion market benchmarks.</string>
+    <string name="gold_silver_session_morning"> (Morning Session)</string>
+    <string name="gold_silver_session_evening"> (Evening Session)</string>
+
+    <!-- Gold Silver Cities -->
+    <string name="gold_city_mumbai_pune">Mumbai / Pune</string>
+    <string name="gold_city_nagpur">Nagpur</string>
+    <string name="gold_city_nashik">Nashik</string>
+    <string name="gold_city_kolhapur">Kolhapur</string>
+
+    <string name="gold_silver_share_title">Share Gold &amp; Silver Rates</string>
+    <string name="gold_silver_share_template">✨ Today\'s Live Bullion Rates (%1$s) ✨\n\n🥇 Gold (per 10 gm):\n• 24K (Pure): ₹%2$s\n• 22K (Jewellery): ₹%3$s\n• 18K (Hallmark): ₹%4$s\n\n🥈 Silver:\n• Per 1 KG: ₹%5$s\n• Per 10 GM: ₹%6$s\n\n📅 Updated: %7$s\n\n📲 Download Ved Calendar App for live Panchang &amp; Bullion rates:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Aarti Sangrah -->
+    <string name="aarti_section_title">Complete Aarti Collection</string>
+    <string name="aarti_search_hint">Search Aarti (e.g. Sukhkarta, Durge Durghat...)</string>
+    <string name="aarti_empty_search">No matching Aarti found</string>
+    <string name="aarti_dialog_close">Close</string>
+    <string name="aarti_btn_share">Share Aarti</string>
+    <string name="aarti_share_template">🌺 %1$s 🌺\n\n%2$s\n\n📲 Download Ved Calendar App:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Additional Gold Silver Rate strings -->
+    <string name="gold_silver_today_badge">%s Today</string>
+    <string name="gold_rate_24k_title">24K Pure Gold (99.9%)</string>
+    <string name="gold_rate_24k_sub">Coins / Pure Bars</string>
+    <string name="gold_rate_22k_title">22K Jewellery Gold (91.6%)</string>
+    <string name="gold_rate_22k_sub">Traditional Jewellery</string>
+    <string name="gold_rate_18k_title">18K Hallmark Gold (75.0%)</string>
+    <string name="gold_rate_18k_sub">Diamond Jewellery</string>
+
+    <string name="silver_card_header_backpage">Silver Rates</string>
+    <string name="silver_rate_1kg_title">1 KG Pure Silver (99.9%)</string>
+    <string name="silver_rate_1kg_sub">Silver Bars / Utensils</string>
+    <string name="silver_rate_10g_title">10 Grams Silver</string>
+    <string name="silver_rate_10g_sub">Coins &amp; Small Items</string>
+
+    <string name="gold_silver_info_header">Note &amp; Information</string>
+    <string name="gold_silver_info_desc">Rates are updated around 10:30 AM based on bullion market transactions. GST (3%) and making charges are additional.</string>
+    <string name="gold_silver_share_btn_text">Share Today\'s Bullion Rates</string>
+
+    <!-- Additional Aarti Sangrah strings -->
+    <string name="aarti_section_subtitle">Sacred Aartis and prayers for daily worship</string>
+    <string name="aarti_count_badge">%d Aartis</string>
+    <string name="aarti_empty_desc">Please try searching with another word or select a different category.</string>
+    <string name="aarti_share_chooser_title">Share %s</string>
+    <string name="aarti_deity_format">Deity: %s</string>
+    <string name="aarti_ganesh_namah">॥ Shri Ganeshaya Namah ॥</string>
+    <string name="aarti_footer_blessing">॥ Shubham Bhavatu • Ganpati Bappa Morya ॥</string>
+    <string name="aarti_category_all">All</string>
+
+    <!-- Language Selection & Sync -->
+    <string name="lang_dialog_title">Choose Your Language</string>
+    <string name="lang_dialog_subtitle">Select your preferred language</string>
+    <string name="lang_dialog_continue">Continue</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_marathi">मराठी</string>
+    <string name="settings_autostart_title">Notification &amp; Auto-Start Permission</string>
+    <string name="settings_autostart_subtitle">Keep enabled so Panchang and festival alerts work even after device restart</string>
+    <string name="settings_version_format">Version %s</string>
+    <string name="sync_status_already_up_to_date">Data is already up to date</string>
+    <string name="sync_status_complete">Data update complete!</string>
+
+    <!-- Widget & Shortcut Labels -->
+    <string name="widget_panchang_label">Today\'s Panchang &amp; Tithi</string>
+    <string name="widget_upcoming_label">Upcoming Festivals &amp; Fasts</string>
+    <string name="widget_rahukaal_prefix">Rahukaal: </string>
+    <string name="shortcut_upcoming_default">Upcoming Festivals</string>
+
+    <!-- App Update Dialog -->
+    <string name="update_badge_text">New Features • Faster Performance</string>
+    <string name="update_dialog_title">New Update Available!</string>
+    <string name="update_dialog_desc">A newer and improved version of Ved Calendar is available. Update now to unlock accurate Panchang and all new features.</string>
+    <string name="update_feature_1">Accurate festivals, Panchang &amp; auspicious dates</string>
+    <string name="update_feature_2">Fresh devotional icons &amp; refined design</string>
+    <string name="update_feature_3">Faster performance &amp; smoother experience</string>
+    <string name="update_downloaded_restarting">Download complete! Restarting app...</string>
+    <string name="update_downloading_bg">Downloading update in the background...</string>
+    <string name="update_downloading_hint">The app will restart automatically once the download finishes.</string>
+    <string name="update_btn_action">Update App &amp; Get New Features</string>
+
+    <!-- Disclaimer Dialog -->
+    <string name="disclaimer_title">Important Disclaimer &amp; Privacy</string>
+    <string name="disclaimer_subtitle">महत्त्वाचे डिस्क्लेमर व गोपनीयता</string>
+    <string name="disclaimer_sec1_title">1. Data Compilation &amp; Purpose:</string>
+    <string name="disclaimer_sec1_content">All Panchang, festival, historical, and commemorative details in Ved Calendar are compiled with utmost respect and care from traditional calendars, almanacs, and reliable references.</string>
+    <string name="disclaimer_sec2_title">2. Apology for Unintentional Errors:</string>
+    <string name="disclaimer_sec2_content">We hold the highest respect for all historical figures, saints, and deities. We sincerely apologize if any unintentional error appears in names, dates, or Tithi references due to regional variations.</string>
+    <string name="disclaimer_sec3_title">3. High-Priority Correction Assurance:</string>
+    <string name="disclaimer_sec3_content">If you notice any inaccuracy or discrepancy in the app, please inform us immediately. We will review and correct it on high priority.</string>
+    <string name="disclaimer_email_subject">Ved Calendar Information Correction / Feedback</string>
+    <string name="disclaimer_email_label">Contact email for reporting corrections:</string>
+    <string name="disclaimer_sec4_title">4. 100% Privacy &amp; Data Safety:</string>
+    <string name="disclaimer_sec4_content">We fully respect your privacy. This app does not collect or store any personal data, contacts, location, or media on any server. It is 100% safe to use.</string>
+    <string name="disclaimer_checkbox_text">I accept all the terms, disclaimer, and privacy policy above.</string>
+    <string name="disclaimer_btn_accept">Agree &amp; Continue</string>
+
+    <!-- Mandatory Permission & Sync Progress -->
+    <string name="permission_bullet_1">Accurate Panchang every morning</string>
+    <string name="permission_bullet_2">Sankashti Chaturthi &amp; Ekadashi reminders</string>
+    <string name="permission_bullet_3">Important festivals &amp; holiday alerts</string>
+    <string name="download_progress_percent">%d%% Complete</string>
+
+    <!-- Ticker & Share Dialog -->
+    <string name="ticker_today_label">Today</string>
+    <string name="ticker_no_special_festival">No special festival today</string>
+    <string name="ticker_sunrise_format">Sunrise: %s</string>
+    <string name="ticker_sunset_format">Sunset: %s</string>
+    <string name="ticker_nakshatra_format">Nakshatra: %s</string>
+    <string name="ticker_moonrise_format">Moonrise: %s</string>
+    <string name="share_err_english_digits">Enter digits (0-9) only.</string>
+    <string name="share_err_invalid_start">Mobile number must start with 6, 7, 8, or 9.</string>
+    <string name="share_err_incomplete">Please enter a complete 10-digit mobile number (%d/10).</string>
+    <string name="share_dialog_title">Choose an option to share on WhatsApp</string>
+    <string name="share_dialog_subtitle">You can message any WhatsApp number directly even if it is not saved in your contacts</string>
+    <string name="share_btn_direct_whatsapp">Share Directly on WhatsApp</string>
+    <string name="share_btn_hide_box">Hide Number Box</string>
+    <string name="share_btn_unsaved_number">Send to Unsaved Number</string>
+    <string name="share_enter_mobile_label">Enter Mobile Number:</string>
+    <string name="share_mobile_hint">Type number here</string>
+    <string name="share_paste_desc">Paste</string>
+    <string name="share_btn_send">Send</string>
+    <string name="share_india_note">💡 Note: This feature currently supports Indian numbers (+91) only.</string>
+
+    <!-- Status Maker Dialog Extras -->
+    <string name="status_card_title_festivals">Today\'s Panchang &amp; Festival Card</string>
+    <string name="status_card_title_daily">Daily Panchang &amp; Quote Card</string>
+    <string name="status_card_subtitle_festivals">Share today\'s Panchang, specials &amp; wishes</string>
+    <string name="status_card_subtitle_daily">Share today\'s Panchang &amp; positive thought</string>
+    <string name="status_tab_daily_full">Daily Panchang &amp; Quote</string>
+    <string name="status_tab_festival_full_count">Festivals / Events (%d)</string>
+    <string name="status_select_occasion">Select Occasion or Festival:</string>
+    <string name="status_no_festival_prompt">No special festival is listed on this date. You can type any festival, occasion, or tribute title below:</string>
+    <string name="status_custom_event_label">Festival / Occasion / Name</string>
+    <string name="status_select_main_title">Select Main Title:</string>
+    <string name="status_tribute_msg_label">Tribute Message Text:</string>
+    <string name="status_greeting_msg_label">Greeting &amp; Wishes Text:</string>
+    <string name="status_editable_hint">✏️ Editable</string>
+    <string name="status_sender_tribute_label">In Humble Tribute (Your Name / Family):</string>
+    <string name="status_sender_wish_label">Best Wishes From (Your Name / Family):</string>
+
+    <!-- Panchang Table Screen -->
+    <string name="panchang_screen_title">Monthly Panchang Table</string>
+    <string name="panchang_mumbai_time_badge">IST (Mumbai Time)</string>
+    <string name="panchang_year_label">Year : </string>
+    <string name="panchang_year_unavailable">Panchang table for year %s is unavailable</string>
+    <string name="panchang_month_unavailable">Panchang table for %s will be available soon</string>
+    <string name="panchang_doc_unavailable">Panchang table for this year is unavailable</string>
+    <string name="panchang_col_date">Date</string>
+    <string name="panchang_col_day">Day</string>
+    <string name="panchang_col_tithi">Tithi</string>
+    <string name="panchang_col_time">Time</string>
+    <string name="panchang_col_nakshatra">Nakshatra</string>
+    <string name="panchang_col_yoga">Yoga</string>
+    <string name="panchang_col_karana">Karana</string>
+    <string name="panchang_col_rashi">Moon Sign (Change Time)</string>
+    <string name="panchang_col_sunrise">Sunrise</string>
+    <string name="panchang_col_sunset">Sunset</string>
+    <string name="panchang_col_bha_saur">Shaka</string>
+
+    <!-- Search Screen Tags & Badges -->
+    <string name="search_tag_diwali">Diwali</string>
+    <string name="search_tag_this_month">This Month</string>
+    <string name="search_tag_fasting">Fasting</string>
+    <string name="search_tag_buy_gold">Buy Gold</string>
+    <string name="search_tag_gudhi_padwa">Gudhi Padwa</string>
+    <string name="search_tag_ganeshotsav">Ganeshotsav</string>
+    <string name="search_tag_mahashivratri">Mahashivratri</string>
+    <string name="search_tag_holi">Holi</string>
+    <string name="search_tag_dasara">Dussehra</string>
+    <string name="search_tag_makar_sankranti">Makar Sankranti</string>
+    <string name="search_tag_nagpanchami">Nag Panchami</string>
+    <string name="search_badge_ekadashi">🚩 Ekadashi</string>
+    <string name="search_badge_sankashti">🌙 Sankashti</string>
+    <string name="search_badge_purnima">🌕 Purnima</string>
+    <string name="search_badge_amavasya">🌑 Amavasya</string>
+    <string name="search_badge_shubh">✨ Shubh Day</string>
+    <string name="search_empty_for_query">No festival found for ‘%s’</string>
+
+    <!-- Day Detail Extras -->
+    <string name="detail_create_banner_cta">Create WhatsApp Status &amp; Festival Banner ❯</string>
+    <string name="detail_share_whatsapp_desc">Share WhatsApp Status</string>
+    <string name="detail_shravan_maas_badge">🌿 Shravan Month</string>
+    <string name="detail_shravani_somwar_badge">🕉️ Shravani Somwar</string>
+    <string name="detail_chandra_rashi">Moon Rashi</string>
+    <string name="detail_choghadiya_clock_title">Live Rahukaal &amp; Choghadiya Clock</string>
+    <string name="detail_choghadiya_rahukaal_now">Rahukaal Active Now (Inauspicious)</string>
+    <string name="detail_choghadiya_rahukaal_desc">Time: %s • Avoid starting new ventures, purchases, travel, or agreements during this period.</string>
+    <string name="detail_choghadiya_shubh_now">%s Muhurat Active (Auspicious)</string>
+    <string name="detail_choghadiya_shubh_desc">This time is highly auspicious and favorable for new work, prayers, shopping, and travel.</string>
+    <string name="detail_choghadiya_current">Current: %s Muhurat</string>
+    <string name="detail_choghadiya_weekday">Day: %s</string>
+    <string name="detail_choghadiya_today_rahukaal">Today\'s Rahukaal: %s</string>
+    <string name="detail_choghadiya_char_medium">Char (Moderate)</string>
+    <string name="detail_choghadiya_normal">Normal Period</string>
+    <string name="detail_choghadiya_hide">Hide Choghadiya Table ▲</string>
+    <string name="detail_choghadiya_show">View All Day Choghadiya ▼</string>
+    <string name="detail_choghadiya_count">8 Muhurats</string>
+    <string name="detail_choghadiya_active_now">Active Now</string>
+    <string name="detail_choghadiya_night">Night Muhurats</string>
+    <string name="detail_choghadiya_udveg">Udveg</string>
+    <string name="detail_choghadiya_char">Char</string>
+    <string name="detail_choghadiya_labh">Labh</string>
+    <string name="detail_choghadiya_amrit">Amrit</string>
+    <string name="detail_choghadiya_kaal">Kaal</string>
+    <string name="detail_choghadiya_shubh">Shubh</string>
+    <string name="detail_choghadiya_rog">Rog</string>
+    <string name="detail_moon_phase_label">Moon Phase: %s</string>
+    <string name="detail_moonrise_time_label">Moonrise Time: %s</string>
+    <string name="detail_moon_purnima">Purnima (Full Moon)</string>
+    <string name="detail_moon_amavasya">Amavasya (New Moon)</string>
+    <string name="detail_moon_shukla_bal">Shukla Paksha (Young Crescent)</string>
+    <string name="detail_moon_shukla_wadh">Shukla Paksha (Waxing Crescent)</string>
+    <string name="detail_moon_shukla_half">Shukla Ashtami (First Quarter)</string>
+    <string name="detail_moon_shukla_gibbous">Shukla Paksha (Waxing Gibbous)</string>
+    <string name="detail_moon_shukla_late">Shukla Trayodashi / Chaturdashi</string>
+    <string name="detail_moon_krishna_early">Krishna Paksha (Waning Gibbous)</string>
+    <string name="detail_moon_krishna_waning">Krishna Paksha (Waning Phase)</string>
+    <string name="detail_moon_krishna_half">Krishna Ashtami (Last Quarter)</string>
+    <string name="detail_moon_krishna_crescent">Krishna Paksha (Waning Crescent)</string>
+    <string name="detail_moon_krishna_late">Krishna Trayodashi / Chaturdashi</string>
+    <string name="detail_chip_today">📅 Today</string>
+    <string name="detail_chip_share">🌺 Share WhatsApp Status</string>
+    <string name="detail_chip_panchang">🕉️ Today\'s Panchang</string>
+    <string name="detail_chip_choghadiya">⏰ Choghadiya</string>
+    <string name="detail_chip_muhurat">✨ Muhurat</string>
+    <string name="detail_chip_suvichar">📜 Daily Thought</string>
+    <string name="detail_chip_notes">📝 My Notes</string>
+
+    <!-- BackPage Extras -->
+    <string name="backpage_select_year">Select Year:</string>
+    <string name="backpage_daily_rashi_tab">Today (%s)</string>
+    <string name="backpage_monthly_rashi_tab">Monthly Horoscope</string>
+    <string name="backpage_daily_rashi_title">Today\'s Daily Horoscope</string>
+    <string name="backpage_daily_rashi_badge">%s Daily</string>
+    <string name="backpage_daily_rashi_share_title">Share Daily Horoscope</string>
+    <string name="backpage_daily_share_template">🔮 Today\'s Horoscope (%1$s %2$s)\n📅 Date: %3$s\n\n⭐ Today\'s Forecast:\n%4$s\n\n💼 Career: %5$s\n💰 Finance: %6$s\n👨‍👩‍👧 Family: %7$s\n\n✨ Lucky No.: %8$s | Color: %9$s | Direction: %10$s\n\nCourtesy: Ved Calendar\n\n📲 Download Ved Calendar App:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_daily_career">Career / Work</string>
+    <string name="backpage_daily_finance">Financial Outlook</string>
+    <string name="backpage_daily_family">Family &amp; Health</string>
+    <string name="backpage_shubh_ank_label">Lucky No.</string>
+    <string name="backpage_shubh_rang_label">Lucky Color</string>
+    <string name="backpage_shubh_disha_label">Lucky Direction</string>
+    <string name="backpage_upcoming_badge">Upcoming</string>
+    <string name="backpage_upcoming_star_badge">⭐ Upcoming</string>
+    <string name="backpage_past_done">Passed</string>
+    <string name="backpage_past_done_fem">Passed</string>
+    <string name="backpage_next_day_prefix">Next: %s</string>
+    <string name="backpage_vivah_upcoming_title">💍 Next Upcoming Vivah Muhurat</string>
+    <string name="backpage_vivah_empty">Vivah Muhurat dates for %s are not yet available.</string>
+    <string name="backpage_vivah_all_list">All Vivah Muhurat Dates (%s):</string>
+    <string name="backpage_chaturthi_upcoming_sankashti">⭐ Next Upcoming Sankashti Chaturthi</string>
+    <string name="backpage_chaturthi_upcoming_vinayak">⭐ Next Upcoming Vinayak Chaturthi</string>
+    <string name="backpage_chaturthi_upcoming_all">⭐ Next Upcoming Chaturthi</string>
+    <string name="backpage_chaturthi_all_list">All Chaturthi Dates (%s):</string>
+    <string name="backpage_chaturthi_empty">Chaturthi dates for %s are not yet available.</string>
+    <string name="backpage_ekadashi_upcoming_title">🚩 Next Upcoming Ekadashi</string>
+    <string name="backpage_ekadashi_upcoming_badge">🚩 Upcoming</string>
+    <string name="backpage_ekadashi_all_list">All Ekadashi Dates (%s):</string>
+    <string name="backpage_ekadashi_empty">Ekadashi dates for %s are not yet available.</string>
+    <string name="backpage_holidays_upcoming_title">Next Upcoming Public Holiday</string>
+    <string name="backpage_holidays_empty">Public holidays list for %s is not yet available.</string>
+    <string name="backpage_holidays_all_list">All Public &amp; Bank Holidays (%s)</string>
+    <string name="backpage_holiday_share_title">Share Holiday</string>
+    <string name="backpage_share_holiday_template">🇮🇳 *%1$s* (%2$s)\n📅 Date: %3$s (%4$s)\n\nDownload Ved Calendar for more festivals, Panchang &amp; holidays:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- WhatsApp Helper -->
+    <string name="whatsapp_chooser_default">Share</string>
+    <string name="whatsapp_share_error">Error sharing content!</string>
+    <string name="whatsapp_invalid_mobile">Please enter a valid 10-digit mobile number!</string>
+    <string name="whatsapp_open_error">Could not open WhatsApp!</string>
+
+    <!-- Status Image Generator Canvas & Share -->
+    <string name="status_qr_cta_title">Download now for accurate Panchang &amp; Festivals!</string>
+    <string name="status_qr_cta_sub">Scan QR • Free Calendar App</string>
+    <string name="status_qr_app_short">Ved Calendar</string>
+    <string name="status_qr_line1">For Accurate Panchang &amp; Specials</string>
+    <string name="status_qr_line2">Download Free Calendar App</string>
+    <string name="status_share_tithi_prefix">✨ Tithi: %s</string>
+    <string name="status_share_suvichar_label">💭 Thought of the Day:</string>
+    <string name="status_share_download_cta">📲 *Download now for accurate Panchang &amp; Festivals:*</string>
+    <string name="status_panchang_sunrise_sunset">🌅 Sunrise / Sunset</string>
+    <string name="status_panchang_sunrise_sunset_val">%1$s to %2$s</string>
+    <string name="status_panchang_nakshatra_rashi">⭐ Nakshatra / Moon Sign</string>
+    <string name="status_panchang_amritkaal">🟢 Amrit Kaal</string>
+    <string name="status_panchang_rahukaal">🔴 Rahukaal</string>
+    <string name="status_panchang_yoga_karana">✨ Yoga / Karana</string>
+    <string name="status_panchang_moonrise">🌙 Moonrise</string>
+    <string name="status_panchang_abhijit">🕰️ Abhijit Muhurat</string>
+    <string name="status_sender_prefix">Best Wishes from: %s</string>
+    <string name="status_banner_tribute_sender">In Humble Tribute</string>
+    <string name="status_banner_wish_sender">Best Wishes From</string>
+</resources>

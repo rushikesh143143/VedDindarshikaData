@@ -1,12 +1,16 @@
 package com.marathi.vedcalendar.data.local.entity
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room.Index
 import com.marathi.vedcalendar.domain.model.CalendarDay
 
-@Entity(tableName = "calendar_days")
+@Entity(
+    tableName = "calendar_days",
+    primaryKeys = ["language", "date"],
+    indices = [Index(value = ["language", "year", "month"])]
+)
 data class CalendarDayEntity(
-    @PrimaryKey
+    val language: String = "mr",
     val date: String, // "YYYY-MM-DD" e.g. "2026-11-11"
     val day: Int,
     val month: Int,
@@ -64,8 +68,8 @@ data class CalendarDayEntity(
             festival6 = festival6,
             festival7 = festival7,
             festival8 = festival8,
-            sunrise = sunrise ?: "०६:४५",
-            sunset = sunset ?: "१८:३०",
+            sunrise = sunrise ?: com.marathi.vedcalendar.util.LanguageManager.formatDigits("06:45"),
+            sunset = sunset ?: com.marathi.vedcalendar.util.LanguageManager.formatDigits("18:30"),
             moonrise = moonrise ?: "",
             isSankashti = isSankashti,
             isEkadashi = isEkadashi,
@@ -78,8 +82,9 @@ data class CalendarDayEntity(
     }
 
     companion object {
-        fun fromDomainModel(model: CalendarDay): CalendarDayEntity {
+        fun fromDomainModel(model: CalendarDay, language: String = "mr"): CalendarDayEntity {
             return CalendarDayEntity(
+                language = language,
                 date = model.date,
                 day = model.day,
                 month = model.month,

@@ -56,9 +56,10 @@ class UpcomingFestivalsWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val views = RemoteViews(context.packageName, R.layout.widget_upcoming_festivals)
+            val lCtx = com.marathi.vedcalendar.util.LanguageManager.wrapContext(context)
+            val views = RemoteViews(lCtx.packageName, R.layout.widget_upcoming_festivals)
             val events = UpcomingEventHelper.findUpcomingSpecialDays(
-                context = context,
+                context = lCtx,
                 maxCount = 3,
                 includeStartDate = true
             )

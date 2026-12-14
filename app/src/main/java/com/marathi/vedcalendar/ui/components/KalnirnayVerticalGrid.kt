@@ -77,7 +77,7 @@ fun KalnirnayVerticalGrid(
                     shortLabel = shortDayLabel,
                     fullName = fullDayName,
                     isSunday = isSunday,
-                    modifier = Modifier.width(42.dp)
+                    modifier = Modifier.width(46.dp)
                 )
 
                 // आठवड्यानुसार दिवसांचे सेल्स (Week Columns)
@@ -161,8 +161,13 @@ private fun WeekdayRibbon(
             )
         }
         val ribbonHeight = maxHeight
-        val shortLabelSize = if (ribbonHeight < 60.dp) 18.sp else 22.sp
-        val fullNameSize = if (ribbonHeight < 60.dp) 8.5.sp else 10.sp
+        val shortLabelSize = if (ribbonHeight < 60.dp) 18.sp else 21.sp
+        val baseFullNameSize = if (ribbonHeight < 60.dp) 8.5.sp else 10.sp
+        val fullNameSize = if (fullName.length > 6 && com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
+            7.5.sp
+        } else {
+            baseFullNameSize
+        }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -183,7 +188,8 @@ private fun WeekdayRibbon(
                 fontWeight = FontWeight.Medium,
                 color = Color.White.copy(alpha = 0.95f),
                 textAlign = TextAlign.Center,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
         }
     }
@@ -626,7 +632,7 @@ fun RedModakIcon(
 ) {
     Image(
         painter = painterResource(R.drawable.ic_ganesha),
-        contentDescription = "चतुर्थी श्री गणेश",
+        contentDescription = stringResource(R.string.icon_sankashti_moon),
         modifier = modifier
     )
 }
@@ -641,7 +647,7 @@ fun BhagwaEkadashiFlag(
 ) {
     Image(
         painter = painterResource(R.drawable.ic_ekadashi_flag),
-        contentDescription = "एकादशी",
+        contentDescription = stringResource(R.string.icon_ekadashi),
         modifier = modifier
     )
 }
@@ -653,7 +659,7 @@ fun BhagwaEkadashiFlag(
 fun PournimaMoonIcon(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.ic_pournima_moon),
-        contentDescription = "पौर्णिमा",
+        contentDescription = stringResource(R.string.icon_purnima),
         modifier = modifier
     )
 }
@@ -665,7 +671,7 @@ fun PournimaMoonIcon(modifier: Modifier = Modifier) {
 fun AmavasyaMoonIcon(modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.ic_amavasya_moon),
-        contentDescription = "अमावास्या",
+        contentDescription = stringResource(R.string.icon_amavasya),
         modifier = modifier
     )
 }

@@ -45,6 +45,8 @@ import com.marathi.vedcalendar.domain.model.MonthCalendarData
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.components.*
 import com.marathi.vedcalendar.ui.theme.*
+import com.marathi.vedcalendar.util.LanguageManager
+import com.marathi.vedcalendar.util.findActivity
 
 private enum class SwipeDirection {
     HORIZONTAL_NEXT,
@@ -67,11 +69,12 @@ fun CalendarScreen(
     onSearchClick: (() -> Unit)? = null,
     requestedTab: CalendarTab? = null,
     onRequestedTabHandled: () -> Unit = {},
+    onLanguageChanged: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = context.findActivity()
     var currentTab by rememberSaveable { mutableStateOf(CalendarTab.HOME) }
     var swipeDirection by remember { mutableStateOf(SwipeDirection.HORIZONTAL_NEXT) }
     var showMonthYearPicker by rememberSaveable { mutableStateOf(false) }
@@ -134,11 +137,12 @@ fun CalendarScreen(
 
     var showGoldSilverDialog by rememberSaveable { mutableStateOf(false) }
     var showTopBarShareDialog by rememberSaveable { mutableStateOf(false) }
-    var goldSilverRates by remember {
+    val activeLang = LanguageManager.currentLangState
+    var goldSilverRates by remember(activeLang) {
         mutableStateOf(com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.getRates(context))
     }
 
-    LaunchedEffect(isGoldSilverEnabled) {
+    LaunchedEffect(isGoldSilverEnabled, activeLang) {
         if (isGoldSilverEnabled) {
             val live = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.fetchLatestRates(context)
             goldSilverRates = live
@@ -405,7 +409,8 @@ fun CalendarScreen(
                         onReplaySpotlight = {
                             currentTab = CalendarTab.HOME
                             showSpotlight = true
-                        }
+                        },
+                        onLanguageChanged = onLanguageChanged
                     )
                 }
             }

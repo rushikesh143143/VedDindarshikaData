@@ -43,6 +43,7 @@ fun SplashScreen(
     isUpdateBlocked: Boolean = false,
     onStartUpdateFlow: () -> Unit = {},
     onRequestPermission: ((() -> Unit) -> Unit)? = null,
+    onLanguageChanged: () -> Unit = {},
     onSplashFinished: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -51,10 +52,8 @@ fun SplashScreen(
     val scope = rememberCoroutineScope()
 
     val strStatusChecking = stringResource(R.string.splash_status_checking_data)
-    val strStatusFetching = stringResource(R.string.splash_status_fetching_server)
-    val strErrorNoInternet = stringResource(R.string.splash_error_no_internet)
-    val strErrorDefault = stringResource(R.string.error_no_internet_message)
 
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showPermissionDialog by remember { mutableStateOf(false) }
     var isDbEmptyState by remember { mutableStateOf(false) }
     var isDownloading by remember { mutableStateOf(false) }
@@ -90,19 +89,21 @@ fun SplashScreen(
     val strLoading1 = stringResource(R.string.splash_loading_initial)
     val strLoading2 = stringResource(R.string.splash_loading_data)
     val strLoading3 = stringResource(R.string.splash_loading_festivals)
-    val strLoading4 = stringResource(R.string.splash_loading_ready)
 
     var loaderProgress by remember { mutableFloatStateOf(0f) }
     var loadingStatusText by remember { mutableStateOf(strLoading1) }
 
-    fun startDownloadProcess() {
+    fun activeLang(): String = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+
+    fun startDownloadProcess(targetLang: String = activeLang()) {
+        val localizedCtx = com.marathi.vedcalendar.util.LanguageManager.wrapContextForLang(context, targetLang)
         downloadError = null
         isDownloading = true
         downloadProgress = 0.05f
-        downloadStatusText = strStatusFetching
+        downloadStatusText = localizedCtx.getString(R.string.splash_status_fetching_server)
 
         scope.launch {
-            val result = syncManager.syncData(forceDownload = true) { prog, status ->
+            val result = syncManager.syncData(forceDownload = true, lang = targetLang) { prog, status ->
                 downloadProgress = prog
                 downloadStatusText = status
             }
@@ -112,13 +113,13 @@ fun SplashScreen(
                 isDownloading = false
                 onSplashFinished()
             } else {
-                syncManager.clearIncompleteData()
+                syncManager.clearIncompleteData(lang = targetLang)
                 isDownloading = false
                 val ex = result.exceptionOrNull()
                 downloadError = if (ex is java.io.IOException || ex?.message?.contains("इंटरनेट") == true) {
-                    strErrorNoInternet
+                    localizedCtx.getString(R.string.splash_error_no_internet)
                 } else {
-                    ex?.localizedMessage ?: strErrorDefault
+                    ex?.localizedMessage ?: localizedCtx.getString(R.string.error_no_internet_message)
                 }
             }
         }
@@ -143,6 +144,43 @@ fun SplashScreen(
 
     var hasStartedSplashFlow by remember { mutableStateOf(false) }
 
+    suspend fun proceedAfterLanguageChosen(chosenLang: String = activeLang()) {
+        val localizedCtx = com.marathi.vedcalendar.util.LanguageManager.wrapContextForLang(context, chosenLang)
+        loadingStatusText = localizedCtx.getString(R.string.splash_loading_data)
+        isDbEmptyState = syncManager.isDatabaseEmpty(lang = chosenLang)
+        val shouldShowNotifPrompt = com.marathi.vedcalendar.ui.sync.NotificationPromptManager.shouldShowPrompt(context)
+
+        if (isDbEmptyState) {
+            if (shouldShowNotifPrompt && onRequestPermission != null) {
+                showPermissionDialog = true
+            } else {
+                startDownloadProcess(chosenLang)
+            }
+        } else {
+            if (shouldShowNotifPrompt && onRequestPermission != null) {
+                showPermissionDialog = true
+            } else {
+                loaderProgress = 0.85f
+                loadingStatusText = localizedCtx.getString(R.string.splash_loading_ready)
+
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    try {
+                        if (syncManager.hasNewDataVersion(lang = chosenLang)) {
+                            syncManager.syncData(forceDownload = false, lang = chosenLang) { _, _ -> }
+                        }
+                    } catch (_: Exception) {
+                        com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
+                    }
+                }
+
+                delay(120)
+                loaderProgress = 1f
+                delay(60)
+                onSplashFinished()
+            }
+        }
+    }
+
     LaunchedEffect(isUpdateBlocked) {
         if (!isUpdateBlocked && !hasStartedSplashFlow) {
             hasStartedSplashFlow = true
@@ -151,39 +189,10 @@ fun SplashScreen(
             loadingStatusText = strLoading2
             delay(200)
 
-            isDbEmptyState = syncManager.isDatabaseEmpty()
-            val shouldShowNotifPrompt = com.marathi.vedcalendar.ui.sync.NotificationPromptManager.shouldShowPrompt(context)
-
-            if (isDbEmptyState) {
-                if (shouldShowNotifPrompt && onRequestPermission != null) {
-                    showPermissionDialog = true
-                } else {
-                    startDownloadProcess()
-                }
+            if (!com.marathi.vedcalendar.util.LanguageManager.hasChosenLanguage(context)) {
+                showLanguageDialog = true
             } else {
-                if (shouldShowNotifPrompt && onRequestPermission != null) {
-                    showPermissionDialog = true
-                } else {
-                    // Subsequent launch: Lightning-fast entry (< 350ms) using cached offline DB
-                    loaderProgress = 0.85f
-                    loadingStatusText = strLoading4
-
-                    // Check for updates asynchronously in background without delaying user startup
-                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                        try {
-                            if (syncManager.hasNewDataVersion()) {
-                                syncManager.syncData(forceDownload = false) { _, _ -> }
-                            }
-                        } catch (_: Exception) {
-                            com.marathi.vedcalendar.data.remote.CalendarSyncManager.scheduleBackgroundSync(context)
-                        }
-                    }
-
-                    delay(120)
-                    loaderProgress = 1f
-                    delay(60)
-                    onSplashFinished()
-                }
+                proceedAfterLanguageChosen()
             }
         }
     }
@@ -413,6 +422,28 @@ fun SplashScreen(
                     textAlign = TextAlign.Center
                 )
             }
+        }
+
+        // Language Selection Dialog (Always English on fresh install, English default)
+        if (showLanguageDialog) {
+            val prevLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
+            com.marathi.vedcalendar.ui.sync.LanguageSelectionDialog(
+                initialLang = com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH,
+                dismissible = false,
+                forceEnglishUi = true,
+                onLanguageConfirmed = { chosenLang ->
+                    showLanguageDialog = false
+                    com.marathi.vedcalendar.util.LanguageManager.setSelectedLanguage(
+                        context = context,
+                        langCode = chosenLang,
+                        markChosen = true
+                    )
+                    if (chosenLang != prevLang) {
+                        onLanguageChanged()
+                    }
+                    scope.launch { proceedAfterLanguageChosen(chosenLang) }
+                }
+            )
         }
 
         // Mandatory Notification Permission Dialog

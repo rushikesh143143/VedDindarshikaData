@@ -110,9 +110,26 @@ object StatusTitleRepository {
         return listOf(fallbackDefault.trim()).filter { it.isNotEmpty() }
     }
 
-    fun readLocalConfig(context: Context): StatusTitlesConfig? {
+    private fun activeLang(context: Context): String =
+        com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+
+    private fun configFileNameForLang(lang: String): String =
+        if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
+            CONFIG_FILE_NAME
+        } else {
+            "status_titles_$lang.json"
+        }
+
+    private fun prefKeyForLang(lang: String): String =
+        if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
+            PREF_LOCAL_STATUS_TITLES_VERSION
+        } else {
+            "${PREF_LOCAL_STATUS_TITLES_VERSION}_$lang"
+        }
+
+    fun readLocalConfig(context: Context, lang: String = activeLang(context)): StatusTitlesConfig? {
         return try {
-            val file = File(context.filesDir, CONFIG_FILE_NAME)
+            val file = File(context.filesDir, configFileNameForLang(lang))
             if (!file.exists()) return null
             parseConfigJson(file.readText(Charsets.UTF_8))
         } catch (e: Exception) {
@@ -126,12 +143,14 @@ object StatusTitleRepository {
         remoteVersion: Int,
         fileName: String,
         downloadText: (String) -> String,
-        forceDownload: Boolean = false
+        forceDownload: Boolean = false,
+        lang: String = activeLang(context)
     ) = withContext(Dispatchers.IO) {
         try {
             val prefs = context.getSharedPreferences("calendar_sync_prefs", Context.MODE_PRIVATE)
-            val localVersion = prefs.getInt(PREF_LOCAL_STATUS_TITLES_VERSION, 0)
-            val targetFile = File(context.filesDir, CONFIG_FILE_NAME)
+            val prefKey = prefKeyForLang(lang)
+            val localVersion = prefs.getInt(prefKey, 0)
+            val targetFile = File(context.filesDir, configFileNameForLang(lang))
 
             if (!forceDownload && targetFile.exists() && remoteVersion <= localVersion) {
                 return@withContext
@@ -142,8 +161,8 @@ object StatusTitleRepository {
 
             parseConfigJson(rawJson)
             targetFile.writeText(rawJson, Charsets.UTF_8)
-            prefs.edit().putInt(PREF_LOCAL_STATUS_TITLES_VERSION, remoteVersion).apply()
-            safeLogD("Status titles synced: version=$remoteVersion")
+            prefs.edit().putInt(prefKey, remoteVersion).apply()
+            safeLogD("Status titles synced ($lang): version=$remoteVersion")
         } catch (e: Exception) {
             safeLogW("Status titles sync skipped: ${e.message}")
         }

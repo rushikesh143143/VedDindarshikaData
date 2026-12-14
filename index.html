@@ -152,6 +152,35 @@
       </div>
     </div>
 
+    <!-- Language Switcher Bar (Marathi Default / English / Hindi) -->
+    <div id="languageSwitcherBar" class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-extrabold text-slate-500 px-1.5">🌐 भाषा (Language):</span>
+        <button id="langTab_mr" type="button" class="px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-1.5 transition cursor-pointer">
+          <span>🇮🇳</span>
+          <span>मराठी</span>
+          <span class="text-[10px] bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full font-extrabold">Default</span>
+        </button>
+        <button id="langTab_en" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-xs flex items-center gap-1.5 transition cursor-pointer">
+          <span>🇬🇧</span>
+          <span>English</span>
+        </button>
+        <button id="langTab_hi" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-xs flex items-center gap-1.5 transition cursor-pointer">
+          <span>🇮🇳</span>
+          <span>हिन्दी</span>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <span id="langStatusPill" class="px-2.5 py-1 rounded-full font-bold bg-amber-50 text-[#800000] border border-amber-200">
+          मराठी • Root (v2/)
+        </span>
+        <label id="langEnabledWrap" class="hidden flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none">
+          <input type="checkbox" id="cfgLangEnabled" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+          <span class="font-bold text-emerald-900">App मध्ये सुरू (Enabled)</span>
+        </label>
+      </div>
+    </div>
+
     <!-- Main Section Tabs Switcher (Calendar vs Aarti vs Rashi) -->
     <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
@@ -241,7 +270,7 @@
       <!-- Calendar Grid (Kalnirnay Style) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <!-- Weekday Header (Sunday to Saturday) -->
-        <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-xs sm:text-sm">
+        <div id="calWeekdayHeaderGrid" class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-xs sm:text-sm">
           <div class="py-2.5 sm:py-3 text-red-600 border-r border-slate-200">रविवार</div>
           <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">सोमवार</div>
           <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">मंगळवार</div>
@@ -1844,6 +1873,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=155"></script>
+  <script src="app.js?v=156"></script>
 </body>
 </html>

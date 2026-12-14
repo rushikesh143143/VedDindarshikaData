@@ -25,22 +25,26 @@ object EventHonorificEngine {
     // आदरांजली / अभिवादन दर्शक कीवर्ड्स
     private val tributeKeywords = listOf(
         "महापरिनिर्वाण", "परिनिर्वाण", "पुण्यतिथी", "स्मृतीदिन", "स्मृतिदिन",
-        "हुतात्मा", "शहीद", "बलिदान", "आत्मार्पण", "संजीवन समाधी", "समाधी सोहळा", "निर्वाण दिन"
+        "हुतात्मा", "शहीद", "बलिदान", "आत्मार्पण", "संजीवन समाधी", "समाधी सोहळा", "निर्वाण दिन",
+        "mahaparinirvan", "parinirvan", "punyatithi", "smrutidin", "martyr", "shaheed", "samadhi", "memorial"
     )
 
     // राष्ट्रीय व गौरव दिन कीवर्ड्स
     private val nationalKeywords = listOf(
         "स्वातंत्र्य दिन", "प्रजासत्ताक दिन", "संविधान दिन", "महाराष्ट्र दिन",
-        "बालदिन", "शिक्षक दिन", "क्रांती दिन"
+        "बालदिन", "शिक्षक दिन", "क्रांती दिन",
+        "independence day", "republic day", "constitution day", "maharashtra day",
+        "children's day", "teachers' day"
     )
 
     // जयंती व जन्मदिन कीवर्ड्स
-    private val jayantiKeywords = listOf("जयंती", "जन्मदिन", "प्रकट दिन")
+    private val jayantiKeywords = listOf("जयंती", "जन्मदिन", "प्रकट दिन", "jayanti", "birthday", "prakat din")
 
     // सण म्हणून साजऱ्या केल्या जाणाऱ्या विशेष पौर्णिमा (यांच्या शुभेच्छा दिल्या जातात)
     private val celebratedPournimas = listOf(
         "कोजागरी", "त्रिपुरारी", "देवदिवाळी", "वटपौर्णिमा", "गुरुपौर्णिमा",
-        "राखी", "नारळी", "बुद्ध", "हनुमान", "होळी", "धुलिवंदन"
+        "राखी", "नारळी", "बुद्ध", "हनुमान", "होळी", "धुलिवंदन",
+        "kojagiri", "tripurari", "vat purnima", "guru purnima", "rakhi", "narali", "buddha", "hanuman", "holi"
     )
 
     /**
@@ -61,8 +65,10 @@ object EventHonorificEngine {
         if (name.isBlank()) return false
 
         // १. चंद्रोदय किंवा खगोलीय वेळ / विधी नोंदी वगळणे
-        if (name.startsWith("चंद्रोदय") || name.contains("चंद्र दर्शन") ||
-            name.contains("सूर्यग्रहण") || name.contains("चंद्रग्रहण") ||
+        if (name.startsWith("चंद्रोदय") || name.startsWith("Moonrise", true) ||
+            name.contains("चंद्र दर्शन") || name.contains("Moon Sighting", true) ||
+            name.contains("सूर्यग्रहण") || name.contains("Solar Eclipse", true) ||
+            name.contains("चंद्रग्रहण") || name.contains("Lunar Eclipse", true) ||
             name.contains("अभ्यंगस्नान") || name.contains("चातुर्मास समाप्ती") ||
             name.contains("चातुर्मास प्रारंभ") || name.contains("यमदीपदान")) {
             return false
@@ -70,9 +76,10 @@ object EventHonorificEngine {
 
         // २. अमावस्या: हिंदू संस्कृतीत अमावस्येच्या शुभेच्छा दिल्या जात नाहीत.
         // मात्र जर "लक्ष्मीपूजन (दिवाळी अमावस्या)" असेल, तर मुख्य सण लक्ष्मीपूजन आहे तो ग्राह्य.
-        val hasAmavasya = name.contains("अमावास्या") || name.contains("अमावस्या")
+        val hasAmavasya = name.contains("अमावास्या") || name.contains("अमावस्या") || name.contains("amavasya", true)
         if (hasAmavasya) {
-            val hasFestivalWithAmavasya = name.contains("लक्ष्मीपूजन") || name.contains("दिवाळी")
+            val hasFestivalWithAmavasya = name.contains("लक्ष्मीपूजन") || name.contains("दिवाळी") ||
+                name.contains("lakshmi", true) || name.contains("diwali", true)
             if (!hasFestivalWithAmavasya) {
                 return false // दर्श अमावस्या, साधी अमावस्या, सोमवती अमावस्या इ. वगळणे
             }
@@ -80,9 +87,9 @@ object EventHonorificEngine {
 
         // ३. साधी पौर्णिमा: साध्या पौर्णिमेच्या शुभेच्छा दिल्या जात नाहीत.
         // फक्त कोजागरी, त्रिपुरारी, वटपौर्णिमा, गुरुपौर्णिमा यांसारख्या सण पौर्णिमा ग्राह्य.
-        val hasPournima = name.contains("पौर्णिमा")
+        val hasPournima = name.contains("पौर्णिमा") || name.contains("purnima", true) || name.contains("pournima", true)
         if (hasPournima) {
-            val isCelebrated = celebratedPournimas.any { name.contains(it) }
+            val isCelebrated = celebratedPournimas.any { name.contains(it, ignoreCase = true) }
             if (!isCelebrated) {
                 return false // साधी पौर्णिमा किंवा महिन्याची साधी पौर्णिमा वगळणे
             }
@@ -98,6 +105,8 @@ object EventHonorificEngine {
         var clean = rawEventName.trim()
         if (clean.contains("लक्ष्मीपूजन") && (clean.contains("अमावस्या") || clean.contains("अमावास्या"))) {
             clean = "लक्ष्मीपूजन"
+        } else if (clean.contains("lakshmi", true) && clean.contains("amavasya", true)) {
+            clean = "Lakshmi Puja"
         }
         return clean
     }
@@ -105,16 +114,20 @@ object EventHonorificEngine {
     /**
      * इव्हेंटच्या नावावरून त्याचा प्रकार, आदरार्थी रचना आणि सुयोग्य मजकूर ठरवणे.
      */
-    fun analyze(rawEventName: String, userSentimentOverride: EventSentimentType? = null): EventHonorificInfo {
+    fun analyze(
+        rawEventName: String,
+        userSentimentOverride: EventSentimentType? = null,
+        isEnglish: Boolean = LanguageManager.isEnglish()
+    ): EventHonorificInfo {
         val cleanName = rawEventName.trim()
 
         // १. युझरचा ओव्हरराइड असेल तर त्यानुसार, अन्यथा आपोआप ओळखा
         val detectedSentiment = userSentimentOverride ?: detectSentiment(cleanName)
 
         return when (detectedSentiment) {
-            EventSentimentType.TRIBUTE -> buildTributeInfo(cleanName)
-            EventSentimentType.NATIONAL_DAY -> buildNationalDayInfo(cleanName)
-            EventSentimentType.CELEBRATION -> buildCelebrationInfo(cleanName)
+            EventSentimentType.TRIBUTE -> buildTributeInfo(cleanName, isEnglish)
+            EventSentimentType.NATIONAL_DAY -> buildNationalDayInfo(cleanName, isEnglish)
+            EventSentimentType.CELEBRATION -> buildCelebrationInfo(cleanName, isEnglish)
         }
     }
 
@@ -138,11 +151,22 @@ object EventHonorificEngine {
     /**
      * १. आदरार्थी महापरिनिर्वाण / पुण्यतिथी / स्मृतीदिन रचना
      */
-    private fun buildTributeInfo(cleanName: String): EventHonorificInfo {
-        val mangalacharan = "॥ पावन स्मृतीस शतशः प्रणाम ॥"
-        val badge = "विनम्र अभिवादन"
+    private fun buildTributeInfo(cleanName: String, isEnglish: Boolean = false): EventHonorificInfo {
         val bgStart = 0xFF0F172AL // Deep Royal Navy Slate
         val bgEnd = 0xFF1E293BL
+        if (isEnglish) {
+            return EventHonorificInfo(
+                sentimentType = EventSentimentType.TRIBUTE,
+                mangalacharan = "॥ Humble Tribute & Respectful Homage ॥",
+                bannerHeaderLine = "Humble tribute on the occasion of $cleanName",
+                defaultGreetingText = "Remembering the noble legacy, ideals, and timeless inspiration on $cleanName with deepest respect and humble homage.",
+                badgeLabel = "Humble Tribute",
+                bgGradientStart = bgStart,
+                bgGradientEnd = bgEnd
+            )
+        }
+        val mangalacharan = "॥ पावन स्मृतीस शतशः प्रणाम ॥"
+        val badge = "विनम्र अभिवादन"
 
         val (header, greeting) = when {
             cleanName.contains("महापरिनिर्वाण") -> {
@@ -207,11 +231,23 @@ object EventHonorificEngine {
     /**
      * २. राष्ट्रीय व इतर गौरव दिन रचना
      */
-    private fun buildNationalDayInfo(cleanName: String): EventHonorificInfo {
-        val mangalacharan = if (cleanName.contains("महाराष्ट्र")) "॥ जय जय महाराष्ट्र माझा ॥" else "॥ जय हिंद • वंदे मातरम् ॥"
-        val badge = "हार्दिक शुभेच्छा"
+    private fun buildNationalDayInfo(cleanName: String, isEnglish: Boolean = false): EventHonorificInfo {
         val bgStart = 0xFF1E3A8AL // Royal Saffron Navy
         val bgEnd = 0xFF172554L
+        if (isEnglish) {
+            val mangalacharan = if (cleanName.contains("Maharashtra", true)) "॥ Jai Maharashtra ॥" else "॥ Jai Hind • Vande Mataram ॥"
+            return EventHonorificInfo(
+                sentimentType = EventSentimentType.NATIONAL_DAY,
+                mangalacharan = mangalacharan,
+                bannerHeaderLine = "Warm Wishes on $cleanName!",
+                defaultGreetingText = "Wishing you and your family a proud and joyous $cleanName! May our nation continue to prosper and shine.",
+                badgeLabel = "Best Wishes",
+                bgGradientStart = bgStart,
+                bgGradientEnd = bgEnd
+            )
+        }
+        val mangalacharan = if (cleanName.contains("महाराष्ट्र")) "॥ जय जय महाराष्ट्र माझा ॥" else "॥ जय हिंद • वंदे मातरम् ॥"
+        val badge = "हार्दिक शुभेच्छा"
 
         val header = "$cleanName निमित्त हार्दिक शुभेच्छा!"
         val greeting = "$cleanName निमित्त आपणास व आपल्या परिवारास मनःपूर्वक शुभेच्छा! आपला देश व राज्य अखंड प्रगतीपथावर राहो, हीच सदिच्छा."
@@ -230,9 +266,33 @@ object EventHonorificEngine {
     /**
      * ३. सण, उत्सव व महापुरुषांची जयंती रचना
      */
-    private fun buildCelebrationInfo(cleanName: String): EventHonorificInfo {
+    private fun buildCelebrationInfo(cleanName: String, isEnglish: Boolean = false): EventHonorificInfo {
         val bannerName = cleanFestivalNameForBanner(cleanName)
-        val isJayanti = jayantiKeywords.any { bannerName.contains(it) }
+        val isJayanti = jayantiKeywords.any { bannerName.contains(it, ignoreCase = true) }
+        val bgStart = 0xFF800000L // Deep Crimson Maroon
+        val bgEnd = 0xFF4A0000L
+
+        if (isEnglish) {
+            val mangalacharan = when {
+                bannerName.contains("Shiv", true) -> "॥ Jai Bhavani • Jai Shivaji ॥"
+                bannerName.contains("Ganesh", true) || bannerName.contains("Chaturthi", true) -> "॥ Ganpati Bappa Morya ॥"
+                bannerName.contains("Ram", true) -> "॥ Jai Shri Ram ॥"
+                bannerName.contains("Krishna", true) || bannerName.contains("Janmashtami", true) -> "॥ Jai Shri Krishna ॥"
+                bannerName.contains("Ekadashi", true) || bannerName.contains("Vitthal", true) -> "॥ Jai Hari Vitthal ॥"
+                bannerName.contains("Datta", true) -> "॥ Shri Gurudev Datta ॥"
+                bannerName.contains("Navratri", true) || bannerName.contains("Devi", true) -> "॥ Jai Mata Di ॥"
+                else -> "॥ Shri Ganeshaya Namah ॥"
+            }
+            return EventHonorificInfo(
+                sentimentType = EventSentimentType.CELEBRATION,
+                mangalacharan = mangalacharan,
+                bannerHeaderLine = "Happy $bannerName!",
+                defaultGreetingText = "Wishing you and your family happiness, peace, prosperity, and good health on this auspicious occasion of $bannerName!",
+                badgeLabel = if (isJayanti) "Jayanti Wishes" else "Best Wishes",
+                bgGradientStart = bgStart,
+                bgGradientEnd = bgEnd
+            )
+        }
 
         val mangalacharan = when {
             bannerName.contains("शिव") || bannerName.contains("शिवाजी") -> "॥ जय भवानी • जय शिवाजी ॥"
@@ -246,8 +306,6 @@ object EventHonorificEngine {
         }
 
         val badge = if (isJayanti) "जयंती शुभेच्छा" else "हार्दिक शुभेच्छा"
-        val bgStart = 0xFF800000L // Deep Crimson Maroon
-        val bgEnd = 0xFF4A0000L
 
         val (header, greeting) = if (isJayanti) {
             val person = extractPersonName(bannerName, listOf("जयंती", "जन्मदिन", "प्रकट दिन"))

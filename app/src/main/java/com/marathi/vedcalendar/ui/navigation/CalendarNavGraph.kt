@@ -24,6 +24,7 @@ import com.marathi.vedcalendar.ui.search.SearchScreen
 import com.marathi.vedcalendar.ui.splash.SplashScreen
 import com.marathi.vedcalendar.util.AppLaunchContract
 import com.marathi.vedcalendar.util.AppLaunchRequest
+import com.marathi.vedcalendar.util.findActivity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -46,6 +47,7 @@ fun CalendarNavGraph(
     launchRequest: AppLaunchRequest? = null,
     onStartUpdateFlow: () -> Unit = {},
     onRequestPermission: ((() -> Unit) -> Unit)? = null,
+    onLanguageChanged: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var splashCompleted by remember { mutableStateOf(false) }
@@ -112,6 +114,7 @@ fun CalendarNavGraph(
                 isUpdateBlocked = isUpdateBlocked,
                 onStartUpdateFlow = onStartUpdateFlow,
                 onRequestPermission = onRequestPermission,
+                onLanguageChanged = onLanguageChanged,
                 onSplashFinished = {
                     navController.navigate(Screen.Calendar.route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
@@ -129,7 +132,7 @@ fun CalendarNavGraph(
         // मुख्य कॅलेंडर स्क्रीन
         composable(Screen.Calendar.route) {
             val context = androidx.compose.ui.platform.LocalContext.current
-            val activity = context as? android.app.Activity
+            val activity = context.findActivity()
             val calendarViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
                 CalendarViewModel(
                     getMonthCalendarUseCase = container.getMonthCalendarUseCase,
@@ -165,16 +168,22 @@ fun CalendarNavGraph(
                 },
                 onSearchClick = {
                     navController.navigate(Screen.Search.route)
-                }
+                },
+                onLanguageChanged = onLanguageChanged
             )
         }
 
         // सण व उत्सव पूर्ण-स्क्रीन शोध (Full-Screen Festival & Event Search)
         composable(Screen.Search.route) {
             val context = androidx.compose.ui.platform.LocalContext.current
-            val activity = context as? android.app.Activity
-            val availableYears = remember {
-                container.calendarRepository.getAvailableYears().takeIf { it.isNotEmpty() } ?: listOf(2026, 2027)
+            val activity = context.findActivity()
+            val availableYears by produceState(
+                initialValue = container.calendarRepository.getAvailableYears().takeIf { it.isNotEmpty() } ?: listOf(2026, 2027),
+                key1 = container
+            ) {
+                container.calendarRepository.dataUpdateFlow.collect {
+                    value = container.calendarRepository.getAvailableYears().takeIf { it.isNotEmpty() } ?: listOf(2026, 2027)
+                }
             }
             val allDays by produceState(
                 initialValue = emptyList(),

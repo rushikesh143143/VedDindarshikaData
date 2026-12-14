@@ -23,20 +23,22 @@ import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 @Composable
 fun MandatoryPermissionDialog(
     onGrantPermission: () -> Unit,
     onSkipPermission: () -> Unit
 ) {
-    Dialog(
-        onDismissRequest = { /* Non-dismissible */ },
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false
-        )
-    ) {
-        Surface(
+    ProvideLocalizedContext {
+        Dialog(
+            onDismissRequest = { /* Non-dismissible */ },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        ) {
+            Surface(
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             tonalElevation = 8.dp,
@@ -84,7 +86,7 @@ fun MandatoryPermissionDialog(
                         Text(text = "🔔", fontSize = 16.sp)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "दररोज सकाळी अचूक पंचांग",
+                            text = stringResource(R.string.permission_bullet_1),
                             fontSize = 14.sp,
                             color = Color.DarkGray,
                             fontWeight = FontWeight.Medium
@@ -94,7 +96,7 @@ fun MandatoryPermissionDialog(
                         Text(text = "🚩", fontSize = 16.sp)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "संकष्टी चतुर्थी व एकादशी स्मरणपत्र",
+                            text = stringResource(R.string.permission_bullet_2),
                             fontSize = 14.sp,
                             color = Color.DarkGray,
                             fontWeight = FontWeight.Medium
@@ -104,7 +106,7 @@ fun MandatoryPermissionDialog(
                         Text(text = "🎉", fontSize = 16.sp)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "महत्त्वाचे सण व सुट्ट्यांच्या अपडेट्स",
+                            text = stringResource(R.string.permission_bullet_3),
                             fontSize = 14.sp,
                             color = Color.DarkGray,
                             fontWeight = FontWeight.Medium
@@ -156,6 +158,7 @@ fun MandatoryPermissionDialog(
                     )
                 }
             }
+        }
         }
     }
 }

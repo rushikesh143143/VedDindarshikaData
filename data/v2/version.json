@@ -1,6 +1,6 @@
 {
-  "version": 117,
-  "last_updated": "2026-12-10",
+  "version": 119,
+  "last_updated": "2026-12-14",
   "active_years": [
     2026,
     2027
@@ -44,5 +44,49 @@
   "status_photos_version": 12,
   "status_photos_file": "status_photos_manifest.json",
   "status_titles_version": 9,
-  "status_titles_file": "status_titles.json"
+  "status_titles_file": "status_titles.json",
+  "languages": {
+    "en": {
+      "enabled": true,
+      "name": "English",
+      "base_path": "english/",
+      "version": 2,
+      "last_updated": "2026-12-14",
+      "active_years": [
+        2026,
+        2027
+      ],
+      "aarti_version": 1,
+      "aarti_file": "aarti_data.enc",
+      "rashi_version": 1,
+      "status_photos_version": 1,
+      "status_photos_file": "status_photos_manifest.json",
+      "status_titles_version": 2,
+      "status_titles_file": "status_titles.json",
+      "years": {
+        "2026": {
+          "version": 2,
+          "calendar_file": "calendar_data_2026.enc",
+          "vivah_file": "vivah_muhurt_2026.enc",
+          "chaturthi_file": "chaturthi_2026.enc",
+          "ekadashi_file": "ekadashi_2026.enc",
+          "govt_holidays_file": "govt_holidays_2026.enc",
+          "rashi_file": "rashi_bhavishya_2026.enc",
+          "panchang_table_file": "panchang_data_2026.enc",
+          "rashi_version": 1
+        },
+        "2027": {
+          "version": 1,
+          "calendar_file": "calendar_data_2027.enc",
+          "vivah_file": "vivah_muhurt_2027.enc",
+          "chaturthi_file": "chaturthi_2027.enc",
+          "ekadashi_file": "ekadashi_2027.enc",
+          "govt_holidays_file": "govt_holidays_2027.enc",
+          "rashi_file": "rashi_bhavishya_2027.enc",
+          "panchang_table_file": "panchang_data_2027.enc",
+          "rashi_version": 1
+        }
+      }
+    }
+  }
 }

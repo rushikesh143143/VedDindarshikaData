@@ -129,10 +129,11 @@ fun StatusMakerDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
+    com.marathi.vedcalendar.util.ProvideLocalizedContext {
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
         Surface(
             shape = RoundedCornerShape(22.dp),
             color = Color.White,
@@ -173,17 +174,19 @@ fun StatusMakerDialog(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = if (hasFestivals) "आजचे पंचांग व दिनविशेष कार्ड" else "आजचे पंचांग व सुविचार कार्ड",
+                                text = stringResource(
+                                    if (hasFestivals) R.string.status_card_title_festivals
+                                    else R.string.status_card_title_daily
+                                ),
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (showTributeStyle) Color(0xFF1E3A8A) else VedPrimaryMaroon
                             )
                             Text(
-                                text = if (hasFestivals) {
-                                    "आजचे पंचांग, दिनविशेष व सदिच्छा शेअर करा"
-                                } else {
-                                    "आजचे पंचांग व सुविचार आपल्या नावासह शेअर करा"
-                                },
+                                text = stringResource(
+                                    if (hasFestivals) R.string.status_card_subtitle_festivals
+                                    else R.string.status_card_subtitle_daily
+                                ),
                                 fontSize = 11.5.sp,
                                 color = Color(0xFF64748B)
                             )
@@ -223,7 +226,7 @@ fun StatusMakerDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "दैनिक पंचांग व सुविचार",
+                            text = stringResource(R.string.status_tab_daily_full),
                             fontSize = 12.5.sp,
                             fontWeight = if (selectedType == StatusShareType.DAILY_PANCHANG) FontWeight.Bold else FontWeight.Medium,
                             color = if (selectedType == StatusShareType.DAILY_PANCHANG) Color.White else Color(0xFF475569)
@@ -232,7 +235,7 @@ fun StatusMakerDialog(
 
                     // २. सण / अभिवादन बॅनर टॅब (फक्त १ किंवा अधिक सण/दिनविशेष असल्यासच दिसेल)
                     if (hasFestivals) {
-                        val festivalTabLabel = "सण / उत्सव (${greetableFestivals.size})"
+                        val festivalTabLabel = stringResource(R.string.status_tab_festival_full_count, greetableFestivals.size)
                         Box(
                             modifier = Modifier
                                 .weight(1f)
@@ -257,7 +260,7 @@ fun StatusMakerDialog(
                 if (selectedType == StatusShareType.FESTIVAL_BANNER) {
                     // ३. सण / इव्हेंट निवड
                     Text(
-                        text = "प्रसंग किंवा सण निवडा:",
+                        text = stringResource(R.string.status_select_occasion),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF1E293B)
@@ -329,7 +332,7 @@ fun StatusMakerDialog(
                                 .padding(bottom = 8.dp)
                         ) {
                             Text(
-                                text = "आज कॅलेंडरमध्ये विशेष सण नोंदवलेला नाही. आपण खाली कोणताही सण, उत्सव किंवा महापुरुषांचे नाव लिहू शकता:",
+                                text = stringResource(R.string.status_no_festival_prompt),
                                 fontSize = 12.sp,
                                 color = Color(0xFF64748B),
                                 modifier = Modifier.padding(10.dp)
@@ -341,7 +344,7 @@ fun StatusMakerDialog(
                                 selectedFestival = it
                                 userSentimentOverride = null
                             },
-                            label = { Text("सण / प्रसंग किंवा महापुरुषाचे नाव") },
+                            label = { Text(stringResource(R.string.status_custom_event_label)) },
                             singleLine = true,
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -353,7 +356,7 @@ fun StatusMakerDialog(
                     // ४. मुख्य शीर्षक निवड (डॅशबोर्डवरून या इव्हेंटसाठी निवडलेली रेडिओ बटण यादी)
                     if (availableTitles.isNotEmpty()) {
                         Text(
-                            text = "मुख्य शीर्षक निवडा:",
+                            text = stringResource(R.string.status_select_main_title),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF1E293B)
@@ -415,13 +418,16 @@ fun StatusMakerDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isTribute) "आदरांजली संदेश मजकूर:" else "सदिच्छा व शुभेच्छा संदेश:",
+                            text = stringResource(
+                                if (isTribute) R.string.status_tribute_msg_label
+                                else R.string.status_greeting_msg_label
+                            ),
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFF334155)
                         )
                         Text(
-                            text = "✏️ बदलू शकता",
+                            text = stringResource(R.string.status_editable_hint),
                             fontSize = 11.sp,
                             color = Color(0xFF2563EB)
                         )
@@ -485,7 +491,10 @@ fun StatusMakerDialog(
                 // ८. नाव / शुभेच्छुक (फक्त सण / उत्सव कार्डसाठी; दैनिक पंचांगसाठी नाही)
                 if (selectedType == StatusShareType.FESTIVAL_BANNER) {
                     Text(
-                        text = if (isTribute) "विनम्र अभिवादक (आपले नाव / कुटुंब):" else "शुभेच्छुक (आपले नाव / कुटुंब):",
+                        text = stringResource(
+                            if (isTribute) R.string.status_sender_tribute_label
+                            else R.string.status_sender_wish_label
+                        ),
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF334155)
@@ -554,7 +563,7 @@ fun StatusMakerDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "व्हॉट्सॲपवर शेअर करा",
+                        text = stringResource(R.string.status_btn_share_whatsapp_label),
                         fontSize = 14.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -598,7 +607,7 @@ fun StatusMakerDialog(
                         .height(46.dp)
                 ) {
                     Text(
-                        text = "इतर ॲप्सवर पाठवा",
+                        text = stringResource(R.string.status_btn_share_other_label),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF334155)
@@ -606,5 +615,6 @@ fun StatusMakerDialog(
                 }
             }
         }
+    }
     }
 }

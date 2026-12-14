@@ -22,6 +22,7 @@ import androidx.compose.ui.window.Dialog
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 import com.marathi.vedcalendar.ui.theme.KalnirnayVibrantBlue
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 import java.util.Calendar
 import java.util.Locale
 
@@ -117,8 +118,9 @@ fun AddNoteDialog(
         )
     }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
+    ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
+            Surface(
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             modifier = modifier.fillMaxWidth()
@@ -256,6 +258,7 @@ fun AddNoteDialog(
                     }
                 }
             }
+        }
         }
     }
 }

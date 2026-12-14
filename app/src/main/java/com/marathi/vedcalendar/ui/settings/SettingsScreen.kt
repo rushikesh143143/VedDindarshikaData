@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -19,26 +20,135 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
-
+import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 import com.marathi.vedcalendar.ui.theme.VedScreenBg
+import com.marathi.vedcalendar.util.LanguageManager
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
+import kotlinx.coroutines.launch
+
+/**
+ * सेटिंग्जमधून भाषा बदलताना आवश्यक असल्यास डेटा डाउनलोड करून
+ * नंतरच भाषा स्विच करण्याचा समन्वयक (Unit-testable Coordinator)
+ */
+object LanguageSwitchCoordinator {
+    sealed class SwitchOutcome {
+        data class Switched(val downloaded: Boolean) : SwitchOutcome()
+        data class Failed(val error: Throwable) : SwitchOutcome()
+    }
+
+    suspend fun switchLanguage(
+        targetLang: String,
+        isDatabaseEmpty: suspend (String) -> Boolean,
+        hasNewDataVersion: suspend (String) -> Boolean,
+        syncData: suspend (String, (Float, String) -> Unit) -> Result<Unit>,
+        clearIncompleteData: suspend (String) -> Unit,
+        onProgress: (Float, String) -> Unit,
+        onCommit: (String) -> Unit
+    ): SwitchOutcome {
+        val wasDbEmpty = isDatabaseEmpty(targetLang)
+        val needsDownload = wasDbEmpty || try {
+            hasNewDataVersion(targetLang)
+        } catch (_: Exception) {
+            false
+        }
+
+        if (!needsDownload) {
+            onCommit(targetLang)
+            return SwitchOutcome.Switched(downloaded = false)
+        }
+
+        val syncResult = syncData(targetLang, onProgress)
+        return if (syncResult.isSuccess) {
+            onCommit(targetLang)
+            SwitchOutcome.Switched(downloaded = true)
+        } else {
+            if (wasDbEmpty || isDatabaseEmpty(targetLang)) {
+                clearIncompleteData(targetLang)
+            }
+            val ex = syncResult.exceptionOrNull() ?: IllegalStateException("Sync failed")
+            SwitchOutcome.Failed(ex)
+        }
+    }
+}
 
 /**
  * सेटिंग्ज स्क्रीन (Settings Screen)
- * अनावश्यक भाषा व शहर पर्याय काढून उपयुक्त ॲप पर्याय, डेमो व माहिती समाविष्ट केली आहे.
  */
 @Composable
 fun SettingsScreen(
     onShareApp: () -> Unit,
     onReplaySpotlight: () -> Unit = {},
+    onLanguageChanged: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
+    val syncManager = remember { com.marathi.vedcalendar.data.remote.CalendarSyncManager(context) }
+    val scope = rememberCoroutineScope()
+
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    val currentLang = LanguageManager.currentLangState
+
+    var pendingTargetLang by remember { mutableStateOf<String?>(null) }
+    var isDownloadingLanguage by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableFloatStateOf(0f) }
+    var downloadStatusText by remember { mutableStateOf("") }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+
+    fun startLanguageSwitch(targetLang: String) {
+        val targetCtx = LanguageManager.wrapContextForLang(context, targetLang)
+        pendingTargetLang = targetLang
+        downloadError = null
+        isDownloadingLanguage = true
+        downloadProgress = 0.05f
+        downloadStatusText = targetCtx.getString(R.string.splash_status_checking_data)
+
+        scope.launch {
+            val outcome = LanguageSwitchCoordinator.switchLanguage(
+                targetLang = targetLang,
+                isDatabaseEmpty = { lang -> syncManager.isDatabaseEmpty(lang = lang) },
+                hasNewDataVersion = { lang -> syncManager.hasNewDataVersion(lang = lang) },
+                syncData = { lang, onProg ->
+                    syncManager.syncData(forceDownload = false, lang = lang, onProgress = onProg)
+                },
+                clearIncompleteData = { lang -> syncManager.clearIncompleteData(lang = lang) },
+                onProgress = { prog, status ->
+                    downloadProgress = prog
+                    downloadStatusText = status
+                },
+                onCommit = { lang ->
+                    LanguageManager.setSelectedLanguage(context, lang, markChosen = true)
+                    com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(context)
+                    com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(context)
+                    onLanguageChanged()
+                }
+            )
+
+            isDownloadingLanguage = false
+            when (outcome) {
+                is LanguageSwitchCoordinator.SwitchOutcome.Switched -> {
+                    pendingTargetLang = null
+                    downloadError = null
+                }
+                is LanguageSwitchCoordinator.SwitchOutcome.Failed -> {
+                    val ex = outcome.error
+                    downloadError = if (ex is java.io.IOException || ex.message?.contains("इंटरनेट") == true) {
+                        targetCtx.getString(R.string.splash_error_no_internet)
+                    } else {
+                        ex.localizedMessage ?: targetCtx.getString(R.string.error_no_internet_message)
+                    }
+                }
+            }
+        }
+    }
 
     Column(
         modifier = modifier
@@ -66,6 +176,17 @@ fun SettingsScreen(
                 .padding(bottom = 16.dp)
         ) {
             Column {
+                SettingsClickableItem(
+                    icon = Icons.Default.Language,
+                    title = stringResource(R.string.settings_language_title),
+                    subtitle = if (currentLang == LanguageManager.LANG_ENGLISH) {
+                        stringResource(R.string.settings_language_english)
+                    } else {
+                        stringResource(R.string.settings_language_marathi)
+                    },
+                    onClick = { showLanguageDialog = true }
+                )
+                HorizontalDivider(color = Color(0xFFF1F5F9))
                 SettingsClickableItem(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.settings_rate_app_title),
@@ -95,8 +216,8 @@ fun SettingsScreen(
                     HorizontalDivider(color = Color(0xFFF1F5F9))
                     SettingsClickableItem(
                         icon = Icons.Default.Notifications,
-                        title = "दैनिक नोटिफिकेशन सेटिंग्ज",
-                        subtitle = "वेळेवर पंचांग व सुविचार मिळण्यासाठी ऑटोस्टार्ट चालू करा",
+                        title = stringResource(R.string.settings_autostart_title),
+                        subtitle = stringResource(R.string.settings_autostart_subtitle),
                         onClick = {
                             com.marathi.vedcalendar.util.AutoStartHelper.openAutoStartSettings(context)
                         }
@@ -111,12 +232,10 @@ fun SettingsScreen(
                     }
                 }
                 val rawVersionName = packageInfo?.versionName ?: com.marathi.vedcalendar.BuildConfig.VERSION_NAME
-                val marathiVersionName = remember(rawVersionName) {
-                    rawVersionName.map { char ->
-                        if (char in '0'..'9') charArrayOf('०', '१', '२', '३', '४', '५', '६', '७', '८', '९')[char - '0'] else char
-                    }.joinToString("")
+                val formattedVersionName = remember(rawVersionName, currentLang) {
+                    rawVersionName.toMarathiDigits()
                 }
-                val versionSubtitle = "आवृत्ती $marathiVersionName (२०२६-२०२७)"
+                val versionSubtitle = stringResource(R.string.settings_version_format, formattedVersionName)
 
                 HorizontalDivider(color = Color(0xFFF1F5F9))
                 SettingsClickableItem(
@@ -149,6 +268,57 @@ fun SettingsScreen(
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
                     color = Color(0xFF475569)
+                )
+            }
+        }
+    }
+
+    if (showLanguageDialog) {
+        com.marathi.vedcalendar.ui.sync.LanguageSelectionDialog(
+            initialLang = currentLang,
+            dismissible = true,
+            forceEnglishUi = false,
+            onDismiss = { showLanguageDialog = false },
+            onLanguageConfirmed = { newLang ->
+                showLanguageDialog = false
+                if (newLang != currentLang) {
+                    startLanguageSwitch(newLang)
+                }
+            }
+        )
+    }
+
+    if (isDownloadingLanguage) {
+        val targetLang = pendingTargetLang ?: currentLang
+        com.marathi.vedcalendar.ui.sync.DownloadProgressDialog(
+            progress = downloadProgress,
+            statusText = downloadStatusText,
+            overrideLang = targetLang
+        )
+    }
+
+    val errorMsg = downloadError
+    if (errorMsg != null) {
+        val targetLang = pendingTargetLang ?: currentLang
+        Dialog(
+            onDismissRequest = {
+                downloadError = null
+                pendingTargetLang = null
+            },
+            properties = DialogProperties(
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            ProvideLocalizedContext(langCode = targetLang) {
+                com.marathi.vedcalendar.ui.sync.DownloadErrorScreen(
+                    errorMessage = errorMsg,
+                    onRetry = { startLanguageSwitch(targetLang) },
+                    onCancel = {
+                        downloadError = null
+                        pendingTargetLang = null
+                    }
                 )
             }
         }

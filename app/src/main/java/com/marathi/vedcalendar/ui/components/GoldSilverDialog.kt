@@ -25,6 +25,7 @@ import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.data.datasource.GoldSilverRates
 import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 /**
  * आजचे सोने-चांदीचे थेट सराफा भाव दाखवणारा सुंदर डायलॉग
@@ -37,8 +38,9 @@ fun GoldSilverDialog(
     isRefreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
+    ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
+            Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
@@ -83,10 +85,14 @@ fun GoldSilverDialog(
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryDark
                             )
+                            val localizedCity = com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.localizeCityName(
+                                city = rates.city,
+                                isEnglish = com.marathi.vedcalendar.util.LanguageManager.isEnglish()
+                            )
                             val subtitleText = if (rates.lastUpdated.isNotBlank()) {
-                                stringResource(R.string.gold_silver_bazaar_update_format, rates.city, rates.lastUpdated)
+                                stringResource(R.string.gold_silver_bazaar_update_format, localizedCity, rates.lastUpdated)
                             } else {
-                                "${rates.city} ${stringResource(R.string.gold_silver_bazaar_suffix)}"
+                                "$localizedCity ${stringResource(R.string.gold_silver_bazaar_suffix)}"
                             }
                             Text(
                                 text = subtitleText,
@@ -265,6 +271,7 @@ fun GoldSilverDialog(
                     )
                 }
             }
+        }
         }
     }
 }

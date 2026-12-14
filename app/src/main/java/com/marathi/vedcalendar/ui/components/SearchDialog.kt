@@ -23,6 +23,7 @@ import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.*
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 import android.app.Activity
 import android.content.Intent
@@ -91,8 +92,9 @@ fun SearchDialog(
         }
     }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
+    ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
+            Surface(
             shape = RoundedCornerShape(16.dp),
             color = Color.White,
             modifier = modifier
@@ -245,13 +247,9 @@ fun SearchDialog(
                 }
             }
         }
+        }
     }
 }
-
-private val gregorianMarathiMonths = listOf(
-    "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
-    "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
-)
 
 @Composable
 private fun SearchResultItem(
@@ -260,7 +258,7 @@ private fun SearchResultItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val monthName = gregorianMarathiMonths.getOrElse(day.month - 1) { "" }
+    val monthName = com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource.getMonthName(day.month)
     val isToday = day.date == todayDateStr
     val isUpcoming = day.date >= todayDateStr && todayDateStr.isNotBlank()
 

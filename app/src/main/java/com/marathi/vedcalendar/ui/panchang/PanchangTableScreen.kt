@@ -18,12 +18,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.marathi.vedcalendar.R
+import com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 
@@ -35,11 +38,6 @@ private val BorderColor = Color(0xFFCBD5E1)
 private val HeaderTextColor = Color.White
 private val DarkTextColor = Color(0xFF1E293B)
 private val SpecialHighlightBg = Color(0xFFFEF3C7)
-
-private val MonthNames = listOf(
-    "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
-    "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
-)
 
 @Composable
 fun PanchangTableScreen(
@@ -71,7 +69,7 @@ fun PanchangTableScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "मासिक पंचांग तक्ता",
+                        text = stringResource(R.string.panchang_screen_title),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = VedPrimaryMaroon
@@ -95,7 +93,7 @@ fun PanchangTableScreen(
                             )
                             Spacer(modifier = Modifier.width(3.dp))
                             Text(
-                                text = "मुंबई वेळेप्रमाणे",
+                                text = stringResource(R.string.panchang_mumbai_time_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = VedPrimaryMaroon
@@ -112,7 +110,7 @@ fun PanchangTableScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "वर्ष : ",
+                        text = stringResource(R.string.panchang_year_label),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = DarkTextColor
@@ -147,12 +145,13 @@ fun PanchangTableScreen(
 
                 // ३. महिना निवडीचे स्क्रोलिंग चिप्स (जानेवारी ते डिसेंबर)
                 val monthScrollState = rememberScrollState()
+                val monthNames = CalendarLocalDataSource.getMonthNamesList()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(monthScrollState)
                 ) {
-                    MonthNames.forEachIndexed { idx, mName ->
+                    monthNames.forEachIndexed { idx, mName ->
                         val mNum = idx + 1
                         val isSelected = uiState.selectedMonth == mNum
                         Surface(
@@ -215,11 +214,12 @@ fun PanchangTableScreen(
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
+                        val currentMonthLabel = CalendarLocalDataSource.getMonthName(uiState.selectedMonth)
                         Text(
                             text = if (uiState.panchangDoc == null)
-                                "${uiState.selectedYear.toMarathiDigits()} या वर्षाचा पंचांग तक्ता उपलब्ध नाही"
+                                stringResource(R.string.panchang_year_unavailable, uiState.selectedYear.toMarathiDigits())
                             else
-                                "${MonthNames[uiState.selectedMonth - 1]} महिन्याचा पंचांग तक्ता लवकरच उपलब्ध होईल",
+                                stringResource(R.string.panchang_month_unavailable, currentMonthLabel),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color(0xFF475569),
@@ -269,8 +269,8 @@ fun PanchangTableScreen(
                             .width(95.dp)
                             .fillMaxHeight()
                     ) {
-                        HeaderCell(text = "ता.", width = 45.dp)
-                        HeaderCell(text = "वार", width = 50.dp)
+                        HeaderCell(text = stringResource(R.string.panchang_col_date), width = 45.dp)
+                        HeaderCell(text = stringResource(R.string.panchang_col_day), width = 50.dp)
                     }
 
                     // मधली विभाजक रेष
@@ -288,18 +288,19 @@ fun PanchangTableScreen(
                             .fillMaxHeight()
                             .horizontalScroll(horizontalScrollState)
                     ) {
-                        HeaderCell("तिथी", 85.dp)
-                        HeaderCell("वेळ", 60.dp)
-                        HeaderCell("नक्षत्र", 85.dp)
-                        HeaderCell("वेळ", 60.dp)
-                        HeaderCell("योग", 80.dp)
-                        HeaderCell("वेळ", 60.dp)
-                        HeaderCell("करण", 80.dp)
-                        HeaderCell("वेळ", 60.dp)
-                        HeaderCell("चंद्रराशी (बदल वेळेसह)", 155.dp)
-                        HeaderCell("सूर्योदय", 65.dp)
-                        HeaderCell("सूर्यास्त", 65.dp)
-                        HeaderCell("भा.सौर", 70.dp)
+                        val timeColLabel = stringResource(R.string.panchang_col_time)
+                        HeaderCell(stringResource(R.string.panchang_col_tithi), 85.dp)
+                        HeaderCell(timeColLabel, 60.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_nakshatra), 85.dp)
+                        HeaderCell(timeColLabel, 60.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_yoga), 80.dp)
+                        HeaderCell(timeColLabel, 60.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_karana), 80.dp)
+                        HeaderCell(timeColLabel, 60.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_rashi), 155.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_sunrise), 65.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_sunset), 65.dp)
+                        HeaderCell(stringResource(R.string.panchang_col_bha_saur), 70.dp)
                     }
                 }
 

@@ -1,5 +1,7 @@
 package com.marathi.vedcalendar.data.datasource
 
+import com.marathi.vedcalendar.util.LanguageManager
+
 object DinvisheshProvider {
 
     private val suvicharList = listOf(
@@ -18,6 +20,24 @@ object DinvisheshProvider {
         "शांत मन हे जगातील सर्वात मोठे सामर्थ्य आहे.",
         "जीवनात नेहमी सकारात्मक दृष्टिकोन ठेवा, मार्ग आपोआप निघतो.",
         "प्रत्येक नवा दिवस नवी संधी आणि नवी आशा घेऊन येतो."
+    )
+
+    private val suvicharListEn = listOf(
+        "Truthfulness and integrity are a person's true wealth.",
+        "Determination and patience are the keys to achieving any goal.",
+        "Do good deeds sincerely; good results always follow in due time.",
+        "A pure and kind mind brings lasting peace and joy to life.",
+        "Self-belief gives you the strength to overcome every obstacle.",
+        "Every beautiful day begins with a positive and grateful thought.",
+        "The eagerness to keep learning is what drives real progress.",
+        "Ego holds a person back, while humility elevates them.",
+        "The blessings of parents are the greatest strength in life.",
+        "To achieve success, first learn to believe in yourself.",
+        "One who values time is never defeated in life.",
+        "Helping others selflessly is the truest form of humanity.",
+        "A calm and composed mind is the greatest strength in the world.",
+        "Always maintain a positive outlook; the path reveals itself.",
+        "Every new day brings fresh opportunities and renewed hope."
     )
 
     private val goodNightList = listOf(
@@ -54,19 +74,104 @@ object DinvisheshProvider {
         "नव्या आशा, नवे संकल्प आणि उज्ज्वल भविष्याच्या स्वप्नांसह शुभ रात्री!"
     )
 
-    fun getSuvichar(day: Int, month: Int): String {
-        val index = (day * 3 + month * 7) % suvicharList.size
-        return suvicharList[index]
+    private val goodNightListEn = listOf(
+        "Let go of the day's fatigue and enjoy a deep, peaceful sleep. May tomorrow bring fresh energy!",
+        "Cherish today's good memories as you drift off to sleep. Good Night!",
+        "May your night be calm, safe, and filled with serenity.",
+        "Keep a peaceful mind and let go of worries; tomorrow's dawn will bring new success.",
+        "A day of hard work is done—rest well and prepare to welcome tomorrow.",
+        "Wishing you a quiet night filled with sweet dreams and a wonderful tomorrow!",
+        "Sleep with positive thoughts so your morning feels just as bright.",
+        "Rest your mind in the stillness of the night; a new dawn brings new hope.",
+        "Be grateful for all that went well today and sleep peacefully. Good Night!",
+        "Praying for happiness, peace, and good health for you and your family. Good Night!",
+        "Every night gives us a fresh start to do better tomorrow. Sweet dreams!",
+        "Release today's stress and rest comfortably; everything will fall into place tomorrow.",
+        "May your life shine as calmly and brightly as a starry night. Good Night!",
+        "Bid farewell to the day with a smile and enjoy a restful sleep.",
+        "End the day with gratitude and peaceful reflection for a calm mind.",
+        "Celebrate today's small and big wins and look forward to tomorrow with new hope.",
+        "Sound sleep is the greatest secret to good health. Good Night!",
+        "Keep your heart happy with warm memories of loved ones. Peaceful night and sweet dreams!",
+        "Get complete rest tonight to pursue new goals tomorrow morning.",
+        "May a night filled with faith and contentment renew your strength. Good Night!",
+        "When the night is peaceful, thoughts become clear. Rest well!",
+        "Your hard work will surely bear fruit; rest peacefully tonight without worry.",
+        "A bright morning ready to empower your dreams awaits you. Good Night!",
+        "End the day with an open heart; new joy awaits at your doorstep tomorrow.",
+        "Wishing you restful sleep, sweet dreams, and a healthy tomorrow!",
+        "Forget worries, hold on to joy, and rest peacefully tonight.",
+        "Every setting sun prepares the way for a radiant sunrise tomorrow. Good Night!",
+        "May tonight bring peace, contentment, and positivity into your life.",
+        "End today sweetly with love from family and a grateful heart.",
+        "Rest calmly tonight so every moment tomorrow brings joy. Good Night!",
+        "Wishing you a Good Night filled with new hopes, goals, and bright dreams!"
+    )
+
+    fun getSuvichar(day: Int, month: Int, isEnglish: Boolean = LanguageManager.isEnglish()): String {
+        val list = if (isEnglish) suvicharListEn else suvicharList
+        val index = (day * 3 + month * 7) % list.size
+        return list[index]
     }
 
-    fun getGoodNightMessage(day: Int, month: Int): String {
-        val index = ((month - 1).coerceAtLeast(0) * 31 + (day - 1).coerceAtLeast(0)) % goodNightList.size
-        return goodNightList[index]
+    fun getGoodNightMessage(day: Int, month: Int, isEnglish: Boolean = LanguageManager.isEnglish()): String {
+        val list = if (isEnglish) goodNightListEn else goodNightList
+        val index = ((month - 1).coerceAtLeast(0) * 31 + (day - 1).coerceAtLeast(0)) % list.size
+        return list[index]
     }
 
-    fun getDinvishesh(day: Int, month: Int, festivals: List<String>): String {
-        // प्रथम महत्वाचे ऐतिहासिक दिवस
+    fun getDinvishesh(
+        day: Int,
+        month: Int,
+        festivals: List<String>,
+        isEnglish: Boolean = LanguageManager.isEnglish()
+    ): String {
         val key = "$month-$day"
+        if (isEnglish) {
+            val historicEn = when (key) {
+                "1-1" -> "New Year's Day."
+                "1-3" -> "Savitribai Phule Jayanti (Girls' Education Day)."
+                "1-12" -> "Swami Vivekananda & Jijau Masaheb Jayanti (National Youth Day)."
+                "1-23" -> "Netaji Subhas Chandra Bose Jayanti (Parakram Diwas)."
+                "1-26" -> "Indian Republic Day."
+                "2-19" -> "Chhatrapati Shivaji Maharaj Jayanti."
+                "2-27" -> "Marathi Language Pride Day (Kusumagraj Jayanti)."
+                "3-8" -> "International Women's Day."
+                "3-12" -> "Yashwantrao Chavan Jayanti."
+                "3-23" -> "Shaheed Diwas (Martyrs' Day)."
+                "4-11" -> "Mahatma Jyotirao Phule Jayanti."
+                "4-14" -> "Dr. Babasaheb Ambedkar Jayanti."
+                "5-1" -> "Maharashtra Day & International Labour Day."
+                "6-6" -> "Shivrajyabhishek Day (Coronation of Chhatrapati Shivaji Maharaj)."
+                "6-26" -> "Rajarshi Chhatrapati Shahu Maharaj Jayanti (Social Justice Day)."
+                "8-1" -> "Lokmanya Tilak Punyatithi & Annabhau Sathe Jayanti."
+                "8-15" -> "Indian Independence Day."
+                "9-5" -> "Teachers' Day (Dr. Sarvepalli Radhakrishnan Jayanti)."
+                "10-2" -> "Mahatma Gandhi & Lal Bahadur Shastri Jayanti."
+                "10-15" -> "Dr. A. P. J. Abdul Kalam Jayanti."
+                "11-14" -> "Pandit Jawaharlal Nehru Jayanti (Children's Day)."
+                "11-26" -> "Indian Constitution Day."
+                "11-28" -> "Mahatma Jyotirao Phule Punyatithi."
+                "12-6" -> "Dr. Babasaheb Ambedkar Mahaparinirvan Din."
+                else -> null
+            }
+            if (historicEn != null) return historicEn
+            val mainFest = festivals.firstOrNull()
+            return if (!mainFest.isNullOrBlank()) {
+                when {
+                    mainFest.contains("Ekadashi", true) -> "Today is $mainFest — auspicious day for fasting and devotion to Lord Vishnu."
+                    mainFest.contains("Chaturthi", true) -> "Today is $mainFest — auspicious day for Lord Ganesha worship and moonrise puja."
+                    mainFest.contains("Purnima", true) || mainFest.contains("Full Moon", true) -> "Today is $mainFest — sacred Full Moon day for prayers and charity."
+                    mainFest.contains("Amavasya", true) || mainFest.contains("New Moon", true) -> "Today is $mainFest — sacred New Moon day for ancestral remembrance and charity."
+                    mainFest.contains("Pradosh", true) -> "Today is $mainFest — auspicious Pradosh Vrat dedicated to Lord Shiva."
+                    else -> "Today is $mainFest — an auspicious day of joy and celebration."
+                }
+            } else {
+                "Make today auspicious and successful with positive thoughts, dedication, and kindness."
+            }
+        }
+
+        // प्रथम महत्वाचे ऐतिहासिक दिवस
         val historicEvent = when (key) {
             "1-1" -> "इंग्रजी नववर्ष दिन व भीमा कोरेगाव विजय दिन."
             "1-3" -> "क्रांतिज्योती सावित्रीबाई फुले जयंती (बालिका दिन)."

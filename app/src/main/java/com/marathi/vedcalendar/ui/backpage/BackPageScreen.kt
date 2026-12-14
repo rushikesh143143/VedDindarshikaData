@@ -103,9 +103,7 @@ fun BackPageScreen(
         initialValue = PanchangExtrasDataSource.getCachedAvailableYears() ?: listOf(2026, 2027),
         extrasVersion
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            PanchangExtrasDataSource.getAvailableYears(context)
-        }
+        value = PanchangExtrasDataSource.getAvailableYearsSuspend(context)
     }
     val isGoldSilverEnabled = com.marathi.vedcalendar.util.FeatureFlags.isGoldSilverEnabled
     val sections = remember(isGoldSilverEnabled) {
@@ -185,7 +183,7 @@ fun BackPageScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "वर्ष निवडा:",
+                    text = stringResource(R.string.backpage_select_year),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF64748B)
@@ -221,6 +219,7 @@ fun BackPageScreen(
 
         HorizontalPager(
             state = pagerState,
+            beyondViewportPageCount = 0,
             key = { page -> sections.getOrNull(page)?.name ?: page },
             verticalAlignment = Alignment.Top,
             modifier = Modifier
@@ -228,7 +227,7 @@ fun BackPageScreen(
                 .padding(12.dp)
         ) { page ->
             val section = sections.getOrNull(page) ?: return@HorizontalPager
-            val isPageVisible = pagerState.currentPage == page
+            val isPageVisible = pagerState.currentPage == page && !pagerState.isScrollInProgress
             when (section) {
                 BackPageSection.RASHI_BHAVISHYA -> RashiBhavishyaSection(
                     monthName = currentMonthName,
@@ -283,22 +282,19 @@ private fun RashiBhavishyaSection(
         selectedMonth,
         year
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            RashiBhavishyaDataSource.getRashiBhavishya(context, selectedMonth, year)
-        }
+        value = RashiBhavishyaDataSource.getRashiBhavishyaSuspend(context, selectedMonth, year)
     }
     val dailyRashis by produceState(
         initialValue = emptyList<DailyRashiDetail>(),
         year
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            RashiBhavishyaDataSource.getDailyRashiBhavishya(context)
-        }
+        value = RashiBhavishyaDataSource.getDailyRashiBhavishyaSuspend(context)
     }
 
     val todayCalendar = remember { Calendar.getInstance() }
     val todayDateFormatted = remember {
-        val sdf = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("mr", "IN"))
+        val locale = if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) Locale.ENGLISH else Locale("mr", "IN")
+        val sdf = SimpleDateFormat("EEEE, d MMMM yyyy", locale)
         sdf.format(todayCalendar.time).toMarathiDigits()
     }
 
@@ -333,7 +329,7 @@ private fun RashiBhavishyaSection(
                                 .clickable { onDailyModeChange(true) }
                         ) {
                             Text(
-                                text = "आजचे दैनिक (${todayCalendar.get(Calendar.YEAR).toMarathiDigits()})",
+                                text = stringResource(R.string.backpage_daily_rashi_tab, todayCalendar.get(Calendar.YEAR).toMarathiDigits()),
                                 fontSize = 13.sp,
                                 fontWeight = if (isDailyMode) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isDailyMode) Color.White else Color(0xFF475569),
@@ -350,7 +346,7 @@ private fun RashiBhavishyaSection(
                                 .clickable { onDailyModeChange(false) }
                         ) {
                             Text(
-                                text = "मासिक राशीभविष्य",
+                                text = stringResource(R.string.backpage_monthly_rashi_tab),
                                 fontSize = 13.sp,
                                 fontWeight = if (!isDailyMode) FontWeight.Bold else FontWeight.Medium,
                                 color = if (!isDailyMode) Color.White else Color(0xFF475569),
@@ -371,7 +367,7 @@ private fun RashiBhavishyaSection(
                         ) {
                             Column {
                                 Text(
-                                    text = "आजचे दैनिक राशीभविष्य",
+                                    text = stringResource(R.string.backpage_daily_rashi_title),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = VedPrimaryMaroon
@@ -388,7 +384,7 @@ private fun RashiBhavishyaSection(
                                 border = BorderStroke(0.8.dp, Color(0xFFFDE68A))
                             ) {
                                 Text(
-                                    text = "२०२६ दैनिक",
+                                    text = stringResource(R.string.backpage_daily_rashi_badge, todayCalendar.get(Calendar.YEAR).toMarathiDigits()),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFB45309),
@@ -463,7 +459,7 @@ private fun RashiBhavishyaSection(
         }
 
         if (isDailyMode) {
-            itemsIndexed(dailyRashis) { index, rashi ->
+            itemsIndexed(dailyRashis, key = { _, r -> "daily_${r.id}" }) { index, rashi ->
                 if (index == 2) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
@@ -475,7 +471,7 @@ private fun RashiBhavishyaSection(
                 DailyRashiDetailCard(rashi = rashi, todayDate = todayDateFormatted)
             }
         } else {
-            itemsIndexed(monthlyRashis) { index, rashi ->
+            itemsIndexed(monthlyRashis, key = { _, r -> "monthly_${r.id}" }) { index, rashi ->
                 if (index == 2) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
@@ -741,13 +737,15 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                             }
                         }
                         Text(
-                            text = "स्वामी: ${rashi.swami} • तत्त्व: ${rashi.tatva}",
+                            text = stringResource(R.string.backpage_rashi_swami_tatva, rashi.swami, rashi.tatva),
                             fontSize = 11.5.sp,
                             color = Color(0xFF64748B)
                         )
                     }
                 }
 
+                val dailyShareTemplate = stringResource(R.string.backpage_daily_share_template)
+                val dailyShareTitle = stringResource(R.string.backpage_daily_rashi_share_title)
                 Surface(
                     shape = CircleShape,
                     color = Color(0xFFF8FAFC),
@@ -756,21 +754,24 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                 ) {
                     IconButton(
                         onClick = {
-                            val shareText = "🔮 आजचे दैनिक राशीभविष्य (${rashi.nameMarathi} ${rashi.symbol})\n" +
-                                    "📅 तारीख: $todayDate\n\n" +
-                                    "⭐ आजचे भविष्य:\n${rashi.prediction}\n\n" +
-                                    "💼 कार्यक्षेत्र: ${rashi.career}\n" +
-                                    "💰 आर्थिक: ${rashi.finance}\n" +
-                                    "👨‍👩‍👧 कुटुंब: ${rashi.family}\n\n" +
-                                    "✨ शुभ अंक: ${rashi.shubhAnk} | शुभ रंग: ${rashi.shubhRang} | दिशा: ${rashi.shubhDisha}\n\n" +
-                                    "सौजन्य: वेद दिनदर्शिका\n\n" +
-                                    "📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\n" +
-                                    "https://play.google.com/store/apps/details?id=com.marathi.vedcalendar"
+                            val shareText = String.format(
+                                dailyShareTemplate,
+                                rashi.nameMarathi,
+                                rashi.symbol,
+                                todayDate,
+                                rashi.prediction,
+                                rashi.career,
+                                rashi.finance,
+                                rashi.family,
+                                rashi.shubhAnk,
+                                rashi.shubhRang,
+                                rashi.shubhDisha
+                            )
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, shareText)
                             }
-                            context.startActivity(Intent.createChooser(intent, "दैनिक राशीभविष्य शेअर करा"))
+                            context.startActivity(Intent.createChooser(intent, dailyShareTitle))
                         },
                         modifier = Modifier.size(34.dp)
                     ) {
@@ -809,9 +810,9 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                DailyMiniRow(icon = "💼", title = "नोकरी/व्यवसाय", desc = rashi.career)
-                DailyMiniRow(icon = "💰", title = "आर्थिक स्थिती", desc = rashi.finance)
-                DailyMiniRow(icon = "👨‍👩‍👧", title = "कुटुंब व आरोग्य", desc = rashi.family)
+                DailyMiniRow(icon = "💼", title = stringResource(R.string.backpage_daily_career), desc = rashi.career)
+                DailyMiniRow(icon = "💰", title = stringResource(R.string.backpage_daily_finance), desc = rashi.finance)
+                DailyMiniRow(icon = "👨‍👩‍👧", title = stringResource(R.string.backpage_daily_family), desc = rashi.family)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -831,7 +832,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = "शुभ अंक", fontSize = 10.5.sp, color = Color(0xFFB45309))
+                        Text(text = stringResource(R.string.backpage_shubh_ank_label), fontSize = 10.5.sp, color = Color(0xFFB45309))
                         Text(text = rashi.shubhAnk, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF92400E))
                     }
                 }
@@ -846,7 +847,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = "शुभ रंग", fontSize = 10.5.sp, color = Color(0xFF475569))
+                        Text(text = stringResource(R.string.backpage_shubh_rang_label), fontSize = 10.5.sp, color = Color(0xFF475569))
                         Text(text = rashi.shubhRang, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B), maxLines = 1)
                     }
                 }
@@ -861,7 +862,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = "शुभ दिशा", fontSize = 10.5.sp, color = Color(0xFF1E40AF))
+                        Text(text = stringResource(R.string.backpage_shubh_disha_label), fontSize = 10.5.sp, color = Color(0xFF1E40AF))
                         Text(text = rashi.shubhDisha, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1D4ED8))
                     }
                 }
@@ -911,9 +912,7 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
         year,
         extrasVersion
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            PanchangExtrasDataSource.getExtrasForYear(context, year)
-        }
+        value = PanchangExtrasDataSource.getExtrasForYearSuspend(context, year)
     }
 
     val todayCalendar = remember { Calendar.getInstance() }
@@ -1017,7 +1016,7 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "💍 पुढील आगामी विवाह मुहूर्त",
+                            text = stringResource(R.string.backpage_vivah_upcoming_title),
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
@@ -1027,7 +1026,7 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
                             color = VedPrimaryMaroon
                         ) {
                             Text(
-                                text = "आगामी",
+                                text = stringResource(R.string.backpage_upcoming_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -1051,7 +1050,7 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
             item(key = "vivah_empty_$year") {
                 EmptyYearSectionCard(
                     emoji = "💍",
-                    message = "वर्ष ${year.toMarathiDigits()} साठी विवाह मुहूर्त अद्याप उपलब्ध नाहीत."
+                    message = stringResource(R.string.backpage_vivah_empty, year.toMarathiDigits())
                 )
             }
         }
@@ -1060,7 +1059,7 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
         if (remainingMuhurtas.isNotEmpty()) {
             item(key = "all_vivah_header_$year") {
                 Text(
-                    text = "सर्व विवाह मुहूर्त यादी (${year.toMarathiDigits()}):",
+                    text = stringResource(R.string.backpage_vivah_all_list, year.toMarathiDigits()),
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF475569),
@@ -1204,7 +1203,7 @@ private fun VivahMuhurtaCardView(
                             border = BorderStroke(0.6.dp, VedPrimaryMaroon.copy(alpha = 0.25f))
                         ) {
                             Text(
-                                text = "पुढील: ${nextUpcomingDay.toMarathiDigits()}",
+                                text = stringResource(R.string.backpage_next_day_prefix, nextUpcomingDay.toMarathiDigits()),
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = VedPrimaryMaroon,
@@ -1218,7 +1217,7 @@ private fun VivahMuhurtaCardView(
                             color = Color(0xFFE2E8F0)
                         ) {
                             Text(
-                                text = "झालेला",
+                                text = stringResource(R.string.backpage_past_done),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Color(0xFF64748B),
@@ -1393,9 +1392,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
         year,
         extrasVersion
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            PanchangExtrasDataSource.getExtrasForYear(context, year)
-        }
+        value = PanchangExtrasDataSource.getExtrasForYearSuspend(context, year)
     }
 
     val sankashtiCount = remember(extras) { extras.sankashtiTimings.count { it.isSankashti } }
@@ -1544,9 +1541,9 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         val upcomingTitle = when (selectedFilter) {
-                            ChaturthiFilter.SANKASHTI -> "⭐ पुढील आगामी संकष्टी चतुर्थी"
-                            ChaturthiFilter.VINAYAK -> "⭐ पुढील आगामी विनायक चतुर्थी"
-                            ChaturthiFilter.ALL -> "⭐ पुढील आगामी चतुर्थी"
+                            ChaturthiFilter.SANKASHTI -> stringResource(R.string.backpage_chaturthi_upcoming_sankashti)
+                            ChaturthiFilter.VINAYAK -> stringResource(R.string.backpage_chaturthi_upcoming_vinayak)
+                            ChaturthiFilter.ALL -> stringResource(R.string.backpage_chaturthi_upcoming_all)
                         }
                         Text(
                             text = upcomingTitle,
@@ -1559,7 +1556,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
                             color = VedPrimaryMaroon
                         ) {
                             Text(
-                                text = "आगामी",
+                                text = stringResource(R.string.backpage_upcoming_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -1582,7 +1579,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
         if (remainingItems.isNotEmpty()) {
             item {
                 Text(
-                    text = "सर्व चतुर्थी यादी (${year.toMarathiDigits()}):",
+                    text = stringResource(R.string.backpage_chaturthi_all_list, year.toMarathiDigits()),
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF475569),
@@ -1595,7 +1592,7 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
             item(key = "chaturthi_empty_$year") {
                 EmptyYearSectionCard(
                     emoji = "🌙",
-                    message = "वर्ष ${year.toMarathiDigits()} साठी चतुर्थी यादी अद्याप उपलब्ध नाही."
+                    message = stringResource(R.string.backpage_chaturthi_empty, year.toMarathiDigits())
                 )
             }
         }
@@ -1730,7 +1727,7 @@ private fun ChaturthiCardView(
                                     color = VedPrimaryMaroon
                                 ) {
                                     Text(
-                                        text = "⭐ आगामी",
+                                        text = stringResource(R.string.backpage_upcoming_star_badge),
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
@@ -1788,7 +1785,7 @@ private fun ChaturthiCardView(
                         border = BorderStroke(0.8.dp, Color(0xFFE2E8F0))
                     ) {
                         Text(
-                            text = "झालेली",
+                            text = stringResource(R.string.backpage_past_done_fem),
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color(0xFF94A3B8),
@@ -1911,9 +1908,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
         year,
         extrasVersion
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            PanchangExtrasDataSource.getExtrasForYear(context, year)
-        }
+        value = PanchangExtrasDataSource.getExtrasForYearSuspend(context, year)
     }
     val ekadashis = remember(extras) { extras.ekadashiList ?: emptyList() }
 
@@ -1921,8 +1916,8 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
 
     val filteredList = remember(selectedFilter, ekadashis) {
         when (selectedFilter) {
-            EkadashiFilter.SHUKLA -> ekadashis.filter { it.paksha.contains("शुक्ल") }
-            EkadashiFilter.KRISHNA -> ekadashis.filter { it.paksha.contains("कृष्ण") }
+            EkadashiFilter.SHUKLA -> ekadashis.filter { it.paksha.contains("शुक्ल") || it.paksha.contains("Shukla", ignoreCase = true) }
+            EkadashiFilter.KRISHNA -> ekadashis.filter { it.paksha.contains("कृष्ण") || it.paksha.contains("Krishna", ignoreCase = true) }
             EkadashiFilter.MAHA -> ekadashis.filter { it.isMahaEkadashi }
             EkadashiFilter.ALL -> ekadashis
         }
@@ -2065,7 +2060,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "🚩 पुढील आगामी एकादशी",
+                            text = stringResource(R.string.backpage_ekadashi_upcoming_title),
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF9A3412)
@@ -2075,7 +2070,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
                             color = Color(0xFFEA580C)
                         ) {
                             Text(
-                                text = "आगामी",
+                                text = stringResource(R.string.backpage_upcoming_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -2098,7 +2093,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
         if (remainingEkadashis.isNotEmpty()) {
             item {
                 Text(
-                    text = "सर्व एकादशी यादी (${year.toMarathiDigits()}):",
+                    text = stringResource(R.string.backpage_ekadashi_all_list, year.toMarathiDigits()),
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF475569),
@@ -2111,7 +2106,7 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
             item(key = "ekadashi_empty_$year") {
                 EmptyYearSectionCard(
                     emoji = "🚩",
-                    message = "वर्ष ${year.toMarathiDigits()} साठी एकादशी यादी अद्याप उपलब्ध नाही."
+                    message = stringResource(R.string.backpage_ekadashi_empty, year.toMarathiDigits())
                 )
             }
         }
@@ -2238,7 +2233,7 @@ private fun EkadashiCardView(
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_ekadashi_flag),
-                            contentDescription = "एकादशी",
+                            contentDescription = stringResource(R.string.icon_ekadashi),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -2268,7 +2263,7 @@ private fun EkadashiCardView(
                                     color = Color(0xFFEA580C)
                                 ) {
                                     Text(
-                                        text = "🚩 आगामी",
+                                        text = stringResource(R.string.backpage_ekadashi_upcoming_badge),
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
@@ -2312,7 +2307,7 @@ private fun EkadashiCardView(
                         border = BorderStroke(0.8.dp, Color(0xFFE2E8F0))
                     ) {
                         Text(
-                            text = "झालेली",
+                            text = stringResource(R.string.backpage_past_done_fem),
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color(0xFF94A3B8),
@@ -2389,9 +2384,7 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
         year,
         extrasVersion
     ) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            PanchangExtrasDataSource.getExtrasForYear(context, year)
-        }
+        value = PanchangExtrasDataSource.getExtrasForYearSuspend(context, year)
     }
 
     val todayInt = remember {
@@ -2487,7 +2480,7 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
                     ) {
                         Text(text = "⭐", fontSize = 14.sp)
                         Text(
-                            text = "पुढील आगामी शासकीय सुट्टी",
+                            text = stringResource(R.string.backpage_holidays_upcoming_title),
                             fontSize = 13.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF15803D)
@@ -2507,7 +2500,7 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
             item(key = "holidays_empty_$year") {
                 EmptyYearSectionCard(
                     emoji = "🇮🇳",
-                    message = "वर्ष ${year.toMarathiDigits()} साठी शासकीय सुट्ट्यांची यादी अद्याप उपलब्ध नाही."
+                    message = stringResource(R.string.backpage_holidays_empty, year.toMarathiDigits())
                 )
             }
         }
@@ -2517,7 +2510,7 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
             if (upcomingHoliday != null) {
                 item(key = "all_holidays_header") {
                     Text(
-                        text = "सर्व शासकीय व सार्वजनिक सुट्ट्या (${year.toMarathiDigits()})",
+                        text = stringResource(R.string.backpage_holidays_all_list, year.toMarathiDigits()),
                         fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = VedPrimaryMaroon,
@@ -2556,7 +2549,7 @@ private fun HolidayCardView(
 ) {
     val context = LocalContext.current
     val nationalLabel = stringResource(R.string.backpage_holiday_national)
-    val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel
+    val isNational = item.type == "राष्ट्रीय सुट्टी" || item.type == nationalLabel || item.type.contains("National", ignoreCase = true)
 
     val containerColor = when {
         isUpcoming -> Color(0xFFF0FDF4)
@@ -2660,7 +2653,7 @@ private fun HolidayCardView(
                         border = BorderStroke(1.dp, Color(0xFF16A34A))
                     ) {
                         Text(
-                            text = "⭐ आगामी",
+                            text = stringResource(R.string.backpage_upcoming_star_badge),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF15803D),
@@ -2674,7 +2667,7 @@ private fun HolidayCardView(
                         border = BorderStroke(0.6.dp, Color(0xFFCBD5E1))
                     ) {
                         Text(
-                            text = "झालेली",
+                            text = stringResource(R.string.backpage_past_done_fem),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color(0xFF94A3B8),
@@ -2713,14 +2706,16 @@ private fun HolidayCardView(
                 }
 
                 if (!isPast) {
+                    val holidayShareTitle = stringResource(R.string.backpage_holiday_share_title)
+                    val holidayShareTemplate = stringResource(R.string.backpage_share_holiday_template)
                     IconButton(
                         onClick = {
-                            val shareText = "🇮🇳 *${item.name}* (${item.type})\n📅 दिनांक: ${item.date} (${item.day})\n\nअधिक सण, पंचांग व सुट्ट्या पाहण्यासाठी डाऊनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar"
+                            val shareText = String.format(holidayShareTemplate, item.name, item.type, item.date, item.day)
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, shareText)
                             }
-                            context.startActivity(Intent.createChooser(intent, "सुट्टी शेअर करा"))
+                            context.startActivity(Intent.createChooser(intent, holidayShareTitle))
                         },
                         modifier = Modifier
                             .size(34.dp)
@@ -2746,25 +2741,30 @@ private fun HolidayCardView(
 @Composable
 private fun GoldSilverSection(isVisible: Boolean = true) {
     val context = LocalContext.current
+    val activeLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
     val defaultCity = stringResource(R.string.gold_silver_default_city)
     var selectedCity by remember(defaultCity) { mutableStateOf(defaultCity) }
-    var rates by remember(selectedCity) { mutableStateOf(GoldSilverRateDataSource.getRates(context, selectedCity)) }
+    var rates by remember(selectedCity, activeLang) { mutableStateOf(GoldSilverRateDataSource.getRates(context, selectedCity)) }
 
-    LaunchedEffect(selectedCity) {
+    LaunchedEffect(selectedCity, activeLang) {
         rates = GoldSilverRateDataSource.fetchLatestRates(context, selectedCity)
     }
 
-    // Live blinking dot transition
-    val infiniteTransition = rememberInfiniteTransition(label = "gold_live_pulse")
-    val alphaAnim by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(650, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "gold_pulse_alpha"
-    )
+    // Live blinking dot transition - फक्त टॅब दृश्यमान असतानाच चालवा
+    val alphaAnim = if (isVisible) {
+        val infiniteTransition = rememberInfiniteTransition(label = "gold_live_pulse")
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.2f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(650, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "gold_pulse_alpha"
+        ).value
+    } else {
+        1f
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -3137,15 +3137,17 @@ private fun GoldPurityRow(
 @Composable
 private fun AartiSangrahSection(isVisible: Boolean = true) {
     val context = LocalContext.current
-    var selectedCategory by rememberSaveable { mutableStateOf("सर्व") }
+    val allCat = stringResource(R.string.aarti_category_all)
+    var selectedCategory by rememberSaveable(allCat) { mutableStateOf(allCat) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedAartiForReading by remember { mutableStateOf<AartiItem?>(null) }
 
-    val allAartis = remember { AartiDataSource.getAartis(context) }
-    val categories = remember { AartiDataSource.getCategories(context) }
-    val filteredAartis = remember(selectedCategory, searchQuery) {
+    val activeLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
+    val allAartis = remember(activeLang) { AartiDataSource.getAartis(context) }
+    val categories = remember(activeLang) { AartiDataSource.getCategories(context) }
+    val filteredAartis = remember(selectedCategory, searchQuery, allCat) {
         allAartis.filter { item ->
-            val matchesCategory = if (selectedCategory == "सर्व") true else item.category == selectedCategory
+            val matchesCategory = if (selectedCategory == allCat || selectedCategory == "सर्व") true else item.category == selectedCategory
             val matchesQuery = if (searchQuery.isBlank()) true else {
                 item.title.contains(searchQuery, ignoreCase = true) ||
                         item.deity.contains(searchQuery, ignoreCase = true) ||
@@ -3334,7 +3336,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
                 }
             }
         } else {
-            itemsIndexed(filteredAartis) { index, aarti ->
+            itemsIndexed(filteredAartis, key = { idx, aarti -> "aarti_${idx}_${aarti.id.ifBlank { aarti.title }}" }) { index, aarti ->
                 if (index == 3) {
                     com.marathi.vedcalendar.util.NativeAdCardView(
                         modifier = Modifier.fillMaxWidth(),
@@ -3450,10 +3452,11 @@ private fun AartiReaderDialog(
     var fontSizeSp by remember { mutableFloatStateOf(16f) }
     val scrollState = rememberScrollState()
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
+    com.marathi.vedcalendar.util.ProvideLocalizedContext {
+        Dialog(
+            onDismissRequest = onDismiss,
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
@@ -3615,6 +3618,7 @@ private fun AartiReaderDialog(
                 }
             }
         }
+    }
     }
 }
 

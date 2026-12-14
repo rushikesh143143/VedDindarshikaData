@@ -28,6 +28,7 @@ import com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.VedAccentGold
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 /**
  * वर्ष / महिना निवड डायलॉग (Year & Month Selector Dialog)
@@ -48,8 +49,9 @@ fun MonthYearPickerDialog(
     }
     var selectedMonth by remember(currentMonth) { mutableIntStateOf(currentMonth) }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
+    ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
+            Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -142,6 +144,10 @@ fun MonthYearPickerDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // ३. महिन्यांची यादी (१२ महिने स्क्रोलिंग पिल्स - स्क्रीनशॉट प्रमाणे)
+                val activeLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
+                val monthNames = remember(activeLang) {
+                    CalendarLocalDataSource.getMonthNamesList()
+                }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -151,7 +157,7 @@ fun MonthYearPickerDialog(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     (1..12).forEach { mNum ->
-                        val mName = CalendarLocalDataSource.MONTH_NAMES_MARATHI.getOrElse(mNum - 1) { "" }
+                        val mName = monthNames.getOrElse(mNum - 1) { "" }
                         val isMonthSelected = (mNum == selectedMonth)
 
                         val pillBg = if (isMonthSelected) VedPrimaryMaroon else Color.White
@@ -243,6 +249,7 @@ fun MonthYearPickerDialog(
                     }
                 }
             }
+        }
         }
     }
 }

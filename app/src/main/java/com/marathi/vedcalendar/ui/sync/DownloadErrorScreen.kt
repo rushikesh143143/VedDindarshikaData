@@ -27,7 +27,8 @@ import com.marathi.vedcalendar.ui.theme.VedAccentGold
 @Composable
 fun DownloadErrorScreen(
     errorMessage: String,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onCancel: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -105,6 +106,21 @@ fun DownloadErrorScreen(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
+            }
+
+            if (onCancel != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                androidx.compose.material3.TextButton(
+                    onClick = onCancel,
+                    modifier = Modifier.fillMaxWidth(0.75f)
+                ) {
+                    Text(
+                        text = stringResource(R.string.btn_cancel),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF64748B)
+                    )
+                }
             }
         }
     }

@@ -13,6 +13,83 @@ const DEFAULT_EMBEDDED_VAULT_B64 = "lw2NLsPhDuJeFxnrrK2OF/V/v/Pjj10pCf9AzPC4xrHq
 let cryptoKey = null;
 let githubTokenExpiredState = false;
 
+// १.५ बहुभाषिक मेटाडेटा व स्वतंत्र स्टेट बकेट्स (Marathi Root / English / Hindi)
+const LANGUAGE_META = {
+  mr: {
+    code: "mr",
+    label: "मराठी",
+    basePath: "",
+    storagePrefix: "",
+    useDevanagariDigits: true,
+    weekdays: ["रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+    shortWeekdays: ["रवि", "सोम", "मंगळ", "बुध", "गुरु", "शुक्र", "शनि"],
+    months: ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
+    defaultSunrise: "०६:४५",
+    defaultSunset: "१८:३०",
+    chaturmasTitle: "चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)",
+    mumbaiNotice: "ही दिनदर्शिका मुंबई वेळेप्रमाणे आहे"
+  },
+  en: {
+    code: "en",
+    label: "English",
+    basePath: "english/",
+    storagePrefix: "en_",
+    useDevanagariDigits: false,
+    weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    shortWeekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    defaultSunrise: "06:45",
+    defaultSunset: "18:30",
+    chaturmasTitle: "Chaturmas Period (No Vivah Muhurta)",
+    mumbaiNotice: "This calendar follows Mumbai (IST) time"
+  },
+  hi: {
+    code: "hi",
+    label: "हिन्दी",
+    basePath: "hindi/",
+    storagePrefix: "hi_",
+    useDevanagariDigits: true,
+    weekdays: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"],
+    shortWeekdays: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
+    months: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+    defaultSunrise: "०६:४५",
+    defaultSunset: "१८:३०",
+    chaturmasTitle: "चातुर्मास काल (विवाह मुहूर्त वर्ज्य)",
+    mumbaiNotice: "यह पंचांग मुंबई समय (IST) के अनुसार है"
+  }
+};
+
+let activeLang = "mr";
+let hasMasterConfigChanges = false;
+let savedNonEnTypingPref = null;
+const SUPPORTED_LANGS = ["mr", "en", "hi"];
+
+function getLangMeta(lang = activeLang) {
+  return LANGUAGE_META[lang] || LANGUAGE_META.mr;
+}
+function getLangBasePath(lang = activeLang) {
+  return getLangMeta(lang).basePath || "";
+}
+function getLangDataPrefix(lang = activeLang) {
+  return `${DATA_V2_PREFIX}${getLangBasePath(lang)}`;
+}
+function getActiveMonths(lang = activeLang) {
+  return getLangMeta(lang).months;
+}
+function getActiveWeekdays(lang = activeLang) {
+  return getLangMeta(lang).weekdays;
+}
+function getActiveShortWeekdays(lang = activeLang) {
+  return getLangMeta(lang).shortWeekdays;
+}
+function lsKey(base, lang = activeLang) {
+  const p = getLangMeta(lang).storagePrefix;
+  return `ved_${p}${base}`;
+}
+function ssKey(base, lang = activeLang) {
+  return lsKey(base, lang);
+}
+
 // २. सक्रिय स्टेट (Active State)
 let currentYear = 2026;
 let currentMonth = 11;
@@ -20,13 +97,13 @@ let activeCalendarData = [];
 let selectedDayData = null;
 let cachedVaultBytes = null;
 
-// सर्व सक्रिय वर्षांचा डेटा मेमरी व सेशन कॅशमध्ये ठेवणे (Dynamic Year Cache)
-const calendarDataCache = {};
-const calendarChangedYears = {};
-const panchangTableCache = {};
-const panchangTableChangedYears = {};
-const rashiCacheByYear = {};
-const rashiChangedYears = {};
+// सर्व सक्रिय वर्षांचा डेटा मेमरी व सेशन कॅशमध्ये ठेवणे (Dynamic Year Cache per language)
+let calendarDataCache = {};
+let calendarChangedYears = {};
+let panchangTableCache = {};
+let panchangTableChangedYears = {};
+let rashiCacheByYear = {};
+let rashiChangedYears = {};
 let pendingDeletedYears = [];
 
 // आरती संग्रह डेटा व व्यवस्थापन स्टेट
@@ -37,14 +114,14 @@ let hasAartiChanges = false;
 let editingAartiId = null;
 
 // पंचांग विशेष (स्वतंत्र विवाह मुहूर्त, चतुर्थी, एकादशी, शासकीय सुट्ट्या) डेटा आणि स्टेट
-const vivahMuhurtCache = {};
-const vivahChangedYears = {};
-const chaturthiCache = {};
-const chaturthiChangedYears = {};
-const ekadashiCache = {};
-const ekadashiChangedYears = {};
-const govtHolidaysCache = {};
-const govtHolidaysChangedYears = {};
+let vivahMuhurtCache = {};
+let vivahChangedYears = {};
+let chaturthiCache = {};
+let chaturthiChangedYears = {};
+let ekadashiCache = {};
+let ekadashiChangedYears = {};
+let govtHolidaysCache = {};
+let govtHolidaysChangedYears = {};
 let extrasCurrentYear = 2026;
 let extrasActiveSubTab = "vivah"; // "vivah" | "chaturthi" | "ekadashi" | "holidays"
 let extrasSearchQuery = "";
@@ -60,8 +137,8 @@ let editingPtDayIndex = null;
 // स्टेटस फोटो व्यवस्थापन व कार्ड जनरेटर स्टेट
 const SP_PHOTO_SUBDIR = "eventphoto/";
 let activeStatusPhotosManifest = { version: 1, last_updated: "", items: [] };
-const pendingStatusPhotoUploads = {}; // { fileName: base64 }
-const pendingStatusPhotoDeletes = new Set(); // fileName
+let pendingStatusPhotoUploads = {}; // { fileName: base64 }
+let pendingStatusPhotoDeletes = new Set(); // fileName
 let hasStatusPhotosChanges = false;
 let editingStatusPhotoId = null;
 let spModalProcessedBase64 = null;
@@ -91,10 +168,145 @@ const DEFAULT_MASTER_TITLES = [
   "॥ नमो बुद्धाय ॥",
   "॥ सत्यमेव जयते ॥"
 ];
+const DEFAULT_MASTER_TITLES_EN = [
+  "|| Om Shri Ganeshaya Namah ||",
+  "|| Humble Tributes ||",
+  "|| Warm Greetings ||",
+  "|| Happy Festival ||",
+  "|| Happy New Year ||",
+  "|| Jai Hind • Vande Mataram ||"
+];
+const DEFAULT_MASTER_TITLES_HI = [
+  "॥ श्री गणेशाय नमः ॥",
+  "॥ विनम्र श्रद्धांजलि ॥",
+  "॥ हार्दिक शुभकामनाएं ॥",
+  "॥ जय हिंद • वंदे मातरम् ॥",
+  "॥ गणपति बप्पा मोरया ॥",
+  "॥ जय श्री राम ॥",
+  "॥ नूतन वर्षाभिनंदन ॥"
+];
+function getDefaultMasterTitles(lang = activeLang) {
+  if (lang === "en") return DEFAULT_MASTER_TITLES_EN;
+  if (lang === "hi") return DEFAULT_MASTER_TITLES_HI;
+  return DEFAULT_MASTER_TITLES;
+}
 let activeStatusTitlesConfig = { version: 1, last_updated: "", master_titles: [...DEFAULT_MASTER_TITLES], event_titles: {} };
 let hasStatusTitlesChanges = false;
 let etpCurrentEventName = "";
 let etpDraftSelectedSet = new Set();
+
+const langBuckets = { mr: null, en: null, hi: null };
+function createEmptyLangBucket(lang) {
+  const now = new Date();
+  const yr = Math.max(2026, now.getFullYear());
+  return {
+    lang,
+    loaded: false,
+    hasUnsavedChanges: false,
+    currentYear: yr,
+    currentMonth: now.getMonth() + 1,
+    activeCalendarData: [],
+    calendarDataCache: {},
+    calendarChangedYears: {},
+    panchangTableCache: {},
+    panchangTableChangedYears: {},
+    rashiCacheByYear: {},
+    rashiChangedYears: {},
+    activeRashiData: { daily: {}, monthly: {} },
+    hasRashiChanges: false,
+    vivahMuhurtCache: {},
+    vivahChangedYears: {},
+    chaturthiCache: {},
+    chaturthiChangedYears: {},
+    ekadashiCache: {},
+    ekadashiChangedYears: {},
+    govtHolidaysCache: {},
+    govtHolidaysChangedYears: {},
+    extrasCurrentYear: yr,
+    ptCurrentYear: yr,
+    ptCurrentMonth: 1,
+    activeAartiData: [],
+    hasAartiChanges: false,
+    pendingDeletedYears: [],
+    activeStatusPhotosManifest: { version: 1, last_updated: "", items: [] },
+    pendingStatusPhotoUploads: {},
+    pendingStatusPhotoDeletes: new Set(),
+    hasStatusPhotosChanges: false,
+    activeStatusTitlesConfig: { version: 1, last_updated: "", master_titles: [...getDefaultMasterTitles(lang)], event_titles: {} },
+    hasStatusTitlesChanges: false
+  };
+}
+function saveActiveStateToBucket(lang = activeLang) {
+  const b = langBuckets[lang] || (langBuckets[lang] = createEmptyLangBucket(lang));
+  b.currentYear = currentYear;
+  b.currentMonth = currentMonth;
+  b.activeCalendarData = activeCalendarData;
+  b.calendarDataCache = calendarDataCache;
+  b.calendarChangedYears = calendarChangedYears;
+  b.panchangTableCache = panchangTableCache;
+  b.panchangTableChangedYears = panchangTableChangedYears;
+  b.rashiCacheByYear = rashiCacheByYear;
+  b.rashiChangedYears = rashiChangedYears;
+  b.activeRashiData = activeRashiData;
+  b.hasRashiChanges = hasRashiChanges;
+  b.vivahMuhurtCache = vivahMuhurtCache;
+  b.vivahChangedYears = vivahChangedYears;
+  b.chaturthiCache = chaturthiCache;
+  b.chaturthiChangedYears = chaturthiChangedYears;
+  b.ekadashiCache = ekadashiCache;
+  b.ekadashiChangedYears = ekadashiChangedYears;
+  b.govtHolidaysCache = govtHolidaysCache;
+  b.govtHolidaysChangedYears = govtHolidaysChangedYears;
+  b.extrasCurrentYear = extrasCurrentYear;
+  b.ptCurrentYear = ptCurrentYear;
+  b.ptCurrentMonth = ptCurrentMonth;
+  b.activeAartiData = activeAartiData;
+  b.hasAartiChanges = hasAartiChanges;
+  b.pendingDeletedYears = pendingDeletedYears;
+  b.activeStatusPhotosManifest = activeStatusPhotosManifest;
+  b.pendingStatusPhotoUploads = pendingStatusPhotoUploads;
+  b.pendingStatusPhotoDeletes = pendingStatusPhotoDeletes;
+  b.hasStatusPhotosChanges = hasStatusPhotosChanges;
+  b.activeStatusTitlesConfig = activeStatusTitlesConfig;
+  b.hasStatusTitlesChanges = hasStatusTitlesChanges;
+  b.hasUnsavedChanges = getHasUnsavedChanges(lang);
+  return b;
+}
+function restoreBucketToActiveState(lang) {
+  const b = langBuckets[lang] || (langBuckets[lang] = createEmptyLangBucket(lang));
+  currentYear = b.currentYear;
+  currentMonth = b.currentMonth;
+  activeCalendarData = b.activeCalendarData;
+  calendarDataCache = b.calendarDataCache;
+  calendarChangedYears = b.calendarChangedYears;
+  panchangTableCache = b.panchangTableCache;
+  panchangTableChangedYears = b.panchangTableChangedYears;
+  rashiCacheByYear = b.rashiCacheByYear;
+  rashiChangedYears = b.rashiChangedYears;
+  activeRashiData = b.activeRashiData;
+  hasRashiChanges = b.hasRashiChanges;
+  vivahMuhurtCache = b.vivahMuhurtCache;
+  vivahChangedYears = b.vivahChangedYears;
+  chaturthiCache = b.chaturthiCache;
+  chaturthiChangedYears = b.chaturthiChangedYears;
+  ekadashiCache = b.ekadashiCache;
+  ekadashiChangedYears = b.ekadashiChangedYears;
+  govtHolidaysCache = b.govtHolidaysCache;
+  govtHolidaysChangedYears = b.govtHolidaysChangedYears;
+  extrasCurrentYear = b.extrasCurrentYear;
+  ptCurrentYear = b.ptCurrentYear;
+  ptCurrentMonth = b.ptCurrentMonth;
+  activeAartiData = b.activeAartiData;
+  hasAartiChanges = b.hasAartiChanges;
+  pendingDeletedYears = b.pendingDeletedYears;
+  activeStatusPhotosManifest = b.activeStatusPhotosManifest;
+  pendingStatusPhotoUploads = b.pendingStatusPhotoUploads;
+  pendingStatusPhotoDeletes = b.pendingStatusPhotoDeletes;
+  hasStatusPhotosChanges = b.hasStatusPhotosChanges;
+  activeStatusTitlesConfig = b.activeStatusTitlesConfig;
+  hasStatusTitlesChanges = b.hasStatusTitlesChanges;
+  return b;
+}
 
 const MARATHI_WEEKDAYS = ["रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 
@@ -192,40 +404,86 @@ let activeRashiData = {
 };
 let hasRashiChanges = false;
 
-function buildFullRashiJson(year) {
-  const selectedMonth = document.getElementById("selRashiMonth")?.value || "डिसेंबर";
+function getRashiDisplayMeta(r, lang = activeLang) {
+  if (lang === "en") {
+    const enExtras = {
+      Aries: { sym: "Ram", swami: "Mars", tatva: "Fire", ank: "9", rang: "Red", disha: "East" },
+      Taurus: { sym: "Bull", swami: "Venus", tatva: "Earth", ank: "6", rang: "White/Pink", disha: "South-East" },
+      Gemini: { sym: "Twins", swami: "Mercury", tatva: "Air", ank: "5", rang: "Green", disha: "North" },
+      Cancer: { sym: "Crab", swami: "Moon", tatva: "Water", ank: "2", rang: "White/Pearl", disha: "North-West" },
+      Leo: { sym: "Lion", swami: "Sun", tatva: "Fire", ank: "1", rang: "Orange/Yellow", disha: "East" },
+      Virgo: { sym: "Maiden", swami: "Mercury", tatva: "Earth", ank: "5", rang: "Green/Yellow", disha: "North" },
+      Libra: { sym: "Scales", swami: "Venus", tatva: "Air", ank: "6", rang: "Pink/White", disha: "West" },
+      Scorpio: { sym: "Scorpion", swami: "Mars", tatva: "Water", ank: "9", rang: "Red/Maroon", disha: "North" },
+      Sagittarius: { sym: "Archer", swami: "Jupiter", tatva: "Fire", ank: "3", rang: "Yellow/Gold", disha: "North-East" },
+      Capricorn: { sym: "Goat", swami: "Saturn", tatva: "Earth", ank: "8", rang: "Blue/Black", disha: "South" },
+      Aquarius: { sym: "Water Bearer", swami: "Saturn", tatva: "Air", ank: "8", rang: "Sky Blue", disha: "West" },
+      Pisces: { sym: "Fish", swami: "Jupiter", tatva: "Water", ank: "3", rang: "Yellow", disha: "North-East" }
+    }[r.english] || { sym: r.english, swami: "", tatva: "", ank: "1", rang: "Yellow", disha: "East" };
+    return {
+      key: r.english,
+      title: r.english,
+      sub: enExtras.sym,
+      swami: enExtras.swami,
+      tatva: enExtras.tatva,
+      ank: enExtras.ank,
+      rang: enExtras.rang,
+      disha: enExtras.disha,
+      pred: "",
+      career: "",
+      finance: "",
+      family: ""
+    };
+  }
+  return {
+    key: r.name,
+    title: r.name,
+    sub: r.rashiSymbolName,
+    swami: r.swami,
+    tatva: r.tatva,
+    ank: r.ank,
+    rang: r.rang,
+    disha: r.disha,
+    pred: lang === "mr" ? r.pred : "",
+    career: lang === "mr" ? r.career : "",
+    finance: lang === "mr" ? r.finance : "",
+    family: lang === "mr" ? r.family : ""
+  };
+}
+
+function buildFullRashiJson(year, lang = activeLang) {
+  const monthsList = getActiveMonths(lang);
+  const selectedMonth = document.getElementById("selRashiMonth")?.value || monthsList[monthsList.length - 1];
 
   if (!activeRashiData.daily) activeRashiData.daily = {};
   if (!activeRashiData.monthly) activeRashiData.monthly = {};
 
-  const monthsList = [
-    "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
-    "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
-  ];
-
   const rashisList = RASHI_LIST.map(r => {
+    const meta = getRashiDisplayMeta(r, lang);
     const monthlyPreds = {};
     monthsList.forEach(m => {
-      const savedMonthly = activeRashiData.monthly?.[m]?.[r.name];
+      const savedMonthly = activeRashiData.monthly?.[m]?.[meta.key];
       if (savedMonthly && savedMonthly.pred) {
         monthlyPreds[m] = savedMonthly.pred;
+      } else if (lang === "en") {
+        monthlyPreds[m] = `Favorable planetary alignment for ${r.english} in ${m} ${year}. Steady efforts will bring good results.`;
       } else {
-        monthlyPreds[m] = `${m} ${year} महिन्यात ${r.name} राशीसाठी ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल.`;
+        monthlyPreds[m] = `${m} ${toMarathiDigits(year)} महिन्यात ${meta.title} राशीसाठी ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल.`;
       }
     });
 
-    const currentMonthlyForRashi = activeRashiData.monthly?.[selectedMonth]?.[r.name] || {};
+    const currentMonthlyForRashi = activeRashiData.monthly?.[selectedMonth]?.[meta.key] || {};
 
     return {
       id: r.english.toLowerCase(),
-      nameMarathi: r.name,
+      nameMarathi: meta.title,
       nameEnglish: r.english,
       symbol: r.symbol,
-      rashiSymbolName: r.rashiSymbolName,
-      swami: currentMonthlyForRashi.swami || r.swami,
-      tatva: currentMonthlyForRashi.tatva || r.tatva,
-      shubhAnk: currentMonthlyForRashi.shubhAnk || r.ank,
-      shubhRang: currentMonthlyForRashi.shubhRang || r.rang,
+      rashiSymbolName: meta.sub,
+      swami: currentMonthlyForRashi.swami || meta.swami,
+      tatva: currentMonthlyForRashi.tatva || meta.tatva,
+      shubhAnk: currentMonthlyForRashi.shubhAnk || meta.ank,
+      shubhRang: currentMonthlyForRashi.shubhRang || meta.rang,
       monthlyPredictions: monthlyPreds
     };
   });
@@ -252,29 +510,32 @@ function renderRashiSection() {
     }
   }
 
-  const selectedMonth = document.getElementById("selRashiMonth")?.value || "डिसेंबर";
+  const monthsList = getActiveMonths();
+  const selMonthEl = document.getElementById("selRashiMonth");
+  const selectedMonth = selMonthEl?.value || monthsList[monthsList.length - 1];
 
   RASHI_LIST.forEach(r => {
+    const meta = getRashiDisplayMeta(r);
+    const rKey = meta.key;
     const card = document.createElement("div");
     card.className = `bg-gradient-to-br ${r.color} rounded-2xl p-4 border shadow-sm space-y-3`;
 
     if (activeRashiMode === "daily") {
-      // 📅 DAILY RASHI EDITOR
-      const currPred = activeRashiData.daily?.[r.name]?.pred || r.pred;
-      const currCareer = activeRashiData.daily?.[r.name]?.career || r.career;
-      const currFinance = activeRashiData.daily?.[r.name]?.finance || r.finance;
-      const currFamily = activeRashiData.daily?.[r.name]?.family || r.family;
-      const currAnk = activeRashiData.daily?.[r.name]?.shubhAnk || r.ank;
-      const currRang = activeRashiData.daily?.[r.name]?.shubhRang || r.rang;
-      const currDisha = activeRashiData.daily?.[r.name]?.shubhDisha || r.disha;
+      const currPred = activeRashiData.daily?.[rKey]?.pred ?? meta.pred;
+      const currCareer = activeRashiData.daily?.[rKey]?.career ?? meta.career;
+      const currFinance = activeRashiData.daily?.[rKey]?.finance ?? meta.finance;
+      const currFamily = activeRashiData.daily?.[rKey]?.family ?? meta.family;
+      const currAnk = activeRashiData.daily?.[rKey]?.shubhAnk ?? meta.ank;
+      const currRang = activeRashiData.daily?.[rKey]?.shubhRang ?? meta.rang;
+      const currDisha = activeRashiData.daily?.[rKey]?.shubhDisha ?? meta.disha;
 
       card.innerHTML = `
         <div class="flex items-center justify-between border-b border-black/10 pb-2">
           <div class="flex items-center gap-2">
             <span class="text-2xl">${r.symbol}</span>
             <div>
-              <h4 class="font-extrabold text-base leading-tight">${r.name} (${r.rashiSymbolName})</h4>
-              <span class="text-[10px] opacity-75 uppercase font-semibold">स्वामी: ${r.swami} • तत्त्व: ${r.tatva}</span>
+              <h4 class="font-extrabold text-base leading-tight">${meta.title} (${meta.sub})</h4>
+              <span class="text-[10px] opacity-75 uppercase font-semibold">${activeLang === "en" ? "Lord" : "स्वामी"}: ${meta.swami} • ${activeLang === "en" ? "Element" : "तत्त्व"}: ${meta.tatva}</span>
             </div>
           </div>
           <span class="text-[10px] font-extrabold bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full shadow-sm">📅 दैनिक</span>
@@ -283,55 +544,54 @@ function renderRashiSection() {
         <div class="space-y-2 text-xs">
           <div>
             <label class="block font-bold text-slate-700 mb-0.5">⭐ आजचे मुख्य भविष्य:</label>
-            <textarea id="txtRashi_pred_${r.name}" rows="2" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner resize-y">${currPred}</textarea>
+            <textarea id="txtRashi_pred_${rKey}" rows="2" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner resize-y">${currPred}</textarea>
           </div>
 
           <div class="grid grid-cols-1 gap-1.5">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">💼 नोकरी/व्यवसाय (Career):</label>
-              <input type="text" id="txtRashi_career_${r.name}" value="${currCareer}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              <input type="text" id="txtRashi_career_${rKey}" value="${currCareer}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">💰 आर्थिक स्थिती (Finance):</label>
-              <input type="text" id="txtRashi_finance_${r.name}" value="${currFinance}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              <input type="text" id="txtRashi_finance_${rKey}" value="${currFinance}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">👨‍👩‍👧 कुटुंब व आरोग्य (Family):</label>
-              <input type="text" id="txtRashi_family_${r.name}" value="${currFamily}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              <input type="text" id="txtRashi_family_${rKey}" value="${currFamily}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-1.5 pt-1">
             <div>
               <label class="block text-[10px] font-bold text-slate-500">शुभ अंक:</label>
-              <input type="text" id="txtRashi_ank_${r.name}" value="${currAnk}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+              <input type="text" id="txtRashi_ank_${rKey}" value="${currAnk}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">शुभ रंग:</label>
-              <input type="text" id="txtRashi_rang_${r.name}" value="${currRang}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+              <input type="text" id="txtRashi_rang_${rKey}" value="${currRang}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">शुभ दिशा:</label>
-              <input type="text" id="txtRashi_disha_${r.name}" value="${currDisha}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+              <input type="text" id="txtRashi_disha_${rKey}" value="${currDisha}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
           </div>
         </div>
       `;
     } else {
-      // 🌙 MONTHLY RASHI EDITOR
-      const currPred = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.pred || `${selectedMonth} महिन्यात ${r.name} राशीसाठी शुभ योग जुळून येतील...`;
-      const currSwami = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.swami || r.swami;
-      const currTatva = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.tatva || r.tatva;
-      const currAnk = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.shubhAnk || r.ank;
-      const currRang = activeRashiData.monthly?.[selectedMonth]?.[r.name]?.shubhRang || r.rang;
+      const currPred = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.pred ?? (activeLang === "en" ? "" : `${selectedMonth} महिन्यात ${meta.title} राशीसाठी शुभ योग जुळून येतील...`);
+      const currSwami = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.swami || meta.swami;
+      const currTatva = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.tatva || meta.tatva;
+      const currAnk = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.shubhAnk || meta.ank;
+      const currRang = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.shubhRang || meta.rang;
 
       card.innerHTML = `
         <div class="flex items-center justify-between border-b border-black/10 pb-2">
           <div class="flex items-center gap-2">
             <span class="text-2xl">${r.symbol}</span>
             <div>
-              <h4 class="font-extrabold text-base leading-tight">${r.name} (${r.rashiSymbolName})</h4>
-              <span class="text-[10px] opacity-75 uppercase font-semibold">${selectedMonth} महिना</span>
+              <h4 class="font-extrabold text-base leading-tight">${meta.title} (${meta.sub})</h4>
+              <span class="text-[10px] opacity-75 uppercase font-semibold">${selectedMonth}</span>
             </div>
           </div>
           <span class="text-[10px] font-extrabold bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-full shadow-sm">🌙 मासिक</span>
@@ -340,28 +600,28 @@ function renderRashiSection() {
         <div class="space-y-2 text-xs">
           <div>
             <label class="block font-bold text-slate-700 mb-0.5">🔮 ${selectedMonth} महिन्याचे भविष्य:</label>
-            <textarea id="txtRashi_m_pred_${r.name}" rows="3" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner resize-y">${currPred}</textarea>
+            <textarea id="txtRashi_m_pred_${rKey}" rows="3" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner resize-y">${currPred}</textarea>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">स्वामी (Swami):</label>
-              <input type="text" id="txtRashi_m_swami_${r.name}" value="${currSwami}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_swami_${rKey}" value="${currSwami}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">तत्त्व (Tatva):</label>
-              <input type="text" id="txtRashi_m_tatva_${r.name}" value="${currTatva}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_tatva_${rKey}" value="${currTatva}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">शुभ अंक:</label>
-              <input type="text" id="txtRashi_m_ank_${r.name}" value="${currAnk}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_ank_${rKey}" value="${currAnk}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">शुभ रंग:</label>
-              <input type="text" id="txtRashi_m_rang_${r.name}" value="${currRang}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_rang_${rKey}" value="${currRang}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
           </div>
         </div>
@@ -419,7 +679,8 @@ const MARATHI_MONTHS_NAMES = [
 
 const MARATHI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
 
-function toMarathiDigits(num) {
+function toMarathiDigits(num, lang = activeLang) {
+  if (!getLangMeta(lang).useDevanagariDigits) return String(num);
   return String(num).split('').map(c => (c >= '0' && c <= '9') ? MARATHI_DIGITS[parseInt(c)] : c).join('');
 }
 
@@ -696,14 +957,15 @@ const LIVE_DATA_REPO = "rushikesh143143/VedDindarshikaData";
 const SOURCE_CODE_REPO = "rushikesh143143/VedDindarshika";
 const DATA_V2_PREFIX = "v2/";
 
-async function fetchDashboardDataFile(fileName, expectedType = "enc") {
+async function fetchDashboardDataFile(fileName, expectedType = "enc", lang = activeLang) {
   const isLocal = isLocalDashboardHost();
+  const basePath = getLangBasePath(lang);
   const v2Candidates = isLocal
-    ? [`data/${DATA_V2_PREFIX}${fileName}`, `${DATA_V2_PREFIX}${fileName}`]
-    : [`${DATA_V2_PREFIX}${fileName}`, `https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}${fileName}`];
-  const v1Candidates = isLocal
-    ? [`data/${fileName}`, `${fileName}`]
-    : [`${fileName}`, `https://veddindarshikadata.pages.dev/${fileName}`];
+    ? [`data/${DATA_V2_PREFIX}${basePath}${fileName}`, `${DATA_V2_PREFIX}${basePath}${fileName}`]
+    : [`${DATA_V2_PREFIX}${basePath}${fileName}`, `https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}${basePath}${fileName}`];
+  const v1Candidates = (lang === "mr")
+    ? (isLocal ? [`data/${fileName}`, `${fileName}`] : [`${fileName}`, `https://veddindarshikadata.pages.dev/${fileName}`])
+    : [];
   const candidates = [...v2Candidates, ...v1Candidates];
 
   for (const baseUrl of candidates) {
@@ -830,45 +1092,146 @@ async function pushGitHubFile(filePath, contentBase64, commitMessage, existingSh
   return await pushGitHubFileToRepo(repo, filePath, contentBase64, commitMessage, branch);
 }
 
-// ९. जाहिरात व व्हर्जन UI
-function getActiveYearsList() {
+// ९. जाहिरात, व्हर्जन व बहुभाषिक UI
+function getLangVersionNode(lang = activeLang, createIfMissing = false) {
+  if (lang === "mr") return activeVersionConfig;
+  if (!activeVersionConfig.languages && !createIfMissing) return null;
+  if (!activeVersionConfig.languages) activeVersionConfig.languages = {};
+  if (!activeVersionConfig.languages[lang] && createIfMissing) {
+    const meta = getLangMeta(lang);
+    const defaultYears = Array.isArray(activeVersionConfig.active_years) && activeVersionConfig.active_years.length > 0
+      ? [...activeVersionConfig.active_years]
+      : [2026, 2027];
+    const yearsObj = {};
+    defaultYears.forEach(yr => {
+      const yStr = String(yr);
+      yearsObj[yStr] = {
+        version: 1,
+        calendar_file: `calendar_data_${yStr}.enc`,
+        vivah_file: `vivah_muhurt_${yStr}.enc`,
+        chaturthi_file: `chaturthi_${yStr}.enc`,
+        ekadashi_file: `ekadashi_${yStr}.enc`,
+        govt_holidays_file: `govt_holidays_${yStr}.enc`,
+        rashi_file: `rashi_bhavishya_${yStr}.enc`,
+        panchang_table_file: `panchang_data_${yStr}.enc`,
+        rashi_version: 1
+      };
+    });
+    const dNow = new Date();
+    activeVersionConfig.languages[lang] = {
+      enabled: (lang === "en"),
+      name: meta.label,
+      base_path: meta.basePath,
+      version: 1,
+      last_updated: `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`,
+      active_years: defaultYears,
+      aarti_version: 1,
+      aarti_file: "aarti_data.enc",
+      rashi_version: 1,
+      status_photos_version: 1,
+      status_photos_file: "status_photos_manifest.json",
+      status_titles_version: 1,
+      status_titles_file: "status_titles.json",
+      years: yearsObj
+    };
+  }
+  return activeVersionConfig.languages[lang] || null;
+}
+
+function getActiveYearsList(lang = activeLang) {
+  const node = getLangVersionNode(lang, false);
   const set = new Set();
-  if (Array.isArray(activeVersionConfig?.active_years)) {
-    activeVersionConfig.active_years.forEach(y => {
+  if (Array.isArray(node?.active_years)) {
+    node.active_years.forEach(y => {
       const n = parseInt(y, 10);
       if (!Number.isNaN(n)) set.add(n);
     });
   }
-  if (set.size === 0 && activeVersionConfig?.years && typeof activeVersionConfig.years === "object") {
-    Object.keys(activeVersionConfig.years).forEach(y => {
+  if (set.size === 0 && node?.years && typeof node.years === "object") {
+    Object.keys(node.years).forEach(y => {
       const n = parseInt(y, 10);
       if (!Number.isNaN(n)) set.add(n);
     });
   }
   if (set.size === 0) {
-    set.add(2026);
-    set.add(2027);
+    if (Array.isArray(activeVersionConfig?.active_years) && activeVersionConfig.active_years.length > 0) {
+      activeVersionConfig.active_years.forEach(y => set.add(Number(y)));
+    } else {
+      set.add(2026);
+      set.add(2027);
+    }
   }
   return Array.from(set).sort((a, b) => a - b);
 }
 
+function renderLanguageTabsUI() {
+  const activeCls = "px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-1.5 transition cursor-pointer";
+  const inactiveCls = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-xs flex items-center gap-1.5 transition cursor-pointer";
+  SUPPORTED_LANGS.forEach(code => {
+    const btn = document.getElementById(`langTab_${code}`);
+    if (btn) btn.className = (code === activeLang) ? activeCls : inactiveCls;
+  });
+
+  const pill = document.getElementById("langStatusPill");
+  const wrap = document.getElementById("langEnabledWrap");
+  const chk = document.getElementById("cfgLangEnabled");
+  const langNode = getLangVersionNode(activeLang, false);
+
+  if (activeLang === "mr") {
+    if (pill) {
+      pill.textContent = "मराठी • Root (v2/)";
+      pill.className = "px-2.5 py-1 rounded-full font-bold bg-amber-50 text-[#800000] border border-amber-200";
+    }
+    if (wrap) wrap.classList.add("hidden");
+  } else {
+    const enabled = !!langNode?.enabled;
+    if (pill) {
+      pill.textContent = `${getLangMeta().label} • v2/${getLangBasePath()} • ${enabled ? "सुरू (Enabled)" : "बंद (Draft)"}`;
+      pill.className = enabled
+        ? "px-2.5 py-1 rounded-full font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"
+        : "px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-300";
+    }
+    if (wrap) wrap.classList.remove("hidden");
+    if (chk) chk.checked = enabled;
+  }
+}
+
+function renderCalendarWeekdayHeaders() {
+  const grid = document.getElementById("calWeekdayHeaderGrid");
+  if (!grid) return;
+  const days = getActiveWeekdays();
+  grid.innerHTML = days.map((name, i) =>
+    `<div class="py-2.5 sm:py-3 ${i === 0 ? "text-red-600" : "text-slate-700"} ${i < 6 ? "border-r border-slate-200" : ""}">${name}</div>`
+  ).join("");
+}
+
+function syncRashiMonthOptions() {
+  const sel = document.getElementById("selRashiMonth");
+  if (!sel) return;
+  const months = getActiveMonths();
+  const prevIdx = Math.max(0, sel.selectedIndex);
+  sel.innerHTML = months.map((m, i) => `<option value="${m}" ${i === prevIdx ? "selected" : ""}>${m}</option>`).join("");
+  if (prevIdx >= 0 && prevIdx < months.length) sel.selectedIndex = prevIdx;
+}
+
 function updateVersionAndFlagsUI() {
-  document.getElementById("lblGlobalVersion").textContent = toMarathiDigits(activeVersionConfig.version || 31);
+  const langNode = getLangVersionNode(activeLang, false) || activeVersionConfig;
+  document.getElementById("lblGlobalVersion").textContent = toMarathiDigits(langNode.version || 1);
   const dynVerEl = document.getElementById("lblDynamicYearVersions");
   if (dynVerEl) {
     const yearsList = getActiveYearsList();
     dynVerEl.innerHTML = yearsList.map(yr => {
-      const ver = activeVersionConfig?.years?.[String(yr)]?.version || 1;
+      const ver = langNode?.years?.[String(yr)]?.version || 1;
       return `<span>${toMarathiDigits(yr)} व्हर्जन: <strong class="text-[#800000] font-bold">${toMarathiDigits(ver)}</strong></span>`;
     }).join("");
   }
   const lblAarti = document.getElementById("lblAartiVersion");
   if (lblAarti) {
-    lblAarti.textContent = toMarathiDigits(activeVersionConfig.aarti_version || 1);
+    lblAarti.textContent = toMarathiDigits(langNode.aarti_version || 1);
   }
   const lblSp = document.getElementById("lblStatusPhotosVersion");
   if (lblSp) {
-    lblSp.textContent = toMarathiDigits(activeVersionConfig.status_photos_version || activeStatusPhotosManifest?.version || 1);
+    lblSp.textContent = toMarathiDigits(langNode.status_photos_version || activeStatusPhotosManifest?.version || 1);
   }
 
   document.getElementById("cfgEnableAds").checked = (activeVersionConfig.enable_ads !== false);
@@ -882,19 +1245,18 @@ function updateVersionAndFlagsUI() {
   if (elTodayMarquee) elTodayMarquee.checked = !!activeVersionConfig.enable_today_marquee;
   const elGoldSilver = document.getElementById("cfgEnableGoldSilver");
   if (elGoldSilver) elGoldSilver.checked = !!activeVersionConfig.enable_gold_silver;
+  renderLanguageTabsUI();
 }
 
-// १०. कॅलेंडर डेटा व व्हर्जन लोडिंग आणि कॅशिंग (२०२६ व २०२७ दोन्ही वर्ष ऑटो-लोड)
+// १०. कॅलेंडर डेटा व व्हर्जन लोडिंग आणि कॅशिंग (प्रत्येक भाषेनुसार स्वतंत्र कॅश)
 async function loadCalendarDataForYear(year, preferGitHub = false) {
-  // १. आधी इन-मेमरी कॅश तपासा
   if (!preferGitHub && calendarDataCache[year] && Array.isArray(calendarDataCache[year]) && calendarDataCache[year].length > 0) {
     return calendarDataCache[year];
   }
 
-  // २. draft किंवा sessionStorage तपासा (रिफ्रेश, लॉगआउट किंवा १ तासाने परत आल्यावरही बदल टिकून राहण्यासाठी)
   if (!preferGitHub) {
     try {
-      const draft = localStorage.getItem(`ved_draft_cal_${year}`);
+      const draft = localStorage.getItem(lsKey(`draft_cal_${year}`));
       if (draft && getHasUnsavedChanges()) {
         const parsedDraft = JSON.parse(draft);
         if (Array.isArray(parsedDraft) && parsedDraft.length > 0) {
@@ -902,7 +1264,7 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
           return parsedDraft;
         }
       }
-      const stored = sessionStorage.getItem(`ved_cal_${year}`);
+      const stored = sessionStorage.getItem(ssKey(`cal_${year}`));
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -913,20 +1275,20 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
     } catch (_) {}
   }
 
-  // ३. जर GitHub टोकन उपलब्ध असेल आणि preferGitHub असेल तर थेट GitHub API वरून आणा (आधी v2/, नसल्यास v1 बॅकअप)
   const { token } = getGitHubCredentials();
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
-      let calFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}calendar_data_${year}.enc`).catch(() => null);
-      if (!calFile) calFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}calendar_data_${year}.enc`).catch(() => null);
-      if (!calFile) calFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `calendar_data_${year}.enc`).catch(() => null);
-      if (!calFile) calFile = await fetchGitHubFile(`data/calendar_data_${year}.enc`).catch(() => null);
+      let calFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}calendar_data_${year}.enc`).catch(() => null);
+      if (!calFile) calFile = await fetchGitHubFile(`data/${dataPrefix}calendar_data_${year}.enc`).catch(() => null);
+      if (!calFile && activeLang === "mr") calFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `calendar_data_${year}.enc`).catch(() => null);
+      if (!calFile && activeLang === "mr") calFile = await fetchGitHubFile(`data/calendar_data_${year}.enc`).catch(() => null);
       if (calFile && calFile.content) {
         const encBytes = base64ToUint8Array(calFile.content);
         const decJson = await decryptPayload(encBytes);
         const data = JSON.parse(decJson);
         calendarDataCache[year] = data;
-        try { sessionStorage.setItem(`ved_cal_${year}`, JSON.stringify(data)); } catch (_) {}
+        try { sessionStorage.setItem(ssKey(`cal_${year}`), JSON.stringify(data)); } catch (_) {}
         return data;
       }
     } catch (e) {
@@ -934,19 +1296,17 @@ async function loadCalendarDataForYear(year, preferGitHub = false) {
     }
   }
 
-  // ४. स्थानिक data/v2/ किंवा क्लाउडफ्लेअर v2/ वरून तात्काळ लोड करा (नसल्यास v1 फॉलबॅक)
   try {
     const data = await fetchDashboardDataFile(`calendar_data_${year}.enc`, "enc");
     if (data) {
       calendarDataCache[year] = data;
-      try { sessionStorage.setItem(`ved_cal_${year}`, JSON.stringify(data)); } catch (_) {}
+      try { sessionStorage.setItem(ssKey(`cal_${year}`), JSON.stringify(data)); } catch (_) {}
       return data;
     }
   } catch (e) {
     console.warn(`स्थानिक फाईलवरून ${year} लोड करताना अडचण:`, e);
   }
 
-  // ५. जर अजून सर्व्हरवर फाइल नसेल (उदा. नवीन कोरे वर्ष २०२८), तर कोरा पंचांग ढांचा द्या
   const fallback = generateBlankDaysForYear(year);
   calendarDataCache[year] = fallback;
   return fallback;
@@ -961,7 +1321,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
 
   if (!preferGitHub) {
     try {
-      const draft = localStorage.getItem(`ved_draft_rashi_${yr}`);
+      const draft = localStorage.getItem(lsKey(`draft_rashi_${yr}`));
       if (draft && getHasUnsavedChanges()) {
         const parsedDraft = JSON.parse(draft);
         const normalized = { daily: parsedDraft?.daily || {}, monthly: parsedDraft?.monthly || {} };
@@ -970,7 +1330,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
         if (yr === Number(currentYear)) activeRashiData = normalized;
         return normalized;
       }
-      const stored = sessionStorage.getItem(`ved_rashi_${yr}`);
+      const stored = sessionStorage.getItem(ssKey(`rashi_${yr}`));
       if (stored) {
         const parsedStored = JSON.parse(stored);
         const normalized = { daily: parsedStored?.daily || {}, monthly: parsedStored?.monthly || {} };
@@ -982,12 +1342,13 @@ async function loadRashiForYear(year, preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
-      let rFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc`).catch(() => null);
-      if (!rFile) rFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}rashi_bhavishya_${yr}.enc`).catch(() => null);
-      if (!rFile) rFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `rashi_bhavishya_${yr}.enc`).catch(() => null);
-      if (!rFile) rFile = await fetchGitHubFile(`data/rashi_bhavishya_${yr}.enc`).catch(() => null);
+      let rFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}rashi_bhavishya_${yr}.enc`).catch(() => null);
+      if (!rFile) rFile = await fetchGitHubFile(`data/${dataPrefix}rashi_bhavishya_${yr}.enc`).catch(() => null);
+      if (!rFile && activeLang === "mr") rFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `rashi_bhavishya_${yr}.enc`).catch(() => null);
+      if (!rFile && activeLang === "mr") rFile = await fetchGitHubFile(`data/rashi_bhavishya_${yr}.enc`).catch(() => null);
       if (rFile && rFile.content) {
         const encBytes = base64ToUint8Array(rFile.content);
         const decJson = await decryptPayload(encBytes);
@@ -995,7 +1356,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
         const normalized = { daily: parsed?.daily || {}, monthly: parsed?.monthly || {} };
         rashiCacheByYear[yr] = normalized;
         if (yr === Number(currentYear)) activeRashiData = normalized;
-        try { sessionStorage.setItem(`ved_rashi_${yr}`, JSON.stringify(normalized)); } catch (_) {}
+        try { sessionStorage.setItem(ssKey(`rashi_${yr}`), JSON.stringify(normalized)); } catch (_) {}
         return normalized;
       }
     } catch (_) {}
@@ -1007,7 +1368,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
       const normalized = { daily: parsed?.daily || {}, monthly: parsed?.monthly || {} };
       rashiCacheByYear[yr] = normalized;
       if (yr === Number(currentYear)) activeRashiData = normalized;
-      try { sessionStorage.setItem(`ved_rashi_${yr}`, JSON.stringify(normalized)); } catch (_) {}
+      try { sessionStorage.setItem(ssKey(`rashi_${yr}`), JSON.stringify(normalized)); } catch (_) {}
       return normalized;
     }
   } catch (_) {}
@@ -1021,7 +1382,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
 async function loadVersionConfig(preferGitHub = false) {
   if (!preferGitHub) {
     try {
-      const savedDeleted = localStorage.getItem("ved_pending_deleted_years");
+      const savedDeleted = localStorage.getItem(lsKey("pending_deleted_years"));
       if (savedDeleted && getHasUnsavedChanges()) {
         const parsedDel = JSON.parse(savedDeleted);
         if (Array.isArray(parsedDel)) pendingDeletedYears = parsedDel.map(Number).filter(n => !Number.isNaN(n));
@@ -1029,7 +1390,7 @@ async function loadVersionConfig(preferGitHub = false) {
         pendingDeletedYears = [];
       }
       const draftVer = localStorage.getItem("ved_draft_version_config");
-      if (draftVer && getHasUnsavedChanges()) {
+      if (draftVer && getAnyUnsavedChanges()) {
         activeVersionConfig = JSON.parse(draftVer);
         updateVersionAndFlagsUI();
         return;
@@ -1054,7 +1415,6 @@ async function loadVersionConfig(preferGitHub = false) {
     } catch (_) {}
   }
 
-  // sessionStorage तपासा
   try {
     const cachedVer = sessionStorage.getItem("ved_version_config");
     if (cachedVer) {
@@ -1064,9 +1424,8 @@ async function loadVersionConfig(preferGitHub = false) {
     }
   } catch (_) {}
 
-  // स्थानिक किंवा क्लाउडफ्लेअर v2/ वरून लोड करा (नसल्यास v1 फॉलबॅक)
   try {
-    const loadedVer = await fetchDashboardDataFile("version.json", "json");
+    const loadedVer = await fetchDashboardDataFile("version.json", "json", "mr");
     if (loadedVer) {
       activeVersionConfig = loadedVer;
       updateVersionAndFlagsUI();
@@ -1168,13 +1527,16 @@ function hideLoadingProgress(delayMs = 1200) {
   }, delayMs);
 }
 
-async function loadBothYears(preferGitHub = false) {
+async function loadBothYears(preferGitHub = false, skipVersionLoad = false) {
   try {
-    showLoadingProgress("सर्व्हरवरून व्हर्जन कॉन्फिगरेशन तपासत आहे...", 15);
-    await loadVersionConfig(preferGitHub);
+    if (!skipVersionLoad) {
+      showLoadingProgress("सर्व्हरवरून व्हर्जन कॉन्फिगरेशन तपासत आहे...", 15);
+      await loadVersionConfig(preferGitHub);
+    }
 
+    const langLabel = getLangMeta().label;
     const activeYears = getActiveYearsList();
-    showLoadingProgress(`${activeYears.map(toMarathiDigits).join(", ")} पंचांग डेटा डिक्रिप्ट होत आहे...`, 45);
+    showLoadingProgress(`[${langLabel}] ${activeYears.map(toMarathiDigits).join(", ")} पंचांग डेटा डिक्रिप्ट होत आहे...`, 45);
     const loadedCalendars = await Promise.all(activeYears.map(y => loadCalendarDataForYear(y, preferGitHub)));
     activeYears.forEach((y, idx) => {
       calendarDataCache[y] = loadedCalendars[idx];
@@ -1185,15 +1547,18 @@ async function loadBothYears(preferGitHub = false) {
       currentYear = activeYears.includes(sysYr) ? sysYr : activeYears[0];
     }
     activeCalendarData = calendarDataCache[currentYear] || loadedCalendars[0] || [];
+    renderCalendarWeekdayHeaders();
     renderCalendarYearControls();
     setupMonthTabs();
     renderCalendarGrid();
     await loadRashiForYear(currentYear, preferGitHub);
+    syncRashiMonthOptions();
+    renderRashiSection();
 
-    showLoadingProgress("आरती संग्रह डेटा लोड होत आहे...", 75);
+    showLoadingProgress(`[${langLabel}] आरती संग्रह डेटा लोड होत आहे...`, 75);
     await loadAartiData(preferGitHub);
 
-    showLoadingProgress("पंचांग विशेष (विवाह मुहूर्त, चतुर्थी, एकादशी, सुट्ट्या) लोड होत आहे...", 90);
+    showLoadingProgress(`[${langLabel}] पंचांग विशेष व पंचांग तक्ता लोड होत आहे...`, 90);
     const availableExtrasYears = getExtrasAvailableYears();
     await Promise.all(availableExtrasYears.map(y => Promise.all([
       loadVivahMuhurtForYear(y, preferGitHub),
@@ -1212,10 +1577,11 @@ async function loadBothYears(preferGitHub = false) {
     renderPanchangTableSection();
     await loadStatusPhotosManifest(preferGitHub);
     await loadStatusTitlesConfig(preferGitHub);
+    if (langBuckets[activeLang]) langBuckets[activeLang].loaded = true;
     updateVersionAndFlagsUI();
 
-    showLoadingProgress("✓ सर्व डेटा यशस्वीरीत्या लोड झाला!", 100);
-    hideLoadingProgress(1500);
+    showLoadingProgress(`✓ [${langLabel}] सर्व डेटा यशस्वीरीत्या लोड झाला!`, 100);
+    hideLoadingProgress(1200);
 
   } catch (err) {
     console.error("वर्ष लोड त्रुटी:", err);
@@ -1224,23 +1590,75 @@ async function loadBothYears(preferGitHub = false) {
   }
 }
 
+async function switchDashboardLanguage(targetLang) {
+  if (!LANGUAGE_META[targetLang] || targetLang === activeLang) return;
+  saveActiveStateToBucket(activeLang);
+  activeLang = targetLang;
+  const bucket = restoreBucketToActiveState(targetLang);
+
+  // English मध्ये मराठी फोनेटिक टायपिंग आपोआप तात्पुरते बंद करा, आणि मराठी/हिंदीत पूर्वस्थिती आणा
+  if (targetLang === "en") {
+    if (savedNonEnTypingPref === null) savedNonEnTypingPref = marathiTypingEnabled;
+    if (marathiTypingEnabled) {
+      marathiTypingEnabled = false;
+      hideMarathiSuggestPopup();
+      updateMarathiTypingButtonUI();
+    }
+  } else if (savedNonEnTypingPref !== null) {
+    marathiTypingEnabled = savedNonEnTypingPref;
+    savedNonEnTypingPref = null;
+    updateMarathiTypingButtonUI();
+  }
+
+  renderLanguageTabsUI();
+  renderCalendarWeekdayHeaders();
+  syncRashiMonthOptions();
+  updateVersionAndFlagsUI();
+
+  if (!bucket.loaded) {
+    await loadBothYears(false, true);
+  } else {
+    renderCalendarYearControls();
+    setupMonthTabs();
+    renderCalendarGrid();
+    renderRashiSection();
+    renderAartiSection();
+    renderExtrasSection();
+    renderPanchangTableSection();
+    updateStatusPhotosBadges();
+    if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
+  }
+  updatePublishButtonState();
+}
+
 // बदल ट्रॅकिंग व पब्लिश बटन व्यवस्थापन (Change Tracking & Publish Button State)
-function getHasUnsavedChanges() {
+function getHasUnsavedChanges(lang = activeLang) {
   try {
-    return localStorage.getItem("ved_has_unsaved_changes") === "true";
+    return localStorage.getItem(lsKey("has_unsaved_changes", lang)) === "true";
   } catch (_) {
     return false;
   }
 }
 
-function setHasUnsavedChanges(hasChanges) {
+function getAnyUnsavedChanges() {
+  if (hasMasterConfigChanges) return true;
+  if (SUPPORTED_LANGS.some(l => getHasUnsavedChanges(l))) return true;
+  try {
+    return localStorage.getItem("ved_has_unsaved_master_flags") === "true";
+  } catch (_) {
+    return false;
+  }
+}
+
+function setHasUnsavedChanges(hasChanges, lang = activeLang) {
   try {
     if (hasChanges) {
-      localStorage.setItem("ved_has_unsaved_changes", "true");
+      localStorage.setItem(lsKey("has_unsaved_changes", lang), "true");
     } else {
-      localStorage.removeItem("ved_has_unsaved_changes");
+      localStorage.removeItem(lsKey("has_unsaved_changes", lang));
     }
   } catch (_) {}
+  if (langBuckets[lang]) langBuckets[lang].hasUnsavedChanges = !!hasChanges;
   updatePublishButtonState();
 }
 
@@ -1255,7 +1673,7 @@ function isLocalDashboardHost() {
 function updatePublishButtonState() {
   const btn = document.getElementById("btnPublishGitHub");
   const badge = document.getElementById("publishBadge");
-  const hasChanges = getHasUnsavedChanges();
+  const hasChanges = getAnyUnsavedChanges();
 
   const btnLocal = document.getElementById("btnSaveLocalTest");
   const localBadge = document.getElementById("localTestBadge");
@@ -1284,57 +1702,337 @@ function updatePublishButtonState() {
 }
 
 async function loadLiveDataFromGitHub() {
-  if (getHasUnsavedChanges()) {
+  if (getAnyUnsavedChanges()) {
     const discard = confirm("⚠️ लक्ष द्या!\n\nतुमचे काही बदल अजून पब्लिश केलेले नाहीत!\nजर तुम्ही आता GitHub वरून नवीन डेटा लोड केला, तर तुमचे न पब्लिश केलेले बदल निघून जातील.\n\nतुम्हाला खरंच बदल रद्द करून GitHub चा डेटा लोड करायचा आहे का?");
     if (!discard) return;
-    [...getExtrasAvailableYears(), ...pendingDeletedYears].forEach(y => {
+    SUPPORTED_LANGS.forEach(l => {
+      const yearsToClear = Array.from(new Set([...getActiveYearsList(l), ...(langBuckets[l]?.pendingDeletedYears || [])]));
+      yearsToClear.forEach(y => {
+        try {
+          ["cal", "vivah", "chaturthi", "ekadashi", "govt_holidays", "panchang_table", "rashi"].forEach(p => {
+            localStorage.removeItem(lsKey(`draft_${p}_${y}`, l));
+            sessionStorage.removeItem(ssKey(`${p}_${y}`, l));
+          });
+        } catch (_) {}
+      });
       try {
-        localStorage.removeItem(`ved_draft_cal_${y}`);
-        localStorage.removeItem(`ved_draft_vivah_${y}`);
-        localStorage.removeItem(`ved_draft_chaturthi_${y}`);
-        localStorage.removeItem(`ved_draft_ekadashi_${y}`);
-        localStorage.removeItem(`ved_draft_govt_holidays_${y}`);
-        localStorage.removeItem(`ved_draft_panchang_table_${y}`);
-        sessionStorage.removeItem(`ved_panchang_table_${y}`);
-        localStorage.removeItem(`ved_draft_rashi_${y}`);
+        localStorage.removeItem(lsKey("pending_deleted_years", l));
+        localStorage.removeItem(lsKey("draft_status_photos_manifest", l));
+        localStorage.removeItem(lsKey("draft_status_titles", l));
+        localStorage.removeItem(lsKey("has_unsaved_changes", l));
       } catch (_) {}
-      calendarChangedYears[y] = false;
-      vivahChangedYears[y] = false;
-      chaturthiChangedYears[y] = false;
-      ekadashiChangedYears[y] = false;
-      govtHolidaysChangedYears[y] = false;
-      panchangTableChangedYears[y] = false;
-      rashiChangedYears[y] = false;
+      langBuckets[l] = null;
     });
-    pendingDeletedYears = [];
-    Object.keys(pendingStatusPhotoUploads).forEach(k => delete pendingStatusPhotoUploads[k]);
-    pendingStatusPhotoDeletes.clear();
-    hasStatusPhotosChanges = false;
-    hasStatusTitlesChanges = false;
+    hasMasterConfigChanges = false;
     try {
       localStorage.removeItem("ved_draft_version_config");
-      localStorage.removeItem("ved_pending_deleted_years");
-      localStorage.removeItem("ved_draft_status_photos_manifest");
-      localStorage.removeItem("ved_draft_status_titles");
+      localStorage.removeItem("ved_has_unsaved_master_flags");
     } catch (_) {}
-    setHasUnsavedChanges(false);
+    restoreBucketToActiveState(activeLang);
+    updatePublishButtonState();
   }
 
   try {
     showAlert("GitHub वरून ताजे अपडेट्स लोड करत आहे...", "blue");
     await loadBothYears(true);
-    setHasUnsavedChanges(false);
+    setHasUnsavedChanges(false, activeLang);
     const activeYears = getActiveYearsList();
-    showAlert(`✓ सक्रिय वर्षे (${activeYears.map(toMarathiDigits).join(", ")}) चा डेटा यशस्वीरीत्या लोड झाला!`, "green");
+    showAlert(`✓ [${getLangMeta().label}] सक्रिय वर्षे (${activeYears.map(toMarathiDigits).join(", ")}) चा डेटा यशस्वीरीत्या लोड झाला!`, "green");
   } catch (err) {
     console.warn("GitHub live load error:", err);
     showAlert("GitHub लोड त्रुटी: " + err.message, "red");
   }
 }
 
-// ११. थेट GitHub वर One-Click Publish (AES-256 Encrypt + Version Auto-Increment)
+// ११. थेट GitHub वर One-Click Publish (बहुभाषिक AES-256 Encrypt + Version Auto-Increment)
+function syncMasterFlagsToConfig() {
+  activeVersionConfig.enable_ads = document.getElementById("cfgEnableAds").checked;
+  activeVersionConfig.enable_native_ads = document.getElementById("cfgEnableNativeAds").checked;
+  activeVersionConfig.enable_banner_ads = document.getElementById("cfgEnableBanner").checked;
+  activeVersionConfig.enable_interstitial_ads = document.getElementById("cfgEnableInterstitial").checked;
+  activeVersionConfig.interstitial_interval = parseInt(document.getElementById("cfgInterstitialInterval").value, 10) || 4;
+  activeVersionConfig.force_test_ads = document.getElementById("cfgForceTestAds").checked;
+  activeVersionConfig.enable_status_share = document.getElementById("cfgEnableStatusShare").checked;
+  activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
+  activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
+}
+
+function ensureYearVersionNodeOn(langNode, yStr) {
+  if (!langNode.years) langNode.years = {};
+  if (!langNode.years[yStr]) {
+    langNode.years[yStr] = {
+      version: 1,
+      calendar_file: `calendar_data_${yStr}.enc`,
+      vivah_file: `vivah_muhurt_${yStr}.enc`,
+      chaturthi_file: `chaturthi_${yStr}.enc`,
+      ekadashi_file: `ekadashi_${yStr}.enc`,
+      govt_holidays_file: `govt_holidays_${yStr}.enc`,
+      rashi_file: `rashi_bhavishya_${yStr}.enc`,
+      panchang_table_file: `panchang_data_${yStr}.enc`
+    };
+  }
+  return langNode.years[yStr];
+}
+
+async function collectLanguageBundleOperations(lang, { isInitialV2Seed = false } = {}) {
+  const b = (lang === activeLang) ? saveActiveStateToBucket(lang) : langBuckets[lang];
+  if (!b) return { filesToSave: [], filesToDelete: [], touched: false, purgePaths: [] };
+
+  const meta = getLangMeta(lang);
+  const dataPrefix = getLangDataPrefix(lang);
+  const deletedList = Array.isArray(b.pendingDeletedYears) ? [...b.pendingDeletedYears] : [];
+  const hasCal = Object.keys(b.calendarChangedYears || {}).some(y => b.calendarChangedYears[y]);
+  const hasRashi = Object.keys(b.rashiChangedYears || {}).some(y => b.rashiChangedYears[y]) || b.hasRashiChanges;
+  const hasPt = Object.keys(b.panchangTableChangedYears || {}).some(y => b.panchangTableChangedYears[y]);
+  const hasVivah = Object.keys(b.vivahChangedYears || {}).some(y => b.vivahChangedYears[y]);
+  const hasChat = Object.keys(b.chaturthiChangedYears || {}).some(y => b.chaturthiChangedYears[y]);
+  const hasEkad = Object.keys(b.ekadashiChangedYears || {}).some(y => b.ekadashiChangedYears[y]);
+  const hasGovt = Object.keys(b.govtHolidaysChangedYears || {}).some(y => b.govtHolidaysChangedYears[y]);
+  const hasSp = b.hasStatusPhotosChanges || Object.keys(b.pendingStatusPhotoUploads || {}).length > 0 || (b.pendingStatusPhotoDeletes && b.pendingStatusPhotoDeletes.size > 0);
+  const hasSt = !!b.hasStatusTitlesChanges;
+  const hasLangChanges = b.hasUnsavedChanges || hasCal || hasRashi || hasPt || hasVivah || hasChat || hasEkad || hasGovt || b.hasAartiChanges || hasSp || hasSt || deletedList.length > 0 || (isInitialV2Seed && lang === "mr");
+
+  if (!hasLangChanges) return { filesToSave: [], filesToDelete: [], touched: false, purgePaths: [] };
+
+  const langNode = getLangVersionNode(lang, true);
+  const activeYears = getActiveYearsList(lang).filter(y => !deletedList.includes(y));
+  langNode.active_years = activeYears;
+  if (!langNode.years) langNode.years = {};
+  deletedList.forEach(delYr => delete langNode.years[String(delYr)]);
+  Object.keys(langNode.years).forEach(yKey => {
+    if (langNode.years[yKey] && langNode.years[yKey].extras_file) delete langNode.years[yKey].extras_file;
+  });
+
+  const filesToSave = [];
+  const filesToDelete = [];
+  const purgePaths = [];
+  const bumpedYears = new Set();
+  const bumpYear = (yStr) => {
+    const node = ensureYearVersionNodeOn(langNode, String(yStr));
+    if (!bumpedYears.has(String(yStr))) {
+      node.version = (node.version || 1) + 1;
+      bumpedYears.add(String(yStr));
+    }
+    return node;
+  };
+  const seedYears = (isInitialV2Seed && lang === "mr") ? activeYears : [];
+
+  const calYears = Array.from(new Set([
+    ...seedYears,
+    ...Object.keys(b.calendarChangedYears || {}).filter(y => b.calendarChangedYears[y]).map(Number)
+  ])).filter(y => !Number.isNaN(y) && !deletedList.includes(y) && Array.isArray(b.calendarDataCache[y]));
+
+  for (const cYr of calYears) {
+    const jsonStr = JSON.stringify(b.calendarDataCache[cYr], null, 2);
+    const encB64 = uint8ArrayToBase64(await encryptPayload(jsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}calendar_data_${cYr}.enc`, contentBase64: encB64, jsonBackup: null });
+    purgePaths.push(`${dataPrefix}calendar_data_${cYr}.enc`);
+    bumpYear(cYr);
+    b.calendarChangedYears[cYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`cal_${cYr}`, lang), jsonStr);
+      localStorage.removeItem(lsKey(`draft_cal_${cYr}`, lang));
+    } catch (_) {}
+  }
+
+  if (b.hasAartiChanges && Array.isArray(b.activeAartiData)) {
+    const aartiJsonStr = JSON.stringify(b.activeAartiData, null, 2);
+    const encAartiB64 = uint8ArrayToBase64(await encryptPayload(aartiJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}aarti_data.enc`, contentBase64: encAartiB64, jsonBackup: { relPath: `${dataPrefix}aarti_data.json`, contentBase64: utf8ToBase64(aartiJsonStr) } });
+    purgePaths.push(`${dataPrefix}aarti_data.enc`);
+    langNode.aarti_version = (langNode.aarti_version || 1) + 1;
+    langNode.aarti_file = "aarti_data.enc";
+    b.hasAartiChanges = false;
+  }
+
+  const rashiYears = Array.from(new Set([
+    ...seedYears,
+    ...Object.keys(b.rashiChangedYears || {}).filter(y => b.rashiChangedYears[y]).map(Number)
+  ])).filter(y => !Number.isNaN(y) && !deletedList.includes(y));
+
+  for (const rYr of rashiYears) {
+    const yrRashiObj = b.rashiCacheByYear[rYr] || { daily: {}, monthly: {} };
+    const prevActive = activeRashiData;
+    activeRashiData = yrRashiObj;
+    const fullRashiObj = buildFullRashiJson(rYr, lang);
+    activeRashiData = prevActive;
+    const rashiJsonStr = JSON.stringify(fullRashiObj, null, 2);
+    const encRashiB64 = uint8ArrayToBase64(await encryptPayload(rashiJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}rashi_bhavishya_${rYr}.enc`, contentBase64: encRashiB64, jsonBackup: null });
+    purgePaths.push(`${dataPrefix}rashi_bhavishya_${rYr}.enc`);
+    const yNode = bumpYear(rYr);
+    yNode.rashi_version = (yNode.rashi_version || 1) + 1;
+    yNode.rashi_file = `rashi_bhavishya_${rYr}.enc`;
+    b.rashiChangedYears[rYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`rashi_${rYr}`, lang), JSON.stringify(yrRashiObj));
+      localStorage.removeItem(lsKey(`draft_rashi_${rYr}`, lang));
+    } catch (_) {}
+  }
+  if (rashiYears.length > 0) {
+    langNode.rashi_version = (langNode.rashi_version || 1) + 1;
+    b.hasRashiChanges = false;
+  }
+
+  const ptYears = Array.from(new Set([
+    ...seedYears.map(String),
+    ...Object.keys(b.panchangTableChangedYears || {}).filter(y => b.panchangTableChangedYears[y])
+  ])).filter(y => b.panchangTableCache[y] && !deletedList.includes(Number(y)));
+  for (const ptYr of ptYears) {
+    const ptJsonStr = JSON.stringify(b.panchangTableCache[ptYr], null, 2);
+    const encPtB64 = uint8ArrayToBase64(await encryptPayload(ptJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}panchang_data_${ptYr}.enc`, contentBase64: encPtB64, jsonBackup: { relPath: `${dataPrefix}panchang_data_${ptYr}.json`, contentBase64: utf8ToBase64(ptJsonStr) } });
+    purgePaths.push(`${dataPrefix}panchang_data_${ptYr}.enc`);
+    bumpYear(ptYr).panchang_table_file = `panchang_data_${ptYr}.enc`;
+    b.panchangTableChangedYears[ptYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`panchang_table_${ptYr}`, lang), ptJsonStr);
+      localStorage.removeItem(lsKey(`draft_panchang_table_${ptYr}`, lang));
+    } catch (_) {}
+  }
+
+  const vivahYears = Array.from(new Set([
+    ...seedYears.map(String),
+    ...Object.keys(b.vivahChangedYears || {}).filter(y => b.vivahChangedYears[y])
+  ])).filter(y => b.vivahMuhurtCache[y] && !deletedList.includes(Number(y)));
+  for (const vYr of vivahYears) {
+    const vObj = {
+      year: Number(vYr),
+      vivahMuhurtas: b.vivahMuhurtCache[vYr].vivahMuhurtas || [],
+      chaturmasNotice: b.vivahMuhurtCache[vYr].chaturmasNotice || { title: meta.chaturmasTitle, period: "", description: "" }
+    };
+    const vJsonStr = JSON.stringify(vObj, null, 2);
+    const encVB64 = uint8ArrayToBase64(await encryptPayload(vJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}vivah_muhurt_${vYr}.enc`, contentBase64: encVB64, jsonBackup: { relPath: `${dataPrefix}vivah_muhurt_${vYr}.json`, contentBase64: utf8ToBase64(vJsonStr) } });
+    purgePaths.push(`${dataPrefix}vivah_muhurt_${vYr}.enc`);
+    bumpYear(vYr).vivah_file = `vivah_muhurt_${vYr}.enc`;
+    b.vivahChangedYears[vYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`vivah_${vYr}`, lang), vJsonStr);
+      localStorage.removeItem(lsKey(`draft_vivah_${vYr}`, lang));
+    } catch (_) {}
+  }
+
+  const chaturthiYears = Array.from(new Set([
+    ...seedYears.map(String),
+    ...Object.keys(b.chaturthiChangedYears || {}).filter(y => b.chaturthiChangedYears[y])
+  ])).filter(y => b.chaturthiCache[y] && !deletedList.includes(Number(y)));
+  for (const cYr of chaturthiYears) {
+    const cObj = { year: Number(cYr), sankashtiTimings: b.chaturthiCache[cYr].sankashtiTimings || [] };
+    const cJsonStr = JSON.stringify(cObj, null, 2);
+    const encCB64 = uint8ArrayToBase64(await encryptPayload(cJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}chaturthi_${cYr}.enc`, contentBase64: encCB64, jsonBackup: { relPath: `${dataPrefix}chaturthi_${cYr}.json`, contentBase64: utf8ToBase64(cJsonStr) } });
+    purgePaths.push(`${dataPrefix}chaturthi_${cYr}.enc`);
+    bumpYear(cYr).chaturthi_file = `chaturthi_${cYr}.enc`;
+    b.chaturthiChangedYears[cYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`chaturthi_${cYr}`, lang), cJsonStr);
+      localStorage.removeItem(lsKey(`draft_chaturthi_${cYr}`, lang));
+    } catch (_) {}
+  }
+
+  const ekadashiYears = Array.from(new Set([
+    ...seedYears.map(String),
+    ...Object.keys(b.ekadashiChangedYears || {}).filter(y => b.ekadashiChangedYears[y])
+  ])).filter(y => b.ekadashiCache[y] && !deletedList.includes(Number(y)));
+  for (const eYr of ekadashiYears) {
+    const eObj = { year: Number(eYr), ekadashiList: b.ekadashiCache[eYr].ekadashiList || [] };
+    const eJsonStr = JSON.stringify(eObj, null, 2);
+    const encEB64 = uint8ArrayToBase64(await encryptPayload(eJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}ekadashi_${eYr}.enc`, contentBase64: encEB64, jsonBackup: { relPath: `${dataPrefix}ekadashi_${eYr}.json`, contentBase64: utf8ToBase64(eJsonStr) } });
+    purgePaths.push(`${dataPrefix}ekadashi_${eYr}.enc`);
+    bumpYear(eYr).ekadashi_file = `ekadashi_${eYr}.enc`;
+    b.ekadashiChangedYears[eYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`ekadashi_${eYr}`, lang), eJsonStr);
+      localStorage.removeItem(lsKey(`draft_ekadashi_${eYr}`, lang));
+    } catch (_) {}
+  }
+
+  const govtYears = Array.from(new Set([
+    ...seedYears.map(String),
+    ...Object.keys(b.govtHolidaysChangedYears || {}).filter(y => b.govtHolidaysChangedYears[y])
+  ])).filter(y => b.govtHolidaysCache[y] && !deletedList.includes(Number(y)));
+  for (const gYr of govtYears) {
+    const gObj = { year: Number(gYr), govtHolidays: b.govtHolidaysCache[gYr].govtHolidays || [] };
+    const gJsonStr = JSON.stringify(gObj, null, 2);
+    const encGB64 = uint8ArrayToBase64(await encryptPayload(gJsonStr));
+    filesToSave.push({ relPath: `${dataPrefix}govt_holidays_${gYr}.enc`, contentBase64: encGB64, jsonBackup: { relPath: `${dataPrefix}govt_holidays_${gYr}.json`, contentBase64: utf8ToBase64(gJsonStr) } });
+    purgePaths.push(`${dataPrefix}govt_holidays_${gYr}.enc`);
+    bumpYear(gYr).govt_holidays_file = `govt_holidays_${gYr}.enc`;
+    b.govtHolidaysChangedYears[gYr] = false;
+    try {
+      sessionStorage.setItem(ssKey(`govt_holidays_${gYr}`, lang), gJsonStr);
+      localStorage.removeItem(lsKey(`draft_govt_holidays_${gYr}`, lang));
+    } catch (_) {}
+  }
+
+  if (hasSp) {
+    for (const [fName, b64] of Object.entries(b.pendingStatusPhotoUploads || {})) {
+      filesToSave.push({ relPath: `${dataPrefix}${fName}`, contentBase64: b64, jsonBackup: null });
+      purgePaths.push(`${dataPrefix}${fName}`);
+    }
+    (b.pendingStatusPhotoDeletes || new Set()).forEach(delFile => {
+      filesToDelete.push(`${dataPrefix}${delFile}`);
+      purgePaths.push(`${dataPrefix}${delFile}`);
+    });
+    b.activeStatusPhotosManifest.version = (b.activeStatusPhotosManifest.version || 1) + 1;
+    const dNow = new Date();
+    b.activeStatusPhotosManifest.last_updated = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`;
+    const manifestJsonStr = JSON.stringify(b.activeStatusPhotosManifest, null, 2);
+    filesToSave.push({ relPath: `${dataPrefix}status_photos_manifest.json`, contentBase64: utf8ToBase64(manifestJsonStr), jsonBackup: null });
+    purgePaths.push(`${dataPrefix}status_photos_manifest.json`);
+    langNode.status_photos_version = b.activeStatusPhotosManifest.version;
+    langNode.status_photos_file = "status_photos_manifest.json";
+    b.pendingStatusPhotoUploads = {};
+    b.pendingStatusPhotoDeletes = new Set();
+    b.hasStatusPhotosChanges = false;
+    try {
+      sessionStorage.setItem(ssKey("status_photos_manifest", lang), manifestJsonStr);
+      localStorage.removeItem(lsKey("draft_status_photos_manifest", lang));
+    } catch (_) {}
+  }
+
+  if (hasSt) {
+    b.activeStatusTitlesConfig.version = (b.activeStatusTitlesConfig.version || 1) + 1;
+    const dNowT = new Date();
+    b.activeStatusTitlesConfig.last_updated = `${dNowT.getFullYear()}-${String(dNowT.getMonth() + 1).padStart(2, "0")}-${String(dNowT.getDate()).padStart(2, "0")}`;
+    const titlesJsonStr = JSON.stringify(b.activeStatusTitlesConfig, null, 2);
+    filesToSave.push({ relPath: `${dataPrefix}status_titles.json`, contentBase64: utf8ToBase64(titlesJsonStr), jsonBackup: null });
+    purgePaths.push(`${dataPrefix}status_titles.json`);
+    langNode.status_titles_version = b.activeStatusTitlesConfig.version;
+    langNode.status_titles_file = "status_titles.json";
+    b.hasStatusTitlesChanges = false;
+    try {
+      sessionStorage.setItem(ssKey("status_titles", lang), titlesJsonStr);
+      localStorage.removeItem(lsKey("draft_status_titles", lang));
+    } catch (_) {}
+  }
+
+  deletedList.forEach(delYr => {
+    ["calendar_data", "vivah_muhurt", "chaturthi", "ekadashi", "govt_holidays", "rashi_bhavishya", "panchang_data"].forEach(prefix => {
+      filesToDelete.push(`${dataPrefix}${prefix}_${delYr}.enc`);
+      purgePaths.push(`${dataPrefix}${prefix}_${delYr}.enc`);
+    });
+  });
+
+  const today = new Date();
+  langNode.last_updated = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  if (lang !== "mr") {
+    langNode.version = (langNode.version || 0) + 1;
+  }
+  b.pendingDeletedYears = [];
+  b.hasUnsavedChanges = false;
+  try {
+    localStorage.removeItem(lsKey("pending_deleted_years", lang));
+    localStorage.removeItem(lsKey("has_unsaved_changes", lang));
+  } catch (_) {}
+
+  return { filesToSave, filesToDelete, touched: true, purgePaths };
+}
+
 async function publishToGitHubLive() {
-  const { token, repo } = getGitHubCredentials();
+  const { token } = getGitHubCredentials();
   if (sessionStorage.getItem("ved_admin_unlocked") !== "true") {
     const pinModal = document.getElementById("pinLockModal");
     if (pinModal) {
@@ -1350,7 +2048,7 @@ async function publishToGitHubLive() {
     return;
   }
 
-  const confirmMsg = `तुम्हाला वर्ष ${toMarathiDigits(currentYear)} चे बदल थेट ॲपमध्ये लाईव्ह पब्लिश करायचे आहेत का?\n\n• डेटा आपोआप AES-256 GCM ने एन्क्रिप्ट होईल.\n• version.json व्हर्जन आपोआप +१ ने वाढेल.`;
+  const confirmMsg = `तुम्हाला [${getLangMeta().label}] सह सर्व प्रलंबित बदल थेट ॲपमध्ये लाईव्ह पब्लिश करायचे आहेत का?\n\n• डेटा आपोआप AES-256 GCM ने एन्क्रिप्ट होईल.\n• Master version.json व्हर्जन आपोआप +१ ने वाढेल.`;
   if (!confirm(confirmMsg)) return;
 
   const modal = document.getElementById("publishProgressModal");
@@ -1379,488 +2077,84 @@ async function publishToGitHubLive() {
   };
 
   try {
-    // स्टेप ०: v2/ आधीच अस्तित्वात आहे का ते तपासणे (पहिल्यांदा v2 वर पुश करत असल्यास सर्व सक्रिय वर्षे v2 मध्ये कॉपी करणे)
+    saveActiveStateToBucket(activeLang);
     const existingV2VerFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}version.json`).catch(() => null);
     const isInitialV2Seed = !existingV2VerFile;
-    const allActiveLiveYears = getActiveYearsList().filter(y => !pendingDeletedYears.includes(y));
 
-    // स्टेप १: सक्रिय वर्षांचे कॅलेंडर डेटा कूटबद्धीकरण व पुश (फक्त v2/ मध्ये — जुनी v1 सुरक्षित राहील)
-    const calYearsToPush = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears : []),
-      currentYear,
-      ...Object.keys(calendarChangedYears).filter(y => calendarChangedYears[y]).map(Number)
-    ])).filter(y => !Number.isNaN(y) && !pendingDeletedYears.includes(y) && Array.isArray(calendarDataCache[y] || (y === currentYear ? activeCalendarData : null)));
-
-    for (const cYr of calYearsToPush) {
-      const calArr = (cYr === currentYear) ? activeCalendarData : calendarDataCache[cYr];
-      if (!calArr) continue;
-      setStepActive(stepEnc, `वर्ष ${toMarathiDigits(cYr)} कॅलेंडर डेटा AES-256 GCM ने कूटबद्ध करत आहे...`);
-      const jsonStr = JSON.stringify(calArr, null, 2);
-      const encryptedBytes = await encryptPayload(jsonStr);
-      const encryptedBase64 = uint8ArrayToBase64(encryptedBytes);
-      setStepDone(stepEnc);
-
-      setStepActive(stepPushCal, `थेट सर्व्हरवर ${DATA_V2_PREFIX}calendar_data_${cYr}.enc पुश करत आहे...`);
-      await pushGitHubFileToRepo(
-        LIVE_DATA_REPO,
-        `${DATA_V2_PREFIX}calendar_data_${cYr}.enc`,
-        encryptedBase64,
-        `Update ${DATA_V2_PREFIX}calendar_data_${cYr}.enc via Admin Dashboard`
-      );
-      try {
-        await pushGitHubFileToRepo(
-          SOURCE_CODE_REPO,
-          `data/${DATA_V2_PREFIX}calendar_data_${cYr}.enc`,
-          encryptedBase64,
-          `Update data/${DATA_V2_PREFIX}calendar_data_${cYr}.enc via Admin Dashboard`
-        );
-      } catch (_) {}
-      calendarChangedYears[cYr] = false;
-      try {
-        sessionStorage.setItem(`ved_cal_${cYr}`, jsonStr);
-        localStorage.removeItem(`ved_draft_cal_${cYr}`);
-      } catch (_) {}
-    }
-
-    // २.१ आरती संग्रह .enc पुश करणे (Live Data Repo v2/ + Source Repo data/v2/)
-    if (activeAartiData && activeAartiData.length > 0) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर ${DATA_V2_PREFIX}aarti_data.enc कूटबद्ध करून पुश करत आहे...`);
-      const aartiJsonStr = JSON.stringify(activeAartiData, null, 2);
-      const encAartiBytes = await encryptPayload(aartiJsonStr);
-      const encAartiBase64 = uint8ArrayToBase64(encAartiBytes);
-
-      await pushGitHubFileToRepo(
-        LIVE_DATA_REPO,
-        `${DATA_V2_PREFIX}aarti_data.enc`,
-        encAartiBase64,
-        `Update ${DATA_V2_PREFIX}aarti_data.enc via Admin Dashboard`
-      ).catch(e => console.warn("Live v2/aarti_data.enc push error:", e));
-
-      try {
-        await pushGitHubFileToRepo(
-          SOURCE_CODE_REPO,
-          `data/${DATA_V2_PREFIX}aarti_data.enc`,
-          encAartiBase64,
-          `Update data/${DATA_V2_PREFIX}aarti_data.enc via Admin Dashboard`
-        );
-        await pushGitHubFileToRepo(
-          SOURCE_CODE_REPO,
-          `data/${DATA_V2_PREFIX}aarti_data.json`,
-          utf8ToBase64(aartiJsonStr),
-          `Update data/${DATA_V2_PREFIX}aarti_data.json via Admin Dashboard`
-        );
-      } catch (_) {}
-
-      if (hasAartiChanges) {
-        activeVersionConfig.aarti_version = (activeVersionConfig.aarti_version || 1) + 1;
-        hasAartiChanges = false;
-      }
-      activeVersionConfig.aarti_file = "aarti_data.enc";
-    }
-
-    // २.२ राशीभविष्य .enc पुश करणे (v2/ मध्ये)
-    const rashiYearsToPush = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears : []),
-      ...Object.keys(rashiChangedYears).filter(y => rashiChangedYears[y]).map(Number)
-    ])).filter(y => !Number.isNaN(y) && !pendingDeletedYears.includes(y));
-
-    if (rashiYearsToPush.length > 0) {
-      for (const rYr of rashiYearsToPush) {
-        setStepActive(stepPushCal, `थेट सर्व्हरवर वर्ष ${toMarathiDigits(rYr)} राशीभविष्य डेटा (${DATA_V2_PREFIX}) पुश करत आहे...`);
-        const yrRashiObj = rashiCacheByYear[rYr] || (Number(rYr) === Number(currentYear) ? activeRashiData : { daily: {}, monthly: {} });
-        const prevActiveRashi = activeRashiData;
-        activeRashiData = yrRashiObj;
-        const fullRashiObj = buildFullRashiJson(rYr);
-        activeRashiData = prevActiveRashi;
-        const rashiJsonStr = JSON.stringify(fullRashiObj, null, 2);
-        const encRashiBytes = await encryptPayload(rashiJsonStr);
-        const encRashiBase64 = uint8ArrayToBase64(encRashiBytes);
-
-        await pushGitHubFileToRepo(
-          LIVE_DATA_REPO,
-          `${DATA_V2_PREFIX}rashi_bhavishya_${rYr}.enc`,
-          encRashiBase64,
-          `Update ${DATA_V2_PREFIX}rashi_bhavishya_${rYr}.enc via Admin Dashboard`
-        ).catch(e => console.warn("Live v2 rashi_bhavishya.enc push error:", e));
-
-        try {
-          await pushGitHubFileToRepo(
-            SOURCE_CODE_REPO,
-            `data/${DATA_V2_PREFIX}rashi_bhavishya_${rYr}.enc`,
-            encRashiBase64,
-            `Update data/${DATA_V2_PREFIX}rashi_bhavishya_${rYr}.enc via Admin Dashboard`
-          );
-        } catch (_) {}
-
-        const rYrKey = String(rYr);
-        if (!activeVersionConfig.years) activeVersionConfig.years = {};
-        if (!activeVersionConfig.years[rYrKey]) activeVersionConfig.years[rYrKey] = {};
-        activeVersionConfig.years[rYrKey].rashi_version = (activeVersionConfig.years[rYrKey].rashi_version || 1) + 1;
-        activeVersionConfig.years[rYrKey].rashi_file = `rashi_bhavishya_${rYrKey}.enc`;
-        rashiChangedYears[rYr] = false;
-        try {
-          sessionStorage.setItem(`ved_rashi_${rYr}`, JSON.stringify(yrRashiObj));
-          localStorage.removeItem(`ved_draft_rashi_${rYr}`);
-        } catch (_) {}
-      }
-      activeVersionConfig.rashi_version = (activeVersionConfig.rashi_version || 1) + 1;
-      hasRashiChanges = false;
-    }
-
-    // २.२५ मासिक पंचांग तक्ता (v2/panchang_data_{yr}.enc) पुश करणे
-    const changedPanchangTableKeys = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears.map(String) : []),
-      ...Object.keys(panchangTableChangedYears).filter(y => panchangTableChangedYears[y])
-    ])).filter(y => panchangTableCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const ptYr of changedPanchangTableKeys) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर वर्ष ${toMarathiDigits(ptYr)} पंचांग तक्ता (${DATA_V2_PREFIX}panchang_data_${ptYr}.enc) पुश करत आहे...`);
-      const ptJsonStr = JSON.stringify(panchangTableCache[ptYr], null, 2);
-      const encPtBase64 = uint8ArrayToBase64(await encryptPayload(ptJsonStr));
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}panchang_data_${ptYr}.enc`, encPtBase64, `Update ${DATA_V2_PREFIX}panchang_data_${ptYr}.enc via Admin Dashboard`).catch(() => {});
-      try {
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}panchang_data_${ptYr}.enc`, encPtBase64, `Update data/${DATA_V2_PREFIX}panchang_data_${ptYr}.enc via Admin Dashboard`);
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}panchang_data_${ptYr}.json`, utf8ToBase64(ptJsonStr), `Update data/${DATA_V2_PREFIX}panchang_data_${ptYr}.json via Admin Dashboard`);
-      } catch (_) {}
-      try {
-        sessionStorage.setItem(`ved_panchang_table_${ptYr}`, ptJsonStr);
-        localStorage.removeItem(`ved_draft_panchang_table_${ptYr}`);
-      } catch (_) {}
-    }
-
-    // २.३ स्वतंत्र विवाह मुहूर्त, चतुर्थी, एकादशी व शासकीय सुट्ट्या (.enc) v2/ मध्ये पुश करणे (जुनी v1 फाईल अजिबात बदलायची नाही)
-    const changedVivahYearKeys = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears.map(String) : []),
-      ...Object.keys(vivahChangedYears).filter(y => vivahChangedYears[y])
-    ])).filter(y => vivahMuhurtCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const vYr of changedVivahYearKeys) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर वर्ष ${toMarathiDigits(vYr)} विवाह मुहूर्त (${DATA_V2_PREFIX}vivah_muhurt_${vYr}.enc) पुश करत आहे...`);
-      const vObj = {
-        year: Number(vYr),
-        vivahMuhurtas: vivahMuhurtCache[vYr].vivahMuhurtas || [],
-        chaturmasNotice: vivahMuhurtCache[vYr].chaturmasNotice || {
-          title: "चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)",
-          period: "",
-          description: ""
-        }
-      };
-      const vJsonStr = JSON.stringify(vObj, null, 2);
-      const encVBase64 = uint8ArrayToBase64(await encryptPayload(vJsonStr));
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}vivah_muhurt_${vYr}.enc`, encVBase64, `Update ${DATA_V2_PREFIX}vivah_muhurt_${vYr}.enc via Admin Dashboard`);
-      try {
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}vivah_muhurt_${vYr}.enc`, encVBase64, `Update data/${DATA_V2_PREFIX}vivah_muhurt_${vYr}.enc via Admin Dashboard`);
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}vivah_muhurt_${vYr}.json`, utf8ToBase64(vJsonStr), `Update data/${DATA_V2_PREFIX}vivah_muhurt_${vYr}.json via Admin Dashboard`);
-      } catch (_) {}
-      try {
-        sessionStorage.setItem(`ved_vivah_${vYr}`, vJsonStr);
-        localStorage.removeItem(`ved_draft_vivah_${vYr}`);
-      } catch (_) {}
-    }
-
-    const changedChaturthiYearKeys = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears.map(String) : []),
-      ...Object.keys(chaturthiChangedYears).filter(y => chaturthiChangedYears[y])
-    ])).filter(y => chaturthiCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const cYr of changedChaturthiYearKeys) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर वर्ष ${toMarathiDigits(cYr)} चतुर्थी (${DATA_V2_PREFIX}chaturthi_${cYr}.enc) पुश करत आहे...`);
-      const cObj = { year: Number(cYr), sankashtiTimings: chaturthiCache[cYr].sankashtiTimings || [] };
-      const cJsonStr = JSON.stringify(cObj, null, 2);
-      const encCBase64 = uint8ArrayToBase64(await encryptPayload(cJsonStr));
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}chaturthi_${cYr}.enc`, encCBase64, `Update ${DATA_V2_PREFIX}chaturthi_${cYr}.enc via Admin Dashboard`);
-      try {
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}chaturthi_${cYr}.enc`, encCBase64, `Update data/${DATA_V2_PREFIX}chaturthi_${cYr}.enc via Admin Dashboard`);
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}chaturthi_${cYr}.json`, utf8ToBase64(cJsonStr), `Update data/${DATA_V2_PREFIX}chaturthi_${cYr}.json via Admin Dashboard`);
-      } catch (_) {}
-      try {
-        sessionStorage.setItem(`ved_chaturthi_${cYr}`, cJsonStr);
-        localStorage.removeItem(`ved_draft_chaturthi_${cYr}`);
-      } catch (_) {}
-    }
-
-    const changedEkadashiYearKeys = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears.map(String) : []),
-      ...Object.keys(ekadashiChangedYears).filter(y => ekadashiChangedYears[y])
-    ])).filter(y => ekadashiCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const eYr of changedEkadashiYearKeys) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर वर्ष ${toMarathiDigits(eYr)} एकादशी (${DATA_V2_PREFIX}ekadashi_${eYr}.enc) पुश करत आहे...`);
-      const eObj = { year: Number(eYr), ekadashiList: ekadashiCache[eYr].ekadashiList || [] };
-      const eJsonStr = JSON.stringify(eObj, null, 2);
-      const encEBase64 = uint8ArrayToBase64(await encryptPayload(eJsonStr));
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}ekadashi_${eYr}.enc`, encEBase64, `Update ${DATA_V2_PREFIX}ekadashi_${eYr}.enc via Admin Dashboard`);
-      try {
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}ekadashi_${eYr}.enc`, encEBase64, `Update data/${DATA_V2_PREFIX}ekadashi_${eYr}.enc via Admin Dashboard`);
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}ekadashi_${eYr}.json`, utf8ToBase64(eJsonStr), `Update data/${DATA_V2_PREFIX}ekadashi_${eYr}.json via Admin Dashboard`);
-      } catch (_) {}
-      try {
-        sessionStorage.setItem(`ved_ekadashi_${eYr}`, eJsonStr);
-        localStorage.removeItem(`ved_draft_ekadashi_${eYr}`);
-      } catch (_) {}
-    }
-
-    const changedGovtYearKeys = Array.from(new Set([
-      ...(isInitialV2Seed ? allActiveLiveYears.map(String) : []),
-      ...Object.keys(govtHolidaysChangedYears).filter(y => govtHolidaysChangedYears[y])
-    ])).filter(y => govtHolidaysCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const gYr of changedGovtYearKeys) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर वर्ष ${toMarathiDigits(gYr)} शासकीय सुट्ट्या (${DATA_V2_PREFIX}govt_holidays_${gYr}.enc) पुश करत आहे...`);
-      const gObj = { year: Number(gYr), govtHolidays: govtHolidaysCache[gYr].govtHolidays || [] };
-      const gJsonStr = JSON.stringify(gObj, null, 2);
-      const encGBase64 = uint8ArrayToBase64(await encryptPayload(gJsonStr));
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}govt_holidays_${gYr}.enc`, encGBase64, `Update ${DATA_V2_PREFIX}govt_holidays_${gYr}.enc via Admin Dashboard`);
-      try {
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}govt_holidays_${gYr}.enc`, encGBase64, `Update data/${DATA_V2_PREFIX}govt_holidays_${gYr}.enc via Admin Dashboard`);
-        await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}govt_holidays_${gYr}.json`, utf8ToBase64(gJsonStr), `Update data/${DATA_V2_PREFIX}govt_holidays_${gYr}.json via Admin Dashboard`);
-      } catch (_) {}
-      try {
-        sessionStorage.setItem(`ved_govt_holidays_${gYr}`, gJsonStr);
-        localStorage.removeItem(`ved_draft_govt_holidays_${gYr}`);
-      } catch (_) {}
-    }
-
-    // २.४ स्टेटस फोटो (.png) व मॅनिफेस्ट (status_photos_manifest.json) पुश व डिलीट करणे
-    const spDeletedNow = Array.from(pendingStatusPhotoDeletes);
-    if (hasStatusPhotosChanges || Object.keys(pendingStatusPhotoUploads).length > 0 || spDeletedNow.length > 0) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर स्टेटस फोटो व मॅनिफेस्ट सिंक करत आहे...`);
-      for (const [fName, b64] of Object.entries(pendingStatusPhotoUploads)) {
-        await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}${fName}`, b64, `Upload ${DATA_V2_PREFIX}${fName} via Admin Dashboard`);
-        try { await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}${fName}`, b64, `Upload data/${DATA_V2_PREFIX}${fName} via Admin Dashboard`); } catch (_) {}
-      }
-      for (const delFile of spDeletedNow) {
-        try { await deleteGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}${delFile}`, `Delete ${DATA_V2_PREFIX}${delFile} via Admin Dashboard`); } catch (_) {}
-        try { await deleteGitHubFileFromRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}${delFile}`, `Delete data/${DATA_V2_PREFIX}${delFile} via Admin Dashboard`); } catch (_) {}
-      }
-      activeStatusPhotosManifest.version = (activeStatusPhotosManifest.version || 1) + 1;
-      const dNow = new Date();
-      activeStatusPhotosManifest.last_updated = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`;
-      const manifestJsonStr = JSON.stringify(activeStatusPhotosManifest, null, 2);
-      const manifestB64 = utf8ToBase64(manifestJsonStr);
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}status_photos_manifest.json`, manifestB64, `Update ${DATA_V2_PREFIX}status_photos_manifest.json via Admin Dashboard`);
-      try { await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}status_photos_manifest.json`, manifestB64, `Update data/${DATA_V2_PREFIX}status_photos_manifest.json via Admin Dashboard`); } catch (_) {}
-
-      activeVersionConfig.status_photos_version = activeStatusPhotosManifest.version;
-      activeVersionConfig.status_photos_file = "status_photos_manifest.json";
-      Object.keys(pendingStatusPhotoUploads).forEach(k => delete pendingStatusPhotoUploads[k]);
-      pendingStatusPhotoDeletes.clear();
-      hasStatusPhotosChanges = false;
-      try {
-        sessionStorage.setItem("ved_status_photos_manifest", manifestJsonStr);
-        localStorage.removeItem("ved_draft_status_photos_manifest");
-      } catch (_) {}
-    }
-
-    // २.५ मुख्य शीर्षक मास्टर यादी व इव्हेंट मॅपिंग (status_titles.json) पुश करणे
-    if (hasStatusTitlesChanges) {
-      setStepActive(stepPushCal, `थेट सर्व्हरवर मुख्य शीर्षक यादी (status_titles.json) सिंक करत आहे...`);
-      activeStatusTitlesConfig.version = (activeStatusTitlesConfig.version || 1) + 1;
-      const dNowT = new Date();
-      activeStatusTitlesConfig.last_updated = `${dNowT.getFullYear()}-${String(dNowT.getMonth() + 1).padStart(2, "0")}-${String(dNowT.getDate()).padStart(2, "0")}`;
-      const titlesJsonStr = JSON.stringify(activeStatusTitlesConfig, null, 2);
-      const titlesB64 = utf8ToBase64(titlesJsonStr);
-      await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}status_titles.json`, titlesB64, `Update ${DATA_V2_PREFIX}status_titles.json via Admin Dashboard`);
-      try { await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}status_titles.json`, titlesB64, `Update data/${DATA_V2_PREFIX}status_titles.json via Admin Dashboard`); } catch (_) {}
-
-      activeVersionConfig.status_titles_version = activeStatusTitlesConfig.version;
-      activeVersionConfig.status_titles_file = "status_titles.json";
-      hasStatusTitlesChanges = false;
-      try {
-        sessionStorage.setItem("ved_status_titles", titlesJsonStr);
-        localStorage.removeItem("ved_draft_status_titles");
-      } catch (_) {}
-    }
-
-    setStepDone(stepPushCal);
-
-    // स्टेप ३: v2/version.json चे व्हर्जन +१ करणे (आधी v2/version.json पुश करून नंतर v2 मधील हटवलेल्या वर्षांच्या फाइल्स डिलीट करणे)
-    setStepActive(stepVer, `${DATA_V2_PREFIX}version.json ऑटो-इन्क्रीमेंट करून CDN कॅश त्वरित पर्ज करत आहे...`);
-
-    const verDataFile = existingV2VerFile || await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "version.json").catch(() => null);
     let remoteGlobalVersion = activeVersionConfig.version || 31;
-    if (verDataFile && verDataFile.content) {
+    if (existingV2VerFile && existingV2VerFile.content) {
       try {
-        const remoteVerObj = JSON.parse(base64ToUtf8(verDataFile.content));
+        const remoteVerObj = JSON.parse(base64ToUtf8(existingV2VerFile.content));
         if (remoteVerObj && typeof remoteVerObj.version === "number") {
           remoteGlobalVersion = Math.max(remoteGlobalVersion, remoteVerObj.version);
         }
       } catch (_) {}
     }
 
+    const allPurgePaths = [`${DATA_V2_PREFIX}version.json`];
+    const allFilesToDelete = [];
+
+    for (const lang of SUPPORTED_LANGS) {
+      setStepActive(stepEnc, `[${getLangMeta(lang).label}] डेटा AES-256 GCM ने एन्क्रिप्ट करत आहे...`);
+      const bundle = await collectLanguageBundleOperations(lang, { isInitialV2Seed });
+      if (!bundle.touched) continue;
+      setStepDone(stepEnc);
+
+      for (const f of bundle.filesToSave) {
+        setStepActive(stepPushCal, `सर्व्हरवर ${f.relPath} पुश करत आहे...`);
+        await pushGitHubFileToRepo(LIVE_DATA_REPO, f.relPath, f.contentBase64, `Update ${f.relPath} via Admin Dashboard`);
+        try {
+          await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${f.relPath}`, f.contentBase64, `Update data/${f.relPath} via Admin Dashboard`);
+          if (f.jsonBackup) {
+            await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${f.jsonBackup.relPath}`, f.jsonBackup.contentBase64, `Update data/${f.jsonBackup.relPath} via Admin Dashboard`);
+          }
+        } catch (_) {}
+      }
+      bundle.filesToDelete.forEach(p => allFilesToDelete.push(p));
+      bundle.purgePaths.forEach(p => { if (!allPurgePaths.includes(p)) allPurgePaths.push(p); });
+    }
+    setStepDone(stepPushCal);
+
+    setStepActive(stepVer, `${DATA_V2_PREFIX}version.json अपडेट करत आहे...`);
     activeVersionConfig.version = remoteGlobalVersion + 1;
-
-    // सक्रिय व हटवलेली वर्षे अचूक सेट करा
-    const finalActiveYears = getActiveYearsList().filter(y => !pendingDeletedYears.includes(y));
-    activeVersionConfig.active_years = finalActiveYears;
-    if (!activeVersionConfig.years) activeVersionConfig.years = {};
-    pendingDeletedYears.forEach(delYr => {
-      delete activeVersionConfig.years[String(delYr)];
-    });
-    Object.keys(activeVersionConfig.years).forEach(yKey => {
-      if (activeVersionConfig.years[yKey] && activeVersionConfig.years[yKey].extras_file) {
-        delete activeVersionConfig.years[yKey].extras_file;
-      }
-    });
-
-    const ensureYearVersionNode = (yStr) => {
-      if (!activeVersionConfig.years) activeVersionConfig.years = {};
-      if (!activeVersionConfig.years[yStr]) {
-        activeVersionConfig.years[yStr] = {
-          version: 1,
-          calendar_file: `calendar_data_${yStr}.enc`,
-          vivah_file: `vivah_muhurt_${yStr}.enc`,
-          chaturthi_file: `chaturthi_${yStr}.enc`,
-          ekadashi_file: `ekadashi_${yStr}.enc`,
-          govt_holidays_file: `govt_holidays_${yStr}.enc`,
-          rashi_file: `rashi_bhavishya_${yStr}.enc`,
-          panchang_table_file: `panchang_data_${yStr}.enc`
-        };
-      }
-      return activeVersionConfig.years[yStr];
-    };
-
-    const bumpedYearSet = new Set();
-    const bumpYearOnce = (yStr) => {
-      const node = ensureYearVersionNode(String(yStr));
-      if (!bumpedYearSet.has(String(yStr))) {
-        node.version = (node.version || 1) + 1;
-        bumpedYearSet.add(String(yStr));
-      }
-      return node;
-    };
-
-    calYearsToPush.forEach(cYr => bumpYearOnce(String(cYr)));
-
-    const bumpYearFile = (yStr, propName, fileVal) => {
-      const node = bumpYearOnce(String(yStr));
-      node[propName] = fileVal;
-    };
-
-    for (const vYr of changedVivahYearKeys) {
-      bumpYearFile(vYr, "vivah_file", `vivah_muhurt_${vYr}.enc`);
-      vivahChangedYears[vYr] = false;
-    }
-    for (const cYr of changedChaturthiYearKeys) {
-      bumpYearFile(cYr, "chaturthi_file", `chaturthi_${cYr}.enc`);
-      chaturthiChangedYears[cYr] = false;
-    }
-    for (const eYr of changedEkadashiYearKeys) {
-      bumpYearFile(eYr, "ekadashi_file", `ekadashi_${eYr}.enc`);
-      ekadashiChangedYears[eYr] = false;
-    }
-    for (const gYr of changedGovtYearKeys) {
-      bumpYearFile(gYr, "govt_holidays_file", `govt_holidays_${gYr}.enc`);
-      govtHolidaysChangedYears[gYr] = false;
-    }
-    for (const ptYr of changedPanchangTableKeys) {
-      bumpYearFile(ptYr, "panchang_table_file", `panchang_data_${ptYr}.enc`);
-      panchangTableChangedYears[ptYr] = false;
-    }
-
     const today = new Date();
-    activeVersionConfig.last_updated = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    activeVersionConfig.last_updated = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    syncMasterFlagsToConfig();
 
-    activeVersionConfig.enable_ads = document.getElementById("cfgEnableAds").checked;
-    activeVersionConfig.enable_native_ads = document.getElementById("cfgEnableNativeAds").checked;
-    activeVersionConfig.enable_banner_ads = document.getElementById("cfgEnableBanner").checked;
-    activeVersionConfig.enable_interstitial_ads = document.getElementById("cfgEnableInterstitial").checked;
-    activeVersionConfig.interstitial_interval = parseInt(document.getElementById("cfgInterstitialInterval").value, 10) || 4;
-    activeVersionConfig.force_test_ads = document.getElementById("cfgForceTestAds").checked;
-    activeVersionConfig.enable_status_share = document.getElementById("cfgEnableStatusShare").checked;
-    activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
-    activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
-
-    const newVersionJsonText = JSON.stringify(activeVersionConfig, null, 2);
-    const newVersionJsonBase64 = utf8ToBase64(newVersionJsonText);
-
-    // १. Live Data Repo वर नवीन v2/version.json पुश करा (जुनी v1 version.json अजिबात बदलायची नाही)
-    await pushGitHubFileToRepo(
-      LIVE_DATA_REPO,
-      `${DATA_V2_PREFIX}version.json`,
-      newVersionJsonBase64,
-      `Auto-increment ${DATA_V2_PREFIX}version.json to ${activeVersionConfig.version} via Admin Dashboard`
-    );
-
-    // २. Source Code Repo वर बॅकअप
+    const newVersionJsonBase64 = utf8ToBase64(JSON.stringify(activeVersionConfig, null, 2));
+    await pushGitHubFileToRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}version.json`, newVersionJsonBase64, `Auto-increment ${DATA_V2_PREFIX}version.json to ${activeVersionConfig.version} via Admin Dashboard`);
     try {
-      await pushGitHubFileToRepo(
-        SOURCE_CODE_REPO,
-        `data/${DATA_V2_PREFIX}version.json`,
-        newVersionJsonBase64,
-        `Auto-increment data/${DATA_V2_PREFIX}version.json to ${activeVersionConfig.version} via Admin Dashboard`
-      );
+      await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}version.json`, newVersionJsonBase64, `Auto-increment data/${DATA_V2_PREFIX}version.json to ${activeVersionConfig.version} via Admin Dashboard`);
     } catch (_) {}
 
-    // २.५ हटवलेल्या वर्षांच्या सर्व फाइल्स फक्त v2/ मधून डिलीट करा (जुनी v1 सुरक्षित राहील)
-    const deletedYearsCopy = [...pendingDeletedYears];
-    for (const delYr of deletedYearsCopy) {
-      setStepActive(stepVer, `वर्ष ${toMarathiDigits(delYr)} च्या ${DATA_V2_PREFIX} फाइल्स सर्व्हरवरून हटवत आहे...`);
-      const encFilesToDelete = [
-        `calendar_data_${delYr}.enc`,
-        `vivah_muhurt_${delYr}.enc`,
-        `chaturthi_${delYr}.enc`,
-        `ekadashi_${delYr}.enc`,
-        `govt_holidays_${delYr}.enc`,
-        `rashi_bhavishya_${delYr}.enc`,
-        `panchang_data_${delYr}.enc`
-      ];
-      for (const fName of encFilesToDelete) {
-        try { await deleteGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}${fName}`, `Delete ${DATA_V2_PREFIX}${fName} (year ${delYr} removed)`); } catch (_) {}
-        try { await deleteGitHubFileFromRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}${fName}`, `Delete data/${DATA_V2_PREFIX}${fName} (year ${delYr} removed)`); } catch (_) {}
-      }
-      const jsonFilesToDelete = [
-        `calendar_data_${delYr}.json`,
-        `vivah_muhurt_${delYr}.json`,
-        `chaturthi_${delYr}.json`,
-        `ekadashi_${delYr}.json`,
-        `govt_holidays_${delYr}.json`,
-        `rashi_bhavishya_${delYr}.json`,
-        `panchang_data_${delYr}.json`
-      ];
-      for (const jName of jsonFilesToDelete) {
-        try { await deleteGitHubFileFromRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}${jName}`, `Delete data/${DATA_V2_PREFIX}${jName} (year ${delYr} removed)`); } catch (_) {}
-      }
+    for (const delPath of allFilesToDelete) {
+      try { await deleteGitHubFileFromRepo(LIVE_DATA_REPO, delPath, `Delete ${delPath}`); } catch (_) {}
+      try { await deleteGitHubFileFromRepo(SOURCE_CODE_REPO, `data/${delPath}`, `Delete data/${delPath}`); } catch (_) {}
     }
 
-    // ३. jsDelivr CDN Cache Purge (v2/ मधील तातडीने कॅश क्लिअर करण्यासाठी अचूक URLs)
     try {
-      const purgeUrls = [
-        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}version.json`,
-        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}aarti_data.enc`,
-        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}status_photos_manifest.json`,
-        `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}status_titles.json`
-      ];
-      (activeStatusPhotosManifest?.items || []).forEach(it => {
-        if (it?.file_name) purgeUrls.push(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}${it.file_name}`);
-      });
-      spDeletedNow.forEach(fn => {
-        purgeUrls.push(`https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}${fn}`);
-      });
-      const allPurgeYears = Array.from(new Set([...finalActiveYears, ...deletedYearsCopy]));
-      allPurgeYears.forEach(y => {
-        ["calendar_data", "vivah_muhurt", "chaturthi", "ekadashi", "govt_holidays", "rashi_bhavishya", "panchang_data"].forEach(prefix => {
-          const u = `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${DATA_V2_PREFIX}${prefix}_${y}.enc`;
-          if (!purgeUrls.includes(u)) purgeUrls.push(u);
-        });
-      });
+      const purgeUrls = allPurgePaths.map(p => `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${p}`);
       await Promise.allSettled(purgeUrls.map(u => fetch(u, { method: "GET" })));
     } catch (_) {}
 
     setStepDone(stepVer);
-
-    // स्टेप ४: अंतिम रेंडर व कॅश अपडेट
     setStepDone(stepFin);
-    pendingDeletedYears = [];
+
+    hasMasterConfigChanges = false;
+    restoreBucketToActiveState(activeLang);
     try {
       sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig));
       localStorage.removeItem("ved_draft_version_config");
-      localStorage.removeItem("ved_pending_deleted_years");
+      localStorage.removeItem("ved_has_unsaved_master_flags");
     } catch (_) {}
-    setHasUnsavedChanges(false);
+    setHasUnsavedChanges(false, activeLang);
     updateVersionAndFlagsUI();
     renderCalendarYearControls();
 
     titleEl.textContent = "🎉 यशस्वीरित्या लाईव्ह पब्लिश झाले!";
-    statusEl.innerHTML = `व्हर्जन नंबर आता <strong>${toMarathiDigits(activeVersionConfig.version)}</strong> झाला आहे.<br>सर्व युझर्सच्या मोबाईलमध्ये बदल काही क्षणांत आपोआप उपलब्ध होतील!`;
+    statusEl.innerHTML = `ग्लोबल व्हर्जन नंबर आता <strong>${toMarathiDigits(activeVersionConfig.version)}</strong> झाला आहे.`;
     footerEl.classList.remove("hidden");
     showAlert(`✓ व्हर्जन ${toMarathiDigits(activeVersionConfig.version)} थेट GitHub वर पब्लिश झाले!`, "green");
-
   } catch (err) {
     console.error("Publish error:", err);
     titleEl.textContent = "पब्लिश करताना त्रुटी आली";
@@ -1870,7 +2164,7 @@ async function publishToGitHubLive() {
   }
 }
 
-// ११.अ लोकल टेस्ट सर्व्हर सेव्ह (फक्त localhost वर dashboard/data/ मध्ये सेव्ह करण्यासाठी — Live URLs अजिबात वापरत नाही)
+// ११.अ लोकल टेस्ट सर्व्हर सेव्ह (फक्त localhost वर dashboard/data/ मध्ये सेव्ह करण्यासाठी — Live वर अजिबात परिणाम नाही)
 async function saveToLocalTestServer() {
   if (!isLocalDashboardHost()) {
     showAlert("लोकल टेस्ट सेव्ह फक्त localhost वरच चालतो!", "red");
@@ -1884,173 +2178,20 @@ async function saveToLocalTestServer() {
   }
 
   try {
+    saveActiveStateToBucket(activeLang);
     const filesToSave = [];
     const filesToDelete = [];
 
-    const calYearsToSave = Array.from(new Set(
-      Object.keys(calendarChangedYears).filter(y => calendarChangedYears[y]).map(Number)
-    )).filter(y => !Number.isNaN(y) && !pendingDeletedYears.includes(y) && Array.isArray(calendarDataCache[y] || (y === currentYear ? activeCalendarData : null)));
-
-    for (const cYr of calYearsToSave) {
-      const calArr = (cYr === currentYear) ? activeCalendarData : calendarDataCache[cYr];
-      if (!calArr) continue;
-      const jsonStr = JSON.stringify(calArr, null, 2);
-      const encBase64 = uint8ArrayToBase64(await encryptPayload(jsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}calendar_data_${cYr}.enc`, contentBase64: encBase64 });
-      try {
-        sessionStorage.setItem(`ved_cal_${cYr}`, jsonStr);
-        localStorage.removeItem(`ved_draft_cal_${cYr}`);
-      } catch (_) {}
-    }
-
-    if (hasAartiChanges && activeAartiData && activeAartiData.length > 0) {
-      const aartiJsonStr = JSON.stringify(activeAartiData, null, 2);
-      const encAartiBase64 = uint8ArrayToBase64(await encryptPayload(aartiJsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}aarti_data.enc`, contentBase64: encAartiBase64 });
-      activeVersionConfig.aarti_version = (activeVersionConfig.aarti_version || 1) + 1;
-      activeVersionConfig.aarti_file = "aarti_data.enc";
-      hasAartiChanges = false;
-    }
-
-    const rashiYearsToSave = Array.from(new Set(
-      Object.keys(rashiChangedYears).filter(y => rashiChangedYears[y]).map(Number)
-    )).filter(y => !Number.isNaN(y) && !pendingDeletedYears.includes(y));
-
-    if (rashiYearsToSave.length > 0) {
-      for (const rYr of rashiYearsToSave) {
-        const yrRashiObj = rashiCacheByYear[rYr] || (Number(rYr) === Number(currentYear) ? activeRashiData : { daily: {}, monthly: {} });
-        const prevActiveRashi = activeRashiData;
-        activeRashiData = yrRashiObj;
-        const fullRashiObj = buildFullRashiJson(rYr);
-        activeRashiData = prevActiveRashi;
-        const rashiJsonStr = JSON.stringify(fullRashiObj, null, 2);
-        const encRashiBase64 = uint8ArrayToBase64(await encryptPayload(rashiJsonStr));
-        filesToSave.push({ name: `${DATA_V2_PREFIX}rashi_bhavishya_${rYr}.enc`, contentBase64: encRashiBase64 });
-
-        const rYrKey = String(rYr);
-        if (!activeVersionConfig.years) activeVersionConfig.years = {};
-        if (!activeVersionConfig.years[rYrKey]) activeVersionConfig.years[rYrKey] = {};
-        activeVersionConfig.years[rYrKey].rashi_version = (activeVersionConfig.years[rYrKey].rashi_version || 1) + 1;
-        activeVersionConfig.years[rYrKey].rashi_file = `rashi_bhavishya_${rYrKey}.enc`;
-        rashiChangedYears[rYr] = false;
-        try {
-          sessionStorage.setItem(`ved_rashi_${rYr}`, JSON.stringify(yrRashiObj));
-          localStorage.removeItem(`ved_draft_rashi_${rYr}`);
-        } catch (_) {}
-      }
-      activeVersionConfig.rashi_version = (activeVersionConfig.rashi_version || 1) + 1;
-      hasRashiChanges = false;
-    }
-
-    const changedPanchangTableKeys = Object.keys(panchangTableChangedYears).filter(y => panchangTableChangedYears[y] && panchangTableCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const ptYr of changedPanchangTableKeys) {
-      const ptJsonStr = JSON.stringify(panchangTableCache[ptYr], null, 2);
-      const encPtBase64 = uint8ArrayToBase64(await encryptPayload(ptJsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}panchang_data_${ptYr}.enc`, contentBase64: encPtBase64 });
-      try {
-        sessionStorage.setItem(`ved_panchang_table_${ptYr}`, ptJsonStr);
-        localStorage.removeItem(`ved_draft_panchang_table_${ptYr}`);
-      } catch (_) {}
-    }
-
-    const changedVivahYearKeys = Object.keys(vivahChangedYears).filter(y => vivahChangedYears[y] && vivahMuhurtCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const vYr of changedVivahYearKeys) {
-      const vObj = {
-        year: Number(vYr),
-        vivahMuhurtas: vivahMuhurtCache[vYr].vivahMuhurtas || [],
-        chaturmasNotice: vivahMuhurtCache[vYr].chaturmasNotice || {
-          title: "चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)",
-          period: "",
-          description: ""
-        }
-      };
-      const vJsonStr = JSON.stringify(vObj, null, 2);
-      const encVBase64 = uint8ArrayToBase64(await encryptPayload(vJsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}vivah_muhurt_${vYr}.enc`, contentBase64: encVBase64 });
-      try {
-        sessionStorage.setItem(`ved_vivah_${vYr}`, vJsonStr);
-        localStorage.removeItem(`ved_draft_vivah_${vYr}`);
-      } catch (_) {}
-    }
-
-    const changedChaturthiYearKeys = Object.keys(chaturthiChangedYears).filter(y => chaturthiChangedYears[y] && chaturthiCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const cYr of changedChaturthiYearKeys) {
-      const cObj = { year: Number(cYr), sankashtiTimings: chaturthiCache[cYr].sankashtiTimings || [] };
-      const cJsonStr = JSON.stringify(cObj, null, 2);
-      const encCBase64 = uint8ArrayToBase64(await encryptPayload(cJsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}chaturthi_${cYr}.enc`, contentBase64: encCBase64 });
-      try {
-        sessionStorage.setItem(`ved_chaturthi_${cYr}`, cJsonStr);
-        localStorage.removeItem(`ved_draft_chaturthi_${cYr}`);
-      } catch (_) {}
-    }
-
-    const changedEkadashiYearKeys = Object.keys(ekadashiChangedYears).filter(y => ekadashiChangedYears[y] && ekadashiCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const eYr of changedEkadashiYearKeys) {
-      const eObj = { year: Number(eYr), ekadashiList: ekadashiCache[eYr].ekadashiList || [] };
-      const eJsonStr = JSON.stringify(eObj, null, 2);
-      const encEBase64 = uint8ArrayToBase64(await encryptPayload(eJsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}ekadashi_${eYr}.enc`, contentBase64: encEBase64 });
-      try {
-        sessionStorage.setItem(`ved_ekadashi_${eYr}`, eJsonStr);
-        localStorage.removeItem(`ved_draft_ekadashi_${eYr}`);
-      } catch (_) {}
-    }
-
-    const changedGovtYearKeys = Object.keys(govtHolidaysChangedYears).filter(y => govtHolidaysChangedYears[y] && govtHolidaysCache[y] && !pendingDeletedYears.includes(Number(y)));
-    for (const gYr of changedGovtYearKeys) {
-      const gObj = { year: Number(gYr), govtHolidays: govtHolidaysCache[gYr].govtHolidays || [] };
-      const gJsonStr = JSON.stringify(gObj, null, 2);
-      const encGBase64 = uint8ArrayToBase64(await encryptPayload(gJsonStr));
-      filesToSave.push({ name: `${DATA_V2_PREFIX}govt_holidays_${gYr}.enc`, contentBase64: encGBase64 });
-      try {
-        sessionStorage.setItem(`ved_govt_holidays_${gYr}`, gJsonStr);
-        localStorage.removeItem(`ved_draft_govt_holidays_${gYr}`);
-      } catch (_) {}
-    }
-
-    if (hasStatusPhotosChanges || Object.keys(pendingStatusPhotoUploads).length > 0 || pendingStatusPhotoDeletes.size > 0) {
-      for (const [fName, b64] of Object.entries(pendingStatusPhotoUploads)) {
-        filesToSave.push({ name: `${DATA_V2_PREFIX}${fName}`, contentBase64: b64 });
-      }
-      pendingStatusPhotoDeletes.forEach(delFile => {
-        filesToDelete.push(`${DATA_V2_PREFIX}${delFile}`);
-      });
-      activeStatusPhotosManifest.version = (activeStatusPhotosManifest.version || 1) + 1;
-      const dNow = new Date();
-      activeStatusPhotosManifest.last_updated = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`;
-      const manifestJsonStr = JSON.stringify(activeStatusPhotosManifest, null, 2);
-      filesToSave.push({ name: `${DATA_V2_PREFIX}status_photos_manifest.json`, contentBase64: utf8ToBase64(manifestJsonStr) });
-      activeVersionConfig.status_photos_version = activeStatusPhotosManifest.version;
-      activeVersionConfig.status_photos_file = "status_photos_manifest.json";
-      Object.keys(pendingStatusPhotoUploads).forEach(k => delete pendingStatusPhotoUploads[k]);
-      pendingStatusPhotoDeletes.clear();
-      hasStatusPhotosChanges = false;
-      try {
-        sessionStorage.setItem("ved_status_photos_manifest", manifestJsonStr);
-        localStorage.removeItem("ved_draft_status_photos_manifest");
-      } catch (_) {}
-    }
-
-    if (hasStatusTitlesChanges) {
-      activeStatusTitlesConfig.version = (activeStatusTitlesConfig.version || 1) + 1;
-      const dNowT = new Date();
-      activeStatusTitlesConfig.last_updated = `${dNowT.getFullYear()}-${String(dNowT.getMonth() + 1).padStart(2, "0")}-${String(dNowT.getDate()).padStart(2, "0")}`;
-      const titlesJsonStr = JSON.stringify(activeStatusTitlesConfig, null, 2);
-      filesToSave.push({ name: `${DATA_V2_PREFIX}status_titles.json`, contentBase64: utf8ToBase64(titlesJsonStr) });
-      activeVersionConfig.status_titles_version = activeStatusTitlesConfig.version;
-      activeVersionConfig.status_titles_file = "status_titles.json";
-      hasStatusTitlesChanges = false;
-      try {
-        sessionStorage.setItem("ved_status_titles", titlesJsonStr);
-        localStorage.removeItem("ved_draft_status_titles");
-      } catch (_) {}
+    for (const lang of SUPPORTED_LANGS) {
+      const bundle = await collectLanguageBundleOperations(lang, { isInitialV2Seed: false });
+      if (!bundle.touched) continue;
+      bundle.filesToSave.forEach(f => filesToSave.push({ name: f.relPath, contentBase64: f.contentBase64 }));
+      bundle.filesToDelete.forEach(p => filesToDelete.push(p));
     }
 
     let localGlobalVer = activeVersionConfig.version || 72;
     try {
-      let localVerRes = await fetch(`data/${DATA_V2_PREFIX}version.json?t=${Date.now()}`);
-      if (!localVerRes.ok) localVerRes = await fetch(`data/version.json?t=${Date.now()}`);
+      const localVerRes = await fetch(`data/${DATA_V2_PREFIX}version.json?t=${Date.now()}`);
       if (localVerRes.ok) {
         const localVerJson = await localVerRes.json();
         if (localVerJson && typeof localVerJson.version === "number") {
@@ -2060,100 +2201,13 @@ async function saveToLocalTestServer() {
     } catch (_) {}
     activeVersionConfig.version = localGlobalVer + 1;
 
-    const finalActiveYears = getActiveYearsList().filter(y => !pendingDeletedYears.includes(y));
-    activeVersionConfig.active_years = finalActiveYears;
-    if (!activeVersionConfig.years) activeVersionConfig.years = {};
-    pendingDeletedYears.forEach(delYr => {
-      delete activeVersionConfig.years[String(delYr)];
-    });
-    Object.keys(activeVersionConfig.years).forEach(yKey => {
-      if (activeVersionConfig.years[yKey] && activeVersionConfig.years[yKey].extras_file) {
-        delete activeVersionConfig.years[yKey].extras_file;
-      }
-    });
-
-    const ensureLocalYearNode = (yStr) => {
-      if (!activeVersionConfig.years) activeVersionConfig.years = {};
-      if (!activeVersionConfig.years[yStr]) {
-        activeVersionConfig.years[yStr] = {
-          version: 1,
-          calendar_file: `calendar_data_${yStr}.enc`,
-          vivah_file: `vivah_muhurt_${yStr}.enc`,
-          chaturthi_file: `chaturthi_${yStr}.enc`,
-          ekadashi_file: `ekadashi_${yStr}.enc`,
-          govt_holidays_file: `govt_holidays_${yStr}.enc`,
-          rashi_file: `rashi_bhavishya_${yStr}.enc`,
-          panchang_table_file: `panchang_data_${yStr}.enc`
-        };
-      }
-      return activeVersionConfig.years[yStr];
-    };
-
-    const bumpedYears = new Set();
-    const bumpLocalYearOnce = (yStr) => {
-      const node = ensureLocalYearNode(String(yStr));
-      if (!bumpedYears.has(String(yStr))) {
-        node.version = (node.version || 1) + 1;
-        bumpedYears.add(String(yStr));
-      }
-      return node;
-    };
-
-    calYearsToSave.forEach(cYr => {
-      bumpLocalYearOnce(String(cYr));
-      calendarChangedYears[cYr] = false;
-    });
-    rashiYearsToSave.forEach(rYr => {
-      bumpLocalYearOnce(String(rYr));
-    });
-    for (const vYr of changedVivahYearKeys) {
-      bumpLocalYearOnce(vYr).vivah_file = `vivah_muhurt_${vYr}.enc`;
-      vivahChangedYears[vYr] = false;
-    }
-    for (const cYr of changedChaturthiYearKeys) {
-      bumpLocalYearOnce(cYr).chaturthi_file = `chaturthi_${cYr}.enc`;
-      chaturthiChangedYears[cYr] = false;
-    }
-    for (const eYr of changedEkadashiYearKeys) {
-      bumpLocalYearOnce(eYr).ekadashi_file = `ekadashi_${eYr}.enc`;
-      ekadashiChangedYears[eYr] = false;
-    }
-    for (const gYr of changedGovtYearKeys) {
-      bumpLocalYearOnce(gYr).govt_holidays_file = `govt_holidays_${gYr}.enc`;
-      govtHolidaysChangedYears[gYr] = false;
-    }
-    for (const ptYr of changedPanchangTableKeys) {
-      bumpLocalYearOnce(ptYr).panchang_table_file = `panchang_data_${ptYr}.enc`;
-      panchangTableChangedYears[ptYr] = false;
-    }
-
     const today = new Date();
     activeVersionConfig.last_updated = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    activeVersionConfig.enable_ads = document.getElementById("cfgEnableAds").checked;
-    activeVersionConfig.enable_native_ads = document.getElementById("cfgEnableNativeAds").checked;
-    activeVersionConfig.enable_banner_ads = document.getElementById("cfgEnableBanner").checked;
-    activeVersionConfig.enable_interstitial_ads = document.getElementById("cfgEnableInterstitial").checked;
-    activeVersionConfig.interstitial_interval = parseInt(document.getElementById("cfgInterstitialInterval").value, 10) || 4;
-    activeVersionConfig.force_test_ads = document.getElementById("cfgForceTestAds").checked;
-    activeVersionConfig.enable_status_share = document.getElementById("cfgEnableStatusShare").checked;
-    activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
-    activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
+    syncMasterFlagsToConfig();
 
     filesToSave.push({
       name: `${DATA_V2_PREFIX}version.json`,
       contentBase64: utf8ToBase64(JSON.stringify(activeVersionConfig, null, 2))
-    });
-
-    pendingDeletedYears.forEach(delYr => {
-      [
-        `${DATA_V2_PREFIX}calendar_data_${delYr}.enc`,
-        `${DATA_V2_PREFIX}vivah_muhurt_${delYr}.enc`,
-        `${DATA_V2_PREFIX}chaturthi_${delYr}.enc`,
-        `${DATA_V2_PREFIX}ekadashi_${delYr}.enc`,
-        `${DATA_V2_PREFIX}govt_holidays_${delYr}.enc`,
-        `${DATA_V2_PREFIX}rashi_bhavishya_${delYr}.enc`,
-        `${DATA_V2_PREFIX}panchang_data_${delYr}.enc`
-      ].forEach(fn => filesToDelete.push(fn));
     });
 
     const saveRes = await fetch("/api/local-save", {
@@ -2166,18 +2220,20 @@ async function saveToLocalTestServer() {
       throw new Error(saveJson.error || `HTTP ${saveRes.status}`);
     }
 
-    pendingDeletedYears = [];
+    hasMasterConfigChanges = false;
+    restoreBucketToActiveState(activeLang);
     try {
       sessionStorage.setItem("ved_version_config", JSON.stringify(activeVersionConfig));
       localStorage.removeItem("ved_draft_version_config");
-      localStorage.removeItem("ved_pending_deleted_years");
+      localStorage.removeItem("ved_has_unsaved_master_flags");
     } catch (_) {}
-    setHasUnsavedChanges(false);
+    setHasUnsavedChanges(false, activeLang);
     updateVersionAndFlagsUI();
     renderCalendarYearControls();
 
+    const langVer = getLangVersionNode(activeLang)?.version || activeVersionConfig.version;
     showAlert(
-      `🧪 लोकल टेस्ट सेव्ह पूर्ण! (Version ${toMarathiDigits(activeVersionConfig.version)}) • सेव्ह: ${saveJson.saved.length} फाईल्स` +
+      `🧪 लोकल टेस्ट सेव्ह पूर्ण! (${getLangMeta().label} v${toMarathiDigits(langVer)}) • सेव्ह: ${saveJson.saved.length} फाईल्स` +
       (saveJson.deleted.length ? ` • हटवलेल्या: ${saveJson.deleted.length}` : ""),
       "green"
     );
@@ -2771,9 +2827,10 @@ function generateSampleDaysForMonth(year, month) {
   return days;
 }
 
-function generateBlankDaysForYear(year) {
+function generateBlankDaysForYear(year, lang = activeLang) {
   const allDays = [];
-  const dayNames = ["रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+  const meta = getLangMeta(lang);
+  const dayNames = meta.weekdays;
   for (let month = 1; month <= 12; month++) {
     const daysInMonth = new Date(year, month, 0).getDate();
     for (let d = 1; d <= daysInMonth; d++) {
@@ -2804,8 +2861,8 @@ function generateBlankDaysForYear(year) {
         "festival 6": "",
         "festival 7": "",
         "festival 8": "",
-        sunrise: "०६:४५",
-        sunset: "१८:३०",
+        sunrise: meta.defaultSunrise,
+        sunset: meta.defaultSunset,
         moonrise: "",
         isSankashti: false,
         isEkadashi: false,
@@ -2818,8 +2875,9 @@ function generateBlankDaysForYear(year) {
   return allDays;
 }
 
-function generateBlankPanchangTableForYear(year) {
-  const shortDayNames = ["रवि", "सोम", "मंगळ", "बुध", "गुरु", "शुक्र", "शनि"];
+function generateBlankPanchangTableForYear(year, lang = activeLang) {
+  const meta = getLangMeta(lang);
+  const shortDayNames = meta.shortWeekdays;
   const months = {};
   for (let m = 1; m <= 12; m++) {
     const daysInMonth = new Date(year, m, 0).getDate();
@@ -2830,7 +2888,7 @@ function generateBlankPanchangTableForYear(year) {
       days.push({
         date: dateStr,
         day: d,
-        dayMarathi: toMarathiDigits(String(d).padStart(2, '0')),
+        dayMarathi: toMarathiDigits(String(d).padStart(2, '0'), lang),
         dayOfWeek: shortDayNames[dt.getDay()],
         tithi: "",
         tithiTime: "",
@@ -2841,8 +2899,8 @@ function generateBlankPanchangTableForYear(year) {
         karana: "",
         karanaTime: "",
         rashi: "",
-        sunrise: "०६.४५",
-        sunset: "१८.३०",
+        sunrise: meta.defaultSunrise.replace(":", "."),
+        sunset: meta.defaultSunset.replace(":", "."),
         saurDate: "",
         moonrise: "",
         moonset: "",
@@ -2858,8 +2916,8 @@ function generateBlankPanchangTableForYear(year) {
     const shakaBase = m <= 3 ? (year - 79) : (year - 78);
     months[String(m)] = {
       month: m,
-      monthName: `${MARATHI_MONTHS_NAMES[m - 1]} ${toMarathiDigits(year)}`,
-      shakaInfo: `श्री शालिवाहन शके ${toMarathiDigits(shakaBase)}`,
+      monthName: `${meta.months[m - 1]} ${toMarathiDigits(year, lang)}`,
+      shakaInfo: lang === "en" ? `Shalivahan Shaka ${shakaBase}` : `श्री शालिवाहन शके ${toMarathiDigits(shakaBase, lang)}`,
       notes: [],
       grahasthiti: [],
       grahaBadal: [],
@@ -2868,7 +2926,7 @@ function generateBlankPanchangTableForYear(year) {
   }
   return {
     year: Number(year),
-    mumbaiTimeNotice: "ही दिनदर्शिका मुंबई वेळेप्रमाणे आहे",
+    mumbaiTimeNotice: meta.mumbaiNotice,
     months
   };
 }
@@ -2886,11 +2944,13 @@ function renderCalendarGrid() {
   if (!container) return;
   container.innerHTML = "";
 
+  const months = getActiveMonths();
   const monthHeading = document.getElementById("currentMonthHeading");
   if (monthHeading) {
     const shakaNum = currentMonth <= 3 ? (currentYear - 79) : (currentYear - 78);
     const shakaYear = toMarathiDigits(shakaNum);
-    monthHeading.innerHTML = `${MARATHI_MONTHS_NAMES[currentMonth - 1]} ${toMarathiDigits(currentYear)} <span class="text-sm font-normal text-slate-500">शके ${shakaYear}</span>`;
+    const shakaLabel = activeLang === "en" ? `Shaka ${shakaYear}` : `शके ${shakaYear}`;
+    monthHeading.innerHTML = `${months[currentMonth - 1]} ${toMarathiDigits(currentYear)} <span class="text-sm font-normal text-slate-500">${shakaLabel}</span>`;
   }
 
   const monthDays = activeCalendarData.filter(d => d.month === currentMonth && d.year === currentYear);
@@ -2996,7 +3056,7 @@ function openEditModal(day) {
   selectedDayData = day;
 
   document.getElementById("modalDayNumber").textContent = toMarathiDigits(day.day);
-  document.getElementById("modalDateTitle").textContent = `${toMarathiDigits(day.day)} ${MARATHI_MONTHS_NAMES[day.month - 1]} ${toMarathiDigits(day.year)} - ${day.dayOfWeek}`;
+  document.getElementById("modalDateTitle").textContent = `${toMarathiDigits(day.day)} ${getActiveMonths()[day.month - 1]} ${toMarathiDigits(day.year)} - ${day.dayOfWeek}`;
 
   document.getElementById("inputFestival1").value = day["festival 1"] || "";
   document.getElementById("inputFestival2").value = day["festival 2"] || "";
@@ -3181,11 +3241,11 @@ function saveModalChanges() {
   calendarChangedYears[currentYear] = true;
   if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
   try {
-    sessionStorage.setItem(`ved_cal_${currentYear}`, JSON.stringify(activeCalendarData));
-    localStorage.setItem(`ved_draft_cal_${currentYear}`, JSON.stringify(activeCalendarData));
+    sessionStorage.setItem(ssKey(`cal_${currentYear}`), JSON.stringify(activeCalendarData));
+    localStorage.setItem(lsKey(`draft_cal_${currentYear}`), JSON.stringify(activeCalendarData));
   } catch (_) {}
   setHasUnsavedChanges(true);
-  showAlert(`${toMarathiDigits(selectedDayData.day)} ${MARATHI_MONTHS_NAMES[selectedDayData.month - 1]} चे बदल जतन झाले आहेत! (पब्लिश करणे शिल्लक)`, "green");
+  showAlert(`${toMarathiDigits(selectedDayData.day)} ${getActiveMonths()[selectedDayData.month - 1]} चे बदल जतन झाले आहेत! (पब्लिश करणे शिल्लक)`, "green");
   closeEditModal();
 }
 
@@ -3218,7 +3278,7 @@ function setupMonthTabs() {
   if (!container) return;
   container.innerHTML = "";
 
-  MARATHI_MONTHS_NAMES.forEach((name, idx) => {
+  getActiveMonths().forEach((name, idx) => {
     const monthNum = idx + 1;
     const btn = document.createElement("button");
     const isActive = monthNum === currentMonth;
@@ -3299,12 +3359,13 @@ function confirmAddNewYear() {
     return;
   }
 
-  // १. version.json कॉन्फिगरेशनमध्ये नवीन वर्ष जोडणे
+  // १. सक्रिय भाषेच्या version.json ब्लॉकमध्ये नवीन वर्ष जोडणे
   const yrStr = String(yr);
+  const langNode = getLangVersionNode(activeLang, true);
   const updatedActiveYears = Array.from(new Set([...activeYears, yr])).sort((a, b) => a - b);
-  activeVersionConfig.active_years = updatedActiveYears;
-  if (!activeVersionConfig.years) activeVersionConfig.years = {};
-  activeVersionConfig.years[yrStr] = {
+  langNode.active_years = updatedActiveYears;
+  if (!langNode.years) langNode.years = {};
+  langNode.years[yrStr] = {
     version: 1,
     calendar_file: `calendar_data_${yrStr}.enc`,
     vivah_file: `vivah_muhurt_${yrStr}.enc`,
@@ -3312,11 +3373,12 @@ function confirmAddNewYear() {
     ekadashi_file: `ekadashi_${yrStr}.enc`,
     govt_holidays_file: `govt_holidays_${yrStr}.enc`,
     rashi_file: `rashi_bhavishya_${yrStr}.enc`,
-    panchang_table_file: `panchang_data_${yrStr}.enc`
+    panchang_table_file: `panchang_data_${yrStr}.enc`,
+    rashi_version: 1
   };
   pendingDeletedYears = pendingDeletedYears.filter(y => y !== yr);
 
-  // २. नवीन वर्षासाठी कोऱ्या व अचूक सर्व फाईल्स तयार करणे
+  // २. नवीन वर्षासाठी सक्रिय भाषेनुसार कोऱ्या व अचूक सर्व फाईल्स तयार करणे
   calendarDataCache[yr] = generateBlankDaysForYear(yr);
   calendarChangedYears[yr] = true;
 
@@ -3340,16 +3402,16 @@ function confirmAddNewYear() {
 
   try {
     localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
-    localStorage.setItem("ved_pending_deleted_years", JSON.stringify(pendingDeletedYears));
-    localStorage.setItem(`ved_draft_cal_${yr}`, JSON.stringify(calendarDataCache[yr]));
-    sessionStorage.setItem(`ved_cal_${yr}`, JSON.stringify(calendarDataCache[yr]));
-    localStorage.setItem(`ved_draft_vivah_${yr}`, JSON.stringify(vivahMuhurtCache[yr]));
-    localStorage.setItem(`ved_draft_chaturthi_${yr}`, JSON.stringify(chaturthiCache[yr]));
-    localStorage.setItem(`ved_draft_ekadashi_${yr}`, JSON.stringify(ekadashiCache[yr]));
-    localStorage.setItem(`ved_draft_govt_holidays_${yr}`, JSON.stringify(govtHolidaysCache[yr]));
-    localStorage.setItem(`ved_draft_panchang_table_${yr}`, JSON.stringify(panchangTableCache[yr]));
-    localStorage.setItem(`ved_draft_rashi_${yr}`, JSON.stringify(rashiCacheByYear[yr]));
-    sessionStorage.setItem(`ved_rashi_${yr}`, JSON.stringify(rashiCacheByYear[yr]));
+    localStorage.setItem(lsKey("pending_deleted_years"), JSON.stringify(pendingDeletedYears));
+    localStorage.setItem(lsKey(`draft_cal_${yr}`), JSON.stringify(calendarDataCache[yr]));
+    sessionStorage.setItem(ssKey(`cal_${yr}`), JSON.stringify(calendarDataCache[yr]));
+    localStorage.setItem(lsKey(`draft_vivah_${yr}`), JSON.stringify(vivahMuhurtCache[yr]));
+    localStorage.setItem(lsKey(`draft_chaturthi_${yr}`), JSON.stringify(chaturthiCache[yr]));
+    localStorage.setItem(lsKey(`draft_ekadashi_${yr}`), JSON.stringify(ekadashiCache[yr]));
+    localStorage.setItem(lsKey(`draft_govt_holidays_${yr}`), JSON.stringify(govtHolidaysCache[yr]));
+    localStorage.setItem(lsKey(`draft_panchang_table_${yr}`), JSON.stringify(panchangTableCache[yr]));
+    localStorage.setItem(lsKey(`draft_rashi_${yr}`), JSON.stringify(rashiCacheByYear[yr]));
+    sessionStorage.setItem(ssKey(`rashi_${yr}`), JSON.stringify(rashiCacheByYear[yr]));
   } catch (_) {}
 
   currentYear = yr;
@@ -3369,7 +3431,7 @@ function confirmAddNewYear() {
   renderExtrasSection();
   renderPanchangTableSection();
   closeAddYearModal();
-  showAlert(`✓ नवीन वर्ष ${toMarathiDigits(yr)} तयार झाले आहे! आता इव्हेंट्स/मुहूर्त भरून '🚀 लाईव्ह पब्लिश करा' दाबा.`, "green");
+  showAlert(`✓ [${getLangMeta().label}] नवीन वर्ष ${toMarathiDigits(yr)} तयार झाले आहे!`, "green");
 }
 
 function openDeleteYearModal() {
@@ -3401,14 +3463,15 @@ function confirmDeleteSelectedYear() {
   }
 
   const ok = confirm(
-    `⚠️ अंतिम खात्री!\n\nतुम्हाला वर्ष ${toMarathiDigits(targetYr)} कायमचे हटवायचे आहे का?\n\n• version.json मधून ${toMarathiDigits(targetYr)} आणि त्याचा पूर्ण ब्लॉक काढला जाईल.\n• '🚀 लाईव्ह पब्लिश करा' दाबल्यानंतर सर्व्हरवरून ${toMarathiDigits(targetYr)} च्या सर्व फाइल्स डिलीट होतील.\n• अ‍ॅप सिंक होताच फोनमधील लोकल डेटाबेसमधूनही ते वर्ष डिलीट होईल.`
+    `⚠️ अंतिम खात्री!\n\nतुम्हाला [${getLangMeta().label}] मधील वर्ष ${toMarathiDigits(targetYr)} कायमचे हटवायचे आहे का?\n\n• version.json मधून ${toMarathiDigits(targetYr)} काढला जाईल.\n• सेव्ह/पब्लिश दाबल्यानंतर या वर्षाच्या सर्व फाइल्स डिलीट होतील.`
   );
   if (!ok) return;
 
   const remainingYears = activeYears.filter(y => y !== targetYr);
-  activeVersionConfig.active_years = remainingYears;
-  if (activeVersionConfig.years) {
-    delete activeVersionConfig.years[String(targetYr)];
+  const langNode = getLangVersionNode(activeLang, true);
+  langNode.active_years = remainingYears;
+  if (langNode.years) {
+    delete langNode.years[String(targetYr)];
   }
 
   if (!pendingDeletedYears.includes(targetYr)) {
@@ -3432,10 +3495,10 @@ function confirmDeleteSelectedYear() {
 
   try {
     localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
-    localStorage.setItem("ved_pending_deleted_years", JSON.stringify(pendingDeletedYears));
+    localStorage.setItem(lsKey("pending_deleted_years"), JSON.stringify(pendingDeletedYears));
     ["cal", "vivah", "chaturthi", "ekadashi", "govt_holidays", "panchang_table", "rashi"].forEach(prefix => {
-      localStorage.removeItem(`ved_draft_${prefix}_${targetYr}`);
-      sessionStorage.removeItem(`ved_${prefix}_${targetYr}`);
+      localStorage.removeItem(lsKey(`draft_${prefix}_${targetYr}`));
+      sessionStorage.removeItem(ssKey(`${prefix}_${targetYr}`));
     });
   } catch (_) {}
 
@@ -3460,7 +3523,7 @@ function confirmDeleteSelectedYear() {
   renderExtrasSection();
   renderPanchangTableSection();
   closeDeleteYearModal();
-  showAlert(`✓ वर्ष ${toMarathiDigits(targetYr)} हटवले गेले आहे. बदल लाईव्ह करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "orange");
+  showAlert(`✓ वर्ष ${toMarathiDigits(targetYr)} हटवले गेले आहे.`, "orange");
 }
 
 function setupEventListeners() {
@@ -3627,13 +3690,40 @@ function setupEventListeners() {
   const btnConfirmDelYear = document.getElementById("btnConfirmDeleteYear");
   if (btnConfirmDelYear) btnConfirmDelYear.onclick = confirmDeleteSelectedYear;
 
+  // भाषा स्विचर व Enable टॉगल
+  SUPPORTED_LANGS.forEach(code => {
+    const lBtn = document.getElementById(`langTab_${code}`);
+    if (lBtn) lBtn.onclick = () => switchDashboardLanguage(code);
+  });
+  const chkLangEnabled = document.getElementById("cfgLangEnabled");
+  if (chkLangEnabled) {
+    chkLangEnabled.addEventListener("change", () => {
+      if (activeLang === "mr") return;
+      const node = getLangVersionNode(activeLang, true);
+      node.enabled = chkLangEnabled.checked;
+      hasMasterConfigChanges = true;
+      try {
+        localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
+        localStorage.setItem("ved_has_unsaved_master_flags", "true");
+      } catch (_) {}
+      setHasUnsavedChanges(true);
+      renderLanguageTabsUI();
+    });
+  }
+
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
   const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver"];
   adFlagIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener("change", () => {
-        setHasUnsavedChanges(true);
+        hasMasterConfigChanges = true;
+        syncMasterFlagsToConfig();
+        try {
+          localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
+          localStorage.setItem("ved_has_unsaved_master_flags", "true");
+        } catch (_) {}
+        updatePublishButtonState();
       });
     }
   });
@@ -3941,19 +4031,22 @@ function setupEventListeners() {
   const btnSaveRashi = document.getElementById("btnSaveRashiData");
   if (btnSaveRashi) {
     btnSaveRashi.onclick = () => {
-      const selectedMonth = document.getElementById("selRashiMonth")?.value || "डिसेंबर";
+      const months = getActiveMonths();
+      const selectedMonth = document.getElementById("selRashiMonth")?.value || months[months.length - 1];
 
       if (activeRashiMode === "daily") {
         if (!activeRashiData.daily) activeRashiData.daily = {};
         RASHI_LIST.forEach(r => {
-          activeRashiData.daily[r.name] = {
-            pred: document.getElementById(`txtRashi_pred_${r.name}`)?.value.trim() || r.pred,
-            career: document.getElementById(`txtRashi_career_${r.name}`)?.value.trim() || r.career,
-            finance: document.getElementById(`txtRashi_finance_${r.name}`)?.value.trim() || r.finance,
-            family: document.getElementById(`txtRashi_family_${r.name}`)?.value.trim() || r.family,
-            shubhAnk: document.getElementById(`txtRashi_ank_${r.name}`)?.value.trim() || r.ank,
-            shubhRang: document.getElementById(`txtRashi_rang_${r.name}`)?.value.trim() || r.rang,
-            shubhDisha: document.getElementById(`txtRashi_disha_${r.name}`)?.value.trim() || r.disha
+          const meta = getRashiDisplayMeta(r);
+          const rKey = meta.key;
+          activeRashiData.daily[rKey] = {
+            pred: document.getElementById(`txtRashi_pred_${rKey}`)?.value.trim() ?? meta.pred,
+            career: document.getElementById(`txtRashi_career_${rKey}`)?.value.trim() ?? meta.career,
+            finance: document.getElementById(`txtRashi_finance_${rKey}`)?.value.trim() ?? meta.finance,
+            family: document.getElementById(`txtRashi_family_${rKey}`)?.value.trim() ?? meta.family,
+            shubhAnk: document.getElementById(`txtRashi_ank_${rKey}`)?.value.trim() || meta.ank,
+            shubhRang: document.getElementById(`txtRashi_rang_${rKey}`)?.value.trim() || meta.rang,
+            shubhDisha: document.getElementById(`txtRashi_disha_${rKey}`)?.value.trim() || meta.disha
           };
         });
       } else {
@@ -3961,12 +4054,14 @@ function setupEventListeners() {
         if (!activeRashiData.monthly[selectedMonth]) activeRashiData.monthly[selectedMonth] = {};
 
         RASHI_LIST.forEach(r => {
-          activeRashiData.monthly[selectedMonth][r.name] = {
-            pred: document.getElementById(`txtRashi_m_pred_${r.name}`)?.value.trim() || "",
-            swami: document.getElementById(`txtRashi_m_swami_${r.name}`)?.value.trim() || r.swami,
-            tatva: document.getElementById(`txtRashi_m_tatva_${r.name}`)?.value.trim() || r.tatva,
-            shubhAnk: document.getElementById(`txtRashi_m_ank_${r.name}`)?.value.trim() || r.ank,
-            shubhRang: document.getElementById(`txtRashi_m_rang_${r.name}`)?.value.trim() || r.rang
+          const meta = getRashiDisplayMeta(r);
+          const rKey = meta.key;
+          activeRashiData.monthly[selectedMonth][rKey] = {
+            pred: document.getElementById(`txtRashi_m_pred_${rKey}`)?.value.trim() || "",
+            swami: document.getElementById(`txtRashi_m_swami_${rKey}`)?.value.trim() || meta.swami,
+            tatva: document.getElementById(`txtRashi_m_tatva_${rKey}`)?.value.trim() || meta.tatva,
+            shubhAnk: document.getElementById(`txtRashi_m_ank_${rKey}`)?.value.trim() || meta.ank,
+            shubhRang: document.getElementById(`txtRashi_m_rang_${rKey}`)?.value.trim() || meta.rang
           };
         });
       }
@@ -3975,11 +4070,11 @@ function setupEventListeners() {
       rashiCacheByYear[currentYear] = activeRashiData;
       rashiChangedYears[currentYear] = true;
       try {
-        localStorage.setItem(`ved_draft_rashi_${currentYear}`, JSON.stringify(activeRashiData));
-        sessionStorage.setItem(`ved_rashi_${currentYear}`, JSON.stringify(activeRashiData));
+        localStorage.setItem(lsKey(`draft_rashi_${currentYear}`), JSON.stringify(activeRashiData));
+        sessionStorage.setItem(ssKey(`rashi_${currentYear}`), JSON.stringify(activeRashiData));
       } catch (_) {}
       setHasUnsavedChanges(true);
-      showAlert(`✓ ${activeRashiMode === 'daily' ? 'दैनिक' : selectedMonth + ' महिन्याचे'} राशीभविष्य बदल सेव्ह झाले! बदल थेट पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "green");
+      showAlert(`✓ [${getLangMeta().label}] ${activeRashiMode === 'daily' ? 'दैनिक' : selectedMonth} राशीभविष्य बदल सेव्ह झाले!`, "green");
     };
   }
 
@@ -4042,20 +4137,19 @@ function setupEventListeners() {
 // ==========================================
 
 async function loadAartiData(preferGitHub = false) {
-  // १. सेशन किंवा मेमरी कॅश
   if (activeAartiData && activeAartiData.length > 0 && !preferGitHub) {
     renderAartiSection();
     return activeAartiData;
   }
 
-  // २. GitHub वरून (आधी v2/, नसल्यास v1 बॅकअप)
   const { token } = getGitHubCredentials();
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
-      let aartiFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}aarti_data.enc`).catch(() => null);
-      if (!aartiFile) aartiFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}aarti_data.enc`).catch(() => null);
-      if (!aartiFile) aartiFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "aarti_data.enc").catch(() => null);
-      if (!aartiFile) aartiFile = await fetchGitHubFile("data/aarti_data.enc").catch(() => null);
+      let aartiFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}aarti_data.enc`).catch(() => null);
+      if (!aartiFile) aartiFile = await fetchGitHubFile(`data/${dataPrefix}aarti_data.enc`).catch(() => null);
+      if (!aartiFile && activeLang === "mr") aartiFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, "aarti_data.enc").catch(() => null);
+      if (!aartiFile && activeLang === "mr") aartiFile = await fetchGitHubFile("data/aarti_data.enc").catch(() => null);
       if (aartiFile && aartiFile.content) {
         const encBytes = base64ToUint8Array(aartiFile.content);
         const decJson = await decryptPayload(encBytes);
@@ -4068,7 +4162,6 @@ async function loadAartiData(preferGitHub = false) {
     }
   }
 
-  // ३. स्थानिक data/v2/ किंवा क्लाउडफ्लेअर v2/ .enc वरून (नसल्यास .json / v1 फॉलबॅक)
   try {
     const encData = await fetchDashboardDataFile("aarti_data.enc", "enc");
     if (encData) {
@@ -4080,17 +4173,20 @@ async function loadAartiData(preferGitHub = false) {
     console.warn("v2 aarti_data.enc लोड करताना अडचण:", e);
   }
 
-  try {
-    const jsonData = await fetchDashboardDataFile("aarti_data.json", "json");
-    if (jsonData) {
-      activeAartiData = jsonData;
-      renderAartiSection();
-      return activeAartiData;
+  if (activeLang === "mr") {
+    try {
+      const jsonData = await fetchDashboardDataFile("aarti_data.json", "json");
+      if (jsonData) {
+        activeAartiData = jsonData;
+        renderAartiSection();
+        return activeAartiData;
+      }
+    } catch (e) {
+      console.warn("स्थानिक aarti_data.json लोड करताना अडचण:", e);
     }
-  } catch (e) {
-    console.warn("स्थानिक aarti_data.json लोड करताना अडचण:", e);
   }
 
+  activeAartiData = [];
   renderAartiSection();
   return activeAartiData;
 }
@@ -4391,12 +4487,12 @@ function getExtrasAvailableYears() {
   return getActiveYearsList();
 }
 
-function createDefaultVivahObject(year) {
+function createDefaultVivahObject(year, lang = activeLang) {
   return {
     year: Number(year),
     vivahMuhurtas: [],
     chaturmasNotice: {
-      title: "चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)",
+      title: getLangMeta(lang).chaturmasTitle,
       period: "",
       description: ""
     }
@@ -4426,7 +4522,7 @@ async function loadSectionFileForYear({ cacheObj, changedMap, storagePrefix, fil
 
   if (!preferGitHub) {
     try {
-      const draft = localStorage.getItem(`ved_draft_${storagePrefix}_${year}`);
+      const draft = localStorage.getItem(lsKey(`draft_${storagePrefix}_${year}`));
       if (draft && getHasUnsavedChanges()) {
         const parsedDraft = JSON.parse(draft);
         const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsedDraft?.[arrayKey]) ? parsedDraft[arrayKey] : [] };
@@ -4434,7 +4530,7 @@ async function loadSectionFileForYear({ cacheObj, changedMap, storagePrefix, fil
         changedMap[year] = true;
         return normalized;
       }
-      const stored = sessionStorage.getItem(`ved_${storagePrefix}_${year}`);
+      const stored = sessionStorage.getItem(ssKey(`${storagePrefix}_${year}`));
       if (stored) {
         const parsedStored = JSON.parse(stored);
         const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsedStored?.[arrayKey]) ? parsedStored[arrayKey] : [] };
@@ -4445,18 +4541,19 @@ async function loadSectionFileForYear({ cacheObj, changedMap, storagePrefix, fil
   }
 
   const { token } = getGitHubCredentials();
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
-      let ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}${filePrefix}_${year}.enc`).catch(() => null);
-      if (!ghFile) ghFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}${filePrefix}_${year}.enc`).catch(() => null);
-      if (!ghFile) ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${filePrefix}_${year}.enc`).catch(() => null);
-      if (!ghFile) ghFile = await fetchGitHubFile(`data/${filePrefix}_${year}.enc`).catch(() => null);
+      let ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}${filePrefix}_${year}.enc`).catch(() => null);
+      if (!ghFile) ghFile = await fetchGitHubFile(`data/${dataPrefix}${filePrefix}_${year}.enc`).catch(() => null);
+      if (!ghFile && activeLang === "mr") ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${filePrefix}_${year}.enc`).catch(() => null);
+      if (!ghFile && activeLang === "mr") ghFile = await fetchGitHubFile(`data/${filePrefix}_${year}.enc`).catch(() => null);
       if (ghFile && ghFile.content) {
         const decJson = await decryptPayload(base64ToUint8Array(ghFile.content));
         const parsed = JSON.parse(decJson);
         const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsed?.[arrayKey]) ? parsed[arrayKey] : [] };
         cacheObj[year] = normalized;
-        try { sessionStorage.setItem(`ved_${storagePrefix}_${year}`, JSON.stringify(normalized)); } catch (_) {}
+        try { sessionStorage.setItem(ssKey(`${storagePrefix}_${year}`), JSON.stringify(normalized)); } catch (_) {}
         return normalized;
       }
     } catch (e) {
@@ -4469,23 +4566,25 @@ async function loadSectionFileForYear({ cacheObj, changedMap, storagePrefix, fil
     if (parsed) {
       const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsed?.[arrayKey]) ? parsed[arrayKey] : [] };
       cacheObj[year] = normalized;
-      try { sessionStorage.setItem(`ved_${storagePrefix}_${year}`, JSON.stringify(normalized)); } catch (_) {}
+      try { sessionStorage.setItem(ssKey(`${storagePrefix}_${year}`), JSON.stringify(normalized)); } catch (_) {}
       return normalized;
     }
   } catch (e) {
     console.warn(`${filePrefix}_${year}.enc लोड करताना अडचण:`, e);
   }
 
-  try {
-    const res = await fetch(`../data/${filePrefix}_${year}.json?t=${Date.now()}`);
-    if (res.ok) {
-      const parsed = await res.json();
-      const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsed?.[arrayKey]) ? parsed[arrayKey] : [] };
-      cacheObj[year] = normalized;
-      try { sessionStorage.setItem(`ved_${storagePrefix}_${year}`, JSON.stringify(normalized)); } catch (_) {}
-      return normalized;
-    }
-  } catch (_) {}
+  if (activeLang === "mr") {
+    try {
+      const res = await fetch(`../data/${filePrefix}_${year}.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = await res.json();
+        const normalized = { year: Number(year), [arrayKey]: Array.isArray(parsed?.[arrayKey]) ? parsed[arrayKey] : [] };
+        cacheObj[year] = normalized;
+        try { sessionStorage.setItem(ssKey(`${storagePrefix}_${year}`), JSON.stringify(normalized)); } catch (_) {}
+        return normalized;
+      }
+    } catch (_) {}
+  }
 
   const fallback = { year: Number(year), [arrayKey]: [] };
   cacheObj[year] = fallback;
@@ -4535,14 +4634,14 @@ async function loadVivahMuhurtForYear(year, preferGitHub = false) {
 
   if (!preferGitHub) {
     try {
-      const draft = localStorage.getItem(`ved_draft_vivah_${year}`);
+      const draft = localStorage.getItem(lsKey(`draft_vivah_${year}`));
       if (draft && getHasUnsavedChanges()) {
         const parsedDraft = normalizeVivahObject(JSON.parse(draft), year);
         vivahMuhurtCache[year] = parsedDraft;
         vivahChangedYears[year] = true;
         return parsedDraft;
       }
-      const stored = sessionStorage.getItem(`ved_vivah_${year}`);
+      const stored = sessionStorage.getItem(ssKey(`vivah_${year}`));
       if (stored) {
         const parsedStored = normalizeVivahObject(JSON.parse(stored), year);
         vivahMuhurtCache[year] = parsedStored;
@@ -4552,18 +4651,19 @@ async function loadVivahMuhurtForYear(year, preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
-      let vivahFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}vivah_muhurt_${year}.enc`).catch(() => null);
-      if (!vivahFile) vivahFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}vivah_muhurt_${year}.enc`).catch(() => null);
-      if (!vivahFile) vivahFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `vivah_muhurt_${year}.enc`).catch(() => null);
-      if (!vivahFile) vivahFile = await fetchGitHubFile(`data/vivah_muhurt_${year}.enc`).catch(() => null);
+      let vivahFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}vivah_muhurt_${year}.enc`).catch(() => null);
+      if (!vivahFile) vivahFile = await fetchGitHubFile(`data/${dataPrefix}vivah_muhurt_${year}.enc`).catch(() => null);
+      if (!vivahFile && activeLang === "mr") vivahFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `vivah_muhurt_${year}.enc`).catch(() => null);
+      if (!vivahFile && activeLang === "mr") vivahFile = await fetchGitHubFile(`data/vivah_muhurt_${year}.enc`).catch(() => null);
       if (vivahFile && vivahFile.content) {
         const encBytes = base64ToUint8Array(vivahFile.content);
         const decJson = await decryptPayload(encBytes);
         const parsed = normalizeVivahObject(JSON.parse(decJson), year);
         vivahMuhurtCache[year] = parsed;
-        try { sessionStorage.setItem(`ved_vivah_${year}`, JSON.stringify(parsed)); } catch (_) {}
+        try { sessionStorage.setItem(ssKey(`vivah_${year}`), JSON.stringify(parsed)); } catch (_) {}
         return parsed;
       }
     } catch (e) {
@@ -4576,22 +4676,24 @@ async function loadVivahMuhurtForYear(year, preferGitHub = false) {
     if (parsedRaw) {
       const parsed = normalizeVivahObject(parsedRaw, year);
       vivahMuhurtCache[year] = parsed;
-      try { sessionStorage.setItem(`ved_vivah_${year}`, JSON.stringify(parsed)); } catch (_) {}
+      try { sessionStorage.setItem(ssKey(`vivah_${year}`), JSON.stringify(parsed)); } catch (_) {}
       return parsed;
     }
   } catch (e) {
     console.warn(`vivah_muhurt_${year}.enc लोड करताना अडचण:`, e);
   }
 
-  try {
-    const res = await fetch(`../data/vivah_muhurt_${year}.json?t=${Date.now()}`);
-    if (res.ok) {
-      const parsed = normalizeVivahObject(await res.json(), year);
-      vivahMuhurtCache[year] = parsed;
-      try { sessionStorage.setItem(`ved_vivah_${year}`, JSON.stringify(parsed)); } catch (_) {}
-      return parsed;
-    }
-  } catch (_) {}
+  if (activeLang === "mr") {
+    try {
+      const res = await fetch(`../data/vivah_muhurt_${year}.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = normalizeVivahObject(await res.json(), year);
+        vivahMuhurtCache[year] = parsed;
+        try { sessionStorage.setItem(ssKey(`vivah_${year}`), JSON.stringify(parsed)); } catch (_) {}
+        return parsed;
+      }
+    } catch (_) {}
+  }
 
   const fallback = createDefaultVivahObject(year);
   vivahMuhurtCache[year] = fallback;
@@ -4632,8 +4734,8 @@ function saveVivahDraft(year) {
   vivahChangedYears[year] = true;
   try {
     const jsonStr = JSON.stringify(data);
-    localStorage.setItem(`ved_draft_vivah_${year}`, jsonStr);
-    sessionStorage.setItem(`ved_vivah_${year}`, jsonStr);
+    localStorage.setItem(lsKey(`draft_vivah_${year}`), jsonStr);
+    sessionStorage.setItem(ssKey(`vivah_${year}`), jsonStr);
   } catch (_) {}
   setHasUnsavedChanges(true);
 }
@@ -4644,8 +4746,8 @@ function saveChaturthiDraft(year) {
   chaturthiChangedYears[year] = true;
   try {
     const jsonStr = JSON.stringify(data);
-    localStorage.setItem(`ved_draft_chaturthi_${year}`, jsonStr);
-    sessionStorage.setItem(`ved_chaturthi_${year}`, jsonStr);
+    localStorage.setItem(lsKey(`draft_chaturthi_${year}`), jsonStr);
+    sessionStorage.setItem(ssKey(`chaturthi_${year}`), jsonStr);
   } catch (_) {}
   setHasUnsavedChanges(true);
 }
@@ -4656,8 +4758,8 @@ function saveEkadashiDraft(year) {
   ekadashiChangedYears[year] = true;
   try {
     const jsonStr = JSON.stringify(data);
-    localStorage.setItem(`ved_draft_ekadashi_${year}`, jsonStr);
-    sessionStorage.setItem(`ved_ekadashi_${year}`, jsonStr);
+    localStorage.setItem(lsKey(`draft_ekadashi_${year}`), jsonStr);
+    sessionStorage.setItem(ssKey(`ekadashi_${year}`), jsonStr);
   } catch (_) {}
   setHasUnsavedChanges(true);
 }
@@ -4668,8 +4770,8 @@ function saveGovtHolidaysDraft(year) {
   govtHolidaysChangedYears[year] = true;
   try {
     const jsonStr = JSON.stringify(data);
-    localStorage.setItem(`ved_draft_govt_holidays_${year}`, jsonStr);
-    sessionStorage.setItem(`ved_govt_holidays_${year}`, jsonStr);
+    localStorage.setItem(lsKey(`draft_govt_holidays_${year}`), jsonStr);
+    sessionStorage.setItem(ssKey(`govt_holidays_${year}`), jsonStr);
   } catch (_) {}
   setHasUnsavedChanges(true);
 }
@@ -4686,9 +4788,12 @@ function parseMarathiNumberToken(str) {
 
 function detectVivahMonthIndex(monthStr) {
   if (!monthStr) return 1;
-  const s = String(monthStr);
-  for (let i = 0; i < MARATHI_MONTHS_NAMES.length; i++) {
-    if (s.includes(MARATHI_MONTHS_NAMES[i])) return i + 1;
+  const s = String(monthStr).toLowerCase();
+  for (const langCode of SUPPORTED_LANGS) {
+    const arr = LANGUAGE_META[langCode].months;
+    for (let i = 0; i < arr.length; i++) {
+      if (s.includes(arr[i].toLowerCase())) return i + 1;
+    }
   }
   return 1;
 }
@@ -4734,9 +4839,9 @@ function syncSingleExtraDatePicker(prefix, { rebuildDays = false } = {}) {
     dSel.value = String(dayNum);
   }
 
-  const formattedDate = `${toMarathiDigits(dayNum)} ${MARATHI_MONTHS_NAMES[monthIdx - 1]} ${toMarathiDigits(yr)}`;
+  const formattedDate = `${toMarathiDigits(dayNum)} ${getActiveMonths()[monthIdx - 1]} ${toMarathiDigits(yr)}`;
   const dt = new Date(yr, monthIdx - 1, dayNum);
-  const weekday = MARATHI_WEEKDAYS[dt.getDay()];
+  const weekday = getActiveWeekdays()[dt.getDay()];
 
   if (inpDate) inpDate.value = formattedDate;
   if (inpDay) inpDay.value = weekday;
@@ -4745,7 +4850,7 @@ function syncSingleExtraDatePicker(prefix, { rebuildDays = false } = {}) {
     const chkSank = document.getElementById("extraChaturthiIsSankashti");
     const chkAng = document.getElementById("extraChaturthiIsAngarki");
     const inpType = document.getElementById("extraChaturthiType");
-    const isTue = weekday === "मंगळवार";
+    const isTue = dt.getDay() === 2;
     if (chkSank && chkSank.checked) {
       if (chkAng) chkAng.checked = isTue;
       if (inpType) {
@@ -4829,7 +4934,7 @@ function syncVivahMonthAndDatePickerUI(preserveTextInput = false) {
   const monthIdx = parseInt(selMonth?.value || "1", 10) || 1;
   const yr = Number(extrasCurrentYear) || 2026;
   const maxDays = getDaysInMonth(yr, monthIdx);
-  const fullMonthLabel = `${MARATHI_MONTHS_NAMES[monthIdx - 1]} ${toMarathiDigits(yr)}`;
+  const fullMonthLabel = `${getActiveMonths()[monthIdx - 1]} ${toMarathiDigits(yr)}`;
 
   if (previewEl) previewEl.textContent = fullMonthLabel;
   if (hiddenMonth) hiddenMonth.value = fullMonthLabel;
@@ -5191,7 +5296,7 @@ function saveExtrasModalItem() {
 
   if (extrasActiveSubTab === "vivah") {
     const monthIdx = parseInt(document.getElementById("extraVivahMonthSelect")?.value || "1", 10) || 1;
-    const month = `${MARATHI_MONTHS_NAMES[monthIdx - 1]} ${toMarathiDigits(extrasCurrentYear)}`;
+    const month = `${getActiveMonths()[monthIdx - 1]} ${toMarathiDigits(extrasCurrentYear)}`;
     const hinduMonth = document.getElementById("extraVivahHinduMonth").value.trim();
     const rawDates = document.getElementById("extraVivahDates").value.trim();
     const datesDisplay = vivahSelectedDaysSet.size > 0
@@ -5342,7 +5447,7 @@ function normalizePanchangTableDoc(raw, year) {
   }
   return {
     year: Number(raw?.year) || yr,
-    mumbaiTimeNotice: raw?.mumbaiTimeNotice || "ही दिनदर्शिका मुंबई वेळेप्रमाणे आहे",
+    mumbaiTimeNotice: raw?.mumbaiTimeNotice || getLangMeta().mumbaiNotice,
     months: mergedMonths
   };
 }
@@ -5355,14 +5460,14 @@ async function loadPanchangTableForYear(year, preferGitHub = false) {
 
   if (!preferGitHub) {
     try {
-      const draft = localStorage.getItem(`ved_draft_panchang_table_${yr}`);
+      const draft = localStorage.getItem(lsKey(`draft_panchang_table_${yr}`));
       if (draft && getHasUnsavedChanges()) {
         const parsedDraft = normalizePanchangTableDoc(JSON.parse(draft), yr);
         panchangTableCache[yr] = parsedDraft;
         panchangTableChangedYears[yr] = true;
         return parsedDraft;
       }
-      const stored = sessionStorage.getItem(`ved_panchang_table_${yr}`);
+      const stored = sessionStorage.getItem(ssKey(`panchang_table_${yr}`));
       if (stored) {
         const parsedStored = normalizePanchangTableDoc(JSON.parse(stored), yr);
         panchangTableCache[yr] = parsedStored;
@@ -5372,18 +5477,19 @@ async function loadPanchangTableForYear(year, preferGitHub = false) {
   }
 
   const { token } = getGitHubCredentials();
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub && isValidGitHubTokenFormat(token)) {
     try {
-      let ptFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}panchang_data_${yr}.enc`).catch(() => null);
-      if (!ptFile) ptFile = await fetchGitHubFile(`data/${DATA_V2_PREFIX}panchang_data_${yr}.enc`).catch(() => null);
-      if (!ptFile) ptFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `panchang_data_${yr}.enc`).catch(() => null);
-      if (!ptFile) ptFile = await fetchGitHubFile(`data/panchang_data_${yr}.enc`).catch(() => null);
+      let ptFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}panchang_data_${yr}.enc`).catch(() => null);
+      if (!ptFile) ptFile = await fetchGitHubFile(`data/${dataPrefix}panchang_data_${yr}.enc`).catch(() => null);
+      if (!ptFile && activeLang === "mr") ptFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `panchang_data_${yr}.enc`).catch(() => null);
+      if (!ptFile && activeLang === "mr") ptFile = await fetchGitHubFile(`data/panchang_data_${yr}.enc`).catch(() => null);
       if (ptFile && ptFile.content) {
         const encBytes = base64ToUint8Array(ptFile.content);
         const decJson = await decryptPayload(encBytes);
         const parsed = normalizePanchangTableDoc(JSON.parse(decJson), yr);
         panchangTableCache[yr] = parsed;
-        try { sessionStorage.setItem(`ved_panchang_table_${yr}`, JSON.stringify(parsed)); } catch (_) {}
+        try { sessionStorage.setItem(ssKey(`panchang_table_${yr}`), JSON.stringify(parsed)); } catch (_) {}
         return parsed;
       }
     } catch (e) {
@@ -5396,22 +5502,24 @@ async function loadPanchangTableForYear(year, preferGitHub = false) {
     if (parsedRaw) {
       const parsed = normalizePanchangTableDoc(parsedRaw, yr);
       panchangTableCache[yr] = parsed;
-      try { sessionStorage.setItem(`ved_panchang_table_${yr}`, JSON.stringify(parsed)); } catch (_) {}
+      try { sessionStorage.setItem(ssKey(`panchang_table_${yr}`), JSON.stringify(parsed)); } catch (_) {}
       return parsed;
     }
   } catch (e) {
     console.warn(`panchang_data_${yr}.enc लोड करताना अडचण:`, e);
   }
 
-  try {
-    const res = await fetch(`../data/panchang_data_${yr}.json?t=${Date.now()}`);
-    if (res.ok) {
-      const parsed = normalizePanchangTableDoc(await res.json(), yr);
-      panchangTableCache[yr] = parsed;
-      try { sessionStorage.setItem(`ved_panchang_table_${yr}`, JSON.stringify(parsed)); } catch (_) {}
-      return parsed;
-    }
-  } catch (_) {}
+  if (activeLang === "mr") {
+    try {
+      const res = await fetch(`../data/panchang_data_${yr}.json?t=${Date.now()}`);
+      if (res.ok) {
+        const parsed = normalizePanchangTableDoc(await res.json(), yr);
+        panchangTableCache[yr] = parsed;
+        try { sessionStorage.setItem(ssKey(`panchang_table_${yr}`), JSON.stringify(parsed)); } catch (_) {}
+        return parsed;
+      }
+    } catch (_) {}
+  }
 
   const fallback = generateBlankPanchangTableForYear(yr);
   panchangTableCache[yr] = fallback;
@@ -5431,8 +5539,8 @@ function savePanchangTableDraft(year) {
   panchangTableChangedYears[year] = true;
   try {
     const jsonStr = JSON.stringify(doc);
-    localStorage.setItem(`ved_draft_panchang_table_${year}`, jsonStr);
-    sessionStorage.setItem(`ved_panchang_table_${year}`, jsonStr);
+    localStorage.setItem(lsKey(`draft_panchang_table_${year}`), jsonStr);
+    sessionStorage.setItem(ssKey(`panchang_table_${year}`), jsonStr);
   } catch (_) {}
   setHasUnsavedChanges(true);
 }
@@ -5453,17 +5561,18 @@ function renderPanchangTableSection() {
       availableYears.forEach(y => {
         const opt = document.createElement("option");
         opt.value = String(y);
-        opt.textContent = `वर्ष ${toMarathiDigits(y)}`;
+        opt.textContent = activeLang === "en" ? String(y) : `वर्ष ${toMarathiDigits(y)}`;
         selYear.appendChild(opt);
       });
     }
     selYear.value = String(ptCurrentYear);
   }
 
+  const months = getActiveMonths();
   const monthTabs = document.getElementById("panchangTableMonthTabs");
   if (monthTabs) {
     monthTabs.innerHTML = "";
-    MARATHI_MONTHS_NAMES.forEach((mName, idx) => {
+    months.forEach((mName, idx) => {
       const mNum = idx + 1;
       const isActive = mNum === ptCurrentMonth;
       const btn = document.createElement("button");
@@ -5484,7 +5593,7 @@ function renderPanchangTableSection() {
   const monthObj = doc.months?.[String(ptCurrentMonth)];
   const metaTitle = document.getElementById("ptMonthMetaTitle");
   if (metaTitle) {
-    metaTitle.textContent = `${MARATHI_MONTHS_NAMES[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} — विशेष पंचांग माहिती`;
+    metaTitle.textContent = `${months[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} — विशेष पंचांग माहिती`;
   }
   const inpShaka = document.getElementById("ptInputShakaInfo");
   const inpNotes = document.getElementById("ptInputNotes");
@@ -5556,7 +5665,7 @@ function savePanchangMonthMeta() {
   doc.months[key].grahaBadal = parseLines(document.getElementById("ptInputGrahaBadal")?.value);
 
   savePanchangTableDraft(ptCurrentYear);
-  showAlert(`✓ ${MARATHI_MONTHS_NAMES[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} ची पंचांग माहिती जतन झाली!`, "green");
+  showAlert(`✓ ${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} ची पंचांग माहिती जतन झाली!`, "green");
 }
 
 function openPanchangRowModal(dayIdx) {
@@ -5569,7 +5678,7 @@ function openPanchangRowModal(dayIdx) {
 
   const titleEl = document.getElementById("ptModalTitle");
   const subEl = document.getElementById("ptModalSubtitle");
-  if (titleEl) titleEl.textContent = `${row.dayMarathi || toMarathiDigits(row.day)} ${MARATHI_MONTHS_NAMES[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} (${row.dayOfWeek || ""})`;
+  if (titleEl) titleEl.textContent = `${row.dayMarathi || toMarathiDigits(row.day)} ${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} (${row.dayOfWeek || ""})`;
   if (subEl) subEl.textContent = row.date || "";
 
   document.getElementById("ptRowTithi").value = row.tithi || "";
@@ -5635,7 +5744,7 @@ function savePanchangRowModal() {
 }
 
 async function syncPanchangMonthFromCalendar() {
-  if (!confirm(`${MARATHI_MONTHS_NAMES[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} साठी मुख्य कॅलेंडरमधील तिथी, नक्षत्र, योग, करण, राशी, सूर्योदय/अस्त आणि सण पंचांग तक्त्यात कॉपी करायचे का?`)) {
+  if (!confirm(`${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} साठी मुख्य कॅलेंडरमधील तिथी, नक्षत्र, योग, करण, राशी, सूर्योदय/अस्त आणि सण पंचांग तक्त्यात कॉपी करायचे का?`)) {
     return;
   }
   const calDays = await loadCalendarDataForYear(ptCurrentYear);
@@ -5688,6 +5797,8 @@ async function initApp() {
     currentMonth = todayNow.getMonth() + 1;
     if (currentYear < 2026) currentYear = 2026;
 
+    renderLanguageTabsUI();
+    renderCalendarWeekdayHeaders();
     setupMonthTabs();
     setupEventListeners();
     initEventTitlesModalUI();
@@ -6193,7 +6304,7 @@ function updateStatusPhotosBadges() {
 async function loadStatusPhotosManifest(preferGitHub = false) {
   try {
     if (!preferGitHub) {
-      const draftRaw = localStorage.getItem("ved_draft_status_photos_manifest");
+      const draftRaw = localStorage.getItem(lsKey("draft_status_photos_manifest"));
       if (draftRaw) {
         activeStatusPhotosManifest = JSON.parse(draftRaw);
         updateStatusPhotosBadges();
@@ -6202,12 +6313,13 @@ async function loadStatusPhotosManifest(preferGitHub = false) {
     }
   } catch (_) {}
 
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub) {
     try {
-      const ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}status_photos_manifest.json`).catch(() => null);
+      const ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}status_photos_manifest.json`).catch(() => null);
       if (ghFile && ghFile.content) {
         activeStatusPhotosManifest = JSON.parse(base64ToUtf8(ghFile.content));
-        sessionStorage.setItem("ved_status_photos_manifest", JSON.stringify(activeStatusPhotosManifest));
+        sessionStorage.setItem(ssKey("status_photos_manifest"), JSON.stringify(activeStatusPhotosManifest));
         updateStatusPhotosBadges();
         return;
       }
@@ -6218,7 +6330,7 @@ async function loadStatusPhotosManifest(preferGitHub = false) {
     const loaded = await fetchDashboardDataFile("status_photos_manifest.json", "json");
     if (loaded && Array.isArray(loaded.items)) {
       activeStatusPhotosManifest = loaded;
-      sessionStorage.setItem("ved_status_photos_manifest", JSON.stringify(loaded));
+      sessionStorage.setItem(ssKey("status_photos_manifest"), JSON.stringify(loaded));
       updateStatusPhotosBadges();
       return;
     }
@@ -6230,7 +6342,7 @@ async function loadStatusPhotosManifest(preferGitHub = false) {
 
 function saveStatusPhotosDraft() {
   try {
-    localStorage.setItem("ved_draft_status_photos_manifest", JSON.stringify(activeStatusPhotosManifest));
+    localStorage.setItem(lsKey("draft_status_photos_manifest"), JSON.stringify(activeStatusPhotosManifest));
   } catch (_) {}
   hasStatusPhotosChanges = true;
   setHasUnsavedChanges(true);
@@ -6244,7 +6356,7 @@ function normalizeTitleEventKeyJS(val) {
 async function loadStatusTitlesConfig(preferGitHub = false) {
   try {
     if (!preferGitHub) {
-      const draftRaw = localStorage.getItem("ved_draft_status_titles");
+      const draftRaw = localStorage.getItem(lsKey("draft_status_titles"));
       if (draftRaw) {
         const parsed = JSON.parse(draftRaw);
         if (parsed && Array.isArray(parsed.master_titles)) {
@@ -6256,15 +6368,16 @@ async function loadStatusTitlesConfig(preferGitHub = false) {
     }
   } catch (_) {}
 
+  const dataPrefix = getLangDataPrefix();
   if (preferGitHub) {
     try {
-      const ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}status_titles.json`).catch(() => null);
+      const ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${dataPrefix}status_titles.json`).catch(() => null);
       if (ghFile && ghFile.content) {
         const parsed = JSON.parse(base64ToUtf8(ghFile.content));
         if (parsed && Array.isArray(parsed.master_titles)) {
           activeStatusTitlesConfig = parsed;
           if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
-          sessionStorage.setItem("ved_status_titles", JSON.stringify(activeStatusTitlesConfig));
+          sessionStorage.setItem(ssKey("status_titles"), JSON.stringify(activeStatusTitlesConfig));
           return;
         }
       }
@@ -6276,17 +6389,17 @@ async function loadStatusTitlesConfig(preferGitHub = false) {
     if (loaded && Array.isArray(loaded.master_titles)) {
       activeStatusTitlesConfig = loaded;
       if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
-      sessionStorage.setItem("ved_status_titles", JSON.stringify(loaded));
+      sessionStorage.setItem(ssKey("status_titles"), JSON.stringify(loaded));
       return;
     }
   } catch (_) {}
 
-  activeStatusTitlesConfig = { version: 1, last_updated: "", master_titles: [...DEFAULT_MASTER_TITLES], event_titles: {} };
+  activeStatusTitlesConfig = { version: 1, last_updated: "", master_titles: [...getDefaultMasterTitles()], event_titles: {} };
 }
 
 function saveStatusTitlesDraft() {
   try {
-    localStorage.setItem("ved_draft_status_titles", JSON.stringify(activeStatusTitlesConfig));
+    localStorage.setItem(lsKey("draft_status_titles"), JSON.stringify(activeStatusTitlesConfig));
   } catch (_) {}
   hasStatusTitlesChanges = true;
   setHasUnsavedChanges(true);
@@ -6584,8 +6697,9 @@ function getStatusPhotoPreviewUrl(item) {
   if (pendingStatusPhotoUploads[fName]) {
     return `data:image/png;base64,${pendingStatusPhotoUploads[fName]}`;
   }
-  if (isLocalDashboardHost()) return `data/${DATA_V2_PREFIX}${fName}?t=${Date.now()}`;
-  return `https://veddindarshikadata.pages.dev/${DATA_V2_PREFIX}${fName}?t=${Date.now()}`;
+  const dataPrefix = getLangDataPrefix();
+  if (isLocalDashboardHost()) return `data/${dataPrefix}${fName}?t=${Date.now()}`;
+  return `https://veddindarshikadata.pages.dev/${dataPrefix}${fName}?t=${Date.now()}`;
 }
 
 function loadSpImageByUrl(url) {
@@ -7065,14 +7179,15 @@ function getDatesWithEventsForYearJS(year) {
 }
 
 function formatMarathiDateLabelJS(dayObj, dateStr) {
+  const months = getActiveMonths();
   if (dayObj) {
-    const mName = SP_MONTH_NAMES_MR[(dayObj.month || 1) - 1] || "";
+    const mName = months[(dayObj.month || 1) - 1] || "";
     const tithiPart = dayObj.tithi ? ` • ${dayObj.tithi}` : "";
     return `${toMarathiDigits(dayObj.day)} ${mName} ${toMarathiDigits(dayObj.year)} • ${dayObj.dayOfWeek || ""}${tithiPart}`;
   }
   const parts = (dateStr || "").split("-");
   if (parts.length === 3) {
-    const mName = SP_MONTH_NAMES_MR[(parseInt(parts[1], 10) || 1) - 1] || "";
+    const mName = months[(parseInt(parts[1], 10) || 1) - 1] || "";
     return `${toMarathiDigits(parseInt(parts[2], 10))} ${mName} ${toMarathiDigits(parts[0])}`;
   }
   return dateStr || "";

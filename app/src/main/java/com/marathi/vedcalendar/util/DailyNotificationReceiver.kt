@@ -30,21 +30,9 @@ data class BuiltDailyNotification(
 
 object DailyNotificationContentBuilder {
 
-    private fun getMarathiMonthName(month: Int): String {
-        return when (month) {
-            1 -> "जानेवारी"
-            2 -> "फेब्रुवारी"
-            3 -> "मार्च"
-            4 -> "एप्रिल"
-            5 -> "मे"
-            6 -> "जून"
-            7 -> "जुलै"
-            8 -> "ऑगस्ट"
-            9 -> "सप्टेंबर"
-            10 -> "ऑक्टोबर"
-            11 -> "नोव्हेंबर"
-            12 -> "डिसेंबर"
-            else -> ""
+    private fun getMonthName(month: Int, isEnglish: Boolean): String {
+        return com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource.let {
+            if (isEnglish) it.englishMonthNames[month] ?: "" else it.marathiMonthNames[month] ?: ""
         }
     }
 
@@ -62,22 +50,35 @@ object DailyNotificationContentBuilder {
         todayDay: CalendarDay,
         tomorrowDay: CalendarDay?,
         todayStr: String = todayDay.date,
-        tomorrowStr: String = tomorrowDay?.date ?: ""
+        tomorrowStr: String = tomorrowDay?.date ?: "",
+        isEnglish: Boolean = LanguageManager.isEnglish()
     ): BuiltDailyNotification? {
         return when (slot) {
             DailyNotificationManager.SLOT_7AM -> {
                 val suvichar = todayDay.suvichar.takeIf { it.isNotBlank() }
-                    ?: "सकारात्मक विचार आणि प्रामाणिक प्रयत्न हेच यशाची गुरुकिल्ली आहेत!"
-                val warText = todayDay.dayOfWeek.ifBlank { "शुभ दिवस" }
-                val monthName = getMarathiMonthName(todayDay.month)
-                val marathiDate = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
+                    ?: if (isEnglish) {
+                        "Positive thoughts and honest effort are the true keys to success!"
+                    } else {
+                        "सकारात्मक विचार आणि प्रामाणिक प्रयत्न हेच यशाची गुरुकिल्ली आहेत!"
+                    }
+                val warText = todayDay.dayOfWeek.ifBlank { if (isEnglish) "Auspicious Day" else "शुभ दिवस" }
+                val monthName = getMonthName(todayDay.month, isEnglish)
+                val dateText = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
 
-                val line1 = "📅 आजचा वार: $warText | दिनांक: $marathiDate"
+                val line1 = if (isEnglish) {
+                    "📅 Today: $warText | Date: $dateText"
+                } else {
+                    "📅 आजचा वार: $warText | दिनांक: $dateText"
+                }
                 val line2 = "✨ \"$suvichar\""
                 val fullText = "$line1\n$line2"
 
                 BuiltDailyNotification(
-                    title = "🌸 शुभ प्रभात! आजचा दिवस मंगलमय जावो 🚩",
+                    title = if (isEnglish) {
+                        "🌸 Good Morning! Have a Wonderful Day"
+                    } else {
+                        "🌸 शुभ प्रभात! आजचा दिवस मंगलमय जावो 🚩"
+                    },
                     summaryText = line1,
                     expandedText = fullText,
                     targetDateForClick = todayStr
@@ -85,21 +86,26 @@ object DailyNotificationContentBuilder {
             }
 
             DailyNotificationManager.SLOT_8AM -> {
-                // सकाळी ०७:३० AM - आजचे सण व उत्सव (८ पैकी किमान १ तरी इव्हेंट असेल तरच)
                 val events = todayDay.safeFestivals
                 if (events.isEmpty()) return null
 
-                val monthName = getMarathiMonthName(todayDay.month)
-                val marathiDate = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
+                val monthName = getMonthName(todayDay.month, isEnglish)
+                val dateText = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
 
                 val summary = if (events.size == 1) {
                     events.first()
+                } else if (isEnglish) {
+                    "${events.first()} & ${events.size - 1} more"
                 } else {
                     "${events.first()} व आणखी ${events.size - 1} उत्सव"
                 }
                 val expanded = events.joinToString("\n") { "• $it" }
                 BuiltDailyNotification(
-                    title = "🎉 आजचे सण व उत्सव • $marathiDate",
+                    title = if (isEnglish) {
+                        "🎉 Today's Festivals & Events • $dateText"
+                    } else {
+                        "🎉 आजचे सण व उत्सव • $dateText"
+                    },
                     summaryText = summary,
                     expandedText = expanded,
                     targetDateForClick = todayStr
@@ -107,19 +113,33 @@ object DailyNotificationContentBuilder {
             }
 
             DailyNotificationManager.SLOT_9AM -> {
-                // सकाळी ०९:०० AM - आजचे पंचांग (ज्याची व्हॅल्यू ब्लँक आहे ते दिसणार नाही)
-                val monthName = getMarathiMonthName(todayDay.month)
-                val marathiDate = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
-                val clickPrompt = "डिटेलमध्ये आजचे पंचांग बघायचे असेल तर या नोटिफिकेशनवर क्लिक करा."
+                val monthName = getMonthName(todayDay.month, isEnglish)
+                val dateText = "${todayDay.day.toMarathiDigits()} $monthName ${todayDay.year.toMarathiDigits()}"
+                val clickPrompt = if (isEnglish) {
+                    "Tap this notification to view today's complete Panchang & details."
+                } else {
+                    "डिटेलमध्ये आजचे पंचांग बघायचे असेल तर या नोटिफिकेशनवर क्लिक करा."
+                }
                 val panchangLines = buildList {
-                    todayDay.tithi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🕉️ तिथी: $it") }
-                    todayDay.nakshatra?.trim()?.takeIf { it.isNotEmpty() }?.let { add("✨ नक्षत्र: $it") }
-                    todayDay.yoga?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🧘 योग: $it") }
-                    todayDay.karana?.trim()?.takeIf { it.isNotEmpty() }?.let { add("⚡ करण: $it") }
-                    todayDay.rashi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌙 चंद्ररास: $it") }
-                    todayDay.sunrise?.trim()?.takeIf { it.isNotEmpty() }?.let { add("☀️ सूर्योदय: $it") }
-                    todayDay.sunset?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌇 सूर्यास्त: $it") }
-                    todayDay.moonrise?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌔 चंद्रोदय: $it") }
+                    if (isEnglish) {
+                        todayDay.tithi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🕉️ Tithi: $it") }
+                        todayDay.nakshatra?.trim()?.takeIf { it.isNotEmpty() }?.let { add("✨ Nakshatra: $it") }
+                        todayDay.yoga?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🧘 Yoga: $it") }
+                        todayDay.karana?.trim()?.takeIf { it.isNotEmpty() }?.let { add("⚡ Karana: $it") }
+                        todayDay.rashi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌙 Moon Rashi: $it") }
+                        todayDay.sunrise?.trim()?.takeIf { it.isNotEmpty() }?.let { add("☀️ Sunrise: $it") }
+                        todayDay.sunset?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌇 Sunset: $it") }
+                        todayDay.moonrise?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌔 Moonrise: $it") }
+                    } else {
+                        todayDay.tithi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🕉️ तिथी: $it") }
+                        todayDay.nakshatra?.trim()?.takeIf { it.isNotEmpty() }?.let { add("✨ नक्षत्र: $it") }
+                        todayDay.yoga?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🧘 योग: $it") }
+                        todayDay.karana?.trim()?.takeIf { it.isNotEmpty() }?.let { add("⚡ करण: $it") }
+                        todayDay.rashi?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌙 चंद्ररास: $it") }
+                        todayDay.sunrise?.trim()?.takeIf { it.isNotEmpty() }?.let { add("☀️ सूर्योदय: $it") }
+                        todayDay.sunset?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌇 सूर्यास्त: $it") }
+                        todayDay.moonrise?.trim()?.takeIf { it.isNotEmpty() }?.let { add("🌔 चंद्रोदय: $it") }
+                    }
                 }
 
                 val expanded = if (panchangLines.isNotEmpty()) {
@@ -129,7 +149,11 @@ object DailyNotificationContentBuilder {
                 }
 
                 BuiltDailyNotification(
-                    title = "📅 आजचे पंचांग • $marathiDate",
+                    title = if (isEnglish) {
+                        "📅 Today's Panchang • $dateText"
+                    } else {
+                        "📅 आजचे पंचांग • $dateText"
+                    },
                     summaryText = clickPrompt,
                     expandedText = expanded,
                     targetDateForClick = todayStr
@@ -138,34 +162,40 @@ object DailyNotificationContentBuilder {
 
             DailyNotificationManager.SLOT_4PM -> {
                 if (tomorrowDay == null) return null
-                val chaturthiName = tomorrowDay.safeFestivals.firstOrNull { 
-                    it.contains("चतुर्थी") || it.contains("संकष्ट") || it.contains("अंगारकी") || it.contains("विनायकी") 
-                } ?: if (tomorrowDay.hasChaturthi) "संकष्टी चतुर्थी" else null
+                val chaturthiName = tomorrowDay.safeFestivals.firstOrNull {
+                    it.contains("चतुर्थी") || it.contains("संकष्ट") || it.contains("अंगारकी") || it.contains("विनायकी") ||
+                        it.contains("Chaturthi", true) || it.contains("Sankashti", true)
+                } ?: if (tomorrowDay.hasChaturthi) {
+                    if (isEnglish) "Sankashti Chaturthi" else "संकष्टी चतुर्थी"
+                } else null
 
-                val ekadashiName = tomorrowDay.safeFestivals.firstOrNull { 
-                    it.contains("एकादशी") 
-                } ?: if (tomorrowDay.hasEkadashi) "एकादशी" else null
+                val ekadashiName = tomorrowDay.safeFestivals.firstOrNull {
+                    it.contains("एकादशी") || it.contains("Ekadashi", true)
+                } ?: if (tomorrowDay.hasEkadashi) {
+                    if (isEnglish) "Ekadashi" else "एकादशी"
+                } else null
 
                 if (chaturthiName == null && ekadashiName == null) return null
 
                 val title: String
                 val body: String
                 if (chaturthiName != null) {
-                    val isSankashti = tomorrowDay.hasChaturthi || chaturthiName.contains("संकष्ट") || chaturthiName.contains("अंगारकी")
-                    title = "🌺 उद्या $chaturthiName आहे!"
+                    val isSankashti = tomorrowDay.hasChaturthi || chaturthiName.contains("संकष्ट") ||
+                        chaturthiName.contains("अंगारकी") || chaturthiName.contains("Sankashti", true)
+                    title = if (isEnglish) "🌺 Tomorrow is $chaturthiName!" else "🌺 उद्या $chaturthiName आहे!"
                     body = if (isSankashti) {
-                        val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") } ?: ""
+                        val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") || it.contains("Moonrise", true) } ?: ""
                         if (moonTime.isNotBlank()) {
-                            "🌙 चंद्रोदय वेळ: $moonTime | बाप्पाच्या पूजेची तयारी ठेवा."
+                            if (isEnglish) "🌙 Moonrise: $moonTime | Prepare for Ganesha Puja." else "🌙 चंद्रोदय वेळ: $moonTime | बाप्पाच्या पूजेची तयारी ठेवा."
                         } else {
-                            "🌙 चंद्रोदय वेळ पाहण्यासाठी व पंचांग माहितीसाठी येथे टॅप करा."
+                            if (isEnglish) "🌙 Tap to view Moonrise timing & Panchang details." else "🌙 चंद्रोदय वेळ पाहण्यासाठी व पंचांग माहितीसाठी येथे टॅप करा."
                         }
                     } else {
-                        "🌸 श्री गणेश पूजनाचा शुभ मुहूर्त व पंचांग पाहण्यासाठी टॅप करा."
+                        if (isEnglish) "🌸 Tap to view auspicious Ganesha Puja timings & Panchang." else "🌸 श्री गणेश पूजनाचा शुभ मुहूर्त व पंचांग पाहण्यासाठी टॅप करा."
                     }
                 } else {
-                    title = "🚩 उद्या $ekadashiName आहे!"
-                    body = "🙏 उपवास तिथी, पारणा वेळ व शुभ मुहूर्त पाहण्यासाठी टॅप करा."
+                    title = if (isEnglish) "🚩 Tomorrow is $ekadashiName!" else "🚩 उद्या $ekadashiName आहे!"
+                    body = if (isEnglish) "🙏 Tap to view fasting Tithi, Parana time & auspicious Muhurat." else "🙏 उपवास तिथी, पारणा वेळ व शुभ मुहूर्त पाहण्यासाठी टॅप करा."
                 }
 
                 BuiltDailyNotification(
@@ -178,34 +208,40 @@ object DailyNotificationContentBuilder {
 
             DailyNotificationManager.SLOT_9PM -> {
                 if (tomorrowDay == null) return null
-                val chaturthiName = tomorrowDay.safeFestivals.firstOrNull { 
-                    it.contains("चतुर्थी") || it.contains("संकष्ट") || it.contains("अंगारकी") || it.contains("विनायकी") 
-                } ?: if (tomorrowDay.hasChaturthi) "संकष्टी चतुर्थी" else null
+                val chaturthiName = tomorrowDay.safeFestivals.firstOrNull {
+                    it.contains("चतुर्थी") || it.contains("संकष्ट") || it.contains("अंगारकी") || it.contains("विनायकी") ||
+                        it.contains("Chaturthi", true) || it.contains("Sankashti", true)
+                } ?: if (tomorrowDay.hasChaturthi) {
+                    if (isEnglish) "Sankashti Chaturthi" else "संकष्टी चतुर्थी"
+                } else null
 
-                val ekadashiName = tomorrowDay.safeFestivals.firstOrNull { 
-                    it.contains("एकादशी") 
-                } ?: if (tomorrowDay.hasEkadashi) "एकादशी" else null
+                val ekadashiName = tomorrowDay.safeFestivals.firstOrNull {
+                    it.contains("एकादशी") || it.contains("Ekadashi", true)
+                } ?: if (tomorrowDay.hasEkadashi) {
+                    if (isEnglish) "Ekadashi" else "एकादशी"
+                } else null
 
                 if (chaturthiName == null && ekadashiName == null) return null
 
                 val title: String
                 val body: String
                 if (chaturthiName != null) {
-                    val isSankashti = tomorrowDay.hasChaturthi || chaturthiName.contains("संकष्ट") || chaturthiName.contains("अंगारकी")
-                    title = "🌺 उद्याच्या $chaturthiName चे स्मरण"
+                    val isSankashti = tomorrowDay.hasChaturthi || chaturthiName.contains("संकष्ट") ||
+                        chaturthiName.contains("अंगारकी") || chaturthiName.contains("Sankashti", true)
+                    title = if (isEnglish) "🌺 Reminder: Tomorrow's $chaturthiName" else "🌺 उद्याच्या $chaturthiName चे स्मरण"
                     body = if (isSankashti) {
-                        val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") } ?: ""
+                        val moonTime = tomorrowDay.safeFestivals.firstOrNull { it.contains("चंद्रोदय") || it.contains("Moonrise", true) } ?: ""
                         if (moonTime.isNotBlank()) {
-                            "🌙 चंद्रोदय वेळ: $moonTime | बाप्पाच्या पूजेची तयारी ठेवा."
+                            if (isEnglish) "🌙 Moonrise: $moonTime | Prepare for Ganesha Puja." else "🌙 चंद्रोदय वेळ: $moonTime | बाप्पाच्या पूजेची तयारी ठेवा."
                         } else {
-                            "🌙 बाप्पाच्या पूजेची व चंद्रोदयाची तयारी ठेवा. सविस्तर वेळेसाठी टॅप करा."
+                            if (isEnglish) "🌙 Prepare for Puja & Moonrise. Tap for detailed timings." else "🌙 बाप्पाच्या पूजेची व चंद्रोदयाची तयारी ठेवा. सविस्तर वेळेसाठी टॅप करा."
                         }
                     } else {
-                        "🌸 श्री गणेश पूजनाचा शुभ मुहूर्त व पंचांग पाहण्यासाठी टॅप करा."
+                        if (isEnglish) "🌸 Tap to view auspicious Ganesha Puja timings & Panchang." else "🌸 श्री गणेश पूजनाचा शुभ मुहूर्त व पंचांग पाहण्यासाठी टॅप करा."
                     }
                 } else {
-                    title = "🚩 उद्याच्या $ekadashiName चे स्मरण"
-                    body = "🙏 उपवास तिथी, पारणा वेळ व शुभ मुहूर्त पाहण्यासाठी टॅप करा."
+                    title = if (isEnglish) "🚩 Reminder: Tomorrow's $ekadashiName" else "🚩 उद्याच्या $ekadashiName चे स्मरण"
+                    body = if (isEnglish) "🙏 Tap to view fasting Tithi, Parana time & auspicious Muhurat." else "🙏 उपवास तिथी, पारणा वेळ व शुभ मुहूर्त पाहण्यासाठी टॅप करा."
                 }
 
                 BuiltDailyNotification(
@@ -217,34 +253,40 @@ object DailyNotificationContentBuilder {
             }
 
             DailyNotificationManager.SLOT_10PM -> {
-                // रात्री ११:०० PM - शुभ रात्री, उद्याचे पंचांग व सण आणि शुभ संदेश
-                val defaultQuote = "आजचा दिवस कसाही गेला असो, उद्याची नवीन सकाळ नवीन आशा घेऊन येईल. शांत झोप घ्या!"
+                val defaultQuote = if (isEnglish) {
+                    "No matter how today went, tomorrow brings a fresh morning full of hope. Have a peaceful sleep!"
+                } else {
+                    "आजचा दिवस कसाही गेला असो, उद्याची नवीन सकाळ नवीन आशा घेऊन येईल. शांत झोप घ्या!"
+                }
                 val customMsg = DinvisheshProvider.getGoodNightMessage(todayDay.day, todayDay.month)
-                val nightQuote = if (customMsg.isNotBlank() && customMsg != "शुभ रात्री! गोड स्वप्ने पाहा.") {
+                val nightQuote = if (customMsg.isNotBlank() &&
+                    customMsg != "शुभ रात्री! गोड स्वप्ने पाहा." &&
+                    customMsg != "Good Night! Sweet dreams."
+                ) {
                     customMsg
                 } else {
                     defaultQuote
                 }
 
-                val title = "🌙 शुभ रात्री!"
+                val title = if (isEnglish) "🌙 Good Night!" else "🌙 शुभ रात्री!"
                 val line3 = "✨ \"$nightQuote\""
 
                 if (tomorrowDay != null) {
-                    val tomorrowWar = tomorrowDay.dayOfWeek.ifBlank { "शुभ दिवस" }
-                    val tomorrowMonthName = getMarathiMonthName(tomorrowDay.month)
-                    val tomorrowMarathiDate = "${tomorrowDay.day.toMarathiDigits()} $tomorrowMonthName ${tomorrowDay.year.toMarathiDigits()}"
-                    val line1 = "📅 उद्या: $tomorrowWar | दिनांक: $tomorrowMarathiDate"
+                    val tomorrowWar = tomorrowDay.dayOfWeek.ifBlank { if (isEnglish) "Auspicious Day" else "शुभ दिवस" }
+                    val tomorrowMonthName = getMonthName(tomorrowDay.month, isEnglish)
+                    val tomorrowDateText = "${tomorrowDay.day.toMarathiDigits()} $tomorrowMonthName ${tomorrowDay.year.toMarathiDigits()}"
+                    val line1 = if (isEnglish) {
+                        "📅 Tomorrow: $tomorrowWar | Date: $tomorrowDateText"
+                    } else {
+                        "📅 उद्या: $tomorrowWar | दिनांक: $tomorrowDateText"
+                    }
 
                     val tomorrowEvents = tomorrowDay.safeFestivals
                     val line2 = if (tomorrowEvents.isNotEmpty()) {
-                        "🎉 सण: ${tomorrowEvents.joinToString(", ")}"
+                        if (isEnglish) "🎉 Festivals: ${tomorrowEvents.joinToString(", ")}" else "🎉 सण: ${tomorrowEvents.joinToString(", ")}"
                     } else null
 
-                    val fullText = if (line2 != null) {
-                        "$line1\n$line2\n$line3"
-                    } else {
-                        "$line1\n$line3"
-                    }
+                    val fullText = if (line2 != null) "$line1\n$line2\n$line3" else "$line1\n$line3"
 
                     BuiltDailyNotification(
                         title = title,
@@ -313,31 +355,33 @@ class DailyNotificationReceiver : BroadcastReceiver() {
         val todayDay = dataSource.getDayDetail(todayStr) ?: return
         val tomorrowDay = dataSource.getDayDetail(tomorrowStr)
 
+        val lCtx = LanguageManager.wrapContext(context)
         val built = DailyNotificationContentBuilder.build(
             slot = slot,
             todayDay = todayDay,
             tomorrowDay = tomorrowDay,
             todayStr = todayStr,
-            tomorrowStr = tomorrowStr
+            tomorrowStr = tomorrowStr,
+            isEnglish = LanguageManager.isEnglish(lCtx)
         ) ?: run {
             Log.d("DailyNotification", "Notification skipped for slot $slot on $todayStr")
             return
         }
 
-        val contentIntent = Intent(context, MainActivity::class.java).apply {
+        val contentIntent = Intent(lCtx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("selected_date", built.targetDateForClick)
         }
 
         val pendingIntent = PendingIntent.getActivity(
-            context,
+            lCtx,
             slot * 100,
             contentIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        ensureChannelExists(context, notificationManager)
+        val notificationManager = lCtx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ensureChannelExists(lCtx, notificationManager)
 
         val notification = NotificationCompat.Builder(context, DailyNotificationManager.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)

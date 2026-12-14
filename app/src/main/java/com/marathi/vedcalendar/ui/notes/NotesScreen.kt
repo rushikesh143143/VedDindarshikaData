@@ -57,11 +57,7 @@ fun formatDateToMarathi(dateStr: String): String {
             val year = parts[0].toIntOrNull() ?: 2026
             val month = parts[1].toIntOrNull() ?: 1
             val day = parts[2].toIntOrNull() ?: 1
-            val monthNames = listOf(
-                "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
-                "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
-            )
-            val monthName = monthNames.getOrElse(month - 1) { "" }
+            val monthName = com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource.getMonthName(month)
             "${day.toMarathiDigits()} $monthName ${year.toMarathiDigits()}"
         } else {
             dateStr
@@ -184,7 +180,8 @@ fun NotesScreen(
 
         // नोंद हटवण्याची विचारणा करणारा अलर्ट डायलॉग
         noteToDelete?.let { note ->
-            AlertDialog(
+            com.marathi.vedcalendar.util.ProvideLocalizedContext {
+                AlertDialog(
                 onDismissRequest = { noteToDelete = null },
                 title = {
                     Text(
@@ -230,6 +227,7 @@ fun NotesScreen(
                 shape = RoundedCornerShape(14.dp),
                 containerColor = Color.White
             )
+            }
         }
 
         // नोंद / रिमाइंडर जोडण्याचा डायलॉग

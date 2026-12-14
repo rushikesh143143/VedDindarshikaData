@@ -5,19 +5,11 @@ import com.google.gson.annotations.SerializedName
 /**
  * मराठी आकड्यांमध्ये रूपांतर करण्यासाठी एक्स्टेन्शन फंक्शन
  */
-fun Int.toMarathiDigits(): String {
-    val marathiDigits = charArrayOf('०', '१', '२', '३', '४', '५', '६', '७', '८', '९')
-    return this.toString().map { char ->
-        if (char in '0'..'9') marathiDigits[char - '0'] else char
-    }.joinToString("")
-}
+fun Int.toMarathiDigits(): String =
+    com.marathi.vedcalendar.util.LanguageManager.formatDigits(this)
 
-fun String.toMarathiDigits(): String {
-    val marathiDigits = charArrayOf('०', '१', '२', '३', '४', '५', '६', '७', '८', '९')
-    return this.map { char ->
-        if (char in '0'..'9') marathiDigits[char - '0'] else char
-    }.joinToString("")
-}
+fun String.toMarathiDigits(): String =
+    com.marathi.vedcalendar.util.LanguageManager.formatDigits(this)
 
 /**
  * कालनिर्णय कॅलेंडरमधील प्रत्येक दिवसाचे मॉडेल (२८ नेमकी फील्ड्स)
@@ -193,13 +185,15 @@ data class CalendarDay(
         get() = listOfNotNull(festival1, festival2).map { it.trim() }.filter { it.isNotEmpty() }
 
     val safeSunrise: String
-        get() = if (!sunrise.isNullOrBlank()) sunrise else "०६:४५"
+        get() = if (!sunrise.isNullOrBlank()) sunrise else if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "06:45" else "०६:४५"
 
     val safeSunset: String
-        get() = if (!sunset.isNullOrBlank()) sunset else "१८:३०"
+        get() = if (!sunset.isNullOrBlank()) sunset else if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "18:30" else "१८:३०"
 
     val safeShubhDivas: String
-        get() = if (isShubhDiwas) "शुभ दिवस" else ""
+        get() = if (isShubhDiwas) {
+            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "Auspicious Day" else "शुभ दिवस"
+        } else ""
 
     val shubhDivas: String?
         get() = safeShubhDivas
@@ -217,7 +211,13 @@ data class CalendarDay(
      * हेडर: "पौष शु. १३" किंवा "१ तारीख"
      */
     val formattedPakshaTithiHeader: String
-        get() = if (!tithi.isNullOrBlank()) tithi else "$dayMarathi तारीख"
+        get() = if (!tithi.isNullOrBlank()) {
+            tithi
+        } else if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
+            "Day $dayMarathi"
+        } else {
+            "$dayMarathi तारीख"
+        }
 
     val displayTithi: String
         get() = tithi ?: ""
@@ -237,21 +237,34 @@ data class CalendarDay(
     val displayRashi: String
         get() {
             if (!rashi.isNullOrBlank()) return rashi
+            val isEn = com.marathi.vedcalendar.util.LanguageManager.isEnglish()
             val nak = nakshatra?.trim() ?: ""
             return when {
-                nak.contains("अश्विनी") || nak.contains("भरणी") || nak.contains("कृत्तिका") -> "मेष"
-                nak.contains("रोहिणी") || nak.contains("मृगशीर्ष") || nak.contains("मृग") -> "वृषभ"
-                nak.contains("आर्द्रा") || nak.contains("पुनर्वसु") -> "मिथुन"
-                nak.contains("पुष्य") || nak.contains("आश्लेषा") -> "कर्क"
-                nak.contains("मघा") || nak.contains("पूर्वा फाल्गुनी") || nak.contains("पू.फाल्गुनी") -> "सिंह"
-                nak.contains("उत्तरा फाल्गुनी") || nak.contains("उ.फाल्गुनी") || nak.contains("हस्त") -> "कन्या"
-                nak.contains("चित्रा") || nak.contains("स्वाती") || nak.contains("विशाखा") -> "तूळ"
-                nak.contains("अनुराधा") || nak.contains("ज्येष्ठा") -> "वृश्चिक"
-                nak.contains("मूळ") || nak.contains("पूर्वाषाढा") -> "धनु"
-                nak.contains("उत्तराषाढा") || nak.contains("श्रवण") -> "मकर"
-                nak.contains("धनिष्ठा") || nak.contains("शततारका") -> "कुंभ"
-                nak.contains("पूर्वाभाद्रपदा") || nak.contains("पू.भाद्रपदा") || nak.contains("उत्तराभाद्रपदा") || nak.contains("उ.भाद्रपदा") || nak.contains("रेवती") -> "मीन"
-                else -> "मेष"
+                nak.contains("अश्विनी") || nak.contains("भरणी") || nak.contains("कृत्तिका") ||
+                    nak.contains("Ashwini", true) || nak.contains("Bharani", true) || nak.contains("Krittika", true) -> if (isEn) "Aries" else "मेष"
+                nak.contains("रोहिणी") || nak.contains("मृगशीर्ष") || nak.contains("मृग") ||
+                    nak.contains("Rohini", true) || nak.contains("Mrig", true) -> if (isEn) "Taurus" else "वृषभ"
+                nak.contains("आर्द्रा") || nak.contains("पुनर्वसु") ||
+                    nak.contains("Ardra", true) || nak.contains("Punarvasu", true) -> if (isEn) "Gemini" else "मिथुन"
+                nak.contains("पुष्य") || nak.contains("आश्लेषा") ||
+                    nak.contains("Pushya", true) || nak.contains("Ashlesha", true) -> if (isEn) "Cancer" else "कर्क"
+                nak.contains("मघा") || nak.contains("पूर्वा फाल्गुनी") || nak.contains("पू.फाल्गुनी") ||
+                    nak.contains("Magha", true) || nak.contains("Purva Phalguni", true) -> if (isEn) "Leo" else "सिंह"
+                nak.contains("उत्तरा फाल्गुनी") || nak.contains("उ.फाल्गुनी") || nak.contains("हस्त") ||
+                    nak.contains("Uttara Phalguni", true) || nak.contains("Hasta", true) -> if (isEn) "Virgo" else "कन्या"
+                nak.contains("चित्रा") || nak.contains("स्वाती") || nak.contains("विशाखा") ||
+                    nak.contains("Chitra", true) || nak.contains("Swati", true) || nak.contains("Vishakha", true) -> if (isEn) "Libra" else "तूळ"
+                nak.contains("अनुराधा") || nak.contains("ज्येष्ठा") ||
+                    nak.contains("Anuradha", true) || nak.contains("Jyeshtha", true) -> if (isEn) "Scorpio" else "वृश्चिक"
+                nak.contains("मूळ") || nak.contains("पूर्वाषाढा") ||
+                    nak.contains("Mula", true) || nak.contains("Purva Ashadha", true) -> if (isEn) "Sagittarius" else "धनु"
+                nak.contains("उत्तराषाढा") || nak.contains("श्रवण") ||
+                    nak.contains("Uttara Ashadha", true) || nak.contains("Shravana", true) -> if (isEn) "Capricorn" else "मकर"
+                nak.contains("धनिष्ठा") || nak.contains("शततारका") ||
+                    nak.contains("Dhanishta", true) || nak.contains("Shatabhisha", true) -> if (isEn) "Aquarius" else "कुंभ"
+                nak.contains("पूर्वाभाद्रपदा") || nak.contains("पू.भाद्रपदा") || nak.contains("उत्तराभाद्रपदा") || nak.contains("उ.भाद्रपदा") || nak.contains("रेवती") ||
+                    nak.contains("Bhadrapada", true) || nak.contains("Revati", true) -> if (isEn) "Pisces" else "मीन"
+                else -> if (isEn) "Aries" else "मेष"
             }
         }
 
@@ -259,59 +272,71 @@ data class CalendarDay(
         get() {
             val r = displayRashi
             return when {
-                r.startsWith("मेष") || (r.contains("मेष") && !r.contains("नं.")) -> "♈"
-                r.startsWith("वृषभ") || (r.contains("वृषभ") && !r.contains("नं.")) -> "♉"
-                r.startsWith("मिथुन") || (r.contains("मिथुन") && !r.contains("नं.")) -> "♊"
-                r.startsWith("कर्क") || (r.contains("कर्क") && !r.contains("नं.")) -> "♋"
-                r.startsWith("सिंह") || (r.contains("सिंह") && !r.contains("नं.")) -> "♌"
-                r.startsWith("कन्या") || (r.contains("कन्या") && !r.contains("नं.")) -> "♍"
-                r.startsWith("तूळ") || (r.contains("तूळ") && !r.contains("नं.")) -> "♎"
-                r.startsWith("वृश्चिक") || (r.contains("वृश्चिक") && !r.contains("नं.")) -> "♏"
-                r.startsWith("धनू") || r.startsWith("धनु") || ((r.contains("धनू") || r.contains("धनु")) && !r.contains("नं.")) -> "♐"
-                r.startsWith("मकर") || (r.contains("मकर") && !r.contains("नं.")) -> "♑"
-                r.startsWith("कुंभ") || (r.contains("कुंभ") && !r.contains("नं.")) -> "♒"
-                r.startsWith("मीन") || (r.contains("मीन") && !r.contains("नं.")) -> "♓"
+                r.startsWith("मेष") || r.contains("Aries", true) || (r.contains("मेष") && !r.contains("नं.")) -> "♈"
+                r.startsWith("वृषभ") || r.contains("Taurus", true) || (r.contains("वृषभ") && !r.contains("नं.")) -> "♉"
+                r.startsWith("मिथुन") || r.contains("Gemini", true) || (r.contains("मिथुन") && !r.contains("नं.")) -> "♊"
+                r.startsWith("कर्क") || r.contains("Cancer", true) || (r.contains("कर्क") && !r.contains("नं.")) -> "♋"
+                r.startsWith("सिंह") || r.contains("Leo", true) || (r.contains("सिंह") && !r.contains("नं.")) -> "♌"
+                r.startsWith("कन्या") || r.contains("Virgo", true) || (r.contains("कन्या") && !r.contains("नं.")) -> "♍"
+                r.startsWith("तूळ") || r.contains("Libra", true) || (r.contains("तूळ") && !r.contains("नं.")) -> "♎"
+                r.startsWith("वृश्चिक") || r.contains("Scorpio", true) || (r.contains("वृश्चिक") && !r.contains("नं.")) -> "♏"
+                r.startsWith("धनू") || r.startsWith("धनु") || r.contains("Sagittarius", true) || ((r.contains("धनू") || r.contains("धनु")) && !r.contains("नं.")) -> "♐"
+                r.startsWith("मकर") || r.contains("Capricorn", true) || (r.contains("मकर") && !r.contains("नं.")) -> "♑"
+                r.startsWith("कुंभ") || r.contains("Aquarius", true) || (r.contains("कुंभ") && !r.contains("नं.")) -> "♒"
+                r.startsWith("मीन") || r.contains("Pisces", true) || (r.contains("मीन") && !r.contains("नं.")) -> "♓"
                 else -> "♈"
             }
         }
 
+    private fun formatTimeRange(start: String, end: String): String {
+        return if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
+            "$start to $end"
+        } else {
+            "${start.toMarathiDigits()} ते ${end.toMarathiDigits()}"
+        }
+    }
+
     val rahukaal: String
         get() = when (dayOfWeekIndex) {
-            1 -> "१६:३० ते १८:००" // रविवार
-            2 -> "०७:३० ते ०९:००" // सोमवार
-            3 -> "१५:०० ते १६:३०" // मंगळवार
-            4 -> "१२:०० ते १३:३०" // बुधवार
-            5 -> "१३:३० ते १५:००" // गुरुवार
-            6 -> "१०:३० ते १२:००" // शुक्रवार
-            7 -> "०९:०० ते १०:३०" // शनिवार
-            else -> "१२:०० ते १३:३०"
+            1 -> formatTimeRange("16:30", "18:00") // रविवार
+            2 -> formatTimeRange("07:30", "09:00") // सोमवार
+            3 -> formatTimeRange("15:00", "16:30") // मंगळवार
+            4 -> formatTimeRange("12:00", "13:30") // बुधवार
+            5 -> formatTimeRange("13:30", "15:00") // गुरुवार
+            6 -> formatTimeRange("10:30", "12:00") // शुक्रवार
+            7 -> formatTimeRange("09:00", "10:30") // शनिवार
+            else -> formatTimeRange("12:00", "13:30")
         }
 
     val abhijitMuhurat: String
-        get() = if (dayOfWeekIndex == 4) "बुधवारी अभिजित वर्ज्य" else "११:४८ ते १२:३६"
+        get() = if (dayOfWeekIndex == 4) {
+            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "Avoid Abhijit on Wed" else "बुधवारी अभिजित वर्ज्य"
+        } else {
+            formatTimeRange("11:48", "12:36")
+        }
 
     val amritKaal: String
         get() = when (dayOfWeekIndex) {
-            1 -> "०९:१५ ते १०:४५"
-            2 -> "११:०० ते १२:३०"
-            3 -> "०८:४५ ते १०:१५"
-            4 -> "१५:३० ते १७:००"
-            5 -> "०६:३० ते ०८:००"
-            6 -> "१४:०० ते १५:३०"
-            7 -> "१६:०० ते १७:३०"
-            else -> "०९:०० ते १०:३०"
+            1 -> formatTimeRange("09:15", "10:45")
+            2 -> formatTimeRange("11:00", "12:30")
+            3 -> formatTimeRange("08:45", "10:15")
+            4 -> formatTimeRange("15:30", "17:00")
+            5 -> formatTimeRange("06:30", "08:00")
+            6 -> formatTimeRange("14:00", "15:30")
+            7 -> formatTimeRange("16:00", "17:30")
+            else -> formatTimeRange("09:00", "10:30")
         }
 
     val gulikaKaal: String
         get() = when (dayOfWeekIndex) {
-            1 -> "१५:०० ते १६:३०"
-            2 -> "१३:३० ते १५:००"
-            3 -> "१२:०० ते १३:३०"
-            4 -> "१०:३० ते १२:००"
-            5 -> "०९:०० ते १०:३०"
-            6 -> "०७:३० ते ०९:००"
-            7 -> "०६:०० ते ०७:३०"
-            else -> "०९:०० ते १०:३०"
+            1 -> formatTimeRange("15:00", "16:30")
+            2 -> formatTimeRange("13:30", "15:00")
+            3 -> formatTimeRange("12:00", "13:30")
+            4 -> formatTimeRange("10:30", "12:00")
+            5 -> formatTimeRange("09:00", "10:30")
+            6 -> formatTimeRange("07:30", "09:00")
+            7 -> formatTimeRange("06:00", "07:30")
+            else -> formatTimeRange("09:00", "10:30")
         }
 
     val suvichar: String

@@ -26,15 +26,26 @@ data class UpcomingSpecialEvent(
  */
 object UpcomingEventHelper {
 
-    private val shortMonths = mapOf(
+    private val shortMonthsMr = mapOf(
         1 to "जाने", 2 to "फेब्रु", 3 to "मार्च", 4 to "एप्रिल",
         5 to "मे", 6 to "जून", 7 to "जुलै", 8 to "ऑग",
         9 to "सप्टें", 10 to "ऑक्टो", 11 to "नोव्हें", 12 to "डिसें"
     )
 
-    private val shortWeekdays = mapOf(
+    private val shortMonthsEn = mapOf(
+        1 to "Jan", 2 to "Feb", 3 to "Mar", 4 to "Apr",
+        5 to "May", 6 to "Jun", 7 to "Jul", 8 to "Aug",
+        9 to "Sep", 10 to "Oct", 11 to "Nov", 12 to "Dec"
+    )
+
+    private val shortWeekdaysMr = mapOf(
         1 to "रवि", 2 to "सोम", 3 to "मंगळ", 4 to "बुध",
         5 to "गुरु", 6 to "शुक्र", 7 to "शनि"
+    )
+
+    private val shortWeekdaysEn = mapOf(
+        1 to "Sun", 2 to "Mon", 3 to "Tue", 4 to "Wed",
+        5 to "Thu", 6 to "Fri", 7 to "Sat"
     )
 
     fun findUpcomingSpecialDays(
@@ -43,6 +54,7 @@ object UpcomingEventHelper {
         maxCount: Int = 3,
         includeStartDate: Boolean = true
     ): List<UpcomingSpecialEvent> {
+        val isEn = LanguageManager.isEnglish(context)
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val baseCal = Calendar.getInstance().apply {
             if (!fromDateStr.isNullOrBlank()) {
@@ -67,31 +79,31 @@ object UpcomingEventHelper {
 
         val results = mutableListOf<UpcomingSpecialEvent>()
         for (day in allDays) {
-            val title = extractPrimarySpecialTitle(day) ?: continue
+            val title = extractPrimarySpecialTitle(day, isEn) ?: continue
             val daysUntil = computeDaysDiff(baseCal, day.date, sdf) ?: continue
             if (daysUntil < 0) continue
 
             val countdown = when (daysUntil) {
-                0 -> "आज"
-                1 -> "उद्या"
-                else -> "${daysUntil.toMarathiDigits()} दिवसांत"
+                0 -> if (isEn) "Today" else "आज"
+                1 -> if (isEn) "Tomorrow" else "उद्या"
+                else -> if (isEn) "In ${daysUntil}d" else "${daysUntil.toMarathiDigits()} दिवसांत"
             }
 
             val shortBadgeName = when {
-                day.isSankashti -> "संकष्टी"
-                day.isEkadashi -> "एकादशी"
-                day.hasPurnima -> "पौर्णिमा"
-                day.hasAmavasya -> "अमावास्या"
+                day.isSankashti -> if (isEn) "Sankashti" else "संकष्टी"
+                day.isEkadashi -> if (isEn) "Ekadashi" else "एकादशी"
+                day.hasPurnima -> if (isEn) "Purnima" else "पौर्णिमा"
+                day.hasAmavasya -> if (isEn) "Amavasya" else "अमावास्या"
                 else -> title.split("•", "(", "/").firstOrNull()?.trim().orEmpty().take(12)
             }
             val shortBadge = when (daysUntil) {
-                0 -> "🔔 $shortBadgeName: आज"
-                1 -> "🔔 $shortBadgeName: उद्या"
-                else -> "🔔 $shortBadgeName: ${daysUntil.toMarathiDigits()} दि."
+                0 -> "🔔 $shortBadgeName: ${if (isEn) "Today" else "आज"}"
+                1 -> "🔔 $shortBadgeName: ${if (isEn) "Tomorrow" else "उद्या"}"
+                else -> "🔔 $shortBadgeName: ${daysUntil.toMarathiDigits()} ${if (isEn) "d" else "दि."}"
             }
 
-            val monthShort = shortMonths[day.month] ?: ""
-            val weekShort = shortWeekdays[day.dayOfWeekIndex] ?: ""
+            val monthShort = (if (isEn) shortMonthsEn else shortMonthsMr)[day.month] ?: ""
+            val weekShort = (if (isEn) shortWeekdaysEn else shortWeekdaysMr)[day.dayOfWeekIndex] ?: ""
             val shortDateLabel = "${day.dayMarathi} $monthShort • $weekShort"
 
             results.add(
@@ -111,17 +123,17 @@ object UpcomingEventHelper {
         return results
     }
 
-    private fun extractPrimarySpecialTitle(day: CalendarDay): String? {
+    private fun extractPrimarySpecialTitle(day: CalendarDay, isEn: Boolean): String? {
         val fests = day.safeFestivals
         if (fests.isNotEmpty()) {
             return fests.first()
         }
         return when {
-            day.isSankashti -> "संकष्टी चतुर्थी"
-            day.isEkadashi -> "एकादशी व्रत"
-            day.hasPurnima -> "पौर्णिमा"
-            day.hasAmavasya -> "अमावास्या"
-            day.isHoliday -> "सार्वजनिक सुट्टी"
+            day.isSankashti -> if (isEn) "Sankashti Chaturthi" else "संकष्टी चतुर्थी"
+            day.isEkadashi -> if (isEn) "Ekadashi" else "एकादशी व्रत"
+            day.hasPurnima -> if (isEn) "Purnima" else "पौर्णिमा"
+            day.hasAmavasya -> if (isEn) "Amavasya" else "अमावास्या"
+            day.isHoliday -> if (isEn) "Public Holiday" else "सार्वजनिक सुट्टी"
             else -> null
         }
     }

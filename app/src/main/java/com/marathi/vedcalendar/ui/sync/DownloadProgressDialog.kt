@@ -22,27 +22,32 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
+import com.marathi.vedcalendar.util.LanguageManager
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 @Composable
 fun DownloadProgressDialog(
     progress: Float,
-    statusText: String
+    statusText: String,
+    overrideLang: String? = null
 ) {
-    val animatedProgress by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 300),
-        label = "download_progress"
-    )
-
-    Dialog(
-        onDismissRequest = { /* Non-dismissible: cannot be dismissed by back or outside tap */ },
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false
+    val targetLang = overrideLang ?: LanguageManager.currentLangState
+    ProvideLocalizedContext(langCode = targetLang) {
+        val animatedProgress by animateFloatAsState(
+            targetValue = progress.coerceIn(0f, 1f),
+            animationSpec = tween(durationMillis = 300),
+            label = "download_progress"
         )
-    ) {
-        Card(
+
+        Dialog(
+            onDismissRequest = { /* Non-dismissible: cannot be dismissed by back or outside tap */ },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            Card(
             modifier = Modifier
                 .fillMaxWidth(0.88f)
                 .padding(16.dp),
@@ -108,7 +113,7 @@ fun DownloadProgressDialog(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "${(animatedProgress * 100).toInt()}% पूर्ण",
+                    text = stringResource(R.string.download_progress_percent, (animatedProgress * 100).toInt()),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = KalnirnayPrimaryBlue
@@ -116,4 +121,5 @@ fun DownloadProgressDialog(
             }
         }
     }
+}
 }

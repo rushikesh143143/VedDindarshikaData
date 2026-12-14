@@ -72,7 +72,7 @@
         <receiver
             android:name=".widget.CalendarWidgetProvider"
             android:exported="true"
-            android:label="आजचे संपूर्ण पंचांग">
+            android:label="@string/widget_panchang_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -84,7 +84,7 @@
         <receiver
             android:name=".widget.UpcomingFestivalsWidgetProvider"
             android:exported="true"
-            android:label="आगामी सण व उपवास">
+            android:label="@string/widget_upcoming_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

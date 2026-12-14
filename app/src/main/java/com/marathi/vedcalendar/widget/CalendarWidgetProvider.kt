@@ -152,18 +152,19 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val views = RemoteViews(context.packageName, R.layout.widget_calendar_today)
+            val lCtx = com.marathi.vedcalendar.util.LanguageManager.wrapContext(context)
+            val views = RemoteViews(lCtx.packageName, R.layout.widget_calendar_today)
             val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             val todayStr = sdf.format(Calendar.getInstance().time)
-            val displayDateStr = getActiveDateStr(context, appWidgetId, todayStr)
+            val displayDateStr = getActiveDateStr(lCtx, appWidgetId, todayStr)
             val isViewingToday = displayDateStr == todayStr
 
-            val dataSource = CalendarLocalDataSource(context)
+            val dataSource = CalendarLocalDataSource(lCtx)
             val day = dataSource.getDayDetail(displayDateStr) ?: dataSource.getDayDetail(todayStr)
             val resolvedDateStr = day?.date ?: todayStr
 
             if (day != null) {
-                val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                val monthName = CalendarLocalDataSource.getMonthName(day.month)
                 views.setTextViewText(R.id.widget_day_number, day.dayMarathi)
                 views.setTextViewText(R.id.widget_weekday, day.dayOfWeek)
                 views.setTextViewText(R.id.widget_month_year, "$monthName ${day.yearMarathi}")
@@ -174,17 +175,26 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
                 val nakshatraText = day.displayNakshatra.ifBlank { "—" }
                 val rashiShort = day.displayRashi.substringBefore("(").trim().ifBlank { "—" }
-                views.setTextViewText(R.id.widget_nakshatra, "🌟 नक्षत्र: $nakshatraText")
-                views.setTextViewText(R.id.widget_rashi, "${day.rashiSymbol} रास: $rashiShort")
+                views.setTextViewText(
+                    R.id.widget_nakshatra,
+                    "🌟 ${lCtx.getString(R.string.detail_nakshatra)}: $nakshatraText"
+                )
+                views.setTextViewText(
+                    R.id.widget_rashi,
+                    "${day.rashiSymbol} ${lCtx.getString(R.string.detail_rashi)}: $rashiShort"
+                )
                 views.setTextViewText(R.id.widget_sun_times, "🌅 ${day.safeSunrise} • 🌇 ${day.safeSunset}")
-                views.setTextViewText(R.id.widget_rahukaal, "⏳ राहुकाळ: ${day.rahukaal}")
+                views.setTextViewText(
+                    R.id.widget_rahukaal,
+                    "⏳ ${lCtx.getString(R.string.widget_rahukaal_prefix)}: ${day.rahukaal}"
+                )
 
                 val fest = if (day.safeFestivals.isNotEmpty()) {
                     "🎉 ${day.safeFestivals.joinToString(" • ")}"
                 } else if (day.isShubhDiwas) {
-                    context.getString(R.string.widget_shubh_divas)
+                    lCtx.getString(R.string.widget_shubh_divas)
                 } else {
-                    context.getString(R.string.widget_default_greeting)
+                    lCtx.getString(R.string.widget_default_greeting)
                 }
                 views.setTextViewText(R.id.widget_festival, fest)
 
@@ -195,16 +205,15 @@ class CalendarWidgetProvider : AppWidgetProvider() {
                 }
             }
 
-            // "आज" बटण लेबल (दुसरी तारीख पाहत असल्यास "↩ आज" दिसेल)
             views.setTextViewText(
                 R.id.widget_btn_today,
-                if (isViewingToday) context.getString(R.string.widget_today_btn) else "↩ आज"
+                if (isViewingToday) lCtx.getString(R.string.widget_today_btn) else "↩ ${lCtx.getString(R.string.widget_today_btn)}"
             )
 
             // पुढचा सण / उपवास काउंटडाऊन बॅज
             val nextSpecial = UpcomingEventHelper
                 .findUpcomingSpecialDays(
-                    context = context,
+                    context = lCtx,
                     fromDateStr = resolvedDateStr,
                     maxCount = 1,
                     includeStartDate = false

@@ -71,7 +71,10 @@ class PanchangTableViewModel(
                         panchangDoc = doc,
                         currentMonthData = monthData,
                         isLoading = false,
-                        errorMessage = if (doc == null) "सदर वर्षाचा पंचांग तक्ता उपलब्ध नाही" else null
+                        errorMessage = if (doc == null) {
+                            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "Yearly panchang table unavailable"
+                            else "सदर वर्षाचा पंचांग तक्ता उपलब्ध नाही"
+                        } else null
                     )
                 }
             }

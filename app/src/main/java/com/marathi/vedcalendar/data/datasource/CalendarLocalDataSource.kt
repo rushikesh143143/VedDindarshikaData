@@ -33,10 +33,29 @@ class CalendarLocalDataSource(private val context: Context) {
             11 to "नोव्हेंबर",
             12 to "डिसेंबर"
         )
+        val englishMonthNames = mapOf(
+            1 to "January", 2 to "February", 3 to "March", 4 to "April",
+            5 to "May", 6 to "June", 7 to "July", 8 to "August",
+            9 to "September", 10 to "October", 11 to "November", 12 to "December"
+        )
         val MONTH_NAMES_MARATHI = listOf(
             "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
             "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
         )
+        val MONTH_NAMES_ENGLISH = listOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        )
+
+        fun getMonthNamesList(): List<String> =
+            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) MONTH_NAMES_ENGLISH else MONTH_NAMES_MARATHI
+
+        fun getMonthName(month: Int): String =
+            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
+                englishMonthNames[month] ?: ""
+            } else {
+                marathiMonthNames[month] ?: ""
+            }
 
         /**
          * अधिकृत शासकीय व सार्वजनिक सुट्ट्यांची यादी (Official Public & Govt Holidays)
@@ -106,7 +125,12 @@ class CalendarLocalDataSource(private val context: Context) {
                 set(year, month - 1, dayOfMonth)
             }
             val dayOfWeekIdx = cal.get(java.util.Calendar.DAY_OF_WEEK) // 1=Sunday .. 7=Saturday
-            val dayNames = arrayOf("", "रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार")
+            val isEn = com.marathi.vedcalendar.util.LanguageManager.isEnglish()
+            val dayNames = if (isEn) {
+                arrayOf("", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+            } else {
+                arrayOf("", "रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार")
+            }
             val dateStr = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month, dayOfMonth)
             return CalendarDay(
                 date = dateStr,
@@ -131,8 +155,8 @@ class CalendarLocalDataSource(private val context: Context) {
                 festival6 = "",
                 festival7 = "",
                 festival8 = "",
-                sunrise = "०६:४५",
-                sunset = "१८:३०",
+                sunrise = if (isEn) "06:45" else "०६:४५",
+                sunset = if (isEn) "18:30" else "१८:३०",
                 moonrise = "",
                 isSankashti = false,
                 isEkadashi = false,
@@ -185,14 +209,18 @@ class CalendarLocalDataSource(private val context: Context) {
      * assets फोल्डरमधील calendar_data_{year}.json फाईल्स तपासून
      * उपलब्ध असलेली सर्व वर्षे डायनॅमिकपणे शोधणे (उदा. २०२६, २०२७, २०२८)
      */
+    private fun currentLang(): String =
+        com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+
     fun getAvailableYears(): List<Int> {
         cachedAvailableYears?.let { return it }
+        val lang = currentLang()
         return try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
             val yearsFromDb = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                db.calendarDao().getAvailableYearsDirect()
+                db.calendarDao().getAvailableYearsDirect(lang)
             }
-            val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context)
+            val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context, lang)
             val combined = (yearsFromDb + syncedYears).distinct().sorted()
             if (combined.isNotEmpty()) {
                 cachedAvailableYears = combined
@@ -207,28 +235,44 @@ class CalendarLocalDataSource(private val context: Context) {
 
     /**
      * कोणत्याही वर्षासाठी (उदा. २०२६, २०२७, २०२८) अचूक शके संवत गणना
-     * शालिवाहन शके वर्ष = इसवी सन - ७८ (गुढीपाडव्यानंतर) / इसवी सन - ७९ (गुढीपाडव्यापूर्वी)
      */
     fun getShakaSamvat(year: Int, month: Int): String {
         val baseShaka = year - 78
         val prevShaka = year - 79
-        val baseMarathi = baseShaka.toMarathiDigits()
-        val prevMarathi = prevShaka.toMarathiDigits()
+        val baseFormatted = baseShaka.toMarathiDigits()
+        val prevFormatted = prevShaka.toMarathiDigits()
+        if (currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) {
+            return when (month) {
+                1 -> "Pausha / Magha Shaka $prevFormatted"
+                2 -> "Magha / Phalguna Shaka $prevFormatted"
+                3 -> "Phalguna / Chaitra Shaka $prevFormatted-$baseFormatted"
+                4 -> "Chaitra / Vaishakha Shaka $baseFormatted"
+                5 -> "Vaishakha / Jyeshtha Shaka $baseFormatted"
+                6 -> "Jyeshtha / Ashadha Shaka $baseFormatted"
+                7 -> "Ashadha / Shravana Shaka $baseFormatted"
+                8 -> "Shravana / Bhadrapada Shaka $baseFormatted"
+                9 -> "Bhadrapada Shaka $baseFormatted"
+                10 -> "Bhadrapada / Ashwin Shaka $baseFormatted"
+                11 -> "Ashwin / Kartik Shaka $baseFormatted"
+                12 -> "Kartik / Margashirsha Shaka $baseFormatted"
+                else -> "Shaka $baseFormatted"
+            }
+        }
 
         return when (month) {
-            1 -> "पौष / माघ शके $prevMarathi"
-            2 -> "माघ / फाल्गुन शके $prevMarathi"
-            3 -> "फाल्गुन / चैत्र शके $prevMarathi-$baseMarathi"
-            4 -> "चैत्र / वैशाख शके $baseMarathi"
-            5 -> "वैशाख / ज्येष्ठ शके $baseMarathi"
-            6 -> "ज्येष्ठ / आषाढ शके $baseMarathi"
-            7 -> "आषाढ / श्रावण शके $baseMarathi"
-            8 -> "श्रावण / भाद्रपद शके $baseMarathi"
-            9 -> "भाद्रपद शके $baseMarathi"
-            10 -> "भाद्रपद / आश्विन शके $baseMarathi"
-            11 -> "आश्विन / कार्तिक शके $baseMarathi"
-            12 -> "कार्तिक / मार्गशीर्ष शके $baseMarathi"
-            else -> "शके $baseMarathi"
+            1 -> "पौष / माघ शके $prevFormatted"
+            2 -> "माघ / फाल्गुन शके $prevFormatted"
+            3 -> "फाल्गुन / चैत्र शके $prevFormatted-$baseFormatted"
+            4 -> "चैत्र / वैशाख शके $baseFormatted"
+            5 -> "वैशाख / ज्येष्ठ शके $baseFormatted"
+            6 -> "ज्येष्ठ / आषाढ शके $baseFormatted"
+            7 -> "आषाढ / श्रावण शके $baseFormatted"
+            8 -> "श्रावण / भाद्रपद शके $baseFormatted"
+            9 -> "भाद्रपद शके $baseFormatted"
+            10 -> "भाद्रपद / आश्विन शके $baseFormatted"
+            11 -> "आश्विन / कार्तिक शके $baseFormatted"
+            12 -> "कार्तिक / मार्गशीर्ष शके $baseFormatted"
+            else -> "शके $baseFormatted"
         }
     }
 
@@ -236,13 +280,14 @@ class CalendarLocalDataSource(private val context: Context) {
      * ॲप सुरू होताना बॅकग्राउंड थ्रेडवर (IO Dispatcher) सर्व दिवसांचा डेटा मेमरी कॅशमध्ये लोड करणे
      */
     suspend fun prewarm(years: List<Int> = listOf(2026, 2027)) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val lang = currentLang()
         try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-            val activeYears = db.calendarDao().getAvailableYearsDirect().ifEmpty { years }
+            val activeYears = db.calendarDao().getAvailableYearsDirect(lang).ifEmpty { years }
             cachedAvailableYears = activeYears
             for (year in activeYears) {
                 if (!daysCacheByYear.containsKey(year)) {
-                    val entities = db.calendarDao().getDaysForYearDirect(year)
+                    val entities = db.calendarDao().getDaysForYearDirect(year, lang)
                     if (entities.isNotEmpty()) {
                         daysCacheByYear[year] = entities.map { it.toDomainModel() }
                     }
@@ -253,12 +298,12 @@ class CalendarLocalDataSource(private val context: Context) {
 
     fun getDaysForYear(year: Int): List<CalendarDay> {
         daysCacheByYear[year]?.let { return it }
+        val lang = currentLang()
 
-        // 1. Try Room Database first (1 single optimized indexed query)
         try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
             val allYearEntities = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                db.calendarDao().getDaysForYearDirect(year)
+                db.calendarDao().getDaysForYearDirect(year, lang)
             }
             if (allYearEntities.isNotEmpty()) {
                 val allYearDays = allYearEntities.map { it.toDomainModel() }
@@ -266,10 +311,9 @@ class CalendarLocalDataSource(private val context: Context) {
                 return allYearDays
             }
         } catch (e: Exception) {
-            Log.e("CalendarLocalDS", "Room read failed, falling back to assets", e)
+            Log.e("CalendarLocalDS", "Room read failed", e)
         }
 
-        // 2. Fallback empty if not in assets
         return emptyList()
     }
 
@@ -300,7 +344,7 @@ class CalendarLocalDataSource(private val context: Context) {
 
         val rawDays = getDaysForYear(year).filter { it.year == year && it.month == month }
         val days = fillMissingMonthDays(year, month, rawDays)
-        val monthName = marathiMonthNames[month] ?: ""
+        val monthName = getMonthName(month)
         val shaka = getShakaSamvat(year, month)
 
         val matrix = buildKalnirnayMatrix(days)
@@ -317,12 +361,9 @@ class CalendarLocalDataSource(private val context: Context) {
         return monthData
     }
 
-    /**
-     * कॅलेंडर डे डेटा सुरक्षित ठेवणे व सुट्टीचे सण/इव्हेंट प्राधान्याने पहिल्या क्रमांकावर (festival 1) आणणे
-     */
     private fun enrichDayData(raw: CalendarDay): CalendarDay {
         val holidayName = OFFICIAL_HOLIDAYS_MAP[raw.date]
-        if (holidayName != null) {
+        if (holidayName != null && currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
             val f1 = raw.festival1?.trim() ?: ""
             val f2 = raw.festival2?.trim() ?: ""
             val f3 = raw.festival3?.trim() ?: ""
@@ -344,16 +385,19 @@ class CalendarLocalDataSource(private val context: Context) {
             )
         }
 
+        val defRise = if (currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) "06:45" else "०६:४५"
+        val defSet = if (currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) "18:30" else "१८:३०"
         return raw.copy(
-            sunrise = if (!raw.sunrise.isNullOrBlank()) raw.sunrise else "०६:४५",
-            sunset = if (!raw.sunset.isNullOrBlank()) raw.sunset else "१८:३०"
+            sunrise = if (!raw.sunrise.isNullOrBlank()) raw.sunrise else defRise,
+            sunset = if (!raw.sunset.isNullOrBlank()) raw.sunset else defSet
         )
     }
 
     fun getPanchangTable(year: Int): kotlinx.coroutines.flow.Flow<com.marathi.vedcalendar.domain.model.PanchangDoc?> {
         val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
+        val lang = currentLang()
         return kotlinx.coroutines.flow.flow {
-            db.calendarDao().getPanchangTableJson(year).collect { json ->
+            db.calendarDao().getPanchangTableJson(year, lang).collect { json ->
                 val doc = if (!json.isNullOrBlank()) {
                     try {
                         gson.fromJson(json, com.marathi.vedcalendar.domain.model.PanchangDoc::class.java)
@@ -369,10 +413,11 @@ class CalendarLocalDataSource(private val context: Context) {
     }
 
     suspend fun getNextLunarMilestoneDates(currentDate: String): Pair<String?, String?> {
+        val lang = currentLang()
         return try {
             val dao = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context).calendarDao()
-            val nextPurnima = dao.getNextPurnimaDate(currentDate)
-            val nextAmavasya = dao.getNextAmavasyaDate(currentDate)
+            val nextPurnima = dao.getNextPurnimaDate(currentDate, lang)
+            val nextAmavasya = dao.getNextAmavasyaDate(currentDate, lang)
             if (nextPurnima != null || nextAmavasya != null) {
                 nextPurnima to nextAmavasya
             } else {
@@ -386,10 +431,12 @@ class CalendarLocalDataSource(private val context: Context) {
     private fun findLunarMilestonesInMemory(currentDate: String): Pair<String?, String?> {
         val futureDays = getAllDays().filter { it.date >= currentDate }.sortedBy { it.date }
         val pDate = futureDays.firstOrNull { d ->
-            d.hasPurnima || (d.tithi?.contains("पौर्णिमा") == true) || (d.tithi?.contains("पूर्णिमा") == true)
+            d.hasPurnima || (d.tithi?.contains("पौर्णिमा") == true) ||
+                (d.tithi?.contains("पूर्णिमा") == true) || (d.tithi?.contains("purnima", true) == true)
         }?.date
         val aDate = futureDays.firstOrNull { d ->
-            d.hasAmavasya || (d.tithi?.contains("अमावास्या") == true) || (d.tithi?.contains("अमावस्या") == true)
+            d.hasAmavasya || (d.tithi?.contains("अमावास्या") == true) ||
+                (d.tithi?.contains("अमावस्या") == true) || (d.tithi?.contains("amavasya", true) == true)
         }?.date
         return pDate to aDate
     }

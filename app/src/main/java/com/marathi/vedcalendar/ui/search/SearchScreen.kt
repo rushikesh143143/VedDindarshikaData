@@ -56,6 +56,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marathi.vedcalendar.R
+import com.marathi.vedcalendar.data.datasource.CalendarLocalDataSource
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import com.marathi.vedcalendar.ui.theme.*
@@ -63,6 +64,7 @@ import com.marathi.vedcalendar.util.FestivalSearchEngine
 import com.marathi.vedcalendar.util.FestivalSearchEngine.RelativeDayKind
 import com.marathi.vedcalendar.util.FestivalSearchEngine.SearchFilterType
 import com.marathi.vedcalendar.util.FestivalSearchEngine.SmartAnswerSummary
+import com.marathi.vedcalendar.util.LanguageManager
 import com.marathi.vedcalendar.util.NativeAdCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -71,28 +73,14 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 
-private val fullMarathiMonths = listOf(
-    "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
-    "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
-)
-
 private val shortMarathiMonths = listOf(
     "जाने", "फेब्रु", "मार्च", "एप्रि", "मे", "जून",
     "जुलै", "ऑग", "सप्टें", "ऑक्टो", "नोव्हें", "डिसें"
 )
 
-private val popularFestivalTags = listOf(
-    "दिवाळी",
-    "या महिन्यातले सण",
-    "उपवास",
-    "सोने खरेदी",
-    "गुढीपाडवा",
-    "गणेशोत्सव",
-    "महाशिवरात्री",
-    "होळी",
-    "दसरा",
-    "मकर संक्रांत",
-    "नागपंचमी"
+private val shortEnglishMonths = listOf(
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 )
 
 @Composable
@@ -793,13 +781,26 @@ private fun PopularFestivalsSection(
                 color = KalnirnayShakaMaroon
             )
             Spacer(modifier = Modifier.height(8.dp))
+            val popularTags = listOf(
+                stringResource(R.string.search_tag_diwali),
+                stringResource(R.string.search_tag_this_month),
+                stringResource(R.string.search_tag_fasting),
+                stringResource(R.string.search_tag_buy_gold),
+                stringResource(R.string.search_tag_gudhi_padwa),
+                stringResource(R.string.search_tag_ganeshotsav),
+                stringResource(R.string.search_tag_mahashivratri),
+                stringResource(R.string.search_tag_holi),
+                stringResource(R.string.search_tag_dasara),
+                stringResource(R.string.search_tag_makar_sankranti),
+                stringResource(R.string.search_tag_nagpanchami)
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                popularFestivalTags.forEach { tag ->
+                popularTags.forEach { tag ->
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = Color(0xFFFFFBEB),
@@ -829,7 +830,7 @@ private fun MonthSectionHeader(
     count: Int,
     isMuted: Boolean = false
 ) {
-    val monthName = fullMarathiMonths.getOrElse(month - 1) { "" }
+    val monthName = CalendarLocalDataSource.getMonthName(month)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -906,8 +907,9 @@ private fun SearchFestivalCard(
     modifier: Modifier = Modifier,
     isPast: Boolean = false
 ) {
-    val shortMonth = shortMarathiMonths.getOrElse(day.month - 1) { "" }
-    val shortYear = (day.year % 100).toMarathiDigits().padStart(2, '०')
+    val shortMonth = (if (LanguageManager.isEnglish()) shortEnglishMonths else shortMarathiMonths).getOrElse(day.month - 1) { "" }
+    val zeroChar = if (LanguageManager.isEnglish()) '0' else '०'
+    val shortYear = (day.year % 100).toMarathiDigits().padStart(2, zeroChar)
     val isRedAccent = day.isHoliday || day.isSunday
     val leafHeaderColor = when {
         isPast -> Color(0xFF64748B)
@@ -1037,13 +1039,17 @@ private fun SearchFestivalCard(
                     )
                 }
 
-                // विशेष धार्मिक चिन्ह टॅग्स (एकादशी, संकष्टी, पौर्णिमा, अमावास्या, शुभ दिवस)
+                val badgeEkadashi = stringResource(R.string.search_badge_ekadashi)
+                val badgeSankashti = stringResource(R.string.search_badge_sankashti)
+                val badgePurnima = stringResource(R.string.search_badge_purnima)
+                val badgeAmavasya = stringResource(R.string.search_badge_amavasya)
+                val badgeShubh = stringResource(R.string.search_badge_shubh)
                 val eventBadges = buildList {
-                    if (day.hasEkadashi) add(Triple("🚩 एकादशी", Color(0xFFFFF1F2), Color(0xFFBE123C)))
-                    if (day.hasChaturthi) add(Triple("🌙 संकष्टी", Color(0xFFFEF3C7), Color(0xFFB45309)))
-                    if (day.hasPurnima) add(Triple("🌕 पौर्णिमा", Color(0xFFF3E8FF), Color(0xFF7E22CE)))
-                    if (day.hasAmavasya) add(Triple("🌑 अमावास्या", Color(0xFFE0F2FE), Color(0xFF0369A1)))
-                    if (day.isShubhDiwas) add(Triple("✨ शुभ दिवस", Color(0xFFECFDF5), Color(0xFF047857)))
+                    if (day.hasEkadashi) add(Triple(badgeEkadashi, Color(0xFFFFF1F2), Color(0xFFBE123C)))
+                    if (day.hasChaturthi) add(Triple(badgeSankashti, Color(0xFFFEF3C7), Color(0xFFB45309)))
+                    if (day.hasPurnima) add(Triple(badgePurnima, Color(0xFFF3E8FF), Color(0xFF7E22CE)))
+                    if (day.hasAmavasya) add(Triple(badgeAmavasya, Color(0xFFE0F2FE), Color(0xFF0369A1)))
+                    if (day.isShubhDiwas) add(Triple(badgeShubh, Color(0xFFECFDF5), Color(0xFF047857)))
                 }
 
                 if (eventBadges.isNotEmpty()) {
@@ -1372,7 +1378,7 @@ private fun SearchEmptyState(
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = if (query.isNotBlank()) "‘$query’ साठी सण सापडला नाही" else stringResource(R.string.search_empty_query_title),
+            text = if (query.isNotBlank()) stringResource(R.string.search_empty_for_query, query) else stringResource(R.string.search_empty_query_title),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = KalnirnayDarkBlue,

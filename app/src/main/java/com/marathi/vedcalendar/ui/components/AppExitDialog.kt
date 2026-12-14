@@ -23,6 +23,7 @@ import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 import com.marathi.vedcalendar.ui.theme.VedPrimaryRed
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 /**
  * ॲपमधून बाहेर पडण्याचा Material 3 Exit Dialog
@@ -33,8 +34,9 @@ fun AppExitDialog(
     onConfirmExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
+    ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
+            Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
@@ -128,6 +130,7 @@ fun AppExitDialog(
                     }
                 }
             }
+        }
         }
     }
 }

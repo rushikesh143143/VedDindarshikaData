@@ -100,7 +100,8 @@ fun AppRatingDialog(
     var feedbackText by remember { mutableStateOf("") }
     var isSubmittedLocally by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    com.marathi.vedcalendar.util.ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -304,5 +305,6 @@ fun AppRatingDialog(
                 }
             }
         }
+    }
     }
 }

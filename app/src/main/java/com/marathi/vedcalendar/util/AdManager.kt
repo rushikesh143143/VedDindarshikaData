@@ -170,6 +170,7 @@ object AdManager {
     // Native Ad Caching - स्क्रोलिंग दरम्यान वारंवार निष्फळ Requests पाठवणे रोखण्यासाठी
     private val nativeAdCache = java.util.concurrent.ConcurrentHashMap<String, com.google.android.gms.ads.nativead.NativeAd>()
     private val nativeAdLoading = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun getCachedNativeAd(slotKey: String): com.google.android.gms.ads.nativead.NativeAd? {
         return nativeAdCache[slotKey]
@@ -184,42 +185,48 @@ object AdManager {
     ) {
         val cached = nativeAdCache[slotKey]
         if (cached != null) {
-            onLoaded(cached)
+            mainHandler.post { onLoaded(cached) }
             return
         }
-        if (nativeAdLoading.contains(slotKey)) {
+        if (!nativeAdLoading.add(slotKey)) {
             return
         }
-        nativeAdLoading.add(slotKey)
 
-        val videoOptions = com.google.android.gms.ads.VideoOptions.Builder()
-            .setStartMuted(true)
-            .build()
+        try {
+            val videoOptions = com.google.android.gms.ads.VideoOptions.Builder()
+                .setStartMuted(true)
+                .build()
 
-        val adLoader = com.google.android.gms.ads.AdLoader.Builder(context.applicationContext, adUnitId)
-            .forNativeAd { ad ->
-                nativeAdLoading.remove(slotKey)
-                nativeAdCache[slotKey]?.destroy()
-                nativeAdCache[slotKey] = ad
-                onLoaded(ad)
-                Log.d(TAG, "Native Ad loaded for slot [$slotKey]: ${ad.headline}")
-            }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) {
+            val adLoader = com.google.android.gms.ads.AdLoader.Builder(context.applicationContext, adUnitId)
+                .forNativeAd { ad ->
                     nativeAdLoading.remove(slotKey)
-                    onFailed(error)
-                    Log.w(TAG, "Native Ad failed for slot [$slotKey]: ${error.message} (Code: ${error.code})")
+                    val previous = nativeAdCache.put(slotKey, ad)
+                    if (previous != null && previous !== ad) {
+                        mainHandler.postDelayed({ runCatching { previous.destroy() } }, 1500L)
+                    }
+                    mainHandler.post { onLoaded(ad) }
+                    Log.d(TAG, "Native Ad loaded for slot [$slotKey]: ${ad.headline}")
                 }
-            })
-            .withNativeAdOptions(
-                com.google.android.gms.ads.nativead.NativeAdOptions.Builder()
-                    .setAdChoicesPlacement(com.google.android.gms.ads.nativead.NativeAdOptions.ADCHOICES_TOP_RIGHT)
-                    .setVideoOptions(videoOptions)
-                    .build()
-            )
-            .build()
+                .withAdListener(object : AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        nativeAdLoading.remove(slotKey)
+                        mainHandler.post { onFailed(error) }
+                        Log.w(TAG, "Native Ad failed for slot [$slotKey]: ${error.message} (Code: ${error.code})")
+                    }
+                })
+                .withNativeAdOptions(
+                    com.google.android.gms.ads.nativead.NativeAdOptions.Builder()
+                        .setAdChoicesPlacement(com.google.android.gms.ads.nativead.NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                        .setVideoOptions(videoOptions)
+                        .build()
+                )
+                .build()
 
-        adLoader.loadAd(AdRequest.Builder().build())
+            adLoader.loadAd(AdRequest.Builder().build())
+        } catch (t: Throwable) {
+            nativeAdLoading.remove(slotKey)
+            Log.e(TAG, "Native Ad load exception for slot [$slotKey]: ${t.message}", t)
+        }
     }
 }
 
@@ -253,18 +260,21 @@ fun BannerAdView(
         AndroidView(
             modifier = Modifier.fillMaxWidth(),
             factory = { ctx ->
-                AdView(ctx).apply {
+                val adCtx = ctx.findActivity() ?: ctx
+                AdView(adCtx).apply {
+                    LanguageManager.ensureResourcesMatchLanguage(ctx)
                     setAdSize(currentAdSize)
                     this.adUnitId = adUnitId
                     adListener = object : AdListener() {
                         override fun onAdLoaded() {
                             isAdLoaded = true
+                            LanguageManager.ensureResourcesMatchLanguage(ctx)
                             Log.d("AdManager", "Banner ad successfully loaded ($currentAdSize) [Unit: $adUnitId]")
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
+                            LanguageManager.ensureResourcesMatchLanguage(ctx)
                             Log.w("AdManager", "Banner ad failed to load ($currentAdSize): ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
-                            // Adaptive Banner अयशस्वी झाल्यास Standard BANNER (320x50) वर फॉलबॅक करणे
                             if (currentAdSize != AdSize.BANNER) {
                                 currentAdSize = AdSize.BANNER
                                 setAdSize(AdSize.BANNER)
@@ -278,12 +288,14 @@ fun BannerAdView(
                 }
             },
             update = { adView ->
-                if (adView.adSize != currentAdSize) {
-                    adView.setAdSize(currentAdSize)
+                runCatching {
+                    if (adView.adSize != currentAdSize) {
+                        adView.setAdSize(currentAdSize)
+                    }
                 }
             },
             onRelease = { adView ->
-                adView.destroy()
+                runCatching { adView.destroy() }
             }
         )
     }
@@ -292,10 +304,6 @@ fun BannerAdView(
 /**
  * जेटपॅक कंपोज साठी पॉलिसी-कम्प्लायंट Native Advanced जाहिरात (Card Ad)
  * पंचांग तपशील, सुविचार आणि अधिक माहिती (मुहूर्त/एकादशी) याद्यांमध्ये वापरण्यासाठी.
- * Google Policy 100% compliant:
- * 1. स्पष्ट 'जाहिरात' / 'Ad' बॅज
- * 2. सेपरेट कार्ड व बॉर्डर, नो इनव्हॅलिड क्लिक्स
- * 3. हेडलाईन, बॉडी, आयकॉन व कॉल-टू-ॲक्शन बटण
  */
 @Composable
 fun NativeAdCardView(
@@ -308,8 +316,14 @@ fun NativeAdCardView(
     val context = LocalContext.current
     val isNativeEnabled = FeatureFlags.isNativeAdsEnabled
 
-    if (!isNativeEnabled || !enabled) {
+    if (!isNativeEnabled) {
         return
+    }
+
+    // एकदा दृश्यमान झाल्यावर AndroidView स्वाइप दरम्यान अचानक unmount होऊ नये म्हणून लॅच वापरणे
+    var hasBeenActivated by remember(slotKey) { mutableStateOf(enabled) }
+    androidx.compose.runtime.LaunchedEffect(enabled) {
+        if (enabled) hasBeenActivated = true
     }
 
     var nativeAd by remember(slotKey) {
@@ -317,13 +331,14 @@ fun NativeAdCardView(
     }
     var isFailed by remember(slotKey) { mutableStateOf(false) }
 
-    androidx.compose.runtime.LaunchedEffect(adUnitId, slotKey, showMedia, enabled) {
-        if (enabled && nativeAd == null) {
+    androidx.compose.runtime.LaunchedEffect(adUnitId, slotKey, hasBeenActivated) {
+        if (hasBeenActivated && nativeAd == null) {
             AdManager.loadNativeAdForSlot(
                 context = context,
                 adUnitId = adUnitId,
                 slotKey = slotKey,
                 onLoaded = { ad ->
+                    LanguageManager.ensureResourcesMatchLanguage(context)
                     nativeAd = ad
                     isFailed = false
                 },
@@ -336,188 +351,193 @@ fun NativeAdCardView(
 
     val currentAd = nativeAd
     if (currentAd != null && !isFailed) {
-        AndroidView(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp),
-            factory = { ctx ->
-                val adView = com.google.android.gms.ads.nativead.NativeAdView(ctx)
+        val badgeText = androidx.compose.ui.res.stringResource(com.marathi.vedcalendar.R.string.ad_badge_label)
+        val ctaFallbackText = androidx.compose.ui.res.stringResource(com.marathi.vedcalendar.R.string.ad_cta_fallback)
+        androidx.compose.runtime.key(slotKey, currentAd) {
+            AndroidView(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp),
+                factory = { ctx ->
+                    val adView = com.google.android.gms.ads.nativead.NativeAdView(ctx.findActivity() ?: ctx)
+                    LanguageManager.ensureResourcesMatchLanguage(ctx)
 
-                // बाह्य मुख्य कार्ड लेआउट
-                val cardLayout = android.widget.LinearLayout(ctx).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                    setPadding(32, 24, 32, 28)
-                    val bg = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(android.graphics.Color.WHITE)
-                        cornerRadius = 32f
-                        setStroke(2, android.graphics.Color.parseColor("#E2E8F0"))
+                    val cardLayout = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.VERTICAL
+                        setPadding(32, 24, 32, 28)
+                        val bg = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(android.graphics.Color.WHITE)
+                            cornerRadius = 32f
+                            setStroke(2, android.graphics.Color.parseColor("#E2E8F0"))
+                        }
+                        background = bg
                     }
-                    background = bg
-                }
 
-                // वरची पट्टी: [Ad बॅज] + [Advertiser/Rating माहिती]
-                val topRow = android.widget.LinearLayout(ctx).apply {
-                    orientation = android.widget.LinearLayout.HORIZONTAL
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                }
-
-                val adBadge = android.widget.TextView(ctx).apply {
-                    text = "जाहिरात"
-                    textSize = 10.5f
-                    setTextColor(android.graphics.Color.parseColor("#B45309"))
-                    val badgeBg = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(android.graphics.Color.parseColor("#FEF3C7"))
-                        cornerRadius = 8f
-                        setStroke(1, android.graphics.Color.parseColor("#FDE68A"))
+                    val topRow = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
                     }
-                    background = badgeBg
-                    setPadding(14, 4, 14, 4)
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
-                }
-                topRow.addView(adBadge)
 
-                val advertiserView = android.widget.TextView(ctx).apply {
-                    textSize = 11.5f
-                    setTextColor(android.graphics.Color.parseColor("#64748B"))
-                    setPadding(16, 0, 0, 0)
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                }
-                topRow.addView(advertiserView)
-                cardLayout.addView(topRow)
-
-                // मुख्य कंटेन्ट रो: [Icon] + [Headline व Body]
-                val contentRow = android.widget.LinearLayout(ctx).apply {
-                    orientation = android.widget.LinearLayout.HORIZONTAL
-                    setPadding(0, 16, 0, 12)
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                }
-
-                val iconView = android.widget.ImageView(ctx).apply {
-                    layoutParams = android.widget.LinearLayout.LayoutParams(110, 110).apply {
-                        marginEnd = 24
+                    val adBadge = android.widget.TextView(ctx).apply {
+                        text = badgeText
+                        textSize = 10.5f
+                        setTextColor(android.graphics.Color.parseColor("#B45309"))
+                        val badgeBg = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(android.graphics.Color.parseColor("#FEF3C7"))
+                            cornerRadius = 8f
+                            setStroke(1, android.graphics.Color.parseColor("#FDE68A"))
+                        }
+                        background = badgeBg
+                        setPadding(14, 4, 14, 4)
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
                     }
-                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                }
-                contentRow.addView(iconView)
+                    topRow.addView(adBadge)
 
-                val textColumn = android.widget.LinearLayout(ctx).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                    layoutParams = android.widget.LinearLayout.LayoutParams(
-                        0,
-                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1f
-                    )
-                }
+                    val advertiserView = android.widget.TextView(ctx).apply {
+                        textSize = 11.5f
+                        setTextColor(android.graphics.Color.parseColor("#64748B"))
+                        setPadding(16, 0, 0, 0)
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    }
+                    topRow.addView(advertiserView)
+                    cardLayout.addView(topRow)
 
-                val headlineView = android.widget.TextView(ctx).apply {
-                    textSize = 15f
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
-                    setTextColor(android.graphics.Color.parseColor("#780016")) // VedPrimaryMaroon
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                }
-                textColumn.addView(headlineView)
+                    val contentRow = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        setPadding(0, 16, 0, 12)
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                    }
 
-                val bodyView = android.widget.TextView(ctx).apply {
-                    textSize = 12.5f
-                    setTextColor(android.graphics.Color.parseColor("#475569"))
-                    setPadding(0, 4, 0, 0)
-                    maxLines = 2
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                }
-                textColumn.addView(bodyView)
-                contentRow.addView(textColumn)
-                cardLayout.addView(contentRow)
+                    val iconView = android.widget.ImageView(ctx).apply {
+                        layoutParams = android.widget.LinearLayout.LayoutParams(110, 110).apply {
+                            marginEnd = 24
+                        }
+                        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    }
+                    contentRow.addView(iconView)
 
-                // व्हिडिओ / मीडिया व्ह्यू (MediaView)
-                if (showMedia) {
-                    val mediaView = com.google.android.gms.ads.nativead.MediaView(ctx).apply {
-                        val density = ctx.resources.displayMetrics.density
-                        val heightPx = (190 * density).toInt()
+                    val textColumn = android.widget.LinearLayout(ctx).apply {
+                        orientation = android.widget.LinearLayout.VERTICAL
+                        layoutParams = android.widget.LinearLayout.LayoutParams(
+                            0,
+                            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                            1f
+                        )
+                    }
+
+                    val headlineView = android.widget.TextView(ctx).apply {
+                        textSize = 15f
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                        setTextColor(android.graphics.Color.parseColor("#780016"))
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    }
+                    textColumn.addView(headlineView)
+
+                    val bodyView = android.widget.TextView(ctx).apply {
+                        textSize = 12.5f
+                        setTextColor(android.graphics.Color.parseColor("#475569"))
+                        setPadding(0, 4, 0, 0)
+                        maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    }
+                    textColumn.addView(bodyView)
+                    contentRow.addView(textColumn)
+                    cardLayout.addView(contentRow)
+
+                    if (showMedia) {
+                        val mediaView = com.google.android.gms.ads.nativead.MediaView(ctx).apply {
+                            val density = ctx.resources.displayMetrics.density
+                            val heightPx = (190 * density).toInt()
+                            layoutParams = android.widget.LinearLayout.LayoutParams(
+                                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                                heightPx
+                            ).apply {
+                                setMargins(0, 0, 0, 18)
+                            }
+                            val mediaBg = android.graphics.drawable.GradientDrawable().apply {
+                                setColor(android.graphics.Color.parseColor("#F8FAFC"))
+                                cornerRadius = 20f
+                            }
+                            background = mediaBg
+                            clipToOutline = true
+                        }
+                        cardLayout.addView(mediaView)
+                        adView.mediaView = mediaView
+                    }
+
+                    val ctaView = android.widget.Button(ctx).apply {
                         layoutParams = android.widget.LinearLayout.LayoutParams(
                             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                            heightPx
-                        ).apply {
-                            setMargins(0, 0, 0, 18)
-                        }
-                        val mediaBg = android.graphics.drawable.GradientDrawable().apply {
-                            setColor(android.graphics.Color.parseColor("#F8FAFC"))
+                            110
+                        )
+                        textSize = 13.5f
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                        setTextColor(android.graphics.Color.WHITE)
+                        val btnBg = android.graphics.drawable.GradientDrawable().apply {
+                            setColor(android.graphics.Color.parseColor("#780016"))
                             cornerRadius = 20f
                         }
-                        background = mediaBg
-                        clipToOutline = true
+                        background = btnBg
                     }
-                    cardLayout.addView(mediaView)
-                    adView.mediaView = mediaView
-                }
+                    cardLayout.addView(ctaView)
 
-                // Call to Action (CTA) Button
-                val ctaView = android.widget.Button(ctx).apply {
-                    layoutParams = android.widget.LinearLayout.LayoutParams(
-                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                        110
-                    )
-                    textSize = 13.5f
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
-                    setTextColor(android.graphics.Color.WHITE)
-                    val btnBg = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(android.graphics.Color.parseColor("#780016")) // VedPrimaryMaroon
-                        cornerRadius = 20f
+                    adView.headlineView = headlineView
+                    adView.bodyView = bodyView
+                    adView.callToActionView = ctaView
+                    adView.iconView = iconView
+                    adView.advertiserView = advertiserView
+
+                    adView.addView(cardLayout)
+                    adView
+                },
+                update = { adView ->
+                    runCatching {
+                        if (adView.tag !== currentAd) {
+                            (adView.headlineView as? android.widget.TextView)?.text = currentAd.headline
+                            (adView.bodyView as? android.widget.TextView)?.text = currentAd.body ?: ""
+                            (adView.callToActionView as? android.widget.Button)?.text =
+                                currentAd.callToAction ?: ctaFallbackText
+
+                            val icon = currentAd.icon
+                            val iconView = adView.iconView as? android.widget.ImageView
+                            if (icon != null && icon.drawable != null && iconView != null) {
+                                iconView.setImageDrawable(icon.drawable)
+                                iconView.visibility = android.view.View.VISIBLE
+                            } else {
+                                iconView?.visibility = android.view.View.GONE
+                            }
+
+                            val advertiser = currentAd.advertiser
+                            val advertiserView = adView.advertiserView as? android.widget.TextView
+                            if (!advertiser.isNullOrBlank() && advertiserView != null) {
+                                advertiserView.text = " • $advertiser"
+                                advertiserView.visibility = android.view.View.VISIBLE
+                            } else {
+                                advertiserView?.visibility = android.view.View.GONE
+                            }
+
+                            adView.mediaView?.visibility =
+                                if (showMedia && currentAd.mediaContent != null) {
+                                    android.view.View.VISIBLE
+                                } else {
+                                    android.view.View.GONE
+                                }
+
+                            adView.tag = currentAd
+                            adView.setNativeAd(currentAd)
+                        }
                     }
-                    background = btnBg
-                }
-                cardLayout.addView(ctaView)
-
-                // AdView चे Asset References सेट करणे
-                adView.headlineView = headlineView
-                adView.bodyView = bodyView
-                adView.callToActionView = ctaView
-                adView.iconView = iconView
-                adView.advertiserView = advertiserView
-
-                adView.addView(cardLayout)
-                adView
-            },
-            update = { adView ->
-                (adView.headlineView as? android.widget.TextView)?.text = currentAd.headline
-                (adView.bodyView as? android.widget.TextView)?.text = currentAd.body ?: ""
-                (adView.callToActionView as? android.widget.Button)?.text = currentAd.callToAction ?: "अधिक माहिती"
-
-                val icon = currentAd.icon
-                val iconView = adView.iconView as? android.widget.ImageView
-                if (icon != null && icon.drawable != null && iconView != null) {
-                    iconView.setImageDrawable(icon.drawable)
-                    iconView.visibility = android.view.View.VISIBLE
-                } else {
-                    iconView?.visibility = android.view.View.GONE
-                }
-
-                val advertiser = currentAd.advertiser
-                val advertiserView = adView.advertiserView as? android.widget.TextView
-                if (!advertiser.isNullOrBlank() && advertiserView != null) {
-                    advertiserView.text = " • $advertiser"
-                    advertiserView.visibility = android.view.View.VISIBLE
-                } else {
-                    advertiserView?.visibility = android.view.View.GONE
-                }
-
-                val mediaView = adView.mediaView
-                if (showMedia && mediaView != null) {
-                    val mediaContent = currentAd.mediaContent
-                    if (mediaContent != null) {
-                        mediaView.mediaContent = mediaContent
-                        mediaView.visibility = android.view.View.VISIBLE
-                    } else {
-                        mediaView.visibility = android.view.View.GONE
+                },
+                onRelease = { adView ->
+                    // Cached NativeAd पुढील स्वाइपवेळी पुन्हा वापरता यावा म्हणून येथे adView.destroy() न करता फक्त संदर्भ मोकळे करतो
+                    runCatching {
+                        adView.tag = null
+                        adView.mediaView?.mediaContent = null
                     }
                 }
-
-                if (adView.tag !== currentAd) {
-                    adView.tag = currentAd
-                    adView.setNativeAd(currentAd)
-                }
-            }
-        )
+            )
+        }
     }
 }

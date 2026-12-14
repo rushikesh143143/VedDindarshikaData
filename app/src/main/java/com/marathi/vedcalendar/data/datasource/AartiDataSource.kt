@@ -22,24 +22,36 @@ object AartiDataSource {
     val categories = listOf("सर्व", "गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना")
 
     fun getAartis(context: Context?): List<AartiItem> {
+        val lang = if (context != null) {
+            com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+        } else {
+            com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI
+        }
         if (context != null) {
             try {
-                val syncedFile = File(context.filesDir, CalendarSyncManager.AARTI_DATA_FILE_NAME)
+                val syncedFile = File(context.filesDir, CalendarSyncManager.getAartiLocalFileName(lang))
                 if (syncedFile.exists() && syncedFile.length() > 0) {
                     val type = object : TypeToken<List<AartiItem>>() {}.type
                     val list: List<AartiItem>? = Gson().fromJson(syncedFile.readText(), type)
-                    if (!list.isNullOrEmpty()) {
-                        return list
+                    if (list != null) {
+                        if (list.isNotEmpty() || lang != com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
+                            return list
+                        }
                     }
                 }
             } catch (_: Exception) {}
         }
-        return defaultAartis
+        return if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) defaultAartis else emptyList()
     }
 
     fun getCategories(context: Context?): List<String> {
+        val allLabel = if (context != null) {
+            com.marathi.vedcalendar.util.LanguageManager.wrapContext(context).getString(com.marathi.vedcalendar.R.string.aarti_category_all)
+        } else {
+            "सर्व"
+        }
         val list = getAartis(context)
-        val catSet = linkedSetOf("सर्व")
+        val catSet = linkedSetOf(allLabel)
         list.forEach { if (it.category.isNotBlank()) catSet.add(it.category) }
         return catSet.toList()
     }

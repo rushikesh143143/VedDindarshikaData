@@ -33,6 +33,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.marathi.vedcalendar.domain.model.toMarathiDigits
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -643,8 +644,8 @@ fun SearchFeatureSpotlight(
                                             Text(
                                                 text = stringResource(
                                                     R.string.gold_silver_ticker_format,
-                                                    rates?.gold24k ?: "१,२५,४००",
-                                                    rates?.silver1kg ?: "१,५३,४००"
+                                                    rates?.gold24k ?: "1,25,400".toMarathiDigits(),
+                                                    rates?.silver1kg ?: "1,53,400".toMarathiDigits()
                                                 ),
                                                 fontSize = 13.5.sp,
                                                 fontWeight = FontWeight.Bold,

@@ -1,21 +1,23 @@
 package com.marathi.vedcalendar
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
 import com.marathi.vedcalendar.ui.navigation.CalendarNavGraph
 import com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme
 import com.marathi.vedcalendar.util.InAppUpdateManager
+import com.marathi.vedcalendar.util.LanguageManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,6 +28,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrapContext(newBase))
+    }
 
     private lateinit var inAppUpdateManager: InAppUpdateManager
     private var isUpdateRequired by mutableStateOf(false)
@@ -69,6 +75,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        LanguageManager.init(this)
         // स्क्रीनशॉट आणि स्क्रीन रेकॉर्डिंग पूर्णपणे ब्लॉक करणे (Anti-Screenshot Security फक्त Release मध्ये; Debug मध्ये स्क्रीनशॉट सुरू)
         val isDebugBuild = BuildConfig.DEBUG ||
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -91,9 +98,11 @@ class MainActivity : ComponentActivity() {
                 while (isActive) {
                     delay(300_000L) // ५ मिनिटे (बॅटरी व डेटा वाचवण्यासाठी)
                     withContext(Dispatchers.IO) {
-                        val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
-                        if (syncManager.hasNewDataVersion()) {
-                            syncManager.syncData(forceDownload = false) { _, _ -> }
+                        if (LanguageManager.hasChosenLanguage(this@MainActivity)) {
+                            val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
+                            if (!syncManager.isDatabaseEmpty() && syncManager.hasNewDataVersion()) {
+                                syncManager.syncData(forceDownload = false) { _, _ -> }
+                            }
                         }
                     }
                 }
@@ -106,31 +115,59 @@ class MainActivity : ComponentActivity() {
         val targetDate = intent?.getStringExtra("selected_date")
 
         setContent {
-            MarathiCalendarTheme {
-                val navController = rememberNavController()
-                CalendarNavGraph(
-                    navController = navController,
-                    container = container,
-                    isUpdateBlocked = isUpdateRequired,
-                    initialDate = targetDate,
-                    launchRequest = pendingLaunchRequest,
-                    onStartUpdateFlow = { triggerUpdateCheck() },
-                    onRequestPermission = { onComplete ->
-                        requestNotificationPermission(onComplete)
-                    }
-                )
-
-
-
-                if (inAppUpdateManager.isUpdateAvailable || isUpdateRequired) {
-                    com.marathi.vedcalendar.ui.components.AppUpdateDialog(
-                        isDownloading = inAppUpdateManager.isDownloading,
-                        downloadProgress = inAppUpdateManager.downloadProgress,
-                        isDownloaded = inAppUpdateManager.isDownloaded,
-                        onUpdateClick = {
-                            inAppUpdateManager.startUpdate(updateResultLauncher)
+            val activeLang = LanguageManager.currentLangState
+            val syncTick = LanguageManager.resourceSyncTick
+            val localizedContext = remember(activeLang, syncTick) {
+                LanguageManager.wrapActivityContextForLang(this@MainActivity, activeLang)
+            }
+            val localizedConfig = remember(localizedContext, activeLang, syncTick) {
+                LanguageManager.createLocalizedConfig(localizedContext, activeLang)
+            }
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalConfiguration provides localizedConfig,
+                androidx.compose.ui.platform.LocalResources provides localizedContext.resources
+            ) {
+                MarathiCalendarTheme {
+                    val navController = rememberNavController()
+                    CalendarNavGraph(
+                        navController = navController,
+                        container = container,
+                        isUpdateBlocked = isUpdateRequired,
+                        initialDate = targetDate,
+                        launchRequest = pendingLaunchRequest,
+                        onStartUpdateFlow = { triggerUpdateCheck() },
+                        onRequestPermission = { onComplete ->
+                            requestNotificationPermission(onComplete)
+                        },
+                        onLanguageChanged = {
+                            LanguageManager.applyLanguageToContextResources(
+                                this@MainActivity,
+                                LanguageManager.currentLangState
+                            )
+                            com.marathi.vedcalendar.data.datasource.PanchangExtrasDataSource.clearCache()
+                            com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.clearCache()
+                            com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.clearCache()
+                            container.localDataSource.clearCache()
+                            com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(this@MainActivity)
+                            com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(this@MainActivity)
+                            com.marathi.vedcalendar.util.DailyNotificationManager(this@MainActivity).scheduleNextDailyNotification()
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                com.marathi.vedcalendar.util.DynamicShortcutHelper.updateDynamicShortcuts(this@MainActivity)
+                            }
                         }
                     )
+
+                    if (inAppUpdateManager.isUpdateAvailable || isUpdateRequired) {
+                        com.marathi.vedcalendar.ui.components.AppUpdateDialog(
+                            isDownloading = inAppUpdateManager.isDownloading,
+                            downloadProgress = inAppUpdateManager.downloadProgress,
+                            isDownloaded = inAppUpdateManager.isDownloaded,
+                            onUpdateClick = {
+                                inAppUpdateManager.startUpdate(updateResultLauncher)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -182,9 +219,11 @@ class MainActivity : ComponentActivity() {
         // रिमोट फिचर फ्लॅग्स व नवीन डेटा बॅकग्राउंडमध्ये तात्काळ तपासणे (युझर परत आल्यावर स्वयंचलित अपडेट)
         lifecycleScope.launch(Dispatchers.IO) {
             com.marathi.vedcalendar.util.DynamicShortcutHelper.updateDynamicShortcuts(this@MainActivity)
-            val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
-            if (syncManager.hasNewDataVersion()) {
-                syncManager.syncData(forceDownload = false) { _, _ -> }
+            if (LanguageManager.hasChosenLanguage(this@MainActivity)) {
+                val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
+                if (!syncManager.isDatabaseEmpty() && syncManager.hasNewDataVersion()) {
+                    syncManager.syncData(forceDownload = false) { _, _ -> }
+                }
             }
         }
     }

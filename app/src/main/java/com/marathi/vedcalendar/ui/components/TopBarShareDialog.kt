@@ -23,12 +23,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.util.WhatsAppShareHelper
 
 private val KalnirnayPrimaryBlue = Color(0xFF1E40AF)
@@ -57,17 +59,23 @@ fun TopBarShareDialog(
     val isValidStart = cleanDigits.isEmpty() || cleanDigits[0] in '6'..'9'
     val isValidNumber = isValidLength && isValidStart
 
-    val errorMessage = remember(mobileNumber, cleanDigits, isValidLength, isValidStart) {
+    val errEnglishDigits = stringResource(R.string.share_err_english_digits)
+    val errInvalidStart = stringResource(R.string.share_err_invalid_start)
+    val errIncomplete = stringResource(R.string.share_err_incomplete, cleanDigits.length)
+    val shareChooserTitle = stringResource(R.string.app_share_chooser_title)
+
+    val errorMessage = remember(mobileNumber, cleanDigits, isValidLength, isValidStart, errEnglishDigits, errInvalidStart, errIncomplete) {
         when {
             mobileNumber.isEmpty() -> null
-            mobileNumber.any { it !in '0'..'9' } -> "फक्त इंग्रजी अंकात (0-9) नंबर टाका."
-            !isValidStart -> "मोबाईल नंबर ६, ७, ८ किंवा ९ ने सुरू होणे आवश्यक आहे."
-            cleanDigits.length < 10 -> "कृपया पूर्ण १० अंकी मोबाईल नंबर टाका (${cleanDigits.length}/10)."
+            mobileNumber.any { it !in '0'..'9' } -> errEnglishDigits
+            !isValidStart -> errInvalidStart
+            cleanDigits.length < 10 -> errIncomplete
             else -> null
         }
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    com.marathi.vedcalendar.util.ProvideLocalizedContext {
+        Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -89,7 +97,7 @@ fun TopBarShareDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "व्हॉट्सॲपवर शेअर करण्यासाठी खालील पर्याय निवडा",
+                        text = stringResource(R.string.share_dialog_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextDark,
@@ -101,7 +109,7 @@ fun TopBarShareDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "बंद करा",
+                            contentDescription = stringResource(R.string.btn_close),
                             tint = TextMuted
                         )
                     }
@@ -111,7 +119,7 @@ fun TopBarShareDialog(
 
                 // Subtitle
                 Text(
-                    text = "तुमच्याकडे नंबर सेव्ह नसला तरी जर तो नंबर व्हॉट्सॲपवर असेल तर शेअर करू शकता",
+                    text = stringResource(R.string.share_dialog_subtitle),
                     fontSize = 12.5.sp,
                     color = TextMuted,
                     lineHeight = 17.sp,
@@ -126,7 +134,7 @@ fun TopBarShareDialog(
                         WhatsAppShareHelper.shareTextToWhatsApp(
                             context = context,
                             shareText = shareText,
-                            chooserTitle = "वेद दिनदर्शिका शेअर करा"
+                            chooserTitle = shareChooserTitle
                         )
                         onDismiss()
                     },
@@ -144,7 +152,7 @@ fun TopBarShareDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "व्हॉट्सॲपवर डायरेक्ट शेअर करा",
+                        text = stringResource(R.string.share_btn_direct_whatsapp),
                         fontSize = 14.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -172,7 +180,10 @@ fun TopBarShareDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (isUnsavedSectionExpanded) "नंबर बॉक्स लपवा" else "नंबर सेव्ह नसल्यावर शेअर करा",
+                        text = stringResource(
+                            if (isUnsavedSectionExpanded) R.string.share_btn_hide_box
+                            else R.string.share_btn_unsaved_number
+                        ),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -192,7 +203,7 @@ fun TopBarShareDialog(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "मोबाईल नंबर प्रविष्ट करा:",
+                            text = stringResource(R.string.share_enter_mobile_label),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = TextDark,
@@ -240,7 +251,7 @@ fun TopBarShareDialog(
                                     .height(52.dp),
                                 placeholder = {
                                     Text(
-                                        text = "इथे नंबर टाईप करा",
+                                        text = stringResource(R.string.share_mobile_hint),
                                         fontSize = 13.5.sp,
                                         color = Color.Gray
                                     )
@@ -260,7 +271,7 @@ fun TopBarShareDialog(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.ContentPaste,
-                                            contentDescription = "पेस्ट करा",
+                                            contentDescription = stringResource(R.string.share_paste_desc),
                                             tint = TextMuted,
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -323,7 +334,7 @@ fun TopBarShareDialog(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "पाठवा",
+                                text = stringResource(R.string.share_btn_send),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isValidNumber) Color.White else Color(0xFF94A3B8)
@@ -343,7 +354,7 @@ fun TopBarShareDialog(
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = "💡 टीप: हे फीचर सध्या फक्त भारतासाठी (+91) उपलब्ध आहे.",
+                        text = stringResource(R.string.share_india_note),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFF92400E),
@@ -353,5 +364,6 @@ fun TopBarShareDialog(
                 }
             }
         }
+    }
     }
 }

@@ -13,10 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.domain.model.CalendarDay
 import com.marathi.vedcalendar.ui.theme.KalnirnayPrimaryBlue
 
@@ -30,58 +32,65 @@ fun TodayEventMarqueeTicker(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val items = remember(todayDay) {
+    val sankashtiStr = stringResource(R.string.backpage_filter_sankashti)
+    val sankashtiFullStr = stringResource(R.string.icon_sankashti_moon).let {
+        if (it.contains("Sankashti", ignoreCase = true)) "Sankashti Chaturthi" else "संकष्टी चतुर्थी"
+    }
+    val ekadashiStr = stringResource(R.string.icon_ekadashi)
+    val purnimaStr = stringResource(R.string.icon_purnima)
+    val amavasyaStr = stringResource(R.string.icon_amavasya)
+    val shubhDivasStr = stringResource(R.string.shubh_divas)
+    val noSpecialStr = stringResource(R.string.ticker_no_special_festival)
+    val tithiPrefix = stringResource(R.string.detail_tithi)
+    val nakshatraFmt = stringResource(R.string.ticker_nakshatra_format)
+    val moonriseFmt = stringResource(R.string.ticker_moonrise_format)
+    val sunriseFmt = stringResource(R.string.ticker_sunrise_format)
+    val sunsetFmt = stringResource(R.string.ticker_sunset_format)
+
+    val items = remember(todayDay, sankashtiStr, ekadashiStr, purnimaStr, amavasyaStr, shubhDivasStr, noSpecialStr) {
         val list = mutableListOf<String>()
         if (todayDay != null) {
-            // १. प्रमुख सण व उत्सव (Festivals)
             list.addAll(todayDay.safeFestivals)
 
-            // २. संकष्टी / एकादशी / पौर्णिमा / अमावस्या विशेष
-            if (todayDay.hasChaturthi && list.none { it.contains("चतुर्थी") }) {
-                list.add("संकष्टी चतुर्थी")
+            if (todayDay.hasChaturthi && list.none { it.contains("चतुर्थी") || it.contains("Chaturthi", ignoreCase = true) }) {
+                list.add(sankashtiFullStr)
             }
-            if (todayDay.hasEkadashi && list.none { it.contains("एकादशी") }) {
-                list.add("एकादशी")
+            if (todayDay.hasEkadashi && list.none { it.contains("एकादशी") || it.contains("Ekadashi", ignoreCase = true) }) {
+                list.add(ekadashiStr)
             }
-            if (todayDay.hasPurnima && list.none { it.contains("पौर्णिमा") || it.contains("पूर्णिमा") }) {
-                list.add("पौर्णिमा")
+            if (todayDay.hasPurnima && list.none { it.contains("पौर्णिमा") || it.contains("पूर्णिमा") || it.contains("Purnima", ignoreCase = true) }) {
+                list.add(purnimaStr)
             }
-            if (todayDay.hasAmavasya && list.none { it.contains("अमावस्या") || it.contains("अमावास्या") }) {
-                list.add("अमावस्या")
+            if (todayDay.hasAmavasya && list.none { it.contains("अमावस्या") || it.contains("अमावास्या") || it.contains("Amavasya", ignoreCase = true) }) {
+                list.add(amavasyaStr)
             }
 
-            // ३. तिथी
             todayDay.tithi?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                list.add("तिथी: $it")
+                list.add("$tithiPrefix: $it")
             }
 
-            // ४. शुभ दिवस
-            if (todayDay.isShubhDiwas && list.none { it.contains("शुभ दिवस") }) {
-                list.add("शुभ दिवस")
+            if (todayDay.isShubhDiwas && list.none { it.contains("शुभ दिवस") || it.contains("Auspicious", ignoreCase = true) }) {
+                list.add(shubhDivasStr)
             }
 
-            // ५. नक्षत्र
             todayDay.nakshatra?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                list.add("नक्षत्र: $it")
+                list.add(String.format(nakshatraFmt, it))
             }
 
-            // ६. चंद्रोदय (जर उपलब्ध असेल)
             todayDay.moonrise?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                list.add("चंद्रोदय: $it")
+                list.add(String.format(moonriseFmt, it))
             }
 
-            // ७. सूर्योदय / सूर्यास्त
-            list.add("सूर्योदय: ${todayDay.safeSunrise}")
-            list.add("सूर्यास्त: ${todayDay.safeSunset}")
+            list.add(String.format(sunriseFmt, todayDay.safeSunrise))
+            list.add(String.format(sunsetFmt, todayDay.safeSunset))
         }
         if (list.isEmpty()) {
-            listOf("आज कोणताही विशेष सण नाही", "शुभ दिवस")
+            listOf(noSpecialStr, shubhDivasStr)
         } else {
             list
         }
     }
 
-    // सणांना एकमेकांपासून विलग करण्यासाठी आकर्षक चिन्ह (✦)
     val tickerText = remember(items) {
         items.joinToString("   ✦   ")
     }
@@ -94,7 +103,6 @@ fun TodayEventMarqueeTicker(
         shadowElevation = 0.5.dp
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // वरची सूक्ष्म विभाजन रेषा (Top Divider)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -106,7 +114,6 @@ fun TodayEventMarqueeTicker(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // डावीकडे: स्क्रीनच्या डाव्या काठाला लागून असलेली आणि ४२.dp रुंदीची 'आज' रिबन (खालील रविवारच्या कॉलमनुसार तंतोतंत जुळणारी)
                 Box(
                     modifier = Modifier
                         .width(42.dp)
@@ -115,7 +122,7 @@ fun TodayEventMarqueeTicker(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "आज",
+                        text = stringResource(R.string.ticker_today_label),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,

@@ -20,11 +20,12 @@ class BootCompletedReceiver : BroadcastReceiver() {
             return
         }
 
+        val lCtx = LanguageManager.wrapContext(context)
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 // १. दैनिक पंचांग व सण अलर्ट्स शेड्युल करणे
-                DailyNotificationManager(context).scheduleNextDailyNotification()
+                DailyNotificationManager(lCtx).scheduleNextDailyNotification()
 
                 // २. युझरच्या सेव्ह केलेल्या नोंदींचे रिमाइंडर अलार्म्स पुन्हा शेड्युल करणे
                 val noteDataSource = UserNoteDataSource(context)

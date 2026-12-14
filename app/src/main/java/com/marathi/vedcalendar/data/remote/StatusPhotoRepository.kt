@@ -34,8 +34,23 @@ object StatusPhotoRepository {
     private const val PREF_LOCAL_STATUS_PHOTOS_VERSION = "pref_local_status_photos_version"
     private val gson = Gson()
 
-    fun getCacheDir(context: Context): File {
-        val dir = File(context.filesDir, CACHE_DIR_NAME)
+    private fun activeLang(context: Context): String =
+        com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+
+    private fun prefKeyForLang(lang: String): String =
+        if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
+            PREF_LOCAL_STATUS_PHOTOS_VERSION
+        } else {
+            "${PREF_LOCAL_STATUS_PHOTOS_VERSION}_$lang"
+        }
+
+    fun getCacheDir(context: Context, lang: String = activeLang(context)): File {
+        val dirName = if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
+            CACHE_DIR_NAME
+        } else {
+            "${CACHE_DIR_NAME}_$lang"
+        }
+        val dir = File(context.filesDir, dirName)
         if (!dir.exists()) dir.mkdirs()
         return dir
     }
@@ -149,7 +164,21 @@ object StatusPhotoRepository {
             val photoFile = File(getCacheDir(context), item.fileName)
             if (!photoFile.exists() || photoFile.length() <= 0L) return@withContext null
 
-            val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(photoFile.absolutePath, bounds)
+            var sampleSize = 1
+            val maxDim = 1080
+            if (bounds.outWidth > maxDim || bounds.outHeight > maxDim) {
+                val halfW = bounds.outWidth / 2
+                val halfH = bounds.outHeight / 2
+                while ((halfW / sampleSize) >= maxDim && (halfH / sampleSize) >= maxDim) {
+                    sampleSize *= 2
+                }
+            }
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
             BitmapFactory.decodeFile(photoFile.absolutePath, opts)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to decode portrait for $date / $eventName: ${e.message}")
@@ -163,12 +192,14 @@ object StatusPhotoRepository {
         manifestFileName: String,
         downloadText: (String) -> String,
         downloadBytes: (String) -> ByteArray,
-        forceDownload: Boolean = false
+        forceDownload: Boolean = false,
+        lang: String = activeLang(context)
     ) = withContext(Dispatchers.IO) {
         try {
             val prefs = context.getSharedPreferences("calendar_sync_prefs", Context.MODE_PRIVATE)
-            val localVersion = prefs.getInt(PREF_LOCAL_STATUS_PHOTOS_VERSION, 0)
-            val cacheDir = getCacheDir(context)
+            val prefKey = prefKeyForLang(lang)
+            val localVersion = prefs.getInt(prefKey, 0)
+            val cacheDir = getCacheDir(context, lang)
             val manifestFile = File(cacheDir, MANIFEST_FILE_NAME)
 
             val manifestJson = if (forceDownload || !manifestFile.exists() || remoteVersion > localVersion) {
@@ -213,8 +244,8 @@ object StatusPhotoRepository {
                 }
             }
 
-            prefs.edit().putInt(PREF_LOCAL_STATUS_PHOTOS_VERSION, remoteVersion).apply()
-            safeLogD("Status photos synced: version=$remoteVersion, items=${manifest.items.size}")
+            prefs.edit().putInt(prefKey, remoteVersion).apply()
+            safeLogD("Status photos synced ($lang): version=$remoteVersion, items=${manifest.items.size}")
         } catch (e: Exception) {
             safeLogW("Status photo manifest sync skipped: ${e.message}")
         }

@@ -261,7 +261,7 @@ fun DayDetailScreen(
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Text(
-                                        text = "व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯",
+                                        text = stringResource(R.string.detail_create_banner_cta),
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
@@ -386,7 +386,7 @@ fun DayDetailScreen(
 
             // नोंद / रिमाइंडर जोडण्याचा डायलॉग (फक्त आज किंवा पुढील तारखांसाठी)
             if (uiState.showAddNoteDialog && day != null && !isPastDate) {
-                val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                val monthName = CalendarLocalDataSource.getMonthName(day.month)
                 val fullDateMarathi = "${day.dayMarathi} $monthName ${day.yearMarathi}"
                 AddNoteDialog(
                     dateStr = day.date,
@@ -402,7 +402,7 @@ fun DayDetailScreen(
             }
 
             if (showStatusDialog && day != null) {
-                val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+                val monthName = CalendarLocalDataSource.getMonthName(day.month)
                 StatusMakerDialog(
                     day = day,
                     monthName = monthName,
@@ -436,7 +436,7 @@ private fun DayDetailTopBar(
 ) {
     val defaultYear = stringResource(R.string.app_default_year)
     val titleText = if (day != null) {
-        val monthName = CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""
+        val monthName = CalendarLocalDataSource.getMonthName(day.month)
         "${day.dayMarathi} $monthName ${day.yearMarathi}"
     } else {
         defaultYear
@@ -481,7 +481,7 @@ private fun DayDetailTopBar(
                 IconButton(onClick = onShareStatusClick) {
                     Icon(
                         imageVector = Icons.Default.Share,
-                        contentDescription = "व्हॉट्सॲप स्टेटस शेअर करा",
+                        contentDescription = stringResource(R.string.detail_share_whatsapp_desc),
                         tint = Color.White
                     )
                 }
@@ -558,7 +558,7 @@ private fun MainDateDisplayCard(
                             border = BorderStroke(0.8.dp, Color(0xFF86EFAC))
                         ) {
                             Text(
-                                text = "🌿 श्रावण मास",
+                                text = stringResource(R.string.detail_shravan_maas_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF15803D),
@@ -574,7 +574,7 @@ private fun MainDateDisplayCard(
                             border = BorderStroke(0.8.dp, Color(0xFFFDE68A))
                         ) {
                             Text(
-                                text = "🕉️ श्रावणी सोमवार",
+                                text = stringResource(R.string.detail_shravani_somwar_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
@@ -617,19 +617,27 @@ private fun MainDateDisplayCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            val allDisplayFestivals = remember(day) {
+            val ekadashiLabel = stringResource(R.string.icon_ekadashi)
+            val sankashtiLabel = if (stringResource(R.string.icon_sankashti_moon).contains("Sankashti", ignoreCase = true)) {
+                "Sankashti Chaturthi"
+            } else {
+                "संकष्ट चतुर्थी"
+            }
+            val purnimaLabel = stringResource(R.string.icon_purnima)
+            val amavasyaLabel = stringResource(R.string.icon_amavasya)
+            val allDisplayFestivals = remember(day, ekadashiLabel, sankashtiLabel, purnimaLabel, amavasyaLabel) {
                 val list = day.safeFestivals.toMutableList()
-                if (day.hasEkadashi && list.none { it.contains("एकादशी") }) {
-                    list.add(0, "एकादशी")
+                if (day.hasEkadashi && list.none { it.contains("एकादशी") || it.contains("Ekadashi", ignoreCase = true) }) {
+                    list.add(0, ekadashiLabel)
                 }
-                if (day.hasChaturthi && list.none { it.contains("चतुर्थी") || it.contains("संकष्ट") }) {
-                    list.add(0, "संकष्ट चतुर्थी")
+                if (day.hasChaturthi && list.none { it.contains("चतुर्थी") || it.contains("संकष्ट") || it.contains("Chaturthi", ignoreCase = true) }) {
+                    list.add(0, sankashtiLabel)
                 }
-                if (day.hasPurnima && list.none { it.contains("पौर्णिमा") || it.contains("पूर्णिमा") }) {
-                    list.add(0, "पौर्णिमा")
+                if (day.hasPurnima && list.none { it.contains("पौर्णिमा") || it.contains("पूर्णिमा") || it.contains("Purnima", ignoreCase = true) }) {
+                    list.add(0, purnimaLabel)
                 }
-                if (day.hasAmavasya && list.none { it.contains("अमावास्या") || it.contains("अमावस्या") }) {
-                    list.add(0, "अमावास्या")
+                if (day.hasAmavasya && list.none { it.contains("अमावास्या") || it.contains("अमावस्या") || it.contains("Amavasya", ignoreCase = true) }) {
+                    list.add(0, amavasyaLabel)
                 }
                 list
             }
@@ -727,7 +735,7 @@ private fun MainDateDisplayCard(
                     Spacer(modifier = Modifier.height(2.dp))
 
                     Text(
-                        text = "${CalendarLocalDataSource.marathiMonthNames[day.month] ?: ""} ${day.yearMarathi}",
+                        text = "${CalendarLocalDataSource.getMonthName(day.month)} ${day.yearMarathi}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF334155)
@@ -764,7 +772,7 @@ private fun MainDateDisplayCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Column {
                             Text(
-                                text = "सूर्योदय",
+                                text = stringResource(R.string.detail_sunrise),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color(0xFF9A3412)
@@ -799,7 +807,7 @@ private fun MainDateDisplayCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Column {
                             Text(
-                                text = "सूर्यास्त",
+                                text = stringResource(R.string.detail_sunset),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color(0xFF1E40AF)
@@ -842,7 +850,7 @@ private fun MainDateDisplayCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Column {
                             Text(
-                                text = "चंद्ररास",
+                                text = stringResource(R.string.detail_chandra_rashi),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color(0xFF64748B)
@@ -920,7 +928,7 @@ private fun PanchangDetailsTableCard(
             PanchangRow(
                 icon = Icons.Default.Star,
                 iconTint = Color(0xFF4338CA),
-                label = "चंद्ररास",
+                label = stringResource(R.string.detail_chandra_rashi),
                 value = day.displayRashi,
                 customIcon = {
                     RashiSymbolIcon(
@@ -1381,21 +1389,31 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
     val isRahukaalNow = isToday && (currentMinutesOfDay in rahukaalStartMin until rahukaalEndMin)
 
     // दिवस चोघडिया (सकाळी ६ ते संध्याकाळी ६, दीड तासांचे ८ भाग)
+    val cUdveg = stringResource(R.string.detail_choghadiya_udveg)
+    val cChar = stringResource(R.string.detail_choghadiya_char)
+    val cLabh = stringResource(R.string.detail_choghadiya_labh)
+    val cAmrit = stringResource(R.string.detail_choghadiya_amrit)
+    val cKaal = stringResource(R.string.detail_choghadiya_kaal)
+    val cShubh = stringResource(R.string.detail_choghadiya_shubh)
+    val cRog = stringResource(R.string.detail_choghadiya_rog)
+
     val dayChoghadiyaOrder = when (day.dayOfWeekIndex) {
-        1 -> listOf("उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ", "रोग", "उद्वेग")
-        2 -> listOf("अमृत", "काल", "शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत")
-        3 -> listOf("रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ", "रोग")
-        4 -> listOf("लाभ", "अमृत", "काल", "शुभ", "रोग", "उद्वेग", "चर", "लाभ")
-        5 -> listOf("शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ")
-        6 -> listOf("चर", "लाभ", "अमृत", "काल", "शुभ", "रोग", "उद्वेग", "चर")
-        7 -> listOf("काल", "शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल")
-        else -> listOf("शुभ", "रोग", "उद्वेग", "चर", "लाभ", "अमृत", "काल", "शुभ")
+        1 -> listOf(cUdveg, cChar, cLabh, cAmrit, cKaal, cShubh, cRog, cUdveg)
+        2 -> listOf(cAmrit, cKaal, cShubh, cRog, cUdveg, cChar, cLabh, cAmrit)
+        3 -> listOf(cRog, cUdveg, cChar, cLabh, cAmrit, cKaal, cShubh, cRog)
+        4 -> listOf(cLabh, cAmrit, cKaal, cShubh, cRog, cUdveg, cChar, cLabh)
+        5 -> listOf(cShubh, cRog, cUdveg, cChar, cLabh, cAmrit, cKaal, cShubh)
+        6 -> listOf(cChar, cLabh, cAmrit, cKaal, cShubh, cRog, cUdveg, cChar)
+        7 -> listOf(cKaal, cShubh, cRog, cUdveg, cChar, cLabh, cAmrit, cKaal)
+        else -> listOf(cShubh, cRog, cUdveg, cChar, cLabh, cAmrit, cKaal, cShubh)
     }
 
-    val slotTimes = listOf(
-        "०६:०० ते ०७:३०", "०७:३० ते ०९:००", "०९:०० ते १०:३०", "१०:३० ते १२:००",
-        "१२:०० ते १३:३०", "१३:३० ते १५:००", "१५:०० ते १६:३०", "१६:३० ते १८:००"
-    )
+    val slotTimes = remember {
+        listOf(
+            "06:00 - 07:30", "07:30 - 09:00", "09:00 - 10:30", "10:30 - 12:00",
+            "12:00 - 13:30", "13:30 - 15:00", "15:00 - 16:30", "16:30 - 18:00"
+        ).map { it.toMarathiDigits() }
+    }
 
     val activeSlotIndex = if (currentMinutesOfDay in 360 until 1080) {
         (currentMinutesOfDay - 360) / 90
@@ -1403,10 +1421,10 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
 
     val currentChoghadiyaName = if (activeSlotIndex in dayChoghadiyaOrder.indices) {
         dayChoghadiyaOrder[activeSlotIndex]
-    } else "रात्र मुहूर्त"
+    } else stringResource(R.string.detail_choghadiya_night)
 
-    val isShubhChoghadiya = currentChoghadiyaName in listOf("अमृत", "शुभ", "लाभ")
-    val isNeutralChoghadiya = currentChoghadiyaName == "चर"
+    val isShubhChoghadiya = currentChoghadiyaName == cAmrit || currentChoghadiyaName == cShubh || currentChoghadiyaName == cLabh
+    val isNeutralChoghadiya = currentChoghadiyaName == cChar
 
     // Live blinking pulse transition
     val infiniteTransition = rememberInfiniteTransition(label = "rahukaal_pulse")
@@ -1453,7 +1471,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "थेट राहुकाळ व चोघडिया घड्याळ",
+                        text = stringResource(R.string.detail_choghadiya_clock_title),
                         fontSize = 15.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isRahukaalNow) Color(0xFF991B1B) else if (isShubhChoghadiya) Color(0xFF166534) else KalnirnayDarkBlue
@@ -1477,7 +1495,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = "LIVE",
+                                text = stringResource(R.string.gold_silver_live_badge),
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White
@@ -1501,7 +1519,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                             Text(text = "⚠️", fontSize = 18.sp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "राहुकाळ सुरू आहे (अशुभ काळ)",
+                                text = stringResource(R.string.detail_choghadiya_rahukaal_now),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -1509,7 +1527,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "वेळ: ${day.rahukaal} • या काळात नवीन कार्य, खरेदी, प्रवास किंवा करार सुरू करणे टाळावे.",
+                            text = stringResource(R.string.detail_choghadiya_rahukaal_desc, day.rahukaal),
                             fontSize = 12.sp,
                             color = Color(0xFFFEE2E2),
                             lineHeight = 17.sp
@@ -1527,7 +1545,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                             Text(text = "✨", fontSize = 18.sp)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "$currentChoghadiyaName मुहूर्त सुरू आहे (शुभ काळ)",
+                                text = stringResource(R.string.detail_choghadiya_shubh_now, currentChoghadiyaName),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -1535,7 +1553,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "हा काळ नवीन कामे, पूजा, खरेदी व प्रवासासाठी अत्यंत शुभ व फलदायी आहे.",
+                            text = stringResource(R.string.detail_choghadiya_shubh_desc),
                             fontSize = 12.sp,
                             color = Color(0xFFDCFCE7),
                             lineHeight = 17.sp
@@ -1556,14 +1574,18 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isToday) "सध्या: $currentChoghadiyaName मुहूर्त" else "वार: ${day.dayOfWeek}",
+                                text = if (isToday) {
+                                    stringResource(R.string.detail_choghadiya_current, currentChoghadiyaName)
+                                } else {
+                                    stringResource(R.string.detail_choghadiya_weekday, day.dayOfWeek)
+                                },
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isNeutralChoghadiya) Color(0xFF1E40AF) else Color(0xFF92400E)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "आजचा राहुकाळ: ${day.rahukaal}",
+                                text = stringResource(R.string.detail_choghadiya_today_rahukaal, day.rahukaal),
                                 fontSize = 12.sp,
                                 color = Color(0xFFDC2626),
                                 fontWeight = FontWeight.SemiBold
@@ -1575,7 +1597,10 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                             border = BorderStroke(0.8.dp, Color(0xFFE2E8F0))
                         ) {
                             Text(
-                                text = if (isNeutralChoghadiya) "चर (मध्यम)" else "सामान्य काळ",
+                                text = stringResource(
+                                    if (isNeutralChoghadiya) R.string.detail_choghadiya_char_medium
+                                    else R.string.detail_choghadiya_normal
+                                ),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF475569),
@@ -1598,13 +1623,16 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (showAllChoghadiya) "चोघडिया सारणी लपवा ▲" else "आजचे सर्व दिवस चोघडिया पहा ▼",
+                    text = stringResource(
+                        if (showAllChoghadiya) R.string.detail_choghadiya_hide
+                        else R.string.detail_choghadiya_show
+                    ),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = KalnirnayPrimaryBlue
                 )
                 Text(
-                    text = "८ मुहूर्त",
+                    text = stringResource(R.string.detail_choghadiya_count),
                     fontSize = 11.sp,
                     color = Color(0xFF64748B)
                 )
@@ -1615,8 +1643,8 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     dayChoghadiyaOrder.forEachIndexed { idx, chName ->
                         val isCurrent = isToday && idx == activeSlotIndex
-                        val isGood = chName in listOf("अमृत", "शुभ", "लाभ")
-                        val isNeutral = chName == "चर"
+                        val isGood = chName == cAmrit || chName == cShubh || chName == cLabh
+                        val isNeutral = chName == cChar
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
@@ -1651,7 +1679,7 @@ private fun LiveRahukaalChoghadiyaTrackerCard(
                                             color = if (isGood) Color(0xFF16A34A) else Color(0xFFF59E0B)
                                         ) {
                                             Text(
-                                                text = "सध्या सुरू",
+                                                text = stringResource(R.string.detail_choghadiya_active_now),
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
@@ -1686,32 +1714,34 @@ private fun MoonPhaseVisualizerCard(
 ) {
     val tithiText = day.tithi ?: ""
 
-    val isPurnima = day.hasPurnima || tithiText.contains("पौर्णिमा") || tithiText.contains("पूर्णिमा")
-    val isAmavasya = day.hasAmavasya || tithiText.contains("अमावास्या") || tithiText.contains("अमावस्या")
-    val isShukla = tithiText.contains("शु.") || tithiText.contains("शुक्ल") || (!isAmavasya && !tithiText.contains("व.") && !tithiText.contains("कृ."))
+    val isPurnima = day.hasPurnima || tithiText.contains("पौर्णिमा") || tithiText.contains("पूर्णिमा") || tithiText.contains("Purnima", ignoreCase = true)
+    val isAmavasya = day.hasAmavasya || tithiText.contains("अमावास्या") || tithiText.contains("अमावस्या") || tithiText.contains("Amavasya", ignoreCase = true)
+    val isKrishna = tithiText.contains("व.") || tithiText.contains("कृ.") || tithiText.contains("कृष्ण") || tithiText.contains("Krishna", ignoreCase = true)
+    val isShukla = tithiText.contains("शु.") || tithiText.contains("शुक्ल") || tithiText.contains("Shukla", ignoreCase = true) || (!isAmavasya && !isKrishna)
 
-    val (moonEmoji, phaseName) = when {
-        isPurnima -> "🌕" to "पौर्णिमा (पूर्ण चंद्रबिंब)"
-        isAmavasya -> "🌑" to "अमावस्या (दर्श चंद्र)"
+    val (moonEmoji, phaseResId) = when {
+        isPurnima -> "🌕" to R.string.detail_moon_purnima
+        isAmavasya -> "🌑" to R.string.detail_moon_amavasya
         isShukla -> {
             when {
-                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> "🌒" to "शुक्ल पक्ष (बालचंद्र)"
-                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> "🌒" to "शुक्ल पक्ष (वाढती कोर)"
-                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> "🌓" to "शुक्ल अष्टमी (अर्धचंद्र)"
-                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> "🌔" to "शुक्ल पक्ष (कुबडा चंद्र)"
-                else -> "🌔" to "शुक्ल त्रयोदशी/चतुर्दशी"
+                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") || tithiText.contains("Pratipada", ignoreCase = true) || tithiText.contains("Dwitiya", ignoreCase = true) -> "🌒" to R.string.detail_moon_shukla_bal
+                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") || tithiText.contains("Tritiya", ignoreCase = true) || tithiText.contains("Chaturthi", ignoreCase = true) || tithiText.contains("Panchami", ignoreCase = true) -> "🌒" to R.string.detail_moon_shukla_wadh
+                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") || tithiText.contains("Shashthi", ignoreCase = true) || tithiText.contains("Saptami", ignoreCase = true) || tithiText.contains("Ashtami", ignoreCase = true) -> "🌓" to R.string.detail_moon_shukla_half
+                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") || tithiText.contains("Navami", ignoreCase = true) || tithiText.contains("Dashami", ignoreCase = true) || tithiText.contains("Ekadashi", ignoreCase = true) -> "🌔" to R.string.detail_moon_shukla_gibbous
+                else -> "🌔" to R.string.detail_moon_shukla_late
             }
         }
         else -> {
             when {
-                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") -> "🌖" to "कृष्ण पक्ष (उतरता चंद्र)"
-                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") -> "🌖" to "कृष्ण पक्ष (उतरती कला)"
-                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") -> "🌗" to "कृष्ण अष्टमी (अर्धचंद्र)"
-                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") -> "🌘" to "कृष्ण पक्ष (कमी होणारी कोर)"
-                else -> "🌘" to "कृष्ण त्रयोदशी/चतुर्दशी"
+                tithiText.contains("प्रतिपदा") || tithiText.contains("द्वितीया") || tithiText.contains("Pratipada", ignoreCase = true) || tithiText.contains("Dwitiya", ignoreCase = true) -> "🌖" to R.string.detail_moon_krishna_early
+                tithiText.contains("तृतीया") || tithiText.contains("चतुर्थी") || tithiText.contains("पंचमी") || tithiText.contains("Tritiya", ignoreCase = true) || tithiText.contains("Chaturthi", ignoreCase = true) || tithiText.contains("Panchami", ignoreCase = true) -> "🌖" to R.string.detail_moon_krishna_waning
+                tithiText.contains("षष्ठी") || tithiText.contains("सप्तमी") || tithiText.contains("अष्टमी") || tithiText.contains("Shashthi", ignoreCase = true) || tithiText.contains("Saptami", ignoreCase = true) || tithiText.contains("Ashtami", ignoreCase = true) -> "🌗" to R.string.detail_moon_krishna_half
+                tithiText.contains("नवमी") || tithiText.contains("दशमी") || tithiText.contains("एकादशी") || tithiText.contains("Navami", ignoreCase = true) || tithiText.contains("Dashami", ignoreCase = true) || tithiText.contains("Ekadashi", ignoreCase = true) -> "🌘" to R.string.detail_moon_krishna_crescent
+                else -> "🌘" to R.string.detail_moon_krishna_late
             }
         }
     }
+    val phaseName = stringResource(phaseResId)
 
     val badgeText = lunarCountdownLabel.ifBlank {
         com.marathi.vedcalendar.util.MoonPhaseCountdownHelper.formatCountdown(day, null, null)
@@ -1738,14 +1768,14 @@ private fun MoonPhaseVisualizerCard(
                 Spacer(modifier = Modifier.width(6.dp))
                 Column {
                     Text(
-                        text = "चंद्राची कला: $phaseName",
+                        text = stringResource(R.string.detail_moon_phase_label, phaseName),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF1E293B)
                     )
                     if (!day.moonrise.isNullOrBlank()) {
                         Text(
-                            text = "चंद्रोदय वेळ: ${day.moonrise}",
+                            text = stringResource(R.string.detail_moonrise_time_label, day.moonrise),
                             fontSize = 11.sp,
                             color = Color(0xFF475569)
                         )
@@ -1780,15 +1810,23 @@ private fun DetailNavigationChipsRow(
     onChipClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val chips = remember(showStatusChip, showNotesChip) {
+    val cToday = stringResource(R.string.detail_chip_today)
+    val cShare = stringResource(R.string.detail_chip_share)
+    val cPanchang = stringResource(R.string.detail_chip_panchang)
+    val cChoghadiya = stringResource(R.string.detail_chip_choghadiya)
+    val cMuhurat = stringResource(R.string.detail_chip_muhurat)
+    val cSuvichar = stringResource(R.string.detail_chip_suvichar)
+    val cNotes = stringResource(R.string.detail_chip_notes)
+
+    val chips = remember(showStatusChip, showNotesChip, cToday, cShare, cPanchang, cChoghadiya, cMuhurat, cSuvichar, cNotes) {
         buildList {
-            add(0 to "📅 आजचा दिवस")
-            if (showStatusChip) add(1 to "🌺 व्हॉट्सॲप स्टेटस शेअर करा")
-            add(2 to "🕉️ आजचे पंचांग")
-            add(3 to "⏰ आजची चोघडिया")
-            add(4 to "✨ आजचे मुहूर्त")
-            add(5 to "📜 आजचा सुविचार")
-            if (showNotesChip) add(6 to "📝 आजच्या माझ्या नोंदी")
+            add(0 to cToday)
+            if (showStatusChip) add(1 to cShare)
+            add(2 to cPanchang)
+            add(3 to cChoghadiya)
+            add(4 to cMuhurat)
+            add(5 to cSuvichar)
+            if (showNotesChip) add(6 to cNotes)
         }
     }
 

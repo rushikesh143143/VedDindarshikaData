@@ -66,7 +66,7 @@ fun KalnirnayTopBar(
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_full_ganesha),
-                    contentDescription = "श्री गणेश",
+                    contentDescription = stringResource(R.string.icon_ganesha_desc),
                     tint = Color.White,
                     modifier = Modifier.size(26.dp)
                 )

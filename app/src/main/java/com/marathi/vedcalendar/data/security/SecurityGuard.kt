@@ -16,13 +16,36 @@ import java.net.Socket
  */
 object SecurityGuard {
 
+    @Volatile
+    private var cachedTamperDetected: Boolean? = null
+
+    @Volatile
+    private var lastScanTimestampMs: Long = 0L
+
+    private const val SCAN_CACHE_TTL_MS = 60_000L
+
     /**
-     * Checks if the runtime environment is under active reverse engineering,
-     * debugging, or hooking inspection (Frida, Xposed, LLDB/GDB, IDA Pro).
+     * Fast, non-blocking check safe to call during frequent decryption operations.
+     * Heavy I/O checks (/proc/self/maps, Frida port) are cached and refreshed asynchronously.
      */
     fun isEnvironmentCompromised(context: Context? = null): Boolean {
         val debugger = !BuildConfig.DEBUG && isDebuggerAttached()
-        return debugger || isTraceDebuggingActive() || isFridaDetected() || isXposedDetected()
+        if (debugger) return true
+        val cached = cachedTamperDetected
+        if (cached != null) return cached
+        // Only run lightweight in-process checks lazily off the main thread; socket probe runs only in enforceIntegrityOrTerminate
+        val isMainThread = try {
+            android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+        } catch (_: Throwable) {
+            false
+        }
+        if (!isMainThread) {
+            val fastCheck = isTraceDebuggingActive() || isFridaMapsPresent() || isXposedDetected()
+            cachedTamperDetected = fastCheck
+            lastScanTimestampMs = System.currentTimeMillis()
+            return fastCheck
+        }
+        return false
     }
 
     /**
@@ -61,13 +84,7 @@ object SecurityGuard {
         }
     }
 
-    /**
-     * Detects Frida instrumentation framework:
-     * 1. Injected dynamic libraries in /proc/self/maps.
-     * 2. Frida default server port (27042).
-     */
-    fun isFridaDetected(): Boolean {
-        // 1. Inspect memory maps for injected agents
+    private fun isFridaMapsPresent(): Boolean {
         try {
             val mapsFile = File("/proc/self/maps")
             if (mapsFile.exists() && mapsFile.canRead()) {
@@ -86,8 +103,18 @@ object SecurityGuard {
                 }
             }
         } catch (_: Throwable) {}
+        return false
+    }
 
-        // 2. Check Frida default TCP port
+    /**
+     * Detects Frida instrumentation framework:
+     * 1. Injected dynamic libraries in /proc/self/maps.
+     * 2. Frida default server port (27042).
+     */
+    fun isFridaDetected(): Boolean {
+        if (isFridaMapsPresent()) return true
+
+        // 2. Check Frida default TCP port (only called from IO background scan)
         try {
             Socket().use { socket ->
                 socket.connect(InetSocketAddress("127.0.0.1", 27042), 50)
@@ -120,9 +147,19 @@ object SecurityGuard {
 
     /**
      * Defensively terminates process if tampering or reverse engineering is identified in release builds.
+     * Always call from a background IO thread.
      */
     fun enforceIntegrityOrTerminate(context: Context? = null) {
-        if (!BuildConfig.DEBUG && isEnvironmentCompromised(context)) {
+        val now = System.currentTimeMillis()
+        if (cachedTamperDetected == null || now - lastScanTimestampMs > SCAN_CACHE_TTL_MS) {
+            val compromised = (!BuildConfig.DEBUG && isDebuggerAttached()) ||
+                isTraceDebuggingActive() ||
+                isFridaDetected() ||
+                isXposedDetected()
+            cachedTamperDetected = compromised
+            lastScanTimestampMs = now
+        }
+        if (!BuildConfig.DEBUG && cachedTamperDetected == true) {
             Process.killProcess(Process.myPid())
             System.exit(1)
         }

@@ -22,12 +22,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
+import com.marathi.vedcalendar.util.ProvideLocalizedContext
 
 /**
  * ॲप पहिल्यांदा उघडल्यावर युझरला दाखवला जाणारा
@@ -41,15 +44,16 @@ fun DisclaimerDialog(
     val context = LocalContext.current
     val scrollState = rememberScrollState()
 
-    Dialog(
-        onDismissRequest = { /* Non-cancelable: user must accept to proceed */ },
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false
-        )
-    ) {
-        Card(
+    ProvideLocalizedContext {
+        Dialog(
+            onDismissRequest = { /* Non-cancelable: user must accept to proceed */ },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
@@ -83,13 +87,13 @@ fun DisclaimerDialog(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "महत्त्वाचे डिस्क्लेमर व गोपनीयता",
+                            text = stringResource(R.string.disclaimer_title),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = VedPrimaryMaroon
                         )
                         Text(
-                            text = "Important Disclaimer & Privacy Terms",
+                            text = stringResource(R.string.disclaimer_subtitle),
                             fontSize = 11.sp,
                             color = Color(0xFF64748B)
                         )
@@ -109,23 +113,24 @@ fun DisclaimerDialog(
                 ) {
                     DisclaimerSection(
                         icon = Icons.Default.Info,
-                        title = "१. माहिती संकलन व आमचा हेतू:",
-                        content = "वेद दिनदर्शिकेमधील पंचांग, सण, उत्सव, ऐतिहासिक दिनविशेष, संत व महापुरुषांच्या जयंती-पुण्यतिथींची माहिती पारंपारिक संदर्भ, उपलब्ध दिनदर्शिका व विविध अधिकृत स्रोतांवरून अत्यंत आदराने व काळजीपूर्वक संकलित करण्यात आली आहे."
+                        title = stringResource(R.string.disclaimer_sec1_title),
+                        content = stringResource(R.string.disclaimer_sec1_content)
                     )
 
                     DisclaimerSection(
                         icon = Icons.Default.Gavel,
-                        title = "२. अनावधानाने झालेल्या त्रुटींबद्दल दिलगिरी:",
-                        content = "सर्व थोर राष्ट्रपुरुष, संत, क्रांतिकारक व देवता यांच्याबद्दल आमच्या मनात सर्वोच्च आदर आहे. माहितीचे संकलन करताना मानवी अनावधानाने किंवा संदर्भातील फरकामुळे नावांमध्ये, तिथींमध्ये अथवा उल्लेखात काही चूक/त्रुटी राहिल्यास आम्ही मनःपूर्वक दिलगिरी व्यक्त करतो."
+                        title = stringResource(R.string.disclaimer_sec2_title),
+                        content = stringResource(R.string.disclaimer_sec2_content)
                     )
 
                     DisclaimerSection(
                         icon = Icons.Default.Email,
-                        title = "३. तात्काळ दुरुस्तीची खात्री (High Priority):",
-                        content = "ॲपमधील कोणत्याही माहितीमध्ये त्रुटी किंवा चूक आढळल्यास कृपया आम्हाला तात्काळ कळवावे. आम्ही त्या सूचनेची तात्काळ दखल घेऊन सर्वोच्च प्राधान्याने (High Priority) आवश्यक ती सुधारणा करू."
+                        title = stringResource(R.string.disclaimer_sec3_title),
+                        content = stringResource(R.string.disclaimer_sec3_content)
                     )
 
                     // ईमेल संपर्क बॉक्स
+                    val emailSubject = stringResource(R.string.disclaimer_email_subject)
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = Color(0xFFF8FAFC),
@@ -136,7 +141,7 @@ fun DisclaimerDialog(
                                 try {
                                     val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                                         data = Uri.parse("mailto:codesworld24@gmail.com")
-                                        putExtra(Intent.EXTRA_SUBJECT, "वेद दिनदर्शिका माहिती दुरुस्ती / त्रुटी सूचना")
+                                        putExtra(Intent.EXTRA_SUBJECT, emailSubject)
                                     }
                                     context.startActivity(emailIntent)
                                 } catch (_: Exception) {}
@@ -155,7 +160,7 @@ fun DisclaimerDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
                                 Text(
-                                    text = "त्रुटी कळवण्यासाठी संपर्क ईमेल:",
+                                    text = stringResource(R.string.disclaimer_email_label),
                                     fontSize = 11.sp,
                                     color = Color(0xFF64748B)
                                 )
@@ -171,8 +176,8 @@ fun DisclaimerDialog(
 
                     DisclaimerSection(
                         icon = Icons.Default.Security,
-                        title = "४. १००% गोपनीयता व डेटा सुरक्षितता:",
-                        content = "आम्ही तुमच्या गोपनीयतेचा पूर्ण आदर करतो. हे ॲप्लिकेशन युझरचा कोणताही वैयक्तिक डेटा, संपर्क (Contacts), स्थान (Location), मीडिया किंवा गोपनीय माहिती गोळा (Collect) करत नाही किंवा कोणत्याही सर्व्हरवर साठवून ठेवत नाही. हे ॲप वापरण्यासाठी १००% सुरक्षित आहे."
+                        title = stringResource(R.string.disclaimer_sec4_title),
+                        content = stringResource(R.string.disclaimer_sec4_content)
                     )
                 }
 
@@ -198,7 +203,7 @@ fun DisclaimerDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "मला वरील सर्व नियम, डिस्क्लेमर आणि गोपनीयता मान्य आहे.",
+                        text = stringResource(R.string.disclaimer_checkbox_text),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFF1E293B),
@@ -224,12 +229,13 @@ fun DisclaimerDialog(
                         .height(48.dp)
                 ) {
                     Text(
-                        text = "सहमती दर्शवा आणि पुढे जा",
+                        text = stringResource(R.string.disclaimer_btn_accept),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
+        }
         }
     }
 }

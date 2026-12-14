@@ -59,10 +59,16 @@ data class RashiItemJson(
 
 object RashiBhavishyaDataSource {
 
-    val allMonths = listOf(
+    private val monthsMarathi = listOf(
         "जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून",
         "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"
     )
+    private val monthsEnglish = listOf(
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    )
+    val allMonths: List<String>
+        get() = if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) monthsEnglish else monthsMarathi
 
     private val gson = Gson()
     private val cacheByYear = ConcurrentHashMap<Int, RashiBhavishyaFile>()
@@ -95,7 +101,14 @@ object RashiBhavishyaDataSource {
      */
     fun getRashiBhavishya(context: Context, monthName: String, year: Int = 2026): List<RashiDetail> {
         appContext = context.applicationContext
-        val cleanMonth = allMonths.firstOrNull { monthName.contains(it) } ?: "नोव्हेंबर"
+        val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+        val isEn = lang == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
+        val monthIdx = (allMonths.indexOfFirst { monthName.contains(it, ignoreCase = true) }
+            .takeIf { it >= 0 }
+            ?: monthsMarathi.indexOfFirst { monthName.contains(it) }.takeIf { it >= 0 }
+            ?: monthsEnglish.indexOfFirst { monthName.contains(it, ignoreCase = true) }.takeIf { it >= 0 }
+            ?: 10)
+        val cleanMonth = allMonths[monthIdx]
 
         var dbMonthlyJson: Map<String, Any>? = null
         try {
@@ -103,8 +116,8 @@ object RashiBhavishyaDataSource {
             val jsonStr = rawJsonCacheByYear[year] ?: rawJsonCacheByYear[fallbackYear] ?: run {
                 val db = AppDatabase.getInstance(context)
                 runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                    db.calendarDao().getRashiBhavishyaJson(year)
-                        ?: db.calendarDao().getRashiBhavishyaJson(fallbackYear)
+                    db.calendarDao().getRashiBhavishyaJson(year, lang)
+                        ?: db.calendarDao().getRashiBhavishyaJson(fallbackYear, lang)
                 }
             }
             if (!jsonStr.isNullOrBlank()) {
@@ -113,22 +126,37 @@ object RashiBhavishyaDataSource {
                 @Suppress("UNCHECKED_CAST")
                 val monthlyMap = rootMap["monthly"] as? Map<String, Any>
                 @Suppress("UNCHECKED_CAST")
-                dbMonthlyJson = monthlyMap?.get(cleanMonth) as? Map<String, Any>
+                dbMonthlyJson = (monthlyMap?.get(cleanMonth)
+                    ?: monthlyMap?.get(monthsEnglish[monthIdx])
+                    ?: monthlyMap?.get(monthsMarathi[monthIdx])) as? Map<String, Any>
             }
         } catch (e: Exception) {
             Log.w("RashiBhavishyaDS", "Error reading monthly rashi JSON from DB", e)
         }
 
         val dataFile = loadYearData(context, year)
-        val defaultList = if (!dataFile.rashis.isNullOrEmpty()) dataFile.rashis else defaultRashiItems
+        val defaultList = if (!dataFile.rashis.isNullOrEmpty()) {
+            dataFile.rashis
+        } else if (isEn) {
+            defaultRashiItemsEn
+        } else {
+            defaultRashiItems
+        }
 
         return defaultList.map { rashiJson ->
             @Suppress("UNCHECKED_CAST")
-            val rashiOverride = dbMonthlyJson?.get(rashiJson.nameMarathi) as? Map<String, Any>
+            val rashiOverride = (dbMonthlyJson?.get(rashiJson.nameMarathi)
+                ?: dbMonthlyJson?.get(rashiJson.nameEnglish)
+                ?: dbMonthlyJson?.get(rashiJson.id)) as? Map<String, Any>
 
             val pred = rashiOverride?.get("pred")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.monthlyPredictions?.get(cleanMonth)
-                ?: "${cleanMonth} $year महिन्यात ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल. आर्थिक नियोजन व्यवस्थित ठेवावे."
+                ?: rashiJson.monthlyPredictions?.get(monthsEnglish[monthIdx])
+                ?: if (isEn) {
+                    "Planetary positions in $cleanMonth $year favor steady progress. Hard work will bring positive outcomes and financial planning will keep things balanced."
+                } else {
+                    "$cleanMonth $year महिन्यात ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल. आर्थिक नियोजन व्यवस्थित ठेवावे."
+                }
 
             val finalSwami = rashiOverride?.get("swami")?.toString()?.takeIf { it.isNotBlank() }
                 ?: rashiJson.swami
@@ -169,6 +197,21 @@ object RashiBhavishyaDataSource {
         RashiItemJson("meen", "मीन", "Pisces", "♓", "मासे", "गुरू", "जल", "३", "हळदी पिवळा", null)
     )
 
+    private val defaultRashiItemsEn = listOf(
+        RashiItemJson("mesh", "Aries", "Aries", "♈", "Ram", "Mars", "Fire", "9", "Red", null),
+        RashiItemJson("vrushabh", "Taurus", "Taurus", "♉", "Bull", "Venus", "Earth", "6", "White / Pink", null),
+        RashiItemJson("mithun", "Gemini", "Gemini", "♊", "Twins", "Mercury", "Air", "5", "Green", null),
+        RashiItemJson("kark", "Cancer", "Cancer", "♋", "Crab", "Moon", "Water", "2", "White / Pearl", null),
+        RashiItemJson("simha", "Leo", "Leo", "♌", "Lion", "Sun", "Fire", "1", "Orange / Gold", null),
+        RashiItemJson("kanya", "Virgo", "Virgo", "♍", "Maiden", "Mercury", "Earth", "5", "Green / Yellow", null),
+        RashiItemJson("tula", "Libra", "Libra", "♎", "Scales", "Venus", "Air", "6", "Pink / White", null),
+        RashiItemJson("vrushchik", "Scorpio", "Scorpio", "♏", "Scorpion", "Mars", "Water", "9", "Deep Red", null),
+        RashiItemJson("dhanu", "Sagittarius", "Sagittarius", "♐", "Archer", "Jupiter", "Fire", "3", "Yellow", null),
+        RashiItemJson("makar", "Capricorn", "Capricorn", "♑", "Sea-Goat", "Saturn", "Earth", "8", "Black / Navy", null),
+        RashiItemJson("kumbh", "Aquarius", "Aquarius", "♒", "Water-Bearer", "Saturn", "Air", "8", "Purple / Sky Blue", null),
+        RashiItemJson("meen", "Pisces", "Pisces", "♓", "Fish", "Jupiter", "Water", "3", "Turmeric Yellow", null)
+    )
+
     @Volatile
     private var cachedAvailableYears: List<Int>? = null
 
@@ -176,12 +219,13 @@ object RashiBhavishyaDataSource {
      * ॲप सुरू होताना बॅकग्राउंड थ्रेडवर (IO Dispatcher) राशी भविष्य डेटा मेमरीमध्ये प्री-वॉर्म करणे
      */
     suspend fun prewarm(context: Context, years: List<Int> = listOf(2026, 2027)) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
         try {
             val db = AppDatabase.getInstance(context)
-            val activeYears = db.calendarDao().getAvailableYearsDirect().ifEmpty { years }
+            val activeYears = db.calendarDao().getAvailableYearsDirect(lang).ifEmpty { years }
             for (year in activeYears) {
                 if (!cacheByYear.containsKey(year)) {
-                    val json = db.calendarDao().getRashiBhavishyaJson(year)
+                    val json = db.calendarDao().getRashiBhavishyaJson(year, lang)
                     if (!json.isNullOrBlank()) {
                         rawJsonCacheByYear[year] = json
                         val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
@@ -194,14 +238,32 @@ object RashiBhavishyaDataSource {
         } catch (_: Exception) {}
     }
 
+    suspend fun getRashiBhavishyaSuspend(context: Context, monthName: String, year: Int = 2026): List<RashiDetail> {
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            prewarm(context, listOf(year))
+            getRashiBhavishya(context, monthName, year)
+        }
+    }
+
+    suspend fun getDailyRashiBhavishyaSuspend(
+        context: Context,
+        calendar: java.util.Calendar = java.util.Calendar.getInstance()
+    ): List<DailyRashiDetail> {
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            prewarm(context, listOf(calendar.get(java.util.Calendar.YEAR)))
+            getDailyRashiBhavishya(context, calendar)
+        }
+    }
+
     fun getAvailableYears(context: Context): List<Int> {
         cachedAvailableYears?.let { return it }
+        val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
         return try {
             val db = AppDatabase.getInstance(context)
             val dbYears = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                db.calendarDao().getAvailableYearsDirect()
+                db.calendarDao().getAvailableYearsDirect(lang)
             }
-            val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context)
+            val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context, lang)
             val combined = (dbYears + syncedYears).distinct().sorted()
             if (combined.isNotEmpty()) {
                 cachedAvailableYears = combined
@@ -216,13 +278,14 @@ object RashiBhavishyaDataSource {
 
     private fun loadYearData(context: Context, year: Int): RashiBhavishyaFile {
         cacheByYear[year]?.let { return it }
+        val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
 
         // 1. Try Room Database first
         try {
             val json = rawJsonCacheByYear[year] ?: run {
                 val db = AppDatabase.getInstance(context)
                 runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                    db.calendarDao().getRashiBhavishyaJson(year)
+                    db.calendarDao().getRashiBhavishyaJson(year, lang)
                 }
             }
             if (!json.isNullOrBlank()) {
@@ -266,6 +329,9 @@ object RashiBhavishyaDataSource {
         val dayOfYear = calendar.get(java.util.Calendar.DAY_OF_YEAR)
         val year = calendar.get(java.util.Calendar.YEAR)
 
+        val lang = appContext?.let { com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(it) }
+            ?: com.marathi.vedcalendar.util.LanguageManager.getCurrentLanguageOrDefault()
+
         @Suppress("UNCHECKED_CAST")
         var dbDailyJson: Map<String, Any>? = null
         try {
@@ -274,8 +340,8 @@ object RashiBhavishyaDataSource {
                 if (appContext != null) {
                     val db = AppDatabase.getInstance(appContext!!)
                     runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                        db.calendarDao().getRashiBhavishyaJson(year)
-                            ?: db.calendarDao().getRashiBhavishyaJson(fallbackYear)
+                        db.calendarDao().getRashiBhavishyaJson(year, lang)
+                            ?: db.calendarDao().getRashiBhavishyaJson(fallbackYear, lang)
                     }
                 } else null
             }
@@ -412,7 +478,83 @@ object RashiBhavishyaDataSource {
             )
         )
 
-        return rashiConfigs.map { config ->
+        val rashiConfigsEn = listOf(
+            DailyConfig("mesh", "Aries", "Aries", "♈", "Ram", "Mars", "Fire", "9", "Red", "East",
+                listOf("A day filled with energy and confidence. Pending tasks will gain momentum with good support from colleagues.", "New opportunities may arise. Avoid hasty decisions and stay focused on your priorities."),
+                listOf("Good prospects for recognition or new responsibilities at work.", "Business owners can expect steady progress and new leads."),
+                listOf("Financial stability remains strong; avoid impulsive spending.", "Plan investments carefully for long-term gains."),
+                listOf("Warmth and harmony at home; enjoy meaningful time with loved ones.", "Support from family members keeps spirits high.")
+            ),
+            DailyConfig("vrushabh", "Taurus", "Taurus", "♉", "Bull", "Venus", "Earth", "6", "White/Pink", "South-East",
+                listOf("A calm and pleasant day ahead. Creative pursuits will bring satisfaction; stay mindful in financial matters.", "Steady efforts lead to success in important tasks. Helpful advice from friends proves valuable."),
+                listOf("Patience at the workplace brings appreciation.", "New initiatives and collaborations progress smoothly."),
+                listOf("Keep discretionary expenses in check to maintain your budget.", "Consistent income keeps finances comfortable."),
+                listOf("Harmony in relationships and peaceful atmosphere at home.", "Elders' blessings bring peace of mind.")
+            ),
+            DailyConfig("mithun", "Gemini", "Gemini", "♊", "Twins", "Mercury", "Air", "5", "Green", "North",
+                listOf("Your communication skills help resolve tricky matters smoothly today. Short travel is possible.", "Even with a busy schedule, tasks finish on time. Pleasant moments with friends lift your mood."),
+                listOf("Great day for professionals in media, IT, and education.", "Productive discussions can lead to promising agreements."),
+                listOf("Finances stay balanced; evaluate options before committing funds.", "Avoid unnecessary purchases today."),
+                listOf("Family plans and light conversations bring joy.", "Good news related to younger family members.")
+            ),
+            DailyConfig("kark", "Cancer", "Cancer", "♋", "Crab", "Moon", "Water", "2", "White/Pearl", "North-West",
+                listOf("Avoid emotional decisions today. Spiritual or reflective activities bring peace. Reconnecting with an old friend delights you.", "Stay focused at work; steady routine reduces stress."),
+                listOf("Diplomatic handling of workplace matters yields positive results.", "Maintain transparency in partnerships."),
+                listOf("Financial dealings run smoothly; steady returns on savings.", "Planned expenses stay well within reach."),
+                listOf("Affection and understanding prevail at home.", "A calm and supportive family environment keeps you grounded.")
+            ),
+            DailyConfig("simha", "Leo", "Leo", "♌", "Lion", "Sun", "Fire", "1", "Saffron/Gold", "East",
+                listOf("Leadership qualities shine today. Recognition and respect grow in your social and professional circles.", "Move forward with confidence; obstacles clear naturally."),
+                listOf("Strong support from seniors and mentors at work.", "Favorable day for expanding business plans."),
+                listOf("Good financial inflow and recovery of pending dues.", "Spending on meaningful causes brings satisfaction."),
+                listOf("Strong backing from family and elders.", "Cheerful and vibrant atmosphere at home.")
+            ),
+            DailyConfig("kanya", "Virgo", "Virgo", "♍", "Maiden", "Mercury", "Earth", "5", "Green/Yellow", "South",
+                listOf("Well-planned tasks succeed today. Attention to detail brings clear rewards; take care of rest and diet.", "Productive day for students and learners."),
+                listOf("Analytical, technical, and financial tasks progress well.", "Consistent effort pays off steadily."),
+                listOf("Smart budgeting prevents unexpected outlays.", "Banking and paperwork settle smoothly."),
+                listOf("Helpful support from relatives and close friends.", "Discuss decisions openly with family members.")
+            ),
+            DailyConfig("tula", "Libra", "Libra", "♎", "Scales", "Venus", "Air", "6", "White/Blue", "West",
+                listOf("Maintain balance in every decision today. Teamwork and partnerships bring rewarding outcomes.", "Interest in art, beauty, and creative hobbies increases."),
+                listOf("Collaborative efforts lead to strong accomplishments.", "Design, trade, and client-facing roles thrive."),
+                listOf("New avenues for income may open up.", "Financial balance remains healthy with steady savings."),
+                listOf("Peace and sweetness in personal relationships.", "Supportive friends stand by you.")
+            ),
+            DailyConfig("vrushchik", "Scorpio", "Scorpio", "♏", "Scorpion", "Mars", "Water", "9", "Deep Red", "North",
+                listOf("Determination and courage help you complete challenging tasks. Research and deep study feel rewarding.", "Keep plans private until they take shape."),
+                listOf("You handle competitive or demanding tasks effectively.", "Business growth looks encouraging."),
+                listOf("Financial resources strengthen steadily.", "Property or long-term asset discussions look favorable."),
+                listOf("Care and attentiveness toward family needs strengthen bonds.", "Trust in close relationships boosts morale.")
+            ),
+            DailyConfig("dhanu", "Sagittarius", "Sagittarius", "♐", "Archer", "Jupiter", "Fire", "3", "Yellow", "North-East",
+                listOf("Fortune favors your efforts today. Travel or higher learning brings positive momentum.", "Positive energy guides your social and spiritual interests."),
+                listOf("Favorable developments in career or advisory roles.", "Mentorship and teaching efforts receive appreciation."),
+                listOf("Financial growth and wise long-term investments.", "Generous and purposeful spending brings peace."),
+                listOf("Joyful moments and warm conversations at home.", "Good news from children or younger relatives.")
+            ),
+            DailyConfig("makar", "Capricorn", "Capricorn", "♑", "Crocodile", "Saturn", "Earth", "8", "Black/Dark Blue", "South",
+                listOf("Hard work earns due respect today. Discipline and patience keep everything on track.", "Prioritize rest alongside responsibilities."),
+                listOf("Good day to lay the foundation for long-term projects.", "Management and operations tasks flow steadily."),
+                listOf("Prudent saving keeps finances secure.", "Progress on clearing old obligations."),
+                listOf("Guidance from senior family members helps.", "Keep household discussions calm and constructive.")
+            ),
+            DailyConfig("kumbh", "Aquarius", "Aquarius", "♒", "Water Bearer", "Saturn", "Air", "8", "Purple/Sky Blue", "West",
+                listOf("Fresh, innovative ideas spark today. Technology and group collaborations move quickly.", "Mental clarity and peace keep you productive."),
+                listOf("Strong performance in team projects and creative problem-solving.", "New concepts receive encouraging feedback."),
+                listOf("Satisfactory financial flow; focus on safe savings.", "Unexpected small gains are possible."),
+                listOf("Great support from friends and social circle.", "Open and friendly environment at home.")
+            ),
+            DailyConfig("meen", "Pisces", "Pisces", "♓", "Fishes", "Jupiter", "Water", "3", "Turmeric Yellow", "North-East",
+                listOf("Peace of mind and intuition guide you well today. Creative and compassionate acts bring fulfillment.", "Stay attentive during financial transactions."),
+                listOf("Success for those in education, healthcare, and service fields.", "Cordial cooperation from coworkers."),
+                listOf("Steady income flow; keep track of routine expenses.", "Appreciation or small rewards may come your way."),
+                listOf("Affection and warmth surround family life.", "Pleasant conversations strengthen close bonds.")
+            )
+        )
+
+        val activeConfigs = if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) rashiConfigsEn else rashiConfigs
+        return activeConfigs.map { config ->
             val pIndex = (dayOfYear + config.nameMarathi.hashCode()) % config.predictions.size
             val cIndex = (dayOfYear + 1) % config.careerList.size
             val fIndex = (dayOfYear + 2) % config.financeList.size

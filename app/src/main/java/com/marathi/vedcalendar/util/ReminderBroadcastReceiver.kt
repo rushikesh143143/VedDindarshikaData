@@ -18,14 +18,15 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
         if (intent.action != ReminderNotificationManager.ACTION_REMINDER) {
             return
         }
+        val lCtx = LanguageManager.wrapContext(context)
         val title = intent.getStringExtra(ReminderNotificationManager.EXTRA_TITLE)
-            ?: context.getString(R.string.notif_reminder_default_title)
+            ?: lCtx.getString(R.string.notif_reminder_default_title)
         val desc = intent.getStringExtra(ReminderNotificationManager.EXTRA_DESC) ?: ""
         val date = intent.getStringExtra(ReminderNotificationManager.EXTRA_DATE) ?: ""
         val noteId = intent.getStringExtra(ReminderNotificationManager.EXTRA_ID) ?: ""
 
         android.util.Log.d("ReminderReceiver", "Showing notification for $title ($date)")
-        showNotification(context, noteId, title, desc, date)
+        showNotification(lCtx, noteId, title, desc, date)
     }
 
     @android.annotation.SuppressLint("MissingPermission")

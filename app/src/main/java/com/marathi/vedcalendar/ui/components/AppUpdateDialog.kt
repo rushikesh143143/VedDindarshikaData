@@ -15,12 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.marathi.vedcalendar.R
 import com.marathi.vedcalendar.ui.theme.VedPrimaryDark
 import com.marathi.vedcalendar.ui.theme.VedPrimaryMaroon
 
@@ -37,13 +39,14 @@ fun AppUpdateDialog(
     onUpdateClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Dialog(
-        onDismissRequest = { /* सक्तीचे अपडेट: बाहेर किंवा बॅक दाबून बंद होणार नाही */ },
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false
-        )
-    ) {
+    com.marathi.vedcalendar.util.ProvideLocalizedContext {
+        Dialog(
+            onDismissRequest = { /* सक्तीचे अपडेट: बाहेर किंवा बॅक दाबून बंद होणार नाही */ },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false
+            )
+        ) {
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -88,7 +91,7 @@ fun AppUpdateDialog(
                     border = BorderStroke(1.dp, Color(0xFFFDE68A))
                 ) {
                     Text(
-                        text = "नवीन फीचर्स • जलद परफॉर्मन्स",
+                        text = stringResource(R.string.update_badge_text),
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFB45309),
@@ -100,7 +103,7 @@ fun AppUpdateDialog(
 
                 // ३. मुख्य शीर्षक
                 Text(
-                    text = "नवीन अपडेट उपलब्ध!",
+                    text = stringResource(R.string.update_dialog_title),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = VedPrimaryDark,
@@ -111,7 +114,7 @@ fun AppUpdateDialog(
 
                 // ४. माहितीपर वर्णन
                 Text(
-                    text = "वेद दिनदर्शिकाचे नवीन आणि सुधारित व्हर्जन उपलब्ध आहे. अचूक पंचांग आणि सर्व नवीन फीचर्स अनलॉक करण्यासाठी आत्ताच अपडेट करा.",
+                    text = stringResource(R.string.update_dialog_desc),
                     fontSize = 13.sp,
                     lineHeight = 18.5.sp,
                     color = Color(0xFF64748B),
@@ -131,9 +134,9 @@ fun AppUpdateDialog(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        UpdateFeatureItem(text = "अचूक सण, पंचांग व शुभ दिवस अपडेट्स")
-                        UpdateFeatureItem(text = "नवीन धार्मिक आयकॉन्स व सुधारित डिझाइन")
-                        UpdateFeatureItem(text = "जलद परफॉर्मन्स व स्मूथ अनुभव")
+                        UpdateFeatureItem(text = stringResource(R.string.update_feature_1))
+                        UpdateFeatureItem(text = stringResource(R.string.update_feature_2))
+                        UpdateFeatureItem(text = stringResource(R.string.update_feature_3))
                     }
                 }
 
@@ -152,7 +155,7 @@ fun AppUpdateDialog(
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "डाऊनलोड पूर्ण झाले! ॲप री-स्टार्ट होत आहे...",
+                            text = stringResource(R.string.update_downloaded_restarting),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF15803D),
@@ -169,7 +172,7 @@ fun AppUpdateDialog(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "बॅकग्राउंडला डाऊनलोड सुरू आहे...",
+                                text = stringResource(R.string.update_downloading_bg),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = Color(0xFF475569)
@@ -193,7 +196,7 @@ fun AppUpdateDialog(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "डाऊनलोड पूर्ण झाल्यावर ॲप आपोआप पुन्हा सुरू होईल.",
+                            text = stringResource(R.string.update_downloading_hint),
                             fontSize = 11.5.sp,
                             color = Color(0xFF94A3B8),
                             textAlign = TextAlign.Center
@@ -217,7 +220,7 @@ fun AppUpdateDialog(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "ॲप अपडेट करा व नवीन फीचर्स मिळवा",
+                            text = stringResource(R.string.update_btn_action),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -226,6 +229,7 @@ fun AppUpdateDialog(
                 }
             }
         }
+    }
     }
 }
 

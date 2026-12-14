@@ -4,13 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import com.marathi.vedcalendar.R
 
 object WhatsAppShareHelper {
 
     /**
      * व्हॉट्सॲपवर डायरेक्ट शेअर करा (Standard Share to WhatsApp / Chooser fallback)
      */
-    fun shareTextToWhatsApp(context: Context, shareText: String, chooserTitle: String = "शेअर करा") {
+    fun shareTextToWhatsApp(context: Context, shareText: String, chooserTitle: String? = null) {
+        val lCtx = LanguageManager.wrapContext(context)
+        val title = chooserTitle?.takeIf { it.isNotBlank() } ?: lCtx.getString(R.string.whatsapp_chooser_default)
         try {
             val pm = context.packageManager
             val hasNormalWa = try { pm.getPackageInfo("com.whatsapp", 0); true } catch (_: Exception) { false }
@@ -26,13 +29,13 @@ object WhatsAppShareHelper {
                 }
             }
 
-            val chooser = Intent.createChooser(intent, chooserTitle).apply {
+            val chooser = Intent.createChooser(intent, title).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)
         } catch (e: Exception) {
             android.util.Log.e("WhatsAppShare", "Failed to share text to WhatsApp", e)
-            Toast.makeText(context, "शेअर करताना त्रुटी आली!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(lCtx, lCtx.getString(R.string.whatsapp_share_error), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -40,9 +43,10 @@ object WhatsAppShareHelper {
      * सेव्ह न केलेल्या नंबरवर थेट व्हॉट्सॲप मेसेज पाठवा (Official WhatsApp Deep Link)
      */
     fun shareTextToUnsavedNumber(context: Context, mobileNumber: String, shareText: String) {
+        val lCtx = LanguageManager.wrapContext(context)
         val cleanDigits = mobileNumber.replace(Regex("[^0-9]"), "")
         if (cleanDigits.length < 10) {
-            Toast.makeText(context, "कृपया योग्य १० अंकी मोबाईल नंबर टाका!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(lCtx, lCtx.getString(R.string.whatsapp_invalid_mobile), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -80,7 +84,7 @@ object WhatsAppShareHelper {
                 }
                 context.startActivity(webIntent)
             } catch (ex: Exception) {
-                Toast.makeText(context, "व्हॉट्सॲप उघडता आले नाही!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(lCtx, lCtx.getString(R.string.whatsapp_open_error), Toast.LENGTH_SHORT).show()
             }
         }
     }

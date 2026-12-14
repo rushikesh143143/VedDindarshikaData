@@ -382,6 +382,7 @@
 
     <!-- Native Ad Label -->
     <string name="ad_badge_label">जाहिरात</string>
+    <string name="ad_cta_fallback">अधिक माहिती</string>
 
     <!-- BackPage Tabs -->
     <string name="backpage_tab_gold_silver">सराफा बाजार</string>
@@ -459,4 +460,248 @@
     <string name="aarti_deity_format">देवता: %s</string>
     <string name="aarti_ganesh_namah">॥ श्री गणेशाय नमः ॥</string>
     <string name="aarti_footer_blessing">॥ शुभं भवतु • गणपती बाप्पा मोरया ॥</string>
+    <string name="aarti_category_all">सर्व</string>
+
+    <!-- Language Selection & Sync -->
+    <string name="lang_dialog_title">तुमची भाषा निवडा</string>
+    <string name="lang_dialog_subtitle">तुमची पसंतीची भाषा निवडा</string>
+    <string name="lang_dialog_continue">पुढे जा</string>
+    <string name="settings_language_title">ॲपची भाषा (Language)</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_marathi">मराठी</string>
+    <string name="settings_autostart_title">नोटिफिकेशन व ऑटो-स्टार्ट परवानगी</string>
+    <string name="settings_autostart_subtitle">फोन री-स्टार्ट झाल्यावरही पंचांग व सणांच्या सूचना मिळण्यासाठी चालू ठेवा</string>
+    <string name="settings_version_format">आवृत्ती %s</string>
+    <string name="sync_status_already_up_to_date">डेटा आधीच अद्ययावत आहे</string>
+    <string name="sync_status_complete">डेटा अपडेट पूर्ण झाले!</string>
+
+    <!-- Widget & Shortcut Labels -->
+    <string name="widget_panchang_label">आजचे पंचांग व तिथी</string>
+    <string name="widget_upcoming_label">आगामी सण व उपवास</string>
+    <string name="widget_rahukaal_prefix">राहुकाळ: </string>
+    <string name="shortcut_upcoming_default">आगामी सण</string>
+
+    <!-- App Update Dialog -->
+    <string name="update_badge_text">नवीन फीचर्स • जलद परफॉर्मन्स</string>
+    <string name="update_dialog_title">नवीन अपडेट उपलब्ध!</string>
+    <string name="update_dialog_desc">वेद दिनदर्शिकाचे नवीन आणि सुधारित व्हर्जन उपलब्ध आहे. अचूक पंचांग आणि सर्व नवीन फीचर्स अनलॉक करण्यासाठी आत्ताच अपडेट करा.</string>
+    <string name="update_feature_1">अचूक सण, पंचांग व शुभ दिवस अपडेट्स</string>
+    <string name="update_feature_2">नवीन धार्मिक आयकॉन्स व सुधारित डिझाइन</string>
+    <string name="update_feature_3">जलद परफॉर्मन्स व स्मूथ अनुभव</string>
+    <string name="update_downloaded_restarting">डाऊनलोड पूर्ण झाले! ॲप री-स्टार्ट होत आहे...</string>
+    <string name="update_downloading_bg">बॅकग्राउंडला डाऊनलोड सुरू आहे...</string>
+    <string name="update_downloading_hint">डाऊनलोड पूर्ण झाल्यावर ॲप आपोआप पुन्हा सुरू होईल.</string>
+    <string name="update_btn_action">ॲप अपडेट करा व नवीन फीचर्स मिळवा</string>
+
+    <!-- Disclaimer Dialog -->
+    <string name="disclaimer_title">महत्त्वाचे डिस्क्लेमर व गोपनीयता</string>
+    <string name="disclaimer_subtitle">Important Disclaimer &amp; Privacy Terms</string>
+    <string name="disclaimer_sec1_title">१. माहिती संकलन व आमचा हेतू:</string>
+    <string name="disclaimer_sec1_content">वेद दिनदर्शिकेमधील पंचांग, सण, उत्सव, ऐतिहासिक दिनविशेष, संत व महापुरुषांच्या जयंती-पुण्यतिथींची माहिती पारंपारिक संदर्भ, उपलब्ध दिनदर्शिका व विविध अधिकृत स्रोतांवरून अत्यंत आदराने व काळजीपूर्वक संकलित करण्यात आली आहे.</string>
+    <string name="disclaimer_sec2_title">२. अनावधानाने झालेल्या त्रुटींबद्दल दिलगिरी:</string>
+    <string name="disclaimer_sec2_content">सर्व थोर राष्ट्रपुरुष, संत, क्रांतिकारक व देवता यांच्याबद्दल आमच्या मनात सर्वोच्च आदर आहे. माहितीचे संकलन करताना मानवी अनावधानाने किंवा संदर्भातील फरकामुळे नावांमध्ये, तिथींमध्ये अथवा उल्लेखात काही चूक/त्रुटी राहिल्यास आम्ही मनःपूर्वक दिलगिरी व्यक्त करतो.</string>
+    <string name="disclaimer_sec3_title">३. तात्काळ दुरुस्तीची खात्री (High Priority):</string>
+    <string name="disclaimer_sec3_content">ॲपमधील कोणत्याही माहितीमध्ये त्रुटी किंवा चूक आढळल्यास कृपया आम्हाला तात्काळ कळवावे. आम्ही त्या सूचनेची तात्काळ दखल घेऊन सर्वोच्च प्राधान्याने (High Priority) आवश्यक ती सुधारणा करू.</string>
+    <string name="disclaimer_email_subject">वेद दिनदर्शिका माहिती दुरुस्ती / त्रुटी सूचना</string>
+    <string name="disclaimer_email_label">त्रुटी कळवण्यासाठी संपर्क ईमेल:</string>
+    <string name="disclaimer_sec4_title">४. १००% गोपनीयता व डेटा सुरक्षितता:</string>
+    <string name="disclaimer_sec4_content">आम्ही तुमच्या गोपनीयतेचा पूर्ण आदर करतो. हे ॲप्लिकेशन युझरचा कोणताही वैयक्तिक डेटा, संपर्क (Contacts), स्थान (Location), मीडिया किंवा गोपनीय माहिती गोळा (Collect) करत नाही किंवा कोणत्याही सर्व्हरवर साठवून ठेवत नाही. हे ॲप वापरण्यासाठी १००% सुरक्षित आहे.</string>
+    <string name="disclaimer_checkbox_text">मला वरील सर्व नियम, डिस्क्लेमर आणि गोपनीयता मान्य आहे.</string>
+    <string name="disclaimer_btn_accept">सहमती दर्शवा आणि पुढे जा</string>
+
+    <!-- Mandatory Permission & Sync Progress -->
+    <string name="permission_bullet_1">दररोज सकाळी अचूक पंचांग</string>
+    <string name="permission_bullet_2">संकष्टी चतुर्थी व एकादशी स्मरणपत्र</string>
+    <string name="permission_bullet_3">महत्त्वाचे सण व सुट्ट्यांच्या अपडेट्स</string>
+    <string name="download_progress_percent">%d%% पूर्ण</string>
+
+    <!-- Ticker & Share Dialog -->
+    <string name="ticker_today_label">आज</string>
+    <string name="ticker_no_special_festival">आज कोणताही विशेष सण नाही</string>
+    <string name="ticker_sunrise_format">सूर्योदय: %s</string>
+    <string name="ticker_sunset_format">सूर्यास्त: %s</string>
+    <string name="ticker_nakshatra_format">नक्षत्र: %s</string>
+    <string name="ticker_moonrise_format">चंद्रोदय: %s</string>
+    <string name="share_err_english_digits">फक्त इंग्रजी अंकात (0-9) नंबर टाका.</string>
+    <string name="share_err_invalid_start">मोबाईल नंबर ६, ७, ८ किंवा ९ ने सुरू होणे आवश्यक आहे.</string>
+    <string name="share_err_incomplete">कृपया पूर्ण १० अंकी मोबाईल नंबर टाका (%d/10).</string>
+    <string name="share_dialog_title">व्हॉट्सॲपवर शेअर करण्यासाठी खालील पर्याय निवडा</string>
+    <string name="share_dialog_subtitle">तुमच्याकडे नंबर सेव्ह नसला तरी जर तो नंबर व्हॉट्सॲपवर असेल तर शेअर करू शकता</string>
+    <string name="share_btn_direct_whatsapp">व्हॉट्सॲपवर डायरेक्ट शेअर करा</string>
+    <string name="share_btn_hide_box">नंबर बॉक्स लपवा</string>
+    <string name="share_btn_unsaved_number">नंबर सेव्ह नसल्यावर शेअर करा</string>
+    <string name="share_enter_mobile_label">मोबाईल नंबर प्रविष्ट करा:</string>
+    <string name="share_mobile_hint">इथे नंबर टाईप करा</string>
+    <string name="share_paste_desc">पेस्ट करा</string>
+    <string name="share_btn_send">पाठवा</string>
+    <string name="share_india_note">💡 टीप: हे फीचर सध्या फक्त भारतासाठी (+91) उपलब्ध आहे.</string>
+
+    <!-- Status Maker Dialog Extras -->
+    <string name="status_card_title_festivals">आजचे पंचांग व दिनविशेष कार्ड</string>
+    <string name="status_card_title_daily">आजचे पंचांग व सुविचार कार्ड</string>
+    <string name="status_card_subtitle_festivals">आजचे पंचांग, दिनविशेष व सदिच्छा शेअर करा</string>
+    <string name="status_card_subtitle_daily">आजचे पंचांग व सुविचार आपल्या नावासह शेअर करा</string>
+    <string name="status_tab_daily_full">दैनिक पंचांग व सुविचार</string>
+    <string name="status_tab_festival_full_count">सण / उत्सव (%d)</string>
+    <string name="status_select_occasion">प्रसंग किंवा सण निवडा:</string>
+    <string name="status_no_festival_prompt">आज कॅलेंडरमध्ये विशेष सण नोंदवलेला नाही. आपण खाली कोणताही सण, उत्सव किंवा महापुरुषांचे नाव लिहू शकता:</string>
+    <string name="status_custom_event_label">सण / प्रसंग किंवा महापुरुषाचे नाव</string>
+    <string name="status_select_main_title">मुख्य शीर्षक निवडा:</string>
+    <string name="status_tribute_msg_label">आदरांजली संदेश मजकूर:</string>
+    <string name="status_greeting_msg_label">सदिच्छा व शुभेच्छा संदेश:</string>
+    <string name="status_editable_hint">✏️ बदलू शकता</string>
+    <string name="status_sender_tribute_label">विनम्र अभिवादक (आपले नाव / कुटुंब):</string>
+    <string name="status_sender_wish_label">शुभेच्छुक (आपले नाव / कुटुंब):</string>
+
+    <!-- Panchang Table Screen -->
+    <string name="panchang_screen_title">मासिक पंचांग तक्ता</string>
+    <string name="panchang_mumbai_time_badge">मुंबई वेळेप्रमाणे</string>
+    <string name="panchang_year_label">वर्ष : </string>
+    <string name="panchang_year_unavailable">%s या वर्षाचा पंचांग तक्ता उपलब्ध नाही</string>
+    <string name="panchang_month_unavailable">%s महिन्याचा पंचांग तक्ता लवकरच उपलब्ध होईल</string>
+    <string name="panchang_doc_unavailable">सदर वर्षाचा पंचांग तक्ता उपलब्ध नाही</string>
+    <string name="panchang_col_date">ता.</string>
+    <string name="panchang_col_day">वार</string>
+    <string name="panchang_col_tithi">तिथी</string>
+    <string name="panchang_col_time">वेळ</string>
+    <string name="panchang_col_nakshatra">नक्षत्र</string>
+    <string name="panchang_col_yoga">योग</string>
+    <string name="panchang_col_karana">करण</string>
+    <string name="panchang_col_rashi">चंद्रराशी (बदल वेळेसह)</string>
+    <string name="panchang_col_sunrise">सूर्योदय</string>
+    <string name="panchang_col_sunset">सूर्यास्त</string>
+    <string name="panchang_col_bha_saur">भा.सौर</string>
+
+    <!-- Search Screen Tags & Badges -->
+    <string name="search_tag_diwali">दिवाळी</string>
+    <string name="search_tag_this_month">या महिन्यातले सण</string>
+    <string name="search_tag_fasting">उपवास</string>
+    <string name="search_tag_buy_gold">सोने खरेदी</string>
+    <string name="search_tag_gudhi_padwa">गुढीपाडवा</string>
+    <string name="search_tag_ganeshotsav">गणेशोत्सव</string>
+    <string name="search_tag_mahashivratri">महाशिवरात्री</string>
+    <string name="search_tag_holi">होळी</string>
+    <string name="search_tag_dasara">दसरा</string>
+    <string name="search_tag_makar_sankranti">मकर संक्रांत</string>
+    <string name="search_tag_nagpanchami">नागपंचमी</string>
+    <string name="search_badge_ekadashi">🚩 एकादशी</string>
+    <string name="search_badge_sankashti">🌙 संकष्टी</string>
+    <string name="search_badge_purnima">🌕 पौर्णिमा</string>
+    <string name="search_badge_amavasya">🌑 अमावास्या</string>
+    <string name="search_badge_shubh">✨ शुभ दिवस</string>
+    <string name="search_empty_for_query">‘%s’ साठी सण सापडला नाही</string>
+
+    <!-- Day Detail Extras -->
+    <string name="detail_create_banner_cta">व्हॉट्सॲप स्टेटस व सण शुभेच्छा बॅनर बनवा ❯</string>
+    <string name="detail_share_whatsapp_desc">व्हॉट्सॲप स्टेटस शेअर करा</string>
+    <string name="detail_shravan_maas_badge">🌿 श्रावण मास</string>
+    <string name="detail_shravani_somwar_badge">🕉️ श्रावणी सोमवार</string>
+    <string name="detail_chandra_rashi">चंद्ररास</string>
+    <string name="detail_choghadiya_clock_title">थेट राहुकाळ व चोघडिया घड्याळ</string>
+    <string name="detail_choghadiya_rahukaal_now">राहुकाळ सुरू आहे (अशुभ काळ)</string>
+    <string name="detail_choghadiya_rahukaal_desc">वेळ: %s • या काळात नवीन कार्य, खरेदी, प्रवास किंवा करार सुरू करणे टाळावे.</string>
+    <string name="detail_choghadiya_shubh_now">%s मुहूर्त सुरू आहे (शुभ काळ)</string>
+    <string name="detail_choghadiya_shubh_desc">हा काळ नवीन कामे, पूजा, खरेदी व प्रवासासाठी अत्यंत शुभ व फलदायी आहे.</string>
+    <string name="detail_choghadiya_current">सध्या: %s मुहूर्त</string>
+    <string name="detail_choghadiya_weekday">वार: %s</string>
+    <string name="detail_choghadiya_today_rahukaal">आजचा राहुकाळ: %s</string>
+    <string name="detail_choghadiya_char_medium">चर (मध्यम)</string>
+    <string name="detail_choghadiya_normal">सामान्य काळ</string>
+    <string name="detail_choghadiya_hide">चोघडिया सारणी लपवा ▲</string>
+    <string name="detail_choghadiya_show">आजचे सर्व दिवस चोघडिया पहा ▼</string>
+    <string name="detail_choghadiya_count">८ मुहूर्त</string>
+    <string name="detail_choghadiya_active_now">सध्या सुरू</string>
+    <string name="detail_choghadiya_night">रात्र मुहूर्त</string>
+    <string name="detail_choghadiya_udveg">उद्वेग</string>
+    <string name="detail_choghadiya_char">चर</string>
+    <string name="detail_choghadiya_labh">लाभ</string>
+    <string name="detail_choghadiya_amrit">अमृत</string>
+    <string name="detail_choghadiya_kaal">काल</string>
+    <string name="detail_choghadiya_shubh">शुभ</string>
+    <string name="detail_choghadiya_rog">रोग</string>
+    <string name="detail_moon_phase_label">चंद्राची कला: %s</string>
+    <string name="detail_moonrise_time_label">चंद्रोदय वेळ: %s</string>
+    <string name="detail_moon_purnima">पौर्णिमा (पूर्ण चंद्रबिंब)</string>
+    <string name="detail_moon_amavasya">अमावस्या (दर्श चंद्र)</string>
+    <string name="detail_moon_shukla_bal">शुक्ल पक्ष (बालचंद्र)</string>
+    <string name="detail_moon_shukla_wadh">शुक्ल पक्ष (वाढती कोर)</string>
+    <string name="detail_moon_shukla_half">शुक्ल अष्टमी (अर्धचंद्र)</string>
+    <string name="detail_moon_shukla_gibbous">शुक्ल पक्ष (कुबडा चंद्र)</string>
+    <string name="detail_moon_shukla_late">शुक्ल त्रयोदशी/चतुर्दशी</string>
+    <string name="detail_moon_krishna_early">कृष्ण पक्ष (उतरता चंद्र)</string>
+    <string name="detail_moon_krishna_waning">कृष्ण पक्ष (उतरती कला)</string>
+    <string name="detail_moon_krishna_half">कृष्ण अष्टमी (अर्धचंद्र)</string>
+    <string name="detail_moon_krishna_crescent">कृष्ण पक्ष (कमी होणारी कोर)</string>
+    <string name="detail_moon_krishna_late">कृष्ण त्रयोदशी/चतुर्दशी</string>
+    <string name="detail_chip_today">📅 आजचा दिवस</string>
+    <string name="detail_chip_share">🌺 व्हॉट्सॲप स्टेटस शेअर करा</string>
+    <string name="detail_chip_panchang">🕉️ आजचे पंचांग</string>
+    <string name="detail_chip_choghadiya">⏰ आजची चोघडिया</string>
+    <string name="detail_chip_muhurat">✨ आजचे मुहूर्त</string>
+    <string name="detail_chip_suvichar">📜 आजचा सुविचार</string>
+    <string name="detail_chip_notes">📝 आजच्या माझ्या नोंदी</string>
+
+    <!-- BackPage Extras -->
+    <string name="backpage_select_year">वर्ष निवडा:</string>
+    <string name="backpage_daily_rashi_tab">आजचे दैनिक (%s)</string>
+    <string name="backpage_monthly_rashi_tab">मासिक राशीभविष्य</string>
+    <string name="backpage_daily_rashi_title">आजचे दैनिक राशीभविष्य</string>
+    <string name="backpage_daily_rashi_badge">%s दैनिक</string>
+    <string name="backpage_daily_rashi_share_title">दैनिक राशीभविष्य शेअर करा</string>
+    <string name="backpage_daily_share_template">🔮 आजचे दैनिक राशीभविष्य (%1$s %2$s)\n📅 तारीख: %3$s\n\n⭐ आजचे भविष्य:\n%4$s\n\n💼 कार्यक्षेत्र: %5$s\n💰 आर्थिक: %6$s\n👨‍👩‍👧 कुटुंब: %7$s\n\n✨ शुभ अंक: %8$s | शुभ रंग: %9$s | दिशा: %10$s\n\nसौजन्य: वेद दिनदर्शिका\n\n📲 वेद दिनदर्शिका ॲप डाउनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_daily_career">नोकरी/व्यवसाय</string>
+    <string name="backpage_daily_finance">आर्थिक स्थिती</string>
+    <string name="backpage_daily_family">कुटुंब व आरोग्य</string>
+    <string name="backpage_shubh_ank_label">शुभ अंक</string>
+    <string name="backpage_shubh_rang_label">शुभ रंग</string>
+    <string name="backpage_shubh_disha_label">शुभ दिशा</string>
+    <string name="backpage_upcoming_badge">आगामी</string>
+    <string name="backpage_upcoming_star_badge">⭐ आगामी</string>
+    <string name="backpage_past_done">झालेला</string>
+    <string name="backpage_past_done_fem">झालेली</string>
+    <string name="backpage_next_day_prefix">पुढील: %s</string>
+    <string name="backpage_vivah_upcoming_title">💍 पुढील आगामी विवाह मुहूर्त</string>
+    <string name="backpage_vivah_empty">वर्ष %s साठी विवाह मुहूर्त अद्याप उपलब्ध नाहीत.</string>
+    <string name="backpage_vivah_all_list">सर्व विवाह मुहूर्त यादी (%s):</string>
+    <string name="backpage_chaturthi_upcoming_sankashti">⭐ पुढील आगामी संकष्टी चतुर्थी</string>
+    <string name="backpage_chaturthi_upcoming_vinayak">⭐ पुढील आगामी विनायक चतुर्थी</string>
+    <string name="backpage_chaturthi_upcoming_all">⭐ पुढील आगामी चतुर्थी</string>
+    <string name="backpage_chaturthi_all_list">सर्व चतुर्थी यादी (%s):</string>
+    <string name="backpage_chaturthi_empty">वर्ष %s साठी चतुर्थी यादी अद्याप उपलब्ध नाही.</string>
+    <string name="backpage_ekadashi_upcoming_title">🚩 पुढील आगामी एकादशी</string>
+    <string name="backpage_ekadashi_upcoming_badge">🚩 आगामी</string>
+    <string name="backpage_ekadashi_all_list">सर्व एकादशी यादी (%s):</string>
+    <string name="backpage_ekadashi_empty">वर्ष %s साठी एकादशी यादी अद्याप उपलब्ध नाही.</string>
+    <string name="backpage_holidays_upcoming_title">पुढील आगामी शासकीय सुट्टी</string>
+    <string name="backpage_holidays_empty">वर्ष %s साठी शासकीय सुट्ट्यांची यादी अद्याप उपलब्ध नाही.</string>
+    <string name="backpage_holidays_all_list">सर्व शासकीय व सार्वजनिक सुट्ट्या (%s)</string>
+    <string name="backpage_holiday_share_title">सुट्टी शेअर करा</string>
+    <string name="backpage_share_holiday_template">🇮🇳 *%1$s* (%2$s)\n📅 दिनांक: %3$s (%4$s)\n\nअधिक सण, पंचांग व सुट्ट्या पाहण्यासाठी डाऊनलोड करा:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- WhatsApp Helper -->
+    <string name="whatsapp_chooser_default">शेअर करा</string>
+    <string name="whatsapp_share_error">शेअर करताना त्रुटी आली!</string>
+    <string name="whatsapp_invalid_mobile">कृपया योग्य १० अंकी मोबाईल नंबर टाका!</string>
+    <string name="whatsapp_open_error">व्हॉट्सॲप उघडता आले नाही!</string>
+
+    <!-- Status Image Generator Canvas & Share -->
+    <string name="status_qr_cta_title">अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा!</string>
+    <string name="status_qr_cta_sub">QR स्कॅन करा • मोफत मराठी ॲप</string>
+    <string name="status_qr_app_short">वेद दिनदर्शिका</string>
+    <string name="status_qr_line1">अचूक पंचांग व दिनविशेषांसाठी</string>
+    <string name="status_qr_line2">मोफत मराठी ॲप डाउनलोड करा</string>
+    <string name="status_share_tithi_prefix">✨ तिथी: %s</string>
+    <string name="status_share_suvichar_label">💭 सुविचार:</string>
+    <string name="status_share_download_cta">📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*</string>
+    <string name="status_panchang_sunrise_sunset">🌅 सूर्योदय / सूर्यास्त</string>
+    <string name="status_panchang_sunrise_sunset_val">%1$s ते %2$s</string>
+    <string name="status_panchang_nakshatra_rashi">⭐ नक्षत्र / चंद्ररास</string>
+    <string name="status_panchang_amritkaal">🟢 अमृत काळ</string>
+    <string name="status_panchang_rahukaal">🔴 राहुकाळ</string>
+    <string name="status_panchang_yoga_karana">✨ योग / करण</string>
+    <string name="status_panchang_moonrise">🌙 चंद्रोदय</string>
+    <string name="status_panchang_abhijit">🕰️ अभिजित मुहूर्त</string>
+    <string name="status_sender_prefix">शुभेच्छुक: %s</string>
+    <string name="status_banner_tribute_sender">विनम्र अभिवादक</string>
+    <string name="status_banner_wish_sender">शुभेच्छुक</string>
 </resources>

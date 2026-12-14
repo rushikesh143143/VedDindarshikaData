@@ -25,7 +25,30 @@ internal data class TimeOfDayGreeting(
 
 object StatusImageGenerator {
 
-    internal fun getTimeOfDayGreeting(hourOfDay: Int): TimeOfDayGreeting {
+    internal fun getTimeOfDayGreeting(
+        hourOfDay: Int,
+        isEnglish: Boolean = LanguageManager.isEnglish()
+    ): TimeOfDayGreeting {
+        if (isEnglish) {
+            return when (hourOfDay) {
+                in 4..11 -> TimeOfDayGreeting(
+                    cardFooter = "🌸 Good Morning! Wishing you a joyful and blessed day! 🌸",
+                    shareMessage = "🙏 Good Morning! Wishing you a wonderful and auspicious day ahead."
+                )
+                in 12..16 -> TimeOfDayGreeting(
+                    cardFooter = "☀️ Good Afternoon! May the rest of your day be peaceful and successful! ☀️",
+                    shareMessage = "🙏 Good Afternoon! Wishing you a pleasant and productive rest of the day."
+                )
+                in 17..19 -> TimeOfDayGreeting(
+                    cardFooter = "🌇 Good Evening! Wishing you a calm and joyful evening! 🌇",
+                    shareMessage = "🙏 Good Evening! May your evening be serene, blessed, and joyful."
+                )
+                else -> TimeOfDayGreeting(
+                    cardFooter = "🌙 Good Night! Wishing you peaceful sleep and sweet dreams! 🌙",
+                    shareMessage = "🙏 Good Night! Wishing you a calm and restful night."
+                )
+            }
+        }
         return when (hourOfDay) {
             in 4..11 -> TimeOfDayGreeting(
                 cardFooter = "🌸 शुभ प्रभात! आपला दिवस मंगलमय व आनंदाचा जावो! 🌸",
@@ -83,14 +106,14 @@ object StatusImageGenerator {
         }
     }
 
-    private fun prepareQrCtaLayout(contentWidth: Int, titleColorHex: String): StaticLayout {
+    private fun prepareQrCtaLayout(context: Context, contentWidth: Int, titleColorHex: String): StaticLayout {
         val ctaTitlePaint = TextPaint().apply {
             color = Color.parseColor(titleColorHex)
             textSize = 29f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             isAntiAlias = true
         }
-        val ctaTitleText = "अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा!"
+        val ctaTitleText = context.getString(R.string.status_qr_cta_title)
         // Available width: contentWidth(920) - leftPad(20) - qr(166) - gap(18) - gap(16) - icon(124) - rightPad(22) = 554
         return StaticLayout.Builder.obtain(
             ctaTitleText,
@@ -184,7 +207,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText("वेद दिनदर्शिका", iconCenterX, iconTop + iconSize + 28f, iconCaptionPaint)
+        canvas.drawText(context.getString(R.string.status_qr_app_short), iconCenterX, iconTop + iconSize + 28f, iconCaptionPaint)
 
         // मध्यभागी ठळक डाउनलोड संदेश + Google Play बॅज
         val ctaLeft = qrLeft + qrSize + 18f
@@ -200,7 +223,7 @@ object StatusImageGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             isAntiAlias = true
         }
-        canvas.drawText("QR स्कॅन करा • मोफत मराठी ॲप", ctaLeft, ctaSubY, ctaSubPaint)
+        canvas.drawText(context.getString(R.string.status_qr_cta_sub), ctaLeft, ctaSubY, ctaSubPaint)
 
         val badgeTop = ctaSubY + 14f
         val badgeRect = RectF(ctaLeft, badgeTop, ctaLeft + 248f, badgeTop + 38f)
@@ -230,12 +253,13 @@ object StatusImageGenerator {
         senderName: String? = null,
         isWhatsAppOnly: Boolean = false
     ) {
+        val lCtx = LanguageManager.wrapContext(context)
         val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val timeGreeting = getTimeOfDayGreeting(currentHour)
+        val timeGreeting = getTimeOfDayGreeting(currentHour, LanguageManager.isEnglish(context))
 
         // दैनिक पंचांग शेअर करताना इमेज व मजकुरामध्ये 'शुभेच्छुक' नाव दाखवायचे नाही
         val bitmap = renderDailyPanchangBitmap(
-            context = context,
+            context = lCtx,
             day = day,
             monthName = monthName,
             senderName = null,
@@ -243,14 +267,14 @@ object StatusImageGenerator {
         )
 
         val finalShareText = buildDailyPanchangShareText(
-            context = context,
+            context = lCtx,
             day = day,
             monthName = monthName,
             timeGreeting = timeGreeting
         )
 
         dispatchShare(
-            context = context,
+            context = lCtx,
             bitmap = bitmap,
             fileName = "panchang_status.png",
             shareText = finalShareText,
@@ -264,24 +288,25 @@ object StatusImageGenerator {
         monthName: String,
         timeGreeting: TimeOfDayGreeting
     ): String {
+        val lCtx = LanguageManager.wrapContext(context)
         val pkg = context.packageName.ifBlank { "com.marathi.vedcalendar" }
         val tithiLine = day.tithi?.takeIf { it.isNotBlank() } ?: ""
         return buildString {
-            appendLine("॥ वेद दिनदर्शिका ॥")
+            appendLine(lCtx.getString(R.string.status_header_title))
             appendLine("📅 ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
             if (tithiLine.isNotEmpty()) {
-                appendLine("✨ तिथी: $tithiLine")
+                appendLine(lCtx.getString(R.string.status_share_tithi_prefix, tithiLine))
             }
             if (day.safeFestivals.isNotEmpty()) {
-                appendLine("आज : ${day.safeFestivals.joinToString(", ")}")
+                appendLine(lCtx.getString(R.string.status_festival_line, day.safeFestivals.joinToString(", ")))
             }
             appendLine()
-            appendLine("💭 सुविचार:")
+            appendLine(lCtx.getString(R.string.status_share_suvichar_label))
             appendLine("\"${day.suvichar}\"")
             appendLine()
             appendLine(timeGreeting.shareMessage)
             appendLine()
-            appendLine("📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*")
+            appendLine(lCtx.getString(R.string.status_share_download_cta))
             append("https://play.google.com/store/apps/details?id=$pkg")
         }
     }
@@ -293,6 +318,7 @@ object StatusImageGenerator {
         senderName: String? = null,
         timeGreeting: TimeOfDayGreeting = getTimeOfDayGreeting(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
     ): Bitmap {
+        val lCtx = LanguageManager.wrapContext(context)
         val hasSender = !senderName.isNullOrBlank()
         val width = 1080
         val leftMargin = 80f
@@ -346,7 +372,7 @@ object StatusImageGenerator {
         val senderSpacing = if (hasSender) 24f else 0f
 
         // ५. QR कोड + अ‍ॅप आयकॉन + डाउनलोड संदेश कार्ड उंची
-        val ctaTitleLayout = prepareQrCtaLayout(contentWidth, "#7F1D1D")
+        val ctaTitleLayout = prepareQrCtaLayout(lCtx, contentWidth, "#7F1D1D")
         val qrCardHeight = computeQrCardHeight(ctaTitleLayout)
 
         // ६. वेळेनुसार शुभेच्छा फुटर Layout
@@ -429,7 +455,7 @@ object StatusImageGenerator {
             isAntiAlias = true
             setShadowLayer(6f, 0f, 3f, Color.parseColor("#66000000"))
         }
-        canvas.drawText(context.getString(R.string.status_header_title), width / 2f, 122f, headerPaint)
+        canvas.drawText(lCtx.getString(R.string.status_header_title), width / 2f, 122f, headerPaint)
 
         val subHeaderPaint = Paint().apply {
             color = Color.parseColor("#FDE68A")
@@ -437,7 +463,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_subheader_title), width / 2f, 174f, subHeaderPaint)
+        canvas.drawText(lCtx.getString(R.string.status_subheader_title), width / 2f, 174f, subHeaderPaint)
 
         // २. मध्यभागी क्रीम तारीख कार्ड (Elevated Cream Card + Crimson-Amber Top Ribbon)
         val heroRect = RectF(leftMargin, heroTop, rightMargin, heroTop + heroHeight)
@@ -538,7 +564,7 @@ object StatusImageGenerator {
                 textAlign = Paint.Align.CENTER
                 isAntiAlias = true
             }
-            canvas.drawText(context.getString(R.string.status_festivals_header), width / 2f, currentY + 46f, festHeaderPaint)
+            canvas.drawText(lCtx.getString(R.string.status_festivals_header), width / 2f, currentY + 46f, festHeaderPaint)
 
             canvas.save()
             canvas.translate(leftMargin + 30f, currentY + 68f)
@@ -585,15 +611,19 @@ object StatusImageGenerator {
         val nakshatraText = day.displayNakshatra.ifBlank { "-" }
         val yogaText = day.displayYoga.ifBlank { "-" }
         val karanaText = day.displayKarana.ifBlank { "-" }
-        val moonOrAbhijitLabel = if (!day.moonrise.isNullOrBlank()) "🌙 चंद्रोदय" else "🕰️ अभिजित मुहूर्त"
+        val moonOrAbhijitLabel = if (!day.moonrise.isNullOrBlank()) {
+            lCtx.getString(R.string.status_panchang_moonrise)
+        } else {
+            lCtx.getString(R.string.status_panchang_abhijit)
+        }
         val moonOrAbhijitVal = day.moonrise?.takeIf { it.isNotBlank() } ?: day.abhijitMuhurat
 
         val panchangItems = listOf(
-            "🌅 सूर्योदय / सूर्यास्त" to "${day.safeSunrise} ते ${day.safeSunset}",
-            "⭐ नक्षत्र / चंद्ररास" to "$nakshatraText • ${day.displayRashi}",
-            "🟢 अमृत काळ" to day.amritKaal,
-            "🔴 राहुकाळ" to day.rahukaal,
-            "✨ योग / करण" to "$yogaText • $karanaText",
+            lCtx.getString(R.string.status_panchang_sunrise_sunset) to lCtx.getString(R.string.status_panchang_sunrise_sunset_val, day.safeSunrise, day.safeSunset),
+            lCtx.getString(R.string.status_panchang_nakshatra_rashi) to "$nakshatraText • ${day.displayRashi}",
+            lCtx.getString(R.string.status_panchang_amritkaal) to day.amritKaal,
+            lCtx.getString(R.string.status_panchang_rahukaal) to day.rahukaal,
+            lCtx.getString(R.string.status_panchang_yoga_karana) to "$yogaText • $karanaText",
             moonOrAbhijitLabel to moonOrAbhijitVal
         )
 
@@ -647,7 +677,7 @@ object StatusImageGenerator {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_suvichar_header), leftMargin + 34f, currentY + 46f, quoteHeaderPaint)
+        canvas.drawText(lCtx.getString(R.string.status_suvichar_header), leftMargin + 34f, currentY + 46f, quoteHeaderPaint)
 
         canvas.save()
         canvas.translate(leftMargin + 34f, currentY + 66f)
@@ -681,14 +711,14 @@ object StatusImageGenerator {
                 textAlign = Paint.Align.CENTER
                 isAntiAlias = true
             }
-            canvas.drawText("शुभेच्छुक: ${senderName.trim()}", width / 2f, currentY + 56f, senderPaint)
+            canvas.drawText(lCtx.getString(R.string.status_sender_prefix, senderName.trim()), width / 2f, currentY + 56f, senderPaint)
             currentY += senderBoxHeight + 24f
         }
 
         // ७. Play Store QR कोड + अ‍ॅप आयकॉन + ठळक डाउनलोड संदेश कार्ड (पर्याय १)
         drawQrDownloadCard(
             canvas = canvas,
-            context = context,
+            context = lCtx,
             leftMargin = leftMargin,
             rightMargin = rightMargin,
             topY = currentY,
@@ -711,7 +741,7 @@ object StatusImageGenerator {
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
         }
-        canvas.drawText(context.getString(R.string.status_footer_app_name), width / 2f, height - 62f, wmPaint)
+        canvas.drawText(lCtx.getString(R.string.status_footer_app_name), width / 2f, height - 62f, wmPaint)
 
         return bitmap
     }
@@ -731,17 +761,19 @@ object StatusImageGenerator {
         userSentimentOverride: EventSentimentType? = null,
         portraitBitmap: Bitmap? = null
     ) {
-        val honorific = EventHonorificEngine.analyze(festivalTitle, userSentimentOverride)
+        val lCtx = LanguageManager.wrapContext(context)
+        val isEn = LanguageManager.isEnglish(context)
+        val honorific = EventHonorificEngine.analyze(festivalTitle, userSentimentOverride, isEn)
         val isTribute = honorific.sentimentType == EventSentimentType.TRIBUTE
         val isNational = honorific.sentimentType == EventSentimentType.NATIONAL_DAY
         val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val timeGreeting = getTimeOfDayGreeting(currentHour)
+        val timeGreeting = getTimeOfDayGreeting(currentHour, isEn)
 
         val salutationText = customSalutation ?: honorific.mangalacharan
         val finalGreeting = customGreeting?.takeIf { it.isNotBlank() } ?: honorific.defaultGreetingText
 
         val bitmap = renderFestivalBannerBitmap(
-            context = context,
+            context = lCtx,
             day = day,
             monthName = monthName,
             festivalTitle = festivalTitle,
@@ -761,11 +793,12 @@ object StatusImageGenerator {
             isTribute = isTribute,
             isNational = isNational,
             timeGreeting = timeGreeting,
-            packageName = context.packageName
+            packageName = context.packageName,
+            isEnglish = isEn
         )
 
         dispatchShare(
-            context = context,
+            context = lCtx,
             bitmap = bitmap,
             fileName = "festival_greeting.png",
             shareText = shareCaption,
@@ -790,7 +823,8 @@ object StatusImageGenerator {
         isTribute: Boolean,
         isNational: Boolean,
         timeGreeting: TimeOfDayGreeting,
-        packageName: String
+        packageName: String,
+        isEnglish: Boolean = LanguageManager.isEnglish()
     ): String {
         val formattedTitle = formatTitleWithDanda(salutationText)
         return buildString {
@@ -800,18 +834,34 @@ object StatusImageGenerator {
             }
             appendLine(finalGreeting)
             appendLine()
-            appendLine("📅 तारीख: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
-            appendLine("✨ तिथी: ${day.tithi ?: ""}")
-            if (!senderName.isNullOrBlank()) {
-                val label = if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक"
+            if (isEnglish) {
+                appendLine("📅 Date: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
+                val t = day.tithi?.takeIf { it.isNotBlank() }
+                if (t != null) appendLine("✨ Tithi: $t")
+                if (!senderName.isNullOrBlank()) {
+                    val label = if (isTribute) "In Humble Tribute" else "Best Wishes from"
+                    appendLine()
+                    appendLine("$label: ${senderName.trim()}")
+                }
                 appendLine()
-                appendLine("$label: ${senderName.trim()}")
+                appendLine(timeGreeting.shareMessage)
+                appendLine()
+                appendLine("📲 *Download now for accurate Panchang & Festivals:*")
+                append("https://play.google.com/store/apps/details?id=$packageName")
+            } else {
+                appendLine("📅 तारीख: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
+                appendLine("✨ तिथी: ${day.tithi ?: ""}")
+                if (!senderName.isNullOrBlank()) {
+                    val label = if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक"
+                    appendLine()
+                    appendLine("$label: ${senderName.trim()}")
+                }
+                appendLine()
+                appendLine(timeGreeting.shareMessage)
+                appendLine()
+                appendLine("📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*")
+                append("https://play.google.com/store/apps/details?id=$packageName")
             }
-            appendLine()
-            appendLine(timeGreeting.shareMessage)
-            appendLine()
-            appendLine("📲 *अचूक पंचांग व दिनविशेषांसाठी लगेच डाउनलोड करा:*")
-            append("https://play.google.com/store/apps/details?id=$packageName")
         }
     }
 
@@ -834,13 +884,14 @@ object StatusImageGenerator {
         honorific: EventHonorificInfo = EventHonorificEngine.analyze(festivalTitle),
         portraitBitmap: Bitmap? = null
     ): Bitmap {
+        val lCtx = LanguageManager.wrapContext(context)
         val isTribute = honorific.sentimentType == EventSentimentType.TRIBUTE
         val isNational = honorific.sentimentType == EventSentimentType.NATIONAL_DAY
         val hasSender = !senderName.isNullOrBlank()
 
-        val tfExtraBold = loadBannerTypeface(context, R.font.mukta_extrabold, Typeface.BOLD)
-        val tfBold = loadBannerTypeface(context, R.font.mukta_bold, Typeface.BOLD)
-        val tfSemiBold = loadBannerTypeface(context, R.font.mukta_semibold, Typeface.BOLD)
+        val tfExtraBold = loadBannerTypeface(lCtx, R.font.mukta_extrabold, Typeface.BOLD)
+        val tfBold = loadBannerTypeface(lCtx, R.font.mukta_bold, Typeface.BOLD)
+        val tfSemiBold = loadBannerTypeface(lCtx, R.font.mukta_semibold, Typeface.BOLD)
 
         val outW = 1728
         val outH = 2466
@@ -888,7 +939,7 @@ object StatusImageGenerator {
 
         // १. शीर्ष अ‍ॅप नाव
         canvas.drawText(
-            context.getString(R.string.status_header_title),
+            lCtx.getString(R.string.status_header_title),
             lw / 2f,
             114f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1041,7 +1092,7 @@ object StatusImageGenerator {
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#56FFFFFF"); style = Paint.Style.STROKE; strokeWidth = 1.8f }
             )
             canvas.drawText(
-                if (isTribute) "विनम्र अभिवादक" else "शुभेच्छुक",
+                lCtx.getString(if (isTribute) R.string.status_banner_tribute_sender else R.string.status_banner_wish_sender),
                 lw / 2f,
                 senderTop + 56f,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1067,7 +1118,7 @@ object StatusImageGenerator {
         }
 
         // ९. तळाशी कॉम्पॅक्ट 1-Row Play Store QR + अ‍ॅप आयकॉन + मोठा बोल्ड CTA पट्टी
-        drawCompactQrStrip(canvas, context, 72f, lw - 72f, qrTop, qrH, tfBold, tfExtraBold)
+        drawCompactQrStrip(canvas, lCtx, 72f, lw - 72f, qrTop, qrH, tfBold, tfExtraBold)
 
         return bitmap
     }
@@ -1205,7 +1256,7 @@ object StatusImageGenerator {
             Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF37"); style = Paint.Style.STROKE; strokeWidth = 2.2f }
         )
         canvas.drawText(
-            "वेद दिनदर्शिका",
+            context.getString(R.string.status_qr_app_short),
             iconCx,
             iconTop + iconSize + 24f,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -1243,8 +1294,8 @@ object StatusImageGenerator {
         val ctaAreaLeft = iconLeft + iconSize + 14f
         val ctaAreaRight = btnLeft - 14f
         val maxCtaW = ctaAreaRight - ctaAreaLeft
-        val ctaLine1 = "अचूक पंचांग व दिनविशेषांसाठी"
-        val ctaLine2 = "मोफत मराठी ॲप डाउनलोड करा"
+        val ctaLine1 = context.getString(R.string.status_qr_line1)
+        val ctaLine2 = context.getString(R.string.status_qr_line2)
         var ctaSize = 31f
         val ctaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#0F172A")
