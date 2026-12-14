@@ -47,7 +47,7 @@
   "status_titles_file": "status_titles.json",
   "languages": {
     "en": {
-      "enabled": false,
+      "enabled": true,
       "name": "English",
       "base_path": "english/",
       "version": 5,
