@@ -1,6 +1,6 @@
 {
-  "version": 119,
-  "last_updated": "2026-12-14",
+  "version": 120,
+  "last_updated": "2026-12-15",
   "active_years": [
     2026,
     2027
@@ -50,8 +50,8 @@
       "enabled": true,
       "name": "English",
       "base_path": "english/",
-      "version": 2,
-      "last_updated": "2026-12-14",
+      "version": 3,
+      "last_updated": "2026-12-15",
       "active_years": [
         2026,
         2027
@@ -65,7 +65,7 @@
       "status_titles_file": "status_titles.json",
       "years": {
         "2026": {
-          "version": 2,
+          "version": 3,
           "calendar_file": "calendar_data_2026.enc",
           "vivah_file": "vivah_muhurt_2026.enc",
           "chaturthi_file": "chaturthi_2026.enc",
