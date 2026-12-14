@@ -144,20 +144,24 @@ fun DayDetailScreen(
                 var card5Y by remember(day.date) { mutableStateOf(0) }
                 var card6Y by remember(day.date) { mutableStateOf(0) }
 
-                val currentScroll = scrollState.value
-                val isAtBottom = currentScroll > 0 && currentScroll >= scrollState.maxValue - 80
-                val showNotesChip = !isPastDate || uiState.userNotes.isNotEmpty()
+                val activeChipIndex by remember(day.date) {
+                    derivedStateOf {
+                        val currentScroll = scrollState.value
+                        val isAtBottom = currentScroll > 0 && currentScroll >= scrollState.maxValue - 80
+                        val showNotesChip = !isPastDate || uiState.userNotes.isNotEmpty()
 
-                val activeChipIndex = when {
-                    isAtBottom && showNotesChip -> 6
-                    isAtBottom && !showNotesChip -> 5
-                    card6Y > 0 && currentScroll >= card6Y - 180 -> 6
-                    card5Y > 0 && currentScroll >= card5Y - 180 -> 5
-                    card4Y > 0 && currentScroll >= card4Y - 180 -> 4
-                    card3Y > 0 && currentScroll >= card3Y - 180 -> 3
-                    card2Y > 0 && currentScroll >= card2Y - 180 -> 2
-                    card1Y > 0 && currentScroll >= card1Y - 180 -> 1
-                    else -> 0
+                        when {
+                            isAtBottom && showNotesChip -> 6
+                            isAtBottom && !showNotesChip -> 5
+                            card6Y > 0 && currentScroll >= card6Y - 180 -> 6
+                            card5Y > 0 && currentScroll >= card5Y - 180 -> 5
+                            card4Y > 0 && currentScroll >= card4Y - 180 -> 4
+                            card3Y > 0 && currentScroll >= card3Y - 180 -> 3
+                            card2Y > 0 && currentScroll >= card2Y - 180 -> 2
+                            card1Y > 0 && currentScroll >= card1Y - 180 -> 1
+                            else -> 0
+                        }
+                    }
                 }
 
                 Column(modifier = Modifier.fillMaxSize()) {
