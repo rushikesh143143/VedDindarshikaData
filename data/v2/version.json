@@ -1,5 +1,5 @@
 {
-  "version": 120,
+  "version": 121,
   "last_updated": "2026-12-15",
   "active_years": [
     2026,
@@ -47,10 +47,10 @@
   "status_titles_file": "status_titles.json",
   "languages": {
     "en": {
-      "enabled": true,
+      "enabled": false,
       "name": "English",
       "base_path": "english/",
-      "version": 3,
+      "version": 4,
       "last_updated": "2026-12-15",
       "active_years": [
         2026,
