@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "last_updated": "2026-12-15",
   "items": [
     {
@@ -55,6 +55,38 @@
       "date": "2026-12-20",
       "event": "Sant Gadage Maharaj Punyatithi",
       "file_name": "eventphoto/status_photo_20261220_1797340870493.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341182594",
+      "date": "2026-12-13",
+      "event": "Vinayak Chaturthi",
+      "file_name": "eventphoto/status_photo_20261213_1797341182594.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341385110",
+      "date": "2027-01-26",
+      "event": "Republic Day",
+      "file_name": "eventphoto/status_photo_20270126_1797341385110.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341476237",
+      "date": "2027-02-19",
+      "event": "Chhatrapati Shivaji Maharaj Jayanti (by Date)",
+      "file_name": "eventphoto/status_photo_20270219_1797341476237.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341562634",
+      "date": "2027-03-06",
+      "event": "Mahashivratri / Shiva Puja",
+      "file_name": "eventphoto/status_photo_20270306_1797341562633.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-15"
     }
