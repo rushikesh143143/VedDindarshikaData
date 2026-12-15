@@ -64,6 +64,891 @@ let hasMasterConfigChanges = false;
 let savedNonEnTypingPref = null;
 const SUPPORTED_LANGS = ["mr", "en", "hi"];
 
+const DASHBOARD_UI_I18N = {
+  mr: {
+    _snapshotted: false,
+    text: {},
+    html: {},
+    ph: {},
+    title: {}
+  },
+  en: {
+    text: {
+      doc_title: "Ved Dindarshika - Admin Control Dashboard",
+      pin_title: "Ved Dindarshika Admin",
+      pin_subtitle: "Enter your 4-digit secret PIN to edit calendar data & publish updates:",
+      pin_error: "❌ Incorrect PIN! Please try again.",
+      pin_unlock_btn: "Unlock",
+      pin_footer: "🔒 AES-256 GCM Encrypted PIN Vault System",
+      brand_short: "Ved",
+      header_title: "Ved Dindarshika - Admin Dashboard",
+      header_subtitle: "Festivals, Panchang, Native Ads & GitHub Auto-Publish System",
+      btn_load_github_lg: "Load from GitHub",
+      btn_load_github_sm: "GitHub Load",
+      btn_publish: "Publish Live",
+      publish_badge: "Unsaved",
+      btn_local_save: "Save Local Test",
+      local_save_badge: "Changes",
+      btn_export_enc: "Download .enc",
+      btn_logout: "Logout",
+      btn_close_alert: "✕ Close",
+      lbl_global_ver: "Global Version:",
+      lbl_aarti_ver: "Aarti Version:",
+      lbl_photo_ver: "Photo Version:",
+      lang_bar_label: "🌐 Language:",
+      lang_default_badge: "Default",
+      lang_enabled_in_app: "Enabled in App",
+      nav_calendar: "Calendar Panchang",
+      nav_rashi: "Rashibhavishya Manager",
+      nav_aarti: "Aarti Collection",
+      nav_extras: "Panchang Extras",
+      nav_panchang_table: "Panchang Table",
+      nav_status_photos: "Status Photos",
+      cal_select_year: "Select Year:",
+      cal_add_year: "Add Year",
+      cal_del_year: "Delete Year",
+      cal_grid_hint: "Click any date cell below to edit festivals or panchang details. Primary keys are safely locked.",
+      legend_holiday: "Holiday",
+      legend_shubh: "Shubh Day",
+      legend_ekadashi: "🚩 Ekadashi",
+      legend_sankashti: "🕉️ Sankashti",
+      legend_pournima: "🌕 Purnima",
+      legend_amavasya: "🌑 Amavasya",
+      flags_heading: "Ved Dindarshika Feature Flags",
+      flags_subtitle: "Toggle app ads & features live (synced directly via GitHub version.json)",
+      flag_ads_title: "All Ads (enable_ads)",
+      flag_ads_sub: "Master Ads Kill Switch",
+      flag_native_title: "Native Ads (native_ads)",
+      flag_native_sub: "Calendar & Day Detail screens",
+      flag_banner_title: "Banner Ads (enable_banner)",
+      flag_banner_sub: "Bottom banner on screens",
+      flag_interstitial_title: "Interstitial Ads (enable_interstitial)",
+      flag_interstitial_sub: "Full screen ads",
+      flag_interval_title: "Interstitial Frequency",
+      flag_interval_sub: "Click count (e.g. 4)",
+      flag_test_ads_title: "Google Test Ads (force_test)",
+      flag_test_ads_sub: "Use AdMob Test IDs",
+      flag_status_share_title: "WhatsApp Status Share",
+      flag_status_share_sub: "Toggle festival greeting share",
+      flag_marquee_title: "Today Ticker Marquee",
+      flag_marquee_sub: "Scrolling ticker on Home screen",
+      flag_gold_silver_title: "Gold-Silver & Commodities",
+      flag_gold_silver_sub: "Home strip & More tab rates",
+      rashi_heading: "Daily & Monthly Rashibhavishya Manager",
+      rashi_subtitle: "Edit daily & monthly horoscopes for all 12 zodiac signs. Changes sync live to app users.",
+      rashi_save_btn: "Save Horoscope Changes",
+      rashi_tab_daily: "Daily Horoscope",
+      rashi_tab_monthly: "Monthly Horoscope",
+      rashi_select_month: "Select Month:",
+      aarti_heading: "Aarti Collection Manager",
+      aarti_subtitle: "Add, edit, or delete Aartis. Published changes sync directly to the app.",
+      aarti_add_btn: "Add New Aarti",
+      extras_heading: "Panchang Extras Manager (More Tab)",
+      extras_subtitle: "Manage Vivah Muhurta, Chaturthi, Ekadashi & Govt Holidays per year independently.",
+      extras_select_year: "📅 Select Year:",
+      extras_tab_vivah: "Vivah Muhurta",
+      extras_tab_chaturthi: "Chaturthi",
+      extras_tab_ekadashi: "Ekadashi",
+      extras_tab_holidays: "Govt Holidays",
+      chaturmas_heading: "Chaturmas Notice (Vivah Muhurta Excluded Period)",
+      chaturmas_sub: "This notice is displayed below Vivah Muhurtas in the app.",
+      chaturmas_save_btn: "✓ Save Chaturmas Notice",
+      chaturmas_lbl_title: "Title",
+      chaturmas_lbl_period: "Period",
+      chaturmas_lbl_desc: "Details",
+      pt_heading: "Monthly Panchang Master Table (Per-Year Files)",
+      pt_sync_btn: "Auto-Fill from Calendar",
+      pt_save_meta_btn: "✓ Save Month Info",
+      pt_lbl_shaka: "Shaka & Samvat Info",
+      pt_lbl_notes: "Special Notes (one per line)",
+      pt_lbl_grahasthiti: "Planetary Positions (Grahasthiti - one per line)",
+      pt_lbl_grahabadal: "Planetary Transits (Graha Badal - one per line)",
+      pt_col_date: "Date / Day",
+      pt_col_tithi: "Tithi",
+      pt_col_nakshatra: "Nakshatra",
+      pt_col_yoga_karana: "Yoga / Karana",
+      pt_col_rashi_saur: "Rashi / Solar",
+      pt_col_sun: "Sunrise / Sunset",
+      pt_col_fest: "Festivals / Special",
+      pt_col_action: "Action",
+      sp_heading: "Status Photo Manager & Card Generator",
+      sp_subtitle: "Only photos uploaded to the server appear in the app; preview and generate 1728×2466 PNG cards here.",
+      sp_subtab_preview: "🎨 Card Generator & Live Preview",
+      sp_subtab_manage: "🖼️ Uploaded Photos Library",
+      sp_card_details_heading: "Card Details & Selection",
+      sp_lbl_year: "Select Year",
+      sp_lbl_date: "Festival / Special Date",
+      sp_lbl_event: "Event:",
+      sp_lbl_salutation: "Header Line (Gold Banner)",
+      sp_btn_manage_titles: "🏷️ Master / Event Titles",
+      sp_lbl_greeting: "Greeting Message",
+      sp_lbl_sender: "Sender / Wisher Name",
+      sp_btn_refresh: "🔄 Refresh Preview",
+      sp_btn_download: "⬇️ Download 1728×2466 PNG",
+      sp_live_preview_title: "📱 Live Card Preview (1728 × 2466 px)",
+      sp_live_preview_badge: "Exact App Design",
+      sp_manage_note: "Note: Deleted photos are removed from app & server after Local Test Save / Live Publish.",
+      day_modal_subtitle: "Primary keys (Date/Day) are safely locked",
+      day_sec_festivals: "Festivals & Special Occasions",
+      day_lbl_fest1: "Festival 1 (Primary)",
+      day_lbl_fest2: "Festival 2 (Secondary)",
+      day_more_fests_summary: "+ More Festivals (3 to 8 — Optional)",
+      day_lbl_fest3: "Festival 3",
+      day_lbl_fest4: "Festival 4",
+      day_lbl_fest5: "Festival 5",
+      day_lbl_fest6: "Festival 6",
+      day_lbl_fest7: "Festival 7",
+      day_lbl_fest8: "Festival 8",
+      day_status_fests_title: "Select Festivals for Greeting / Status Cards:",
+      day_status_fests_pill: "Only checked festivals appear in the app Status list",
+      day_status_fests_desc: "All festivals show on the calendar, but only checked festivals below will offer WhatsApp Status / Greeting card generation in the app.",
+      day_sec_badges: "Holiday & Religious Badges (Toggles)",
+      day_chk_holiday: "Public Holiday (Red)",
+      day_chk_shubh: "🌸 Shubh Day Badge",
+      day_chk_ekadashi: "🚩 Ekadashi (Flag)",
+      day_chk_sankashti: "🕉️ Sankashti (Ganesha)",
+      day_chk_pournima: "🌕 Purnima (Gold Moon)",
+      day_chk_amavasya: "🌑 Amavasya (Dark Moon)",
+      day_chk_shravan: "🌿 Shravan Month (Special Highlight)",
+      day_sec_panchang: "Panchang Details",
+      day_lbl_marathi_month: "Hindu Month",
+      day_lbl_tithi: "Tithi",
+      day_lbl_nakshatra: "Nakshatra",
+      day_lbl_yoga: "Yoga",
+      day_lbl_karana: "Karana",
+      day_lbl_rashi: "Rashi",
+      day_lbl_sunrise: "Sunrise",
+      day_lbl_sunset: "Sunset",
+      day_lbl_moonrise: "Moonrise",
+      day_modal_footer_hint: "Changes are saved to local draft until published.",
+      btn_cancel: "Cancel",
+      btn_save_changes: "Save Changes",
+      aarti_modal_sub: "Enter Aarti title, deity, category & full lyrics below",
+      aarti_lbl_emoji: "Symbol / Emoji",
+      aarti_lbl_category: "Category",
+      aarti_lbl_title: "Aarti Title *",
+      aarti_lbl_deity: "Deity / Saint Name",
+      aarti_lbl_first_line: "First Line (Optional)",
+      aarti_hint_first_line: "If left blank, first line of lyrics is used automatically",
+      aarti_lbl_lyrics: "Full Aarti Lyrics *",
+      aarti_save_btn: "Save Aarti",
+      ext_lbl_select_month: "Select Month *",
+      ext_lbl_hindu_month_shaka: "Hindu Month & Shaka *",
+      ext_lbl_vivah_dates_pick: "Pick Vivah Dates:",
+      btn_clear_all: "Clear All",
+      ext_lbl_vivah_dates_text: "Dates (Auto / Editable for App):",
+      ext_lbl_vivah_time: "Shubh Muhurta Timing *",
+      ext_lbl_vivah_nakshatras: "Auspicious Nakshatras",
+      ext_lbl_select_date: "Select Date *",
+      ext_lbl_year: "Year",
+      ext_lbl_date_for_app: "Date (For App):",
+      ext_lbl_day_auto: "Day (Auto):",
+      ext_lbl_chat_hindu: "Hindu Month & Paksha *",
+      ext_lbl_chat_moonrise: "Moonrise Time *",
+      ext_lbl_chat_type: "Chaturthi Type / Name *",
+      ext_chk_sankashti: "Sankashti Chaturthi (Uncheck = Vinayak)",
+      ext_chk_angarki: "Angarki Sankashti (Tuesday)",
+      ext_lbl_ekadashi_name: "Ekadashi Name *",
+      ext_lbl_ek_hindu: "Hindu Month & Paksha *",
+      ext_lbl_ek_paksha: "Paksha *",
+      ext_chk_maha_ek: "Maha Ekadashi (Ashadhi / Kartiki)",
+      ext_lbl_ek_sig: "Significance / Info",
+      ext_lbl_hol_name: "Holiday Name *",
+      ext_lbl_hol_type: "Holiday Type *",
+      ext_save_btn: "Save Entry",
+      add_yr_title: "📅 Add New Year",
+      add_yr_sub: "Blank files for the new year will be generated automatically",
+      add_yr_lbl: "Enter New Year (e.g. 2028) *",
+      add_yr_list_title: "The following items will be auto-created for this year:",
+      add_yr_confirm: "✓ Create Year",
+      del_yr_title: "🗑️ Delete Old Year",
+      del_yr_sub: "Selected year and all its data files will be removed",
+      del_yr_lbl: "Select Year to Delete *",
+      del_yr_warn_title: "⚠️ Important Notice:",
+      del_yr_confirm: "🗑️ Delete Year",
+      set_title: "⚙️ GitHub & App Remote Settings",
+      set_sub: "Direct GitHub Auto-Publish and Ad Flags Management",
+      set_key_vault_title: "GitHub Key & PIN Vault (1-Click Save)",
+      set_key_expired_banner: "⚠️ Your GitHub Key has expired or is missing! Your 4-digit PIN login still works — just paste a new GitHub Key below and save.",
+      set_lbl_pin: "4-Digit Secret PIN (Optional — leave blank to keep current PIN):",
+      set_pin_hint: "💡 If left blank, the PIN you used to log in will be reused automatically.",
+      set_btn_save_key: "Save Key & PIN in One Click",
+      set_auto_ver_title: "Auto-Versioning System (Auto Increment)",
+      set_footer_hint: "Settings are saved automatically.",
+      set_btn_done: "Done",
+      pub_step1: "1. AES-256 GCM Encryption...",
+      pub_step2: "2. Uploading .enc files to GitHub...",
+      pub_step3: "3. Auto-incrementing version.json...",
+      pub_step4: "4. Making updates live for users...",
+      pub_btn_done: "Awesome! Close",
+      load_lbl_progress: "Progress",
+      btn_close: "Close",
+      btn_ok: "OK",
+      suggest_hint_nav: "Space/Enter: Select • ↑↓: Move",
+      suggest_hint_esc: "Esc: Keep English",
+      pt_row_lbl_tithi: "Tithi",
+      pt_row_lbl_tithi_time: "Tithi End Time",
+      pt_row_lbl_nakshatra: "Nakshatra",
+      pt_row_lbl_nakshatra_time: "Nakshatra End Time",
+      pt_row_lbl_yoga: "Yoga",
+      pt_row_lbl_yoga_time: "Yoga Time",
+      pt_row_lbl_karana: "Karana",
+      pt_row_lbl_karana_time: "Karana Time",
+      pt_row_lbl_rashi: "Moon Sign (Rashi)",
+      pt_row_lbl_saur: "Solar Date",
+      pt_row_lbl_sunrise: "Sunrise",
+      pt_row_lbl_sunset: "Sunset",
+      pt_row_lbl_moonrise: "Moonrise",
+      pt_row_lbl_moonset: "Moonset",
+      pt_row_lbl_fests: "Festivals / Special (comma separated)",
+      pt_chk_shubh: "Shubh Day",
+      pt_chk_ekadashi: "Ekadashi",
+      pt_chk_sankashti: "Sankashti",
+      pt_chk_purnima: "Purnima",
+      pt_chk_amavasya: "Amavasya",
+      btn_save: "Save",
+      sp_modal_sub: "Select date, year & event to crop circular portrait and preview full card",
+      sp_specs_title: "Image Upload Specifications:",
+      sp_btn_change: "✏️ Change",
+      sp_modal_lbl_date: "Select Festival Date",
+      sp_modal_lbl_custom_date: "Or Choose Any Custom Date",
+      sp_modal_lbl_event: "Select Event",
+      sp_modal_lbl_custom_event: "Custom Event Name",
+      sp_repeat_title: "Repeat Yearly for Same Event",
+      sp_repeat_desc: "If checked, this photo will automatically match the same festival in future years.",
+      sp_lbl_file: "Select Photo File (PNG / JPG / WebP — Max 1 MB)",
+      sp_crop_lbl: "🔍 Zoom & Position (Drag inside circle)",
+      sp_crop_reset: "Reset",
+      sp_circle_preview_lbl: "⭕ Circular Crop Preview (Drag Here)",
+      sp_circle_preview_hint: "Drag to adjust position, use slider above to zoom",
+      sp_full_preview_lbl: "📱 Full Card Preview (1728 × 2466)",
+      sp_btn_save: "✓ Save Status Photo",
+      etp_title: "🏷️ Choose Header Titles for Event",
+      etp_desc: "Check which header titles from the master list below should appear in the app Radio List for this event. You can also add new titles.",
+      etp_btn_add: "+ Add to List",
+      etp_master_list_lbl: "Master Title List",
+      etp_selected_suffix: "selected",
+      etp_btn_select_all: "Select All",
+      etp_btn_clear_all: "Clear All",
+      etp_btn_save: "✓ Save for This Event"
+    },
+    html: {
+      pt_subtitle: "Each year's data is securely stored in a separate <code class=\"bg-slate-100 px-1 rounded\">panchang_data_{year}.enc</code> file.",
+      add_yr_list_items: "<li>Main Calendar (all 365/366 exact dates & weekdays, blank events)</li><li>Independent Extras files: Vivah Muhurta, Chaturthi, Ekadashi, Govt Holidays (blank)</li><li>Rashibhavishya & Panchang Table skeleton</li><li><code>active_years</code> and year block inside <code>version.json</code></li>",
+      del_yr_warn_items: "<li><code>active_years</code> and the entire year block in <code>version.json</code> will be removed.</li><li>After clicking <strong>🚀 Publish Live</strong>, all <code>.enc/.json</code> files for that year will be deleted from the server.</li><li>When the app syncs, that year will also be removed from the user's local database.</li>",
+      set_key_desc: "Your PIN does not depend on the GitHub Key. Paste a new Key and click the <strong>single button</strong> below to verify it, save it, and update the PIN vault (<code>admin_vault.enc</code>) live on the server.",
+      set_auto_ver_desc: "When you click <strong>\"🚀 Publish Live\"</strong> above, the global version in GitHub <code>version.json</code> automatically increments by <strong>+1</strong>, syncing new festivals and settings to all app users!",
+      sp_specs_list: "<li><strong>Format & Size:</strong> Any Width × Height <code>PNG</code>, <code>JPG</code>, or <code>WebP</code> image works.</li><li><strong>Exact Circle Crop:</strong> Whatever you position/zoom in the circle below is saved as a crisp <strong>432 × 432 px circular PNG</strong>.</li><li><strong>Max File Size:</strong> Must not exceed <strong>1 MB (1024 KB)</strong>.</li>"
+    },
+    ph: {
+      aarti_search_ph: "Search Aarti, deity or lyrics...",
+      extras_search_ph: "Search month, date or name...",
+      chaturmas_ph_title: "e.g. Chaturmas Period (Vivah Muhurta Excluded)",
+      chaturmas_ph_period: "e.g. 25 July 2026 to 20 November 2026",
+      chaturmas_ph_desc: "Enter Chaturmas religious note here...",
+      pt_search_ph: "Search tithi, nakshatra, festival or date...",
+      pt_ph_shaka: "e.g. Shri Shalivahan Shaka 1948...",
+      pt_ph_notes: "Purnima / Amavasya / Special notes (1 per line)...",
+      pt_ph_grahasthiti: "e.g. Sun, Mercury in Capricorn...",
+      pt_ph_grahabadal: "e.g. 14 Jan: Sun enters Capricorn...",
+      sp_ph_salutation: "Leave blank to hide header banner on card",
+      sp_ph_sender: "e.g. Rushikesh Thak & Family",
+      sp_manage_search_ph: "Search by date or event name...",
+      day_ph_fest1: "e.g. Bhaubeej",
+      day_ph_fest2: "e.g. Govardhan Puja",
+      day_ph_marathi_month: "e.g. Kartik",
+      day_ph_tithi: "e.g. Kartik Shukla 2",
+      day_ph_nakshatra: "e.g. Anuradha",
+      day_ph_yoga: "e.g. Saubhagya",
+      day_ph_karana: "e.g. Bava",
+      day_ph_rashi: "e.g. Scorpio",
+      aarti_ph_custom_cat: "New category",
+      aarti_ph_title: "e.g. Shri Gajanan Maharaj Aarti",
+      aarti_ph_deity: "e.g. Sant Gajanan Maharaj",
+      aarti_ph_first_line: "e.g. Jai Jai Satguru Gajanan...",
+      aarti_ph_lyrics: "Paste or type complete Aarti verses here...",
+      ext_ph_vivah_hindu_month: "e.g. Paush-Magh (Shaka 1947)",
+      ext_ph_vivah_dates: "e.g. 17, 18, 22, 23, 28, 29",
+      ext_ph_vivah_time: "e.g. 12:15 PM to 03:30 PM",
+      ext_ph_vivah_nakshatras: "e.g. Rohini, Mrigashira, Uttara, Hasta",
+      ext_ph_chat_date: "e.g. 6 January 2026",
+      ext_ph_chat_day: "e.g. Tuesday",
+      ext_ph_chat_hindu: "e.g. Paush Krishna Paksha",
+      ext_ph_chat_moonrise: "e.g. 08:52 PM",
+      ext_ph_chat_type: "e.g. Sankashti Chaturthi or Vinayak Chaturthi",
+      ext_ph_ekadashi_name: "e.g. Devshayani Ashadhi Ekadashi",
+      ext_ph_ek_date: "e.g. 25 July 2026",
+      ext_ph_ek_day: "e.g. Saturday",
+      ext_ph_ek_hindu: "e.g. Ashadha Shukla Paksha",
+      ext_ph_ek_sig: "Religious significance of this Ekadashi...",
+      ext_ph_hol_name: "e.g. Republic Day",
+      ext_ph_hol_date: "e.g. 26 January 2026",
+      ext_ph_hol_day: "e.g. Monday",
+      set_ph_token: "Paste new Key (ghp_... or github_pat_...) here",
+      set_ph_pin: "• • • • (Leave blank to keep current login PIN)",
+      pt_row_ph_tithi: "e.g. Shukla 1 / Amavasya",
+      pt_row_ph_tithi_time: "e.g. 10:15 AM",
+      pt_row_ph_nakshatra: "e.g. Ashwini",
+      pt_row_ph_nakshatra_time: "e.g. 08:40 PM",
+      pt_row_ph_yoga: "e.g. Siddha / Vishkambha",
+      pt_row_ph_yoga_time: "e.g. 02:30 PM",
+      pt_row_ph_karana: "e.g. Bava / Balava",
+      pt_row_ph_karana_time: "e.g. 11:20 PM",
+      pt_row_ph_rashi: "e.g. Aries",
+      pt_row_ph_saur: "e.g. Paush 11",
+      pt_row_ph_opt: "Optional",
+      pt_row_ph_fests: "e.g. Sankashti Chaturthi, Republic Day",
+      sp_modal_ph_custom_event: "e.g. Happy Diwali",
+      etp_ph_new: "Enter new header title (e.g. ॥ Happy Diwali ॥)"
+    },
+    title: {
+      btn_load_github_title: "Load latest live data directly from GitHub",
+      btn_publish_none_title: "No pending changes",
+      btn_local_save_title: "Save only to local dashboard/data/ (does not affect Live)",
+      btn_export_enc_title: "Download local encrypted file",
+      btn_typing_title: "Toggle Marathi phonetic typing (Ctrl+M)",
+      btn_logout_title: "Clear session and lock dashboard",
+      btn_settings_title: "GitHub token & app feature flags",
+      github_badge_title: "Click to open GitHub Key & Settings",
+      cal_add_year_title: "Add new year (e.g. 2028)",
+      cal_del_year_title: "Delete old year (e.g. 2026)"
+    }
+  },
+  hi: {
+    text: {
+      doc_title: "वेद दिनदर्शिका - एडमिन कंट्रोल डैशबोर्ड",
+      pin_title: "वेद दिनदर्शिका एडमिन",
+      pin_subtitle: "त्योहार संपादित करने व ऐप अपडेट करने के लिए ४-अंकों का गुप्त पिन दर्ज करें:",
+      pin_error: "❌ गलत पिन! कृपया पुनः प्रयास करें।",
+      pin_unlock_btn: "अनलॉक करें",
+      pin_footer: "🔒 AES-256 GCM एन्क्रिप्टेड पिन वॉल्ट सिस्टम",
+      brand_short: "वेद",
+      header_title: "वेद दिनदर्शिका - एडमिन डैशबोर्ड",
+      header_subtitle: "त्योहार, उत्सव, पंचांग, Native Ads व GitHub ऑटो-पब्लिश प्रणाली",
+      btn_load_github_lg: "GitHub से लोड करें",
+      btn_load_github_sm: "GitHub लोड",
+      btn_publish: "लाइव पब्लिश करें",
+      publish_badge: "बदलाव शेष",
+      btn_local_save: "लोकल टेस्ट सेव",
+      local_save_badge: "बदलाव",
+      btn_export_enc: ".enc डाउनलोड",
+      btn_logout: "लॉगआउट",
+      btn_close_alert: "✕ बंद करें",
+      lbl_global_ver: "ग्लोबल वर्ज़न:",
+      lbl_aarti_ver: "आरती वर्ज़न:",
+      lbl_photo_ver: "फ़ोटो वर्ज़न:",
+      lang_bar_label: "🌐 भाषा (Language):",
+      lang_default_badge: "डिफ़ॉल्ट",
+      lang_enabled_in_app: "ऐप में सक्रिय (Enabled)",
+      nav_calendar: "कैलेंडर पंचांग",
+      nav_rashi: "राशिफल प्रबंधन",
+      nav_aarti: "आरती संग्रह",
+      nav_extras: "पंचांग विशेष",
+      nav_panchang_table: "पंचांग तालिका",
+      nav_status_photos: "स्टेटस फ़ोटो",
+      cal_select_year: "वर्ष चुनें:",
+      cal_add_year: "नया वर्ष",
+      cal_del_year: "वर्ष हटाएं",
+      cal_grid_hint: "तिथि या त्योहार बदलने के लिए नीचे किसी भी सेल पर क्लिक करें। प्राथमिक कुंजी सुरक्षित रूप से लॉक हैं।",
+      legend_holiday: "अवकाश",
+      legend_shubh: "शुभ दिन",
+      legend_ekadashi: "🚩 एकादशी",
+      legend_sankashti: "🕉️ संकष्टी",
+      legend_pournima: "🌕 पूर्णिमा",
+      legend_amavasya: "🌑 अमावस्या",
+      flags_heading: "वेद दिनदर्शिका महत्वपूर्ण फ़्लैग्स",
+      flags_subtitle: "ऐप के विज्ञापन और फ़ीचर्स सीधे चालू या बंद करें (GitHub version.json में सेव होता है)",
+      flag_ads_title: "सभी विज्ञापन (enable_ads)",
+      flag_ads_sub: "ऐप का मुख्य Kill Switch",
+      flag_native_title: "नेटिव विज्ञापन (native_ads)",
+      flag_native_sub: "कैलेंडर और विवरण स्क्रीन",
+      flag_banner_title: "बैनर विज्ञापन (enable_banner)",
+      flag_banner_sub: "स्क्रीन के नीचे बैनर",
+      flag_interstitial_title: "इंटरस्टिशियल विज्ञापन (enable_interstitial)",
+      flag_interstitial_sub: "फुल स्क्रीन विज्ञापन",
+      flag_interval_title: "इंटरस्टिशियल अंतराल",
+      flag_interval_sub: "क्लिक संख्या (उदा. 4)",
+      flag_test_ads_title: "गूगल टेस्ट विज्ञापन (force_test)",
+      flag_test_ads_sub: "AdMob टेस्ट ID का उपयोग करें",
+      flag_status_share_title: "व्हाट्सऐप स्टेटस शेयर",
+      flag_status_share_sub: "त्योहार शेयर बटन चालू/बंद",
+      flag_marquee_title: "आज का दिन स्क्रॉलर (Today)",
+      flag_marquee_sub: "होम स्क्रीन की स्क्रॉलिंग पट्टी",
+      flag_gold_silver_title: "सोना-चांदी व बाज़ार भाव",
+      flag_gold_silver_sub: "होम पट्टी व अधिक टैब कार्ड",
+      rashi_heading: "दैनिक व मासिक राशिफल प्रबंधन",
+      rashi_subtitle: "सभी १२ राशियों का दैनिक व मासिक राशिफल यहां से बदलें। बदलाव ऐप में लाइव दिखेंगे।",
+      rashi_save_btn: "राशिफल बदलाव सेव करें",
+      rashi_tab_daily: "दैनिक राशिफल (Daily)",
+      rashi_tab_monthly: "मासिक राशिफल (Monthly)",
+      rashi_select_month: "महीना चुनें:",
+      aarti_heading: "आरती संग्रह प्रबंधन",
+      aarti_subtitle: "आरती जोड़ें, संपादित करें या हटाएं। बदलाव सेव करने के बाद ऐप में सिंक होंगे।",
+      aarti_add_btn: "नई आरती जोड़ें",
+      extras_heading: "पंचांग विशेष प्रबंधन (अधिक टैब)",
+      extras_subtitle: "विवाह मुहूर्त, चतुर्थी, एकादशी और सरकारी अवकाश प्रत्येक वर्ष के अनुसार अलग से प्रबंधित करें।",
+      extras_select_year: "📅 वर्ष चुनें:",
+      extras_tab_vivah: "विवाह मुहूर्त",
+      extras_tab_chaturthi: "चतुर्थी",
+      extras_tab_ekadashi: "एकादशी",
+      extras_tab_holidays: "सरकारी अवकाश",
+      chaturmas_heading: "चातुर्मास सूचना (विवाह मुहूर्त वर्ज्य अवधि)",
+      chaturmas_sub: "यह सूचना ऐप में विवाह मुहूर्तों के नीचे दिखाई जाती है।",
+      chaturmas_save_btn: "✓ चातुर्मास सूचना सेव करें",
+      chaturmas_lbl_title: "शीर्षक",
+      chaturmas_lbl_period: "अवधि",
+      chaturmas_lbl_desc: "विवरण",
+      pt_heading: "मासिक पंचांग महातालिका (वर्षवार अलग फ़ाइलें)",
+      pt_sync_btn: "कैलेंडर से ऑटो-भरें",
+      pt_save_meta_btn: "✓ माह की जानकारी सेव करें",
+      pt_lbl_shaka: "शक व संवत् जानकारी",
+      pt_lbl_notes: "विशेष टिप्पणियां (प्रत्येक पंक्ति में एक)",
+      pt_lbl_grahasthiti: "ग्रहस्थिति (प्रत्येक पंक्ति में एक)",
+      pt_lbl_grahabadal: "ग्रह परिवर्तन (प्रत्येक पंक्ति में एक)",
+      pt_col_date: "तारीख / वार",
+      pt_col_tithi: "तिथि",
+      pt_col_nakshatra: "नक्षत्र",
+      pt_col_yoga_karana: "योग / करण",
+      pt_col_rashi_saur: "राशि / सौर",
+      pt_col_sun: "सूर्योदय / अस्त",
+      pt_col_fest: "त्योहार / विशेष",
+      pt_col_action: "कार्य",
+      sp_heading: "स्टेटस फ़ोटो प्रबंधन व कार्ड जनरेटर",
+      sp_subtitle: "सर्वर पर अपलोड किए गए फ़ोटो ही ऐप में दिखते हैं; यहां से फ़ोटो अपलोड, क्रॉप व प्रीव्यू करें।",
+      sp_subtab_preview: "🎨 कार्ड जनरेटर व लाइव प्रीव्यू",
+      sp_subtab_manage: "🖼️ अपलोड किए गए फ़ोटो",
+      sp_card_details_heading: "कार्ड विवरण व चयन",
+      sp_lbl_year: "वर्ष चुनें",
+      sp_lbl_date: "त्योहार / विशेष तिथि",
+      sp_lbl_event: "प्रसंग (Event):",
+      sp_lbl_salutation: "शीर्षक पंक्ति (सुनहरा हेडर)",
+      sp_btn_manage_titles: "🏷️ मास्टर / प्रसंग शीर्षक",
+      sp_lbl_greeting: "संदेश पाठ",
+      sp_lbl_sender: "शुभेच्छुक / प्रेषक नाम",
+      sp_btn_refresh: "🔄 प्रीव्यू रिफ़्रेश करें",
+      sp_btn_download: "⬇️ 1728×2466 PNG डाउनलोड",
+      sp_live_preview_title: "📱 लाइव कार्ड प्रीव्यू (1728 × 2466 px)",
+      sp_live_preview_badge: "ऐप के समान डिज़ाइन",
+      sp_manage_note: "नोट: हटाए गए फ़ोटो लोकल टेस्ट सेव / लाइव पब्लिश के बाद ऐप और सर्वर से हट जाएंगे।",
+      day_modal_subtitle: "प्राथमिक कुंजी (तिथि/वार) सुरक्षित रूप से लॉक हैं",
+      day_sec_festivals: "त्योहार व विशेष उत्सव",
+      day_lbl_fest1: "त्योहार १ (मुख्य)",
+      day_lbl_fest2: "त्योहार २ (दूसरा)",
+      day_more_fests_summary: "+ अतिरिक्त त्योहार (३ से ८ — वैकल्पिक)",
+      day_lbl_fest3: "त्योहार ३",
+      day_lbl_fest4: "त्योहार ४",
+      day_lbl_fest5: "त्योहार ५",
+      day_lbl_fest6: "त्योहार ६",
+      day_lbl_fest7: "त्योहार ७",
+      day_lbl_fest8: "त्योहार ८",
+      day_status_fests_title: "शुभकामना / स्टेटस कार्ड के लिए त्योहार चुनें:",
+      day_status_fests_pill: "केवल चयनित त्योहार ही ऐप की स्टेटस सूची में दिखेंगे",
+      day_status_fests_desc: "कैलेंडर में सभी त्योहार दिखेंगे, लेकिन व्हाट्सऐप स्टेटस / कार्ड बनाने के लिए केवल नीचे टिक किए गए त्योहार ही ऐप में दिखेंगे।",
+      day_sec_badges: "अवकाश व धार्मिक चिह्न (Toggles)",
+      day_chk_holiday: "सार्वजनिक अवकाश (लाल रंग)",
+      day_chk_shubh: "🌸 शुभ दिन बैज",
+      day_chk_ekadashi: "🚩 एकादशी (ध्वज)",
+      day_chk_sankashti: "🕉️ संकष्टी (श्री गणेश)",
+      day_chk_pournima: "🌕 पूर्णिमा (स्वर्ण चंद्र)",
+      day_chk_amavasya: "🌑 अमावस्या (काला चंद्र)",
+      day_chk_shravan: "🌿 श्रावण मास (विशेष हाइलाइट)",
+      day_sec_panchang: "पंचांग विवरण",
+      day_lbl_marathi_month: "हिंदू माह",
+      day_lbl_tithi: "तिथि",
+      day_lbl_nakshatra: "नक्षत्र",
+      day_lbl_yoga: "योग",
+      day_lbl_karana: "करण",
+      day_lbl_rashi: "राशि",
+      day_lbl_sunrise: "सूर्योदय",
+      day_lbl_sunset: "सूर्यास्त",
+      day_lbl_moonrise: "चंद्रोदय",
+      day_modal_footer_hint: "पब्लिश करने तक बदलाव अस्थायी रूप से सुरक्षित रहेंगे।",
+      btn_cancel: "रद्द करें",
+      btn_save_changes: "बदलाव सेव करें",
+      aarti_modal_sub: "आरती का शीर्षक, देवता, वर्ग व पूरा पाठ यहां दर्ज करें",
+      aarti_lbl_emoji: "चिह्न / इमोजी",
+      aarti_lbl_category: "वर्ग / श्रेणी (Category)",
+      aarti_lbl_title: "आरती का शीर्षक *",
+      aarti_lbl_deity: "संबंधित देवता / संत का नाम",
+      aarti_lbl_first_line: "पहली पंक्ति (वैकल्पिक)",
+      aarti_hint_first_line: "खाली छोड़ने पर आरती की पहली पंक्ति स्वतः ली जाएगी",
+      aarti_lbl_lyrics: "आरती का पूरा पाठ (Lyrics) *",
+      aarti_save_btn: "आरती सेव करें",
+      ext_lbl_select_month: "महीना चुनें *",
+      ext_lbl_hindu_month_shaka: "हिंदू माह व शक *",
+      ext_lbl_vivah_dates_pick: "विवाह तिथियां चुनें:",
+      btn_clear_all: "सभी हटाएं",
+      ext_lbl_vivah_dates_text: "तिथियां (ऑटो / ऐप के लिए संपादन योग्य):",
+      ext_lbl_vivah_time: "शुभ मुहूर्त समय *",
+      ext_lbl_vivah_nakshatras: "शुभ नक्षत्र",
+      ext_lbl_select_date: "तिथि चुनें *",
+      ext_lbl_year: "वर्ष",
+      ext_lbl_date_for_app: "तिथि (ऐप के लिए):",
+      ext_lbl_day_auto: "वार (ऑटो):",
+      ext_lbl_chat_hindu: "हिंदू माह व पक्ष *",
+      ext_lbl_chat_moonrise: "चंद्रोदय समय *",
+      ext_lbl_chat_type: "चतुर्थी प्रकार / नाम *",
+      ext_chk_sankashti: "संकष्टी चतुर्थी (Uncheck = विनायक)",
+      ext_chk_angarki: "अंगारकी संकष्टी (मंगलवार)",
+      ext_lbl_ekadashi_name: "एकादशी का नाम *",
+      ext_lbl_ek_hindu: "हिंदू माह व पक्ष *",
+      ext_lbl_ek_paksha: "पक्ष *",
+      ext_chk_maha_ek: "महाएकादशी (आषाढ़ी / कार्तिकी)",
+      ext_lbl_ek_sig: "महत्व / जानकारी",
+      ext_lbl_hol_name: "अवकाश का नाम *",
+      ext_lbl_hol_type: "अवकाश का प्रकार *",
+      ext_save_btn: "प्रविष्टि सेव करें",
+      add_yr_title: "📅 नया वर्ष जोड़ें",
+      add_yr_sub: "नए वर्ष की सभी खाली फ़ाइलें स्वतः बन जाएंगी",
+      add_yr_lbl: "नया वर्ष दर्ज करें (उदा. 2028) *",
+      add_yr_list_title: "इस वर्ष के लिए निम्नलिखित आइटम स्वतः बनेंगे:",
+      add_yr_confirm: "✓ वर्ष बनाएं",
+      del_yr_title: "🗑️ पुराना वर्ष हटाएं",
+      del_yr_sub: "चयनित वर्ष और उसकी सभी फ़ाइलें हटा दी जाएंगी",
+      del_yr_lbl: "हटाने के लिए वर्ष चुनें *",
+      del_yr_warn_title: "⚠️ महत्वपूर्ण सूचना:",
+      del_yr_confirm: "🗑️ वर्ष हटाएं",
+      set_title: "⚙️ GitHub व ऐप रिमोट सेटिंग्स",
+      set_sub: "डायरेक्ट GitHub ऑटो-पब्लिश और विज्ञापन फ़्लैग्स प्रबंधन",
+      set_key_vault_title: "GitHub Key व पिन वॉल्ट (१-क्लिक सेव)",
+      set_key_expired_banner: "⚠️ आपकी GitHub Key समाप्त हो गई है या उपलब्ध नहीं है! आपका ४-अंकों का पिन लॉगिन चालू है — नीचे नई GitHub Key पेस्ट करके सेव करें।",
+      set_lbl_pin: "४-अंकों का गुप्त पिन (वैकल्पिक — न बदलना हो तो खाली छोड़ें):",
+      set_pin_hint: "💡 खाली छोड़ने पर लॉगिन के लिए इस्तेमाल किया गया पिन स्वतः उपयोग होगा।",
+      set_btn_save_key: "Key व पिन एक क्लिक में सेव करें",
+      set_auto_ver_title: "ऑटो-वर्ज़निंग सिस्टम (Auto Increment)",
+      set_footer_hint: "सेटिंग्स स्वतः सेव होती हैं।",
+      set_btn_done: "पूर्ण हुआ",
+      pub_step1: "१. AES-256 GCM एन्क्रिप्शन...",
+      pub_step2: "२. GitHub पर .enc फ़ाइलें अपलोड...",
+      pub_step3: "३. version.json ऑटो-अपडेट...",
+      pub_step4: "४. लाइव उपयोगकर्ताओं के लिए उपलब्ध...",
+      pub_btn_done: "बढ़िया! बंद करें",
+      load_lbl_progress: "प्रगति (Progress)",
+      btn_close: "बंद करें",
+      btn_ok: "ठीक है",
+      suggest_hint_nav: "Space/Enter: चुनें • ↑↓: बदलें",
+      suggest_hint_esc: "Esc: अंग्रेज़ी रखें",
+      pt_row_lbl_tithi: "तिथि",
+      pt_row_lbl_tithi_time: "तिथि समाप्ति समय",
+      pt_row_lbl_nakshatra: "नक्षत्र",
+      pt_row_lbl_nakshatra_time: "नक्षत्र समाप्ति समय",
+      pt_row_lbl_yoga: "योग",
+      pt_row_lbl_yoga_time: "योग समय",
+      pt_row_lbl_karana: "करण",
+      pt_row_lbl_karana_time: "करण समय",
+      pt_row_lbl_rashi: "चंद्र राशि",
+      pt_row_lbl_saur: "सौर दिनांक",
+      pt_row_lbl_sunrise: "सूर्योदय",
+      pt_row_lbl_sunset: "सूर्यास्त",
+      pt_row_lbl_moonrise: "चंद्रोदय",
+      pt_row_lbl_moonset: "चंद्रास्त",
+      pt_row_lbl_fests: "त्योहार / विशेष (कॉमा से अलग)",
+      pt_chk_shubh: "शुभ दिन",
+      pt_chk_ekadashi: "एकादशी",
+      pt_chk_sankashti: "संकष्टी",
+      pt_chk_purnima: "पूर्णिमा",
+      pt_chk_amavasya: "अमावस्या",
+      btn_save: "सेव करें",
+      sp_modal_sub: "तिथि, वर्ष और प्रसंग चुनकर गोलाकार पोर्ट्रेट क्रॉप व कार्ड प्रीव्यू देखें",
+      sp_specs_title: "फ़ोटो अपलोड के नियम (Image Specifications):",
+      sp_btn_change: "✏️ बदलें",
+      sp_modal_lbl_date: "त्योहार की तिथि चुनें",
+      sp_modal_lbl_custom_date: "या कोई अन्य तिथि चुनें",
+      sp_modal_lbl_event: "प्रसंग चुनें",
+      sp_modal_lbl_custom_event: "कस्टम प्रसंग का नाम",
+      sp_repeat_title: "हर वर्ष इसी प्रसंग के लिए दोहराएं (Repeat Yearly)",
+      sp_repeat_desc: "टिक करने पर अगले वर्ष भी इसी प्रसंग के लिए यह फ़ोटो स्वतः उपयोग होगा।",
+      sp_lbl_file: "फ़ोटो फ़ाइल चुनें (PNG / JPG / WebP — अधिकतम 1 MB)",
+      sp_crop_lbl: "🔍 ज़ूम व स्थिति (सर्कल के भीतर खींचें)",
+      sp_crop_reset: "रीसेट",
+      sp_circle_preview_lbl: "⭕ गोलाकार क्रॉप प्रीव्यू (यहीं खींचें)",
+      sp_circle_preview_hint: "स्थिति सेट करने के लिए खींचें और ऊपर स्लाइडर से ज़ूम करें",
+      sp_full_preview_lbl: "📱 संपूर्ण कार्ड प्रीव्यू (1728 × 2466)",
+      sp_btn_save: "✓ स्टेटस फ़ोटो सेव करें",
+      etp_title: "🏷️ प्रसंग के लिए मुख्य शीर्षक चुनें",
+      etp_desc: "नीचे दी गई मास्टर सूची से चुनें कि इस प्रसंग के लिए ऐप की रेडियो सूची में कौन से शीर्षक दिखें। आप नए शीर्षक भी जोड़ सकते हैं।",
+      etp_btn_add: "+ सूची में जोड़ें",
+      etp_master_list_lbl: "मास्टर शीर्षक सूची",
+      etp_selected_suffix: "चयनित",
+      etp_btn_select_all: "सभी चुनें",
+      etp_btn_clear_all: "सभी हटाएं",
+      etp_btn_save: "✓ इस प्रसंग के लिए सेव करें"
+    },
+    html: {
+      pt_subtitle: "प्रत्येक वर्ष का डेटा अलग <code class=\"bg-slate-100 px-1 rounded\">panchang_data_{वर्ष}.enc</code> फ़ाइल में सुरक्षित सेव होता है।",
+      add_yr_list_items: "<li>मुख्य कैलेंडर (सभी ३६५/३६६ सटीक तिथियां व वार, खाली प्रसंग)</li><li>अतिरिक्त फ़ाइलें: विवाह मुहूर्त, चतुर्थी, एकादशी, सरकारी अवकाश (खाली)</li><li>राशिफल व पंचांग तालिका प्रारूप</li><li><code>version.json</code> में <code>active_years</code> और वर्ष ब्लॉक</li>",
+      del_yr_warn_items: "<li><code>version.json</code> से <code>active_years</code> और उस वर्ष का पूरा ब्लॉक हट जाएगा।</li><li><strong>🚀 लाइव पब्लिश</strong> दबाने पर सर्वर से उस वर्ष की सभी <code>.enc/.json</code> फ़ाइलें हट जाएंगी।</li><li>ऐप सिंक होने पर उपयोगकर्ता के फोन के लोकल डेटाबेस से भी वह वर्ष हट जाएगा।</li>",
+      set_key_desc: "आपका पिन GitHub Key पर निर्भर नहीं है। नई Key पेस्ट करके नीचे <strong>एक ही बटन</strong> दबाने पर Key जांची जाएगी, सेव होगी और पिन वॉल्ट (<code>admin_vault.enc</code>) लाइव सर्वर पर अपडेट हो जाएगा।",
+      set_auto_ver_desc: "जब आप ऊपर <strong>\"🚀 लाइव पब्लिश करें\"</strong> दबाएंगे, तो GitHub पर <code>version.json</code> का मुख्य वर्ज़न नंबर स्वतः <strong>+१</strong> बढ़ जाएगा और सभी उपयोगकर्ताओं को नए अपडेट मिल जाएंगे!",
+      sp_specs_list: "<li><strong>फॉर्मेट व आकार:</strong> किसी भी Width × Height वाली <code>PNG</code>, <code>JPG</code> या <code>WebP</code> फ़ोटो चलेगी।</li><li><strong>गोलाकार सेव (Exact Circle):</strong> नीचे सर्कल में आप जैसा ड्रैग/ज़ूम करेंगे, वैसा ही सटीक <strong>432 × 432 px गोलाकार PNG</strong> सर्वर पर सेव होगा।</li><li><strong>अधिकतम आकार:</strong> फ़ोटो <strong>1 MB (1024 KB)</strong> से बड़ी न हो।</li>"
+    },
+    ph: {
+      aarti_search_ph: "आरती, देवता या शब्द खोजें...",
+      extras_search_ph: "महीना, तिथि या नाम खोजें...",
+      chaturmas_ph_title: "उदा. चातुर्मास काल (विवाह मुहूर्त वर्ज्य)",
+      chaturmas_ph_period: "उदा. २५ जुलाई २०२६ से २० नवंबर २०२६",
+      chaturmas_ph_desc: "चातुर्मास का धार्मिक विवरण यहां लिखें...",
+      pt_search_ph: "तिथि, नक्षत्र, त्योहार या तारीख खोजें...",
+      pt_ph_shaka: "उदा. श्री शालिवाहन शक १९४८...",
+      pt_ph_notes: "पूर्णिमा / अमावस्या / विशेष टिप्पणी (प्रति पंक्ति एक)...",
+      pt_ph_grahasthiti: "उदा. सूर्य, बुध मकर राशि में...",
+      pt_ph_grahabadal: "उदा. दि. १४ जन. सूर्य मकर राशि में...",
+      sp_ph_salutation: "खाली रखने पर कार्ड में शीर्षक पट्टी नहीं दिखेगी",
+      sp_ph_sender: "उदा. ऋषिकेश ठक व परिवार",
+      sp_manage_search_ph: "तारीख या प्रसंग का नाम खोजें...",
+      day_ph_fest1: "उदा. भाई दूज",
+      day_ph_fest2: "उदा. गोवर्धन पूजा",
+      day_ph_marathi_month: "उदा. कार्तिक",
+      day_ph_tithi: "उदा. कार्तिक शु. २",
+      day_ph_nakshatra: "उदा. अनुराधा",
+      day_ph_yoga: "उदा. सौभाग्य",
+      day_ph_karana: "उदा. बव",
+      day_ph_rashi: "उदा. वृश्चिक",
+      aarti_ph_custom_cat: "नया वर्ग",
+      aarti_ph_title: "उदा. श्री गजानन महाराज आरती",
+      aarti_ph_deity: "उदा. संत गजानन महाराज",
+      aarti_ph_first_line: "उदा. जय जय सद्गुरु गजानना...",
+      aarti_ph_lyrics: "यहां आरती के सभी पद लिखें...",
+      ext_ph_vivah_hindu_month: "उदा. पौष-माघ (शक १९४७)",
+      ext_ph_vivah_dates: "उदा. १७, १८, २२, २३, २८, २९",
+      ext_ph_vivah_time: "उदा. दोपहर १२:१५ से ०३:३०",
+      ext_ph_vivah_nakshatras: "उदा. रोहिणी, मृगशिरा, उत्तरा, हस्त",
+      ext_ph_chat_date: "उदा. ६ जनवरी २०२६",
+      ext_ph_chat_day: "उदा. मंगलवार",
+      ext_ph_chat_hindu: "उदा. पौष कृष्ण पक्ष",
+      ext_ph_chat_moonrise: "उदा. रात ०८:५२",
+      ext_ph_chat_type: "उदा. संकष्टी चतुर्थी या विनायक चतुर्थी",
+      ext_ph_ekadashi_name: "उदा. देवशयनी आषाढ़ी एकादशी",
+      ext_ph_ek_date: "उदा. २५ जुलाई २०२६",
+      ext_ph_ek_day: "उदा. शनिवार",
+      ext_ph_ek_hindu: "उदा. आषाढ़ शुक्ल पक्ष",
+      ext_ph_ek_sig: "इस एकादशी का धार्मिक महत्व...",
+      ext_ph_hol_name: "उदा. गणतंत्र दिवस",
+      ext_ph_hol_date: "उदा. २६ जनवरी २०२६",
+      ext_ph_hol_day: "उदा. सोमवार",
+      set_ph_token: "नई Key (ghp_... या github_pat_...) यहां पेस्ट करें",
+      set_ph_pin: "• • • • (वर्तमान लॉगिन पिन रखने के लिए खाली छोड़ें)",
+      pt_row_ph_tithi: "उदा. शु. १ / अमावस्या",
+      pt_row_ph_tithi_time: "उदा. प्रातः १०:१५",
+      pt_row_ph_nakshatra: "उदा. अश्विनी",
+      pt_row_ph_nakshatra_time: "उदा. रात ०८:४०",
+      pt_row_ph_yoga: "उदा. सिद्ध / विष्कंभ",
+      pt_row_ph_yoga_time: "उदा. दोप. ०२:३०",
+      pt_row_ph_karana: "उदा. बव / बालव",
+      pt_row_ph_karana_time: "उदा. रात ११:२०",
+      pt_row_ph_rashi: "उदा. मेष",
+      pt_row_ph_saur: "उदा. पौष ११",
+      pt_row_ph_opt: "वैकल्पिक",
+      pt_row_ph_fests: "उदा. संकष्टी चतुर्थी, गणतंत्र दिवस",
+      sp_modal_ph_custom_event: "उदा. दीपावली की शुभकामनाएं",
+      etp_ph_new: "नया मुख्य शीर्षक लिखें (उदा. ॥ शुभ दीपावली ॥)"
+    },
+    title: {
+      btn_load_github_title: "GitHub से लाइव डेटा लोड करें",
+      btn_publish_none_title: "कोई बदलाव शेष नहीं",
+      btn_local_save_title: "केवल लोकल dashboard/data/ में सेव करें (Live पर असर नहीं)",
+      btn_export_enc_title: "लोकल एन्क्रिप्टेड फ़ाइल डाउनलोड करें",
+      btn_typing_title: "मराठी फोनेटिक टाइपिंग चालू/बंद करें (Ctrl+M)",
+      btn_logout_title: "सभी सेशन बंद करके सुरक्षित लॉगआउट करें",
+      btn_settings_title: "GitHub टोकन व ऐप विज्ञापन फ़्लैग्स",
+      github_badge_title: "GitHub Key और सेटिंग्स खोलने के लिए क्लिक करें",
+      cal_add_year_title: "नया वर्ष जोड़ें (उदा. 2028)",
+      cal_del_year_title: "पुराना वर्ष हटाएं (उदा. 2026)"
+    }
+  }
+};
+
+function snapshotMarathiDomDefaults() {
+  const mr = DASHBOARD_UI_I18N.mr;
+  if (mr._snapshotted) return;
+  if (!("doc_title" in mr.text)) mr.text.doc_title = document.title;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (k && !(k in mr.text)) mr.text[k] = el.textContent;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    const k = el.getAttribute("data-i18n-html");
+    if (k && !(k in mr.html)) mr.html[k] = el.innerHTML;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const k = el.getAttribute("data-i18n-ph");
+    if (k && !(k in mr.ph)) mr.ph[k] = el.getAttribute("placeholder") || "";
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    const k = el.getAttribute("data-i18n-title");
+    if (k && !(k in mr.title)) mr.title[k] = el.getAttribute("title") || "";
+  });
+  mr._snapshotted = true;
+}
+
+function uiStr(mrText, enText, hiText = mrText) {
+  if (activeLang === "en") return enText;
+  if (activeLang === "hi") return hiText;
+  return mrText;
+}
+
+function syncStaticSelectOptionsForLang(lang = activeLang) {
+  const months = getActiveMonths(lang);
+  ["extraVivahMonthSelect", "extraChaturthiMonthSelect", "extraEkadashiMonthSelect", "extraHolidayMonthSelect"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    Array.from(sel.options).forEach(opt => {
+      const mIdx = parseInt(opt.value, 10);
+      if (mIdx >= 1 && mIdx <= 12) opt.textContent = months[mIdx - 1];
+    });
+  });
+
+  const aartiCatMeta = {
+    mr: [
+      ["गणपती", "गणपती"], ["शंकर", "शंकर"], ["देवी", "देवी"], ["विठ्ठल", "विठ्ठल"],
+      ["दत्त", "दत्त"], ["मारुती", "मारुती"], ["इतर", "इतर"], ["प्रार्थना", "प्रार्थना"],
+      ["__custom__", "+ नवीन प्रवर्ग लिहा..."]
+    ],
+    en: [
+      ["Ganpati", "Ganpati"], ["Shankar", "Shankar"], ["Devi", "Devi"], ["Vitthal", "Vitthal"],
+      ["Datt", "Datt"], ["Maruti", "Maruti"], ["Other", "Other"], ["Prarthana", "Prarthana"],
+      ["__custom__", "+ Add new category..."]
+    ],
+    hi: [
+      ["गणेश", "गणेश"], ["शंकर", "शंकर"], ["देवी", "देवी"], ["विट्ठल", "विट्ठल"],
+      ["दत्त", "दत्त"], ["मारुती", "मारुती"], ["अन्य", "अन्य"], ["प्रार्थना", "प्रार्थना"],
+      ["__custom__", "+ नया वर्ग लिखें..."]
+    ]
+  };
+  const selAartiCat = document.getElementById("aartiInputCategory");
+  if (selAartiCat) {
+    const prevIdx = selAartiCat.selectedIndex;
+    const opts = aartiCatMeta[lang] || aartiCatMeta.mr;
+    selAartiCat.innerHTML = opts.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join("");
+    if (prevIdx >= 0 && prevIdx < opts.length) selAartiCat.selectedIndex = prevIdx;
+  }
+
+  const chaturthiMeta = {
+    mr: [
+      ["", "त्वरित प्रकार निवडा..."],
+      ["संकष्टी चतुर्थी", "संकष्टी चतुर्थी"],
+      ["अंगारकी संकष्टी चतुर्थी", "अंगारकी संकष्टी चतुर्थी"],
+      ["विनायक चतुर्थी", "विनायक चतुर्थी"],
+      ["श्री गणेश चतुर्थी (गणेशोत्सव प्रारंभ)", "श्री गणेश चतुर्थी"]
+    ],
+    en: [
+      ["", "Quick select type..."],
+      ["Sankashti Chaturthi", "Sankashti Chaturthi"],
+      ["Angarki Sankashti Chaturthi", "Angarki Sankashti Chaturthi"],
+      ["Vinayak Chaturthi", "Vinayak Chaturthi"],
+      ["Shri Ganesh Chaturthi", "Shri Ganesh Chaturthi"]
+    ],
+    hi: [
+      ["", "त्वरित प्रकार चुनें..."],
+      ["संकष्टी चतुर्थी", "संकष्टी चतुर्थी"],
+      ["अंगारकी संकष्टी चतुर्थी", "अंगारकी संकष्टी चतुर्थी"],
+      ["विनायक चतुर्थी", "विनायक चतुर्थी"],
+      ["श्री गणेश चतुर्थी (गणेशोत्सव प्रारंभ)", "श्री गणेश चतुर्थी"]
+    ]
+  };
+  const selChatPreset = document.getElementById("extraChaturthiTypePreset");
+  if (selChatPreset) {
+    const opts = chaturthiMeta[lang] || chaturthiMeta.mr;
+    selChatPreset.innerHTML = opts.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join("");
+  }
+
+  const pakshaMeta = {
+    mr: [["शुक्ल पक्ष", "शुक्ल पक्ष"], ["कृष्ण पक्ष", "कृष्ण पक्ष"]],
+    en: [["Shukla Paksha", "Shukla Paksha"], ["Krishna Paksha", "Krishna Paksha"]],
+    hi: [["शुक्ल पक्ष", "शुक्ल पक्ष"], ["कृष्ण पक्ष", "कृष्ण पक्ष"]]
+  };
+  const selPaksha = document.getElementById("extraEkadashiPaksha");
+  if (selPaksha) {
+    const prevIdx = Math.max(0, selPaksha.selectedIndex);
+    const opts = pakshaMeta[lang] || pakshaMeta.mr;
+    selPaksha.innerHTML = opts.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join("");
+    if (prevIdx < opts.length) selPaksha.selectedIndex = prevIdx;
+  }
+
+  const holidayTypeMeta = {
+    mr: [
+      ["राष्ट्रीय सुट्टी", "राष्ट्रीय सुट्टी"],
+      ["सार्वजनिक सुट्टी", "सार्वजनिक सुट्टी"],
+      ["बँक सुट्टी", "बँक सुट्टी"],
+      ["ऐच्छिक सुट्टी", "ऐच्छिक सुट्टी"]
+    ],
+    en: [
+      ["National Holiday", "National Holiday"],
+      ["Public Holiday", "Public Holiday"],
+      ["Bank Holiday", "Bank Holiday"],
+      ["Optional Holiday", "Optional Holiday"]
+    ],
+    hi: [
+      ["राष्ट्रीय अवकाश", "राष्ट्रीय अवकाश"],
+      ["सार्वजनिक अवकाश", "सार्वजनिक अवकाश"],
+      ["बैंक अवकाश", "बैंक अवकाश"],
+      ["ऐच्छिक अवकाश", "ऐच्छिक अवकाश"]
+    ]
+  };
+  const selHolType = document.getElementById("extraHolidayType");
+  if (selHolType) {
+    const prevIdx = Math.max(0, selHolType.selectedIndex);
+    const opts = holidayTypeMeta[lang] || holidayTypeMeta.mr;
+    selHolType.innerHTML = opts.map(([v, lbl]) => `<option value="${v}">${lbl}</option>`).join("");
+    if (prevIdx < opts.length) selHolType.selectedIndex = prevIdx;
+  }
+}
+
+function applyDashboardLanguageUI(lang = activeLang) {
+  snapshotMarathiDomDefaults();
+  const dict = DASHBOARD_UI_I18N[lang] || DASHBOARD_UI_I18N.mr;
+  const fallback = DASHBOARD_UI_I18N.mr;
+
+  if (document.documentElement) {
+    document.documentElement.lang = lang;
+  }
+  const titleVal = dict.text?.doc_title ?? fallback.text?.doc_title;
+  if (typeof titleVal === "string" && titleVal) {
+    document.title = titleVal;
+  }
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (!k) return;
+    const val = dict.text?.[k] ?? fallback.text?.[k];
+    if (typeof val === "string") el.textContent = val;
+  });
+
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    const k = el.getAttribute("data-i18n-html");
+    if (!k) return;
+    const val = dict.html?.[k] ?? fallback.html?.[k];
+    if (typeof val === "string") el.innerHTML = val;
+  });
+
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const k = el.getAttribute("data-i18n-ph");
+    if (!k) return;
+    const val = dict.ph?.[k] ?? fallback.ph?.[k];
+    if (typeof val === "string") el.setAttribute("placeholder", val);
+  });
+
+  document.querySelectorAll("[data-i18n-title]").forEach(el => {
+    const k = el.getAttribute("data-i18n-title");
+    if (!k) return;
+    const val = dict.title?.[k] ?? fallback.title?.[k];
+    if (typeof val === "string") el.setAttribute("title", val);
+  });
+
+  const tokInp = document.getElementById("inputGitHubToken");
+  const tokToggle = document.getElementById("btnToggleTokenVisibility");
+  if (tokToggle) {
+    const isHidden = !tokInp || tokInp.type === "password";
+    tokToggle.textContent = isHidden
+      ? uiStr("👁️ दाखवा", "👁️ Show", "👁️ दिखाएं")
+      : uiStr("🙈 लपवा", "🙈 Hide", "🙈 छिपाएं");
+  }
+
+  syncStaticSelectOptionsForLang(lang);
+  if (typeof updateMarathiTypingButtonUI === "function") updateMarathiTypingButtonUI();
+  updateGitHubConnectionStatus();
+}
+
 function getLangMeta(lang = activeLang) {
   return LANGUAGE_META[lang] || LANGUAGE_META.mr;
 }
@@ -714,44 +1599,44 @@ function renderRashiSection() {
             <span class="text-2xl">${r.symbol}</span>
             <div>
               <h4 class="font-extrabold text-base leading-tight">${meta.title} (${meta.sub})</h4>
-              <span class="text-[10px] opacity-75 uppercase font-semibold">${activeLang === "en" ? "Lord" : "स्वामी"}: ${meta.swami} • ${activeLang === "en" ? "Element" : "तत्त्व"}: ${meta.tatva}</span>
+              <span class="text-[10px] opacity-75 uppercase font-semibold">${uiStr("स्वामी", "Lord", "स्वामी")}: ${meta.swami} • ${uiStr("तत्त्व", "Element", "तत्व")}: ${meta.tatva}</span>
             </div>
           </div>
-          <span class="text-[10px] font-extrabold bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full shadow-sm">📅 दैनिक</span>
+          <span class="text-[10px] font-extrabold bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full shadow-sm">${uiStr("📅 दैनिक", "📅 Daily", "📅 दैनिक")}</span>
         </div>
 
         <div class="space-y-2 text-xs">
           <div>
-            <label class="block font-bold text-slate-700 mb-0.5">⭐ आजचे मुख्य भविष्य:</label>
+            <label class="block font-bold text-slate-700 mb-0.5">${uiStr("⭐ आजचे मुख्य भविष्य:", "⭐ Today's Main Prediction:", "⭐ आज का मुख्य भविष्य:")}</label>
             <textarea id="txtRashi_pred_${rKey}" rows="2" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner resize-y">${currPred}</textarea>
           </div>
 
           <div class="grid grid-cols-1 gap-1.5">
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">💼 नोकरी/व्यवसाय (Career):</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("💼 नोकरी/व्यवसाय (Career):", "💼 Career / Work:", "💼 नौकरी / व्यवसाय (Career):")}</label>
               <input type="text" id="txtRashi_career_${rKey}" value="${escapeRashiAttr(currCareer)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">💰 आर्थिक स्थिती (Finance):</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("💰 आर्थिक स्थिती (Finance):", "💰 Finance:", "💰 आर्थिक स्थिति (Finance):")}</label>
               <input type="text" id="txtRashi_finance_${rKey}" value="${escapeRashiAttr(currFinance)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">👨‍👩‍👧 कुटुंब व आरोग्य (Family):</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("👨‍👩‍👧 कुटुंब व आरोग्य (Family):", "👨‍👩‍👧 Family & Health:", "👨‍👩‍👧 परिवार व स्वास्थ्य (Family):")}</label>
               <input type="text" id="txtRashi_family_${rKey}" value="${escapeRashiAttr(currFamily)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-1.5 pt-1">
             <div>
-              <label class="block text-[10px] font-bold text-slate-500">शुभ अंक:</label>
+              <label class="block text-[10px] font-bold text-slate-500">${uiStr("शुभ अंक:", "Lucky No.:", "शुभ अंक:")}</label>
               <input type="text" id="txtRashi_ank_${rKey}" value="${escapeRashiAttr(currAnk)}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500">शुभ रंग:</label>
+              <label class="block text-[10px] font-bold text-slate-500">${uiStr("शुभ रंग:", "Lucky Color:", "शुभ रंग:")}</label>
               <input type="text" id="txtRashi_rang_${rKey}" value="${escapeRashiAttr(currRang)}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500">शुभ दिशा:</label>
+              <label class="block text-[10px] font-bold text-slate-500">${uiStr("शुभ दिशा:", "Lucky Dir.:", "शुभ दिशा:")}</label>
               <input type="text" id="txtRashi_disha_${rKey}" value="${escapeRashiAttr(currDisha)}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
           </div>
@@ -761,7 +1646,9 @@ function renderRashiSection() {
       const currPred = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.pred ?? (
         activeLang === "en"
           ? `Favorable planetary alignment for ${meta.title} in ${selectedMonth} ${currentYear}. Steady efforts will bring good results.`
-          : `${selectedMonth} महिन्यात ${meta.title} राशीसाठी शुभ योग जुळून येतील...`
+          : activeLang === "hi"
+            ? `${selectedMonth} माह में ${meta.title} राशि के लिए शुभ योग बनेंगे। निरंतर प्रयासों से अच्छे परिणाम मिलेंगे।`
+            : `${selectedMonth} महिन्यात ${meta.title} राशीसाठी शुभ योग जुळून येतील...`
       );
       const currSwami = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.swami || meta.swami;
       const currTatva = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.tatva || meta.tatva;
@@ -777,33 +1664,33 @@ function renderRashiSection() {
               <span class="text-[10px] opacity-75 uppercase font-semibold">${selectedMonth}</span>
             </div>
           </div>
-          <span class="text-[10px] font-extrabold bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-full shadow-sm">🌙 मासिक</span>
+          <span class="text-[10px] font-extrabold bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-full shadow-sm">${uiStr("🌙 मासिक", "🌙 Monthly", "🌙 मासिक")}</span>
         </div>
 
         <div class="space-y-2 text-xs">
           <div>
-            <label class="block font-bold text-slate-700 mb-0.5">🔮 ${selectedMonth} महिन्याचे भविष्य:</label>
+            <label class="block font-bold text-slate-700 mb-0.5">${uiStr(`🔮 ${selectedMonth} महिन्याचे भविष्य:`, `🔮 ${selectedMonth} Monthly Forecast:`, `🔮 ${selectedMonth} माह का राशिफल:`)}</label>
             <textarea id="txtRashi_m_pred_${rKey}" rows="3" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-inner resize-y">${currPred}</textarea>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">स्वामी (Swami):</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("स्वामी (Swami):", "Ruling Lord:", "स्वामी:")}</label>
               <input type="text" id="txtRashi_m_swami_${rKey}" value="${escapeRashiAttr(currSwami)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">तत्त्व (Tatva):</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("तत्त्व (Tatva):", "Element:", "तत्व:")}</label>
               <input type="text" id="txtRashi_m_tatva_${rKey}" value="${escapeRashiAttr(currTatva)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">शुभ अंक:</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("शुभ अंक:", "Lucky Number:", "शुभ अंक:")}</label>
               <input type="text" id="txtRashi_m_ank_${rKey}" value="${escapeRashiAttr(currAnk)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-0.5">शुभ रंग:</label>
+              <label class="block font-semibold text-slate-600 mb-0.5">${uiStr("शुभ रंग:", "Lucky Color:", "शुभ रंग:")}</label>
               <input type="text" id="txtRashi_m_rang_${rKey}" value="${escapeRashiAttr(currRang)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
           </div>
@@ -1096,42 +1983,44 @@ function updateGitHubConnectionStatus() {
   if (isValidGitHubTokenFormat(token) && !githubTokenExpiredState) {
     if (badge) {
       badge.className = "cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:opacity-85 transition";
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> GitHub: कनेक्टेड`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> GitHub: ${uiStr("कनेक्टेड", "Connected", "कनेक्टेड")}`;
     }
     if (tokenStatusText) {
       tokenStatusText.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
-      tokenStatusText.textContent = "✓ सुरक्षित सेव्ह आहे";
+      tokenStatusText.textContent = uiStr("✓ सुरक्षित सेव्ह आहे", "✓ Securely Saved", "✓ सुरक्षित सेव है");
     }
     if (vaultStatus) {
       vaultStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
-      vaultStatus.textContent = "✓ व्हॉल्ट सक्रिय";
+      vaultStatus.textContent = uiStr("✓ व्हॉल्ट सक्रिय", "✓ Vault Active", "✓ वॉल्ट सक्रिय");
     }
     if (expiredBanner) expiredBanner.classList.add("hidden");
   } else if (isUnlocked) {
     if (badge) {
       badge.className = "cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-red-100 text-red-800 border border-red-300 hover:opacity-85 transition";
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span> 🔑 Key एक्सपायर — नवीन टाका`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span> ${uiStr("🔑 Key एक्सपायर — नवीन टाका", "🔑 Key Expired — Enter New", "🔑 Key समाप्त — नई दर्ज करें")}`;
     }
     if (tokenStatusText) {
       tokenStatusText.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800";
-      tokenStatusText.textContent = githubTokenExpiredState ? "❌ Key एक्सपायर" : "नवीन Key आवश्यक";
+      tokenStatusText.textContent = githubTokenExpiredState
+        ? uiStr("❌ Key एक्सपायर", "❌ Key Expired", "❌ Key समाप्त")
+        : uiStr("नवीन Key आवश्यक", "New Key Required", "नई Key आवश्यक");
     }
     if (vaultStatus) {
       vaultStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
-      vaultStatus.textContent = "✓ पिन अनलॉक";
+      vaultStatus.textContent = uiStr("✓ पिन अनलॉक", "✓ PIN Unlocked", "✓ पिन अनलॉक");
     }
   } else {
     if (badge) {
       badge.className = "cursor-pointer flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:opacity-85 transition";
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> 🔐 पिन आवश्यक`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${uiStr("🔐 पिन आवश्यक", "🔐 PIN Required", "🔐 पिन आवश्यक")}`;
     }
     if (tokenStatusText) {
       tokenStatusText.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
-      tokenStatusText.textContent = "टोकन आवश्यक";
+      tokenStatusText.textContent = uiStr("टोकन आवश्यक", "Token Required", "टोकन आवश्यक");
     }
     if (vaultStatus) {
       vaultStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
-      vaultStatus.textContent = "पिन आवश्यक";
+      vaultStatus.textContent = uiStr("पिन आवश्यक", "PIN Required", "पिन आवश्यक");
     }
   }
 }
@@ -1369,7 +2258,10 @@ function renderLanguageTabsUI() {
   } else {
     const enabled = !!langNode?.enabled;
     if (pill) {
-      pill.textContent = `${getLangMeta().label} • v2/${getLangBasePath()} • ${enabled ? "सुरू (Enabled)" : "बंद (Draft)"}`;
+      const stateLabel = enabled
+        ? uiStr("सुरू (Enabled)", "Enabled", "सक्रिय (Enabled)")
+        : uiStr("बंद (Draft)", "Draft", "बंद (Draft)");
+      pill.textContent = `${getLangMeta().label} • v2/${getLangBasePath()} • ${stateLabel}`;
       pill.className = enabled
         ? "px-2.5 py-1 rounded-full font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"
         : "px-2.5 py-1 rounded-full font-bold bg-slate-100 text-slate-600 border border-slate-300";
@@ -1403,9 +2295,10 @@ function updateVersionAndFlagsUI() {
   const dynVerEl = document.getElementById("lblDynamicYearVersions");
   if (dynVerEl) {
     const yearsList = getActiveYearsList();
+    const verSuffix = uiStr("व्हर्जन:", "Version:", "वर्ज़न:");
     dynVerEl.innerHTML = yearsList.map(yr => {
       const ver = langNode?.years?.[String(yr)]?.version || 1;
-      return `<span>${toMarathiDigits(yr)} व्हर्जन: <strong class="text-[#800000] font-bold">${toMarathiDigits(ver)}</strong></span>`;
+      return `<span>${toMarathiDigits(yr)} ${verSuffix} <strong class="text-[#800000] font-bold">${toMarathiDigits(ver)}</strong></span>`;
     }).join("");
   }
   const lblAarti = document.getElementById("lblAartiVersion");
@@ -1649,13 +2542,13 @@ function showLoadingProgress(statusMsg, percent, isError = false) {
     }
     if (title) {
       title.className = "text-xl font-bold text-red-800";
-      title.textContent = "डेटा लोड करताना त्रुटी आली";
+      title.textContent = uiStr("डेटा लोड करताना त्रुटी आली", "Error Loading Data", "डेटा लोड करते समय त्रुटि हुई");
     }
     if (txtStatus) {
       txtStatus.className = "text-sm text-red-700 font-semibold mt-1";
       txtStatus.textContent = statusMsg;
     }
-    if (txtPercent) txtPercent.innerHTML = `<span class="text-red-700 font-extrabold">त्रुटी</span>`;
+    if (txtPercent) txtPercent.innerHTML = `<span class="text-red-700 font-extrabold">${uiStr("त्रुटी", "Error", "त्रुटि")}</span>`;
     if (fill) {
       fill.className = "bg-red-600 h-3 rounded-full transition-all duration-300";
       fill.style.width = "100%";
@@ -1669,7 +2562,7 @@ function showLoadingProgress(statusMsg, percent, isError = false) {
     }
     if (title) {
       title.className = "text-xl font-bold text-emerald-800";
-      title.textContent = "डेटा यशस्वीरीत्या लोड झाला!";
+      title.textContent = uiStr("डेटा यशस्वीरीत्या लोड झाला!", "Data Loaded Successfully!", "डेटा सफलतापूर्वक लोड हुआ!");
     }
     if (txtStatus) {
       txtStatus.className = "text-sm text-emerald-700 font-semibold mt-1";
@@ -1689,7 +2582,7 @@ function showLoadingProgress(statusMsg, percent, isError = false) {
     }
     if (title) {
       title.className = "text-xl font-bold text-slate-800";
-      title.textContent = "डेटा लोड होत आहे...";
+      title.textContent = uiStr("डेटा लोड होत आहे...", "Loading Data...", "डेटा लोड हो रहा है...");
     }
     if (txtStatus) {
       txtStatus.className = "text-sm text-slate-600 mt-1";
@@ -1716,13 +2609,17 @@ function hideLoadingProgress(delayMs = 1200) {
 async function loadBothYears(preferGitHub = false, skipVersionLoad = false) {
   try {
     if (!skipVersionLoad) {
-      showLoadingProgress("सर्व्हरवरून व्हर्जन कॉन्फिगरेशन तपासत आहे...", 15);
+      showLoadingProgress(uiStr("सर्व्हरवरून व्हर्जन कॉन्फिगरेशन तपासत आहे...", "Checking version configuration from server...", "सर्वर से वर्ज़न कॉन्फ़िगरेशन जांचा जा रहा है..."), 15);
       await loadVersionConfig(preferGitHub);
     }
 
     const langLabel = getLangMeta().label;
     const activeYears = getActiveYearsList();
-    showLoadingProgress(`[${langLabel}] ${activeYears.map(toMarathiDigits).join(", ")} पंचांग डेटा डिक्रिप्ट होत आहे...`, 45);
+    showLoadingProgress(uiStr(
+      `[${langLabel}] ${activeYears.map(toMarathiDigits).join(", ")} पंचांग डेटा डिक्रिप्ट होत आहे...`,
+      `[${langLabel}] Decrypting Panchang data for ${activeYears.join(", ")}...`,
+      `[${langLabel}] ${activeYears.map(toMarathiDigits).join(", ")} पंचांग डेटा डिक्रिप्ट हो रहा है...`
+    ), 45);
     const loadedCalendars = await Promise.all(activeYears.map(y => loadCalendarDataForYear(y, preferGitHub)));
     activeYears.forEach((y, idx) => {
       calendarDataCache[y] = loadedCalendars[idx];
@@ -1741,10 +2638,18 @@ async function loadBothYears(preferGitHub = false, skipVersionLoad = false) {
     syncRashiMonthOptions();
     renderRashiSection();
 
-    showLoadingProgress(`[${langLabel}] आरती संग्रह डेटा लोड होत आहे...`, 75);
+    showLoadingProgress(uiStr(
+      `[${langLabel}] आरती संग्रह डेटा लोड होत आहे...`,
+      `[${langLabel}] Loading Aarti collection...`,
+      `[${langLabel}] आरती संग्रह डेटा लोड हो रहा है...`
+    ), 75);
     await loadAartiData(preferGitHub);
 
-    showLoadingProgress(`[${langLabel}] पंचांग विशेष व पंचांग तक्ता लोड होत आहे...`, 90);
+    showLoadingProgress(uiStr(
+      `[${langLabel}] पंचांग विशेष व पंचांग तक्ता लोड होत आहे...`,
+      `[${langLabel}] Loading Panchang Extras & Panchang Table...`,
+      `[${langLabel}] पंचांग विशेष व पंचांग तालिका लोड हो रही है...`
+    ), 90);
     const availableExtrasYears = getExtrasAvailableYears();
     await Promise.all(availableExtrasYears.map(y => Promise.all([
       loadVivahMuhurtForYear(y, preferGitHub),
@@ -1763,15 +2668,21 @@ async function loadBothYears(preferGitHub = false, skipVersionLoad = false) {
     renderPanchangTableSection();
     await loadStatusPhotosManifest(preferGitHub);
     await loadStatusTitlesConfig(preferGitHub);
+    if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
+    if (typeof renderSpManageGrid === "function" && spActiveSubTab === "manage") renderSpManageGrid();
     if (langBuckets[activeLang]) langBuckets[activeLang].loaded = true;
     updateVersionAndFlagsUI();
 
-    showLoadingProgress(`✓ [${langLabel}] सर्व डेटा यशस्वीरीत्या लोड झाला!`, 100);
+    showLoadingProgress(uiStr(
+      `✓ [${langLabel}] सर्व डेटा यशस्वीरीत्या लोड झाला!`,
+      `✓ [${langLabel}] All data loaded successfully!`,
+      `✓ [${langLabel}] सारा डेटा सफलतापूर्वक लोड हुआ!`
+    ), 100);
     hideLoadingProgress(1200);
 
   } catch (err) {
     console.error("वर्ष लोड त्रुटी:", err);
-    showLoadingProgress("डेटा लोड करताना त्रुटी आली: " + err.message, 100, true);
+    showLoadingProgress(uiStr("डेटा लोड करताना त्रुटी आली: ", "Error loading data: ", "डेटा लोड करने में त्रुटि: ") + err.message, 100, true);
     hideLoadingProgress(4000);
   }
 }
@@ -1788,14 +2699,13 @@ async function switchDashboardLanguage(targetLang) {
     if (marathiTypingEnabled) {
       marathiTypingEnabled = false;
       hideMarathiSuggestPopup();
-      updateMarathiTypingButtonUI();
     }
   } else if (savedNonEnTypingPref !== null) {
     marathiTypingEnabled = savedNonEnTypingPref;
     savedNonEnTypingPref = null;
-    updateMarathiTypingButtonUI();
   }
 
+  applyDashboardLanguageUI(targetLang);
   renderLanguageTabsUI();
   renderCalendarWeekdayHeaders();
   syncRashiMonthOptions();
@@ -1813,6 +2723,7 @@ async function switchDashboardLanguage(targetLang) {
     renderPanchangTableSection();
     updateStatusPhotosBadges();
     if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
+    if (typeof renderSpManageGrid === "function" && spActiveSubTab === "manage") renderSpManageGrid();
   }
   updatePublishButtonState();
 }
@@ -1877,19 +2788,31 @@ function updatePublishButtonState() {
   if (hasChanges) {
     btn.disabled = false;
     btn.className = "bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-md border border-emerald-400 cursor-pointer";
-    btn.title = "नवीन बदल थेट GitHub वर पब्लिश करण्यासाठी क्लिक करा";
+    btn.title = uiStr(
+      "नवीन बदल थेट GitHub वर पब्लिश करण्यासाठी क्लिक करा",
+      "Click to publish pending changes live to GitHub",
+      "नए बदलाव सीधे GitHub पर पब्लिश करने के लिए क्लिक करें"
+    );
     if (badge) badge.classList.remove("hidden");
   } else {
     btn.disabled = true;
     btn.className = "opacity-50 cursor-not-allowed bg-slate-600 text-slate-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow border border-slate-500";
-    btn.title = "कोणतेही बदल शिल्लक नाहीत (सर्व डेटा आधीच पब्लिश झाला आहे)";
+    btn.title = uiStr(
+      "कोणतेही बदल शिल्लक नाहीत (सर्व डेटा आधीच पब्लिश झाला आहे)",
+      "No pending changes (all data is already published)",
+      "कोई बदलाव शेष नहीं (सारा डेटा पहले से पब्लिश है)"
+    );
     if (badge) badge.classList.add("hidden");
   }
 }
 
 async function loadLiveDataFromGitHub() {
   if (getAnyUnsavedChanges()) {
-    const discard = confirm("⚠️ लक्ष द्या!\n\nतुमचे काही बदल अजून पब्लिश केलेले नाहीत!\nजर तुम्ही आता GitHub वरून नवीन डेटा लोड केला, तर तुमचे न पब्लिश केलेले बदल निघून जातील.\n\nतुम्हाला खरंच बदल रद्द करून GitHub चा डेटा लोड करायचा आहे का?");
+    const discard = confirm(uiStr(
+      "⚠️ लक्ष द्या!\n\nतुमचे काही बदल अजून पब्लिश केलेले नाहीत!\nजर तुम्ही आता GitHub वरून नवीन डेटा लोड केला, तर तुमचे न पब्लिश केलेले बदल निघून जातील.\n\nतुम्हाला खरंच बदल रद्द करून GitHub चा डेटा लोड करायचा आहे का?",
+      "⚠️ Attention!\n\nYou have unpublished changes!\nLoading fresh data from GitHub now will discard your unpublished changes.\n\nDo you want to discard your changes and load from GitHub?",
+      "⚠️ ध्यान दें!\n\nआपके कुछ बदलाव अभी पब्लिश नहीं हुए हैं!\nअभी GitHub से नया डेटा लोड करने पर आपके अनसेव्ड बदलाव हट जाएंगे।\n\nक्या आप बदलाव रद्द करके GitHub से डेटा लोड करना चाहते हैं?"
+    ));
     if (!discard) return;
     SUPPORTED_LANGS.forEach(l => {
       const yearsToClear = Array.from(new Set([...getActiveYearsList(l), ...(langBuckets[l]?.pendingDeletedYears || [])]));
@@ -1919,14 +2842,18 @@ async function loadLiveDataFromGitHub() {
   }
 
   try {
-    showAlert("GitHub वरून ताजे अपडेट्स लोड करत आहे...", "blue");
+    showAlert(uiStr("GitHub वरून ताजे अपडेट्स लोड करत आहे...", "Loading latest updates from GitHub...", "GitHub से ताज़ा अपडेट लोड हो रहे हैं..."), "blue");
     await loadBothYears(true);
     setHasUnsavedChanges(false, activeLang);
     const activeYears = getActiveYearsList();
-    showAlert(`✓ [${getLangMeta().label}] सक्रिय वर्षे (${activeYears.map(toMarathiDigits).join(", ")}) चा डेटा यशस्वीरीत्या लोड झाला!`, "green");
+    showAlert(uiStr(
+      `✓ [${getLangMeta().label}] सक्रिय वर्षे (${activeYears.map(toMarathiDigits).join(", ")}) चा डेटा यशस्वीरीत्या लोड झाला!`,
+      `✓ [${getLangMeta().label}] Data loaded for years (${activeYears.join(", ")})!`,
+      `✓ [${getLangMeta().label}] सक्रिय वर्ष (${activeYears.map(toMarathiDigits).join(", ")}) का डेटा सफलतापूर्वक लोड हुआ!`
+    ), "green");
   } catch (err) {
     console.warn("GitHub live load error:", err);
-    showAlert("GitHub लोड त्रुटी: " + err.message, "red");
+    showAlert(uiStr("GitHub लोड त्रुटी: ", "GitHub load error: ", "GitHub लोड त्रुटि: ") + err.message, "red");
   }
 }
 
@@ -2225,16 +3152,24 @@ async function publishToGitHubLive() {
       pinModal.style.display = "";
       pinModal.classList.remove("hidden");
     }
-    showAlert("कृपया आधी 🔐 सिक्रेट पिन टाकून अनलॉक करा!", "red");
+    showAlert(uiStr("कृपया आधी 🔐 सिक्रेट पिन टाकून अनलॉक करा!", "Please unlock with your 🔐 Secret PIN first!", "कृपया पहले 🔐 गुप्त पिन डालकर अनलॉक करें!"), "red");
     return;
   }
   if (!isValidGitHubTokenFormat(token) || githubTokenExpiredState) {
-    openSettingsForKeyUpdate("GitHub Key एक्सपायर झाली आहे किंवा उपलब्ध नाही — कृपया नवीन Key पेस्ट करून सेव्ह करा.");
-    showAlert("⚠️ कृपया ⚙️ Settings मध्ये नवीन GitHub Key टाका!", "red");
+    openSettingsForKeyUpdate(uiStr(
+      "GitHub Key एक्सपायर झाली आहे किंवा उपलब्ध नाही — कृपया नवीन Key पेस्ट करून सेव्ह करा.",
+      "GitHub Key is expired or missing — please paste a new Key and save.",
+      "GitHub Key समाप्त हो गई है या उपलब्ध नहीं है — कृपया नई Key पेस्ट करके सेव करें।"
+    ));
+    showAlert(uiStr("⚠️ कृपया ⚙️ Settings मध्ये नवीन GitHub Key टाका!", "⚠️ Please enter a new GitHub Key in ⚙️ Settings!", "⚠️ कृपया ⚙️ Settings में नई GitHub Key दर्ज करें!"), "red");
     return;
   }
 
-  const confirmMsg = `तुम्हाला [${getLangMeta().label}] सह सर्व प्रलंबित बदल थेट ॲपमध्ये लाईव्ह पब्लिश करायचे आहेत का?\n\n• डेटा आपोआप AES-256 GCM ने एन्क्रिप्ट होईल.\n• Master version.json व्हर्जन आपोआप +१ ने वाढेल.`;
+  const confirmMsg = uiStr(
+    `तुम्हाला [${getLangMeta().label}] सह सर्व प्रलंबित बदल थेट ॲपमध्ये लाईव्ह पब्लिश करायचे आहेत का?\n\n• डेटा आपोआप AES-256 GCM ने एन्क्रिप्ट होईल.\n• Master version.json व्हर्जन आपोआप +१ ने वाढेल.`,
+    `Publish all pending changes (including [${getLangMeta().label}]) live to the app?\n\n• Data will be AES-256 GCM encrypted automatically.\n• Master version.json will increment by +1.`,
+    `क्या आप [${getLangMeta().label}] सहित सभी लंबित बदलाव ऐप में लाइव पब्लिश करना चाहते हैं?\n\n• डेटा स्वतः AES-256 GCM से एन्क्रिप्ट होगा।\n• Master version.json वर्ज़न +१ बढ़ेगा।`
+  );
   if (!confirm(confirmMsg)) return;
 
   const modal = document.getElementById("publishProgressModal");
@@ -2248,8 +3183,8 @@ async function publishToGitHubLive() {
   const stepVer = document.getElementById("stepUpdateVersion");
   const stepFin = document.getElementById("stepFinalize");
 
-  titleEl.textContent = "थेट GitHub वर पब्लिश करत आहे...";
-  statusEl.textContent = "कृपया थांबा, डेटा एन्क्रिप्ट करून पाठवला जात आहे...";
+  titleEl.textContent = uiStr("थेट GitHub वर पब्लिश करत आहे...", "Publishing Live to GitHub...", "सीधे GitHub पर पब्लिश हो रहा है...");
+  statusEl.textContent = uiStr("कृपया थांबा, डेटा एन्क्रिप्ट करून पाठवला जात आहे...", "Please wait, encrypting and uploading data...", "कृपया प्रतीक्षा करें, डेटा एन्क्रिप्ट कर भेजा जा रहा है...");
   footerEl.classList.add("hidden");
 
   const setStepActive = (el, text) => {
@@ -2337,30 +3272,38 @@ async function publishToGitHubLive() {
     updateVersionAndFlagsUI();
     renderCalendarYearControls();
 
-    titleEl.textContent = "🎉 यशस्वीरित्या लाईव्ह पब्लिश झाले!";
-    statusEl.innerHTML = `ग्लोबल व्हर्जन नंबर आता <strong>${toMarathiDigits(activeVersionConfig.version)}</strong> झाला आहे.`;
+    titleEl.textContent = uiStr("🎉 यशस्वीरित्या लाईव्ह पब्लिश झाले!", "🎉 Published Live Successfully!", "🎉 सफलतापूर्वक लाइव पब्लिश हुआ!");
+    statusEl.innerHTML = uiStr(
+      `ग्लोबल व्हर्जन नंबर आता <strong>${toMarathiDigits(activeVersionConfig.version)}</strong> झाला आहे.`,
+      `Global version is now <strong>${activeVersionConfig.version}</strong>.`,
+      `ग्लोबल वर्ज़न अब <strong>${toMarathiDigits(activeVersionConfig.version)}</strong> हो गया है।`
+    );
     footerEl.classList.remove("hidden");
-    showAlert(`✓ व्हर्जन ${toMarathiDigits(activeVersionConfig.version)} थेट GitHub वर पब्लिश झाले!`, "green");
+    showAlert(uiStr(
+      `✓ व्हर्जन ${toMarathiDigits(activeVersionConfig.version)} थेट GitHub वर पब्लिश झाले!`,
+      `✓ Version ${activeVersionConfig.version} published live to GitHub!`,
+      `✓ वर्ज़न ${toMarathiDigits(activeVersionConfig.version)} GitHub पर पब्लिश हुआ!`
+    ), "green");
   } catch (err) {
     console.error("Publish error:", err);
-    titleEl.textContent = "पब्लिश करताना त्रुटी आली";
+    titleEl.textContent = uiStr("पब्लिश करताना त्रुटी आली", "Publish Failed", "पब्लिश करने में त्रुटि");
     statusEl.textContent = err.message;
     footerEl.classList.remove("hidden");
-    showAlert("पब्लिश त्रुटी: " + err.message, "red");
+    showAlert(uiStr("पब्लिश त्रुटी: ", "Publish error: ", "पब्लिश त्रुटि: ") + err.message, "red");
   }
 }
 
 // ११.अ लोकल टेस्ट सर्व्हर सेव्ह (फक्त localhost वर dashboard/data/ मध्ये सेव्ह करण्यासाठी — Live वर अजिबात परिणाम नाही)
 async function saveToLocalTestServer() {
   if (!isLocalDashboardHost()) {
-    showAlert("लोकल टेस्ट सेव्ह फक्त localhost वरच चालतो!", "red");
+    showAlert(uiStr("लोकल टेस्ट सेव्ह फक्त localhost वरच चालतो!", "Local Test Save works only on localhost!", "लोकल टेस्ट सेव केवल localhost पर काम करता है!"), "red");
     return;
   }
   const btn = document.getElementById("btnSaveLocalTest");
   const prevHtml = btn ? btn.innerHTML : "";
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<span>⏳</span><span>सेव्ह होत आहे...</span>`;
+    btn.innerHTML = `<span>⏳</span><span>${uiStr("सेव्ह होत आहे...", "Saving...", "सेव हो रहा है...")}</span>`;
   }
 
   try {
@@ -2419,13 +3362,19 @@ async function saveToLocalTestServer() {
 
     const langVer = getLangVersionNode(activeLang)?.version || activeVersionConfig.version;
     showAlert(
-      `🧪 लोकल टेस्ट सेव्ह पूर्ण! (${getLangMeta().label} v${toMarathiDigits(langVer)}) • सेव्ह: ${saveJson.saved.length} फाईल्स` +
-      (saveJson.deleted.length ? ` • हटवलेल्या: ${saveJson.deleted.length}` : ""),
+      uiStr(
+        `🧪 लोकल टेस्ट सेव्ह पूर्ण! (${getLangMeta().label} v${toMarathiDigits(langVer)}) • सेव्ह: ${saveJson.saved.length} फाईल्स` +
+        (saveJson.deleted.length ? ` • हटवलेल्या: ${saveJson.deleted.length}` : ""),
+        `🧪 Local test save complete! (${getLangMeta().label} v${langVer}) • Saved: ${saveJson.saved.length} files` +
+        (saveJson.deleted.length ? ` • Deleted: ${saveJson.deleted.length}` : ""),
+        `🧪 लोकल टेस्ट सेव पूर्ण! (${getLangMeta().label} v${toMarathiDigits(langVer)}) • सेव: ${saveJson.saved.length} फ़ाइलें` +
+        (saveJson.deleted.length ? ` • हटाई गई: ${saveJson.deleted.length}` : "")
+      ),
       "green"
     );
   } catch (err) {
     console.error("Local save error:", err);
-    showAlert("लोकल टेस्ट सेव्ह त्रुटी: " + err.message, "red");
+    showAlert(uiStr("लोकल टेस्ट सेव्ह त्रुटी: ", "Local test save error: ", "लोकल टेस्ट सेव त्रुटि: ") + err.message, "red");
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -2466,7 +3415,11 @@ async function handleSaveKeyAndVault() {
   const branchInput = document.getElementById("inputBranchName")?.value.trim() || "";
 
   if (!isValidGitHubTokenFormat(tokenInput)) {
-    const msg = "कृपया आधी वैध GitHub Key / Token (ghp_... किंवा github_pat_...) पेस्ट करा!";
+    const msg = uiStr(
+      "कृपया आधी वैध GitHub Key / Token (ghp_... किंवा github_pat_...) पेस्ट करा!",
+      "Please paste a valid GitHub Key / Token (ghp_... or github_pat_...) first!",
+      "कृपया पहले वैध GitHub Key / Token (ghp_... या github_pat_...) पेस्ट करें!"
+    );
     setKeySaveStatus(`❌ ${msg}`, "red");
     showAlert(msg, "red");
     document.getElementById("inputGitHubToken")?.focus();
@@ -2474,7 +3427,11 @@ async function handleSaveKeyAndVault() {
   }
 
   if (rawPinInput.trim().length > 0 && !/^\d{4}$/.test(normalizedPinInput)) {
-    const msg = "कृपया फक्त ४-अंकी नंबर पिन टाका!";
+    const msg = uiStr(
+      "कृपया फक्त ४-अंकी नंबर पिन टाका!",
+      "Please enter a 4-digit numeric PIN only!",
+      "कृपया केवल ४-अंकों का संख्यात्मक पिन दर्ज करें!"
+    );
     setKeySaveStatus(`❌ ${msg}`, "red");
     showAlert(msg, "red");
     document.getElementById("inputVaultPin")?.focus();
@@ -2482,7 +3439,11 @@ async function handleSaveKeyAndVault() {
   }
 
   if (!/^\d{4}$/.test(pinInput)) {
-    const msg = "कृपया ४-अंकी सिक्रेट पिन टाका!";
+    const msg = uiStr(
+      "कृपया ४-अंकी सिक्रेट पिन टाका!",
+      "Please enter a 4-digit secret PIN!",
+      "कृपया ४-अंकों का गुप्त पिन दर्ज करें!"
+    );
     setKeySaveStatus(`❌ ${msg}`, "red");
     showAlert(msg, "red");
     document.getElementById("inputVaultPin")?.focus();
@@ -2493,20 +3454,28 @@ async function handleSaveKeyAndVault() {
   const prevBtnHtml = saveBtn ? saveBtn.innerHTML : "";
   if (saveBtn) {
     saveBtn.disabled = true;
-    saveBtn.innerHTML = `<span class="animate-spin">⏳</span> <span>Key तपासत आहे व सेव्ह करत आहे...</span>`;
+    saveBtn.innerHTML = `<span class="animate-spin">⏳</span> <span>${uiStr("Key तपासत आहे व सेव्ह करत आहे...", "Verifying & saving Key...", "Key जांच कर सेव हो रही है...")}</span>`;
   }
 
   try {
-    setKeySaveStatus("⏳ नवीन GitHub Key थेट GitHub वर तपासत आहे...", "blue");
+    setKeySaveStatus(uiStr("⏳ नवीन GitHub Key थेट GitHub वर तपासत आहे...", "⏳ Verifying new GitHub Key on GitHub...", "⏳ नई GitHub Key GitHub पर जांची जा रही है..."), "blue");
     const check = await verifyGitHubTokenLive(tokenInput);
     if (check.expired) {
-      const msg = "ही GitHub Key अवैध किंवा एक्सपायर झाली आहे (401/403)! कृपया नवीन वैध Token पेस्ट करा.";
+      const msg = uiStr(
+        "ही GitHub Key अवैध किंवा एक्सपायर झाली आहे (401/403)! कृपया नवीन वैध Token पेस्ट करा.",
+        "This GitHub Key is invalid or expired (401/403)! Please paste a valid Token.",
+        "यह GitHub Key अमान्य या समाप्त हो गई है (401/403)! कृपया नया वैध Token पेस्ट करें।"
+      );
       setKeySaveStatus(`❌ ${msg}`, "red");
       showAlert(msg, "red");
       return;
     }
     if (!check.valid && !check.networkError) {
-      const msg = `GitHub Key तपासणी अयशस्वी झाली (HTTP ${check.status}). कृपया Key तपासा.`;
+      const msg = uiStr(
+        `GitHub Key तपासणी अयशस्वी झाली (HTTP ${check.status}). कृपया Key तपासा.`,
+        `GitHub Key verification failed (HTTP ${check.status}). Please check the Key.`,
+        `GitHub Key सत्यापन विफल रहा (HTTP ${check.status})। कृपया Key जांचें।`
+      );
       setKeySaveStatus(`❌ ${msg}`, "red");
       showAlert(msg, "red");
       return;
@@ -2520,7 +3489,7 @@ async function handleSaveKeyAndVault() {
     if (repoInput) localStorage.setItem("ved_github_repo", repoInput);
     if (branchInput) localStorage.setItem("ved_github_branch", branchInput);
 
-    setKeySaveStatus("🔐 पिन व्हॉल्ट एन्क्रिप्ट करून सर्व्हरवर सेव्ह करत आहे...", "blue");
+    setKeySaveStatus(uiStr("🔐 पिन व्हॉल्ट एन्क्रिप्ट करून सर्व्हरवर सेव्ह करत आहे...", "🔐 Encrypting PIN vault & saving to server...", "🔐 पिन वॉल्ट एन्क्रिप्ट कर सर्वर पर सेव हो रहा है..."), "blue");
     const pinHash = await hashPinWithSalt(pinInput);
     const encryptedTokenBytes = await encryptTokenWithPin(tokenInput, pinInput);
     const vaultPayload = {
@@ -2587,12 +3556,20 @@ async function handleSaveKeyAndVault() {
 
     if (livePushOk) {
       const loginTag = check.login ? ` (@${check.login})` : "";
-      const extraWarn = sourcePushOk ? "" : " (टीप: मुख्य कोड रेपो अपडेट करताना थोडी अडचण आली)";
-      setKeySaveStatus(`✅ Key व पिन व्हॉल्ट यशस्वीरित्या सेव्ह झाले${loginTag}!${extraWarn}`, "green");
-      showAlert("✓ नवीन GitHub Key व पिन व्हॉल्ट एकाच क्लिकमध्ये लाईव्ह सेव्ह झाले!", "green");
+      const extraWarn = sourcePushOk ? "" : uiStr(" (टीप: मुख्य कोड रेपो अपडेट करताना थोडी अडचण आली)", " (Note: minor issue syncing main code repo)", " (नोट: मुख्य कोड रेपो अपडेट करने में थोड़ी समस्या आई)");
+      setKeySaveStatus(uiStr(
+        `✅ Key व पिन व्हॉल्ट यशस्वीरित्या सेव्ह झाले${loginTag}!${extraWarn}`,
+        `✅ Key & PIN vault saved successfully${loginTag}!${extraWarn}`,
+        `✅ Key व पिन वॉल्ट सफलतापूर्वक सेव हुए${loginTag}!${extraWarn}`
+      ), "green");
+      showAlert(uiStr("✓ नवीन GitHub Key व पिन व्हॉल्ट एकाच क्लिकमध्ये लाईव्ह सेव्ह झाले!", "✓ New GitHub Key & PIN vault saved live in one click!", "✓ नई GitHub Key व पिन वॉल्ट एक क्लिक में लाइव सेव हुए!"), "green");
     } else {
-      setKeySaveStatus(`⚠️ Key सेव्ह झाली आहे, पण Live Repo वर admin_vault.enc पुश करताना अडचण: ${livePushErr}`, "amber");
-      showAlert("⚠️ Key स्थानिक सत्रात सेव्ह झाली पण GitHub व्हॉल्ट पुश करताना अडचण आली.", "red");
+      setKeySaveStatus(uiStr(
+        `⚠️ Key सेव्ह झाली आहे, पण Live Repo वर admin_vault.enc पुश करताना अडचण: ${livePushErr}`,
+        `⚠️ Key saved, but issue pushing admin_vault.enc to Live Repo: ${livePushErr}`,
+        `⚠️ Key सेव हो गई है, लेकिन Live Repo पर admin_vault.enc पुश करने में समस्या: ${livePushErr}`
+      ), "amber");
+      showAlert(uiStr("⚠️ Key स्थानिक सत्रात सेव्ह झाली पण GitHub व्हॉल्ट पुश करताना अडचण आली.", "⚠️ Key saved in local session, but pushing GitHub vault failed.", "⚠️ Key लोकल सेशन में सेव हुई लेकिन GitHub वॉल्ट पुश विफल रहा।"), "red");
     }
 
     if (!getHasUnsavedChanges()) {
@@ -2600,8 +3577,8 @@ async function handleSaveKeyAndVault() {
     }
   } catch (err) {
     console.error("Save key & vault error:", err);
-    setKeySaveStatus(`❌ सेव्ह करताना त्रुटी: ${err.message}`, "red");
-    showAlert("Key सेव्ह करताना त्रुटी: " + err.message, "red");
+    setKeySaveStatus(uiStr(`❌ सेव्ह करताना त्रुटी: ${err.message}`, `❌ Error saving: ${err.message}`, `❌ सेव करने में त्रुटि: ${err.message}`), "red");
+    showAlert(uiStr("Key सेव्ह करताना त्रुटी: ", "Error saving Key: ", "Key सेव करने में त्रुटि: ") + err.message, "red");
   } finally {
     if (saveBtn) {
       saveBtn.disabled = false;
@@ -2743,11 +3720,11 @@ function showFeedbackPopup(type, title, message, options = {}) {
     }
     if (titleEl) {
       titleEl.className = "text-xl font-bold text-red-800";
-      titleEl.textContent = title || "त्रुटी!";
+      titleEl.textContent = title || uiStr("त्रुटी!", "Error!", "त्रुटि!");
     }
     if (btn) {
       btn.className = "w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition shadow-sm";
-      btn.textContent = options.buttonText || "पुन्हा प्रयत्न करा";
+      btn.textContent = options.buttonText || uiStr("पुन्हा प्रयत्न करा", "Try Again", "पुनः प्रयास करें");
     }
   } else {
     if (card) card.className = "bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-emerald-200 transition-all";
@@ -2757,11 +3734,11 @@ function showFeedbackPopup(type, title, message, options = {}) {
     }
     if (titleEl) {
       titleEl.className = "text-xl font-bold text-emerald-800";
-      titleEl.textContent = title || "यशस्वी!";
+      titleEl.textContent = title || uiStr("यशस्वी!", "Success!", "सफल!");
     }
     if (btn) {
       btn.className = "w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition shadow-sm";
-      btn.textContent = options.buttonText || "ठीक आहे";
+      btn.textContent = options.buttonText || uiStr("ठीक आहे", "OK", "ठीक है");
     }
   }
 
@@ -2786,11 +3763,11 @@ async function handleUnlockWithPin() {
 
   if (!/^\d{4}$/.test(pinInput)) {
     if (errorMsg) {
-      errorMsg.textContent = "❌ कृपया फक्त ४-अंकी नंबर पिन टाका!";
+      errorMsg.textContent = uiStr("❌ कृपया फक्त ४-अंकी नंबर पिन टाका!", "❌ Please enter a 4-digit numeric PIN!", "❌ कृपया केवल ४-अंकों का नंबर पिन दर्ज करें!");
       errorMsg.classList.remove("hidden");
     }
-    showFeedbackPopup("error", "४-अंकी पिन आवश्यक", "कृपया फक्त ४ आकडी नंबर पिन टाका.", {
-      buttonText: "पुन्हा प्रयत्न करा",
+    showFeedbackPopup("error", uiStr("४-अंकी पिन आवश्यक", "4-Digit PIN Required", "४-अंकों का पिन आवश्यक"), uiStr("कृपया फक्त ४ आकडी नंबर पिन टाका.", "Please enter a valid 4-digit PIN.", "कृपया केवल ४-अंकों का नंबर पिन दर्ज करें।"), {
+      buttonText: uiStr("पुन्हा प्रयत्न करा", "Try Again", "पुनः प्रयास करें"),
       onClose: () => {
         const pinInp = document.getElementById("inputPinCode");
         if (pinInp) pinInp.focus();
@@ -2837,15 +3814,15 @@ async function handleUnlockWithPin() {
 
   if (!pinVerified) {
     if (errorMsg) {
-      errorMsg.textContent = "❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.";
+      errorMsg.textContent = uiStr("❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.", "❌ Incorrect PIN! Please try again.", "❌ गलत पिन! कृपया पुनः प्रयास करें।");
       errorMsg.classList.remove("hidden");
     }
     const pinInp = document.getElementById("inputPinCode");
     if (pinInp) {
       pinInp.value = "";
     }
-    showFeedbackPopup("error", "चुकीचा पिन!", "तुम्ही टाकलेला ४-अंकी पिन चुकीचा आहे. कृपया पुन्हा प्रयत्न करा.", {
-      buttonText: "पुन्हा प्रयत्न करा",
+    showFeedbackPopup("error", uiStr("चुकीचा पिन!", "Incorrect PIN!", "गलत पिन!"), uiStr("तुम्ही टाकलेला ४-अंकी पिन चुकीचा आहे. कृपया पुन्हा प्रयत्न करा.", "The 4-digit PIN you entered is incorrect. Please try again.", "आपके द्वारा दर्ज ४-अंकों का पिन गलत है। कृपया पुनः प्रयास करें।"), {
+      buttonText: uiStr("पुन्हा प्रयत्न करा", "Try Again", "पुनः प्रयास करें"),
       onClose: () => {
         if (pinInp) pinInp.focus();
       }
@@ -2864,11 +3841,11 @@ async function handleUnlockWithPin() {
   updatePublishButtonState();
 
   const popupMsg = hasFormatToken
-    ? "ॲडमिन प्रवेश मिळाला आहे. ताजा डेटा लोड होत आहे..."
-    : "पिन अनलॉक झाला आहे! आता ⚙️ Settings मध्ये नवीन GitHub Key टाकून सेव्ह करा.";
+    ? uiStr("ॲडमिन प्रवेश मिळाला आहे. ताजा डेटा लोड होत आहे...", "Admin access granted. Loading fresh data...", "एडमिन प्रवेश मिल गया है। ताज़ा डेटा लोड हो रहा है...")
+    : uiStr("पिन अनलॉक झाला आहे! आता ⚙️ Settings मध्ये नवीन GitHub Key टाकून सेव्ह करा.", "PIN unlocked! Please enter & save your new GitHub Key in ⚙️ Settings.", "पिन अनलॉक हो गया! अब ⚙️ Settings में नई GitHub Key दर्ज कर सेव करें।");
 
-  showFeedbackPopup("success", "अनलॉक यशस्वी!", popupMsg, {
-    buttonText: "सुरू करा",
+  showFeedbackPopup("success", uiStr("अनलॉक यशस्वी!", "Unlocked!", "अनलॉक सफल!"), popupMsg, {
+    buttonText: uiStr("सुरू करा", "Continue", "जारी रखें"),
     autoCloseMs: 1100,
     onClose: async () => {
       const pinModal = document.getElementById("pinLockModal");
@@ -2879,8 +3856,8 @@ async function handleUnlockWithPin() {
 
       if (!hasFormatToken) {
         updateGitHubConnectionStatus();
-        openSettingsForKeyUpdate("पिन अनलॉक झाला! कृपया तुमची नवीन GitHub Key पेस्ट करून सेव्ह करा.");
-        showAlert("⚠️ पिन अनलॉक झाला! कृपया Settings मध्ये नवीन GitHub Key टाका.", "red");
+        openSettingsForKeyUpdate(uiStr("पिन अनलॉक झाला! कृपया तुमची नवीन GitHub Key पेस्ट करून सेव्ह करा.", "PIN unlocked! Please paste and save your new GitHub Key.", "पिन अनलॉक हो गया! कृपया अपनी नई GitHub Key पेस्ट कर सेव करें।"));
+        showAlert(uiStr("⚠️ पिन अनलॉक झाला! कृपया Settings मध्ये नवीन GitHub Key टाका.", "⚠️ PIN unlocked! Please add a new GitHub Key in Settings.", "⚠️ पिन अनलॉक हो गया! कृपया Settings में नई GitHub Key दर्ज करें।"), "red");
         return;
       }
 
@@ -2888,8 +3865,8 @@ async function handleUnlockWithPin() {
       if (liveCheck.expired) {
         githubTokenExpiredState = true;
         updateGitHubConnectionStatus();
-        openSettingsForKeyUpdate("पिन अनलॉक झाला, पण तुमची GitHub Key एक्सपायर झाली आहे (401)! कृपया नवीन Key पेस्ट करून सेव्ह करा.");
-        showAlert("⚠️ GitHub Key एक्सपायर झाली आहे! कृपया नवीन Key टाका.", "red");
+        openSettingsForKeyUpdate(uiStr("पिन अनलॉक झाला, पण तुमची GitHub Key एक्सपायर झाली आहे (401)! कृपया नवीन Key पेस्ट करून सेव्ह करा.", "PIN unlocked, but your GitHub Key has expired (401)! Please paste and save a new Key.", "पिन अनलॉक हो गया, लेकिन आपकी GitHub Key समाप्त हो गई है (401)! कृपया नई Key पेस्ट कर सेव करें।"));
+        showAlert(uiStr("⚠️ GitHub Key एक्सपायर झाली आहे! कृपया नवीन Key टाका.", "⚠️ GitHub Key expired! Please enter a new Key.", "⚠️ GitHub Key समाप्त हो गई है! कृपया नई Key दर्ज करें।"), "red");
         return;
       }
 
@@ -2900,7 +3877,7 @@ async function handleUnlockWithPin() {
       loadLiveDataFromGitHub().catch(err => {
         console.warn("GitHub load warning on unlock:", err);
       });
-      showAlert("✓ ॲडमिन प्रवेश यशस्वी!", "green");
+      showAlert(uiStr("✓ ॲडमिन प्रवेश यशस्वी!", "✓ Admin access granted!", "✓ एडमिन प्रवेश सफल!"), "green");
     }
   });
 }
@@ -3135,13 +4112,13 @@ function renderCalendarGrid() {
   if (monthHeading) {
     const shakaNum = currentMonth <= 3 ? (currentYear - 79) : (currentYear - 78);
     const shakaYear = toMarathiDigits(shakaNum);
-    const shakaLabel = activeLang === "en" ? `Shaka ${shakaYear}` : `शके ${shakaYear}`;
+    const shakaLabel = uiStr(`शके ${shakaYear}`, `Shaka ${shakaYear}`, `शक ${shakaYear}`);
     monthHeading.innerHTML = `${months[currentMonth - 1]} ${toMarathiDigits(currentYear)} <span class="text-sm font-normal text-slate-500">${shakaLabel}</span>`;
   }
 
   const monthDays = activeCalendarData.filter(d => d.month === currentMonth && d.year === currentYear);
   if (monthDays.length === 0) {
-    container.innerHTML = `<div class="col-span-7 p-12 text-center text-slate-400">डेटा उपलब्ध नाही.</div>`;
+    container.innerHTML = `<div class="col-span-7 p-12 text-center text-slate-400">${uiStr("डेटा उपलब्ध नाही.", "No data available.", "डेटा उपलब्ध नहीं है।")}</div>`;
     return;
   }
 
@@ -3182,10 +4159,10 @@ function renderCalendarGrid() {
     const leftBadge = document.createElement("div");
     if (isToday) {
       leftBadge.className = "text-[9px] sm:text-[10px] font-extrabold text-amber-950 bg-amber-300 border border-amber-500 px-1.5 py-0.5 rounded-full shadow-sm animate-pulse";
-      leftBadge.textContent = "★ आज";
+      leftBadge.textContent = uiStr("★ आज", "★ TODAY", "★ आज");
     } else if (day.isShubhDiwas) {
       leftBadge.className = "text-[9px] sm:text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-1 py-0.5 rounded";
-      leftBadge.textContent = "शुभ";
+      leftBadge.textContent = uiStr("शुभ", "Shubh", "शुभ");
     }
     topRow.appendChild(leftBadge);
 
@@ -3195,7 +4172,7 @@ function renderCalendarGrid() {
     if (day.isSankashti) iconsRow.innerHTML += `<span>🕉️</span>`;
     if (day.isPournima || day.isPurnima) iconsRow.innerHTML += `<span>🌕</span>`;
     if (day.isAmavasya) iconsRow.innerHTML += `<span>🌑</span>`;
-    if (day.isShravan && day.dayOfWeekIndex === 2) iconsRow.innerHTML += `<span title="श्रावणी सोमवार" class="text-[9px] bg-amber-200 text-amber-900 font-bold px-1 rounded">सोमवार</span>`;
+    if (day.isShravan && day.dayOfWeekIndex === 2) iconsRow.innerHTML += `<span title="${uiStr("श्रावणी सोमवार", "Shravan Somwar", "श्रावण सोमवार")}" class="text-[9px] bg-amber-200 text-amber-900 font-bold px-1 rounded">${uiStr("सोमवार", "Mon", "सोमवार")}</span>`;
     topRow.appendChild(iconsRow);
 
     cell.appendChild(topRow);
@@ -3267,8 +4244,8 @@ function openEditModal(day) {
   document.getElementById("inputYoga").value = day.yoga || "";
   document.getElementById("inputKarana").value = day.karana || "";
   document.getElementById("inputRashi").value = day.rashi || "";
-  document.getElementById("inputSunrise").value = day.sunrise || "०६:४५";
-  document.getElementById("inputSunset").value = day.sunset || "१८:३०";
+  document.getElementById("inputSunrise").value = day.sunrise || getLangMeta().defaultSunrise;
+  document.getElementById("inputSunset").value = day.sunset || getLangMeta().defaultSunset;
   document.getElementById("inputMoonrise").value = day.moonrise || "";
 
   renderStatusFestivalCheckboxes(day.shareableFestivals);
@@ -3299,7 +4276,7 @@ function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
   if (currentFestivals.length === 0) {
     container.innerHTML = `
       <div class="py-2 text-xs text-slate-400 italic">
-        या दिवसासाठी अजून कोणतेही सण भरलेले नाहीत. वरील सण बॉक्समध्ये सण टाईप करा.
+        ${uiStr("या दिवसासाठी अजून कोणतेही सण भरलेले नाहीत. वरील सण बॉक्समध्ये सण टाईप करा.", "No festivals added for this day yet. Type festivals in the boxes above.", "इस दिन के लिए अभी कोई त्योहार नहीं भरा गया है। ऊपर त्योहार बॉक्स में टाइप करें।")}
       </div>
     `;
     return;
@@ -3331,8 +4308,8 @@ function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
 
     const assignedTitles = resolveEventTitlesJS(fest);
     const titleBadgeText = isChecked
-      ? `🏷️ शीर्षके (${toMarathiDigits(assignedTitles.length)})`
-      : "🏷️ शीर्षके निवडा";
+      ? uiStr(`🏷️ शीर्षके (${toMarathiDigits(assignedTitles.length)})`, `🏷️ Titles (${assignedTitles.length})`, `🏷️ शीर्षक (${toMarathiDigits(assignedTitles.length)})`)
+      : uiStr("🏷️ शीर्षके निवडा", "🏷️ Pick Titles", "🏷️ शीर्षक चुनें");
 
     wrapper.innerHTML = `
       <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
@@ -3348,7 +4325,7 @@ function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
         <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${
           isChecked ? "bg-orange-100 text-orange-800" : "bg-slate-200 text-slate-600"
         }">
-          ${isChecked ? "✓ दिसेल" : "✗ लपवले"}
+          ${isChecked ? uiStr("✓ दिसेल", "✓ Visible", "✓ दिखेगा") : uiStr("✗ लपवले", "✗ Hidden", "✗ छिपा")}
         </span>
       </div>
     `;
@@ -3431,14 +4408,18 @@ function saveModalChanges() {
     localStorage.setItem(lsKey(`draft_cal_${currentYear}`), JSON.stringify(activeCalendarData));
   } catch (_) {}
   setHasUnsavedChanges(true);
-  showAlert(`${toMarathiDigits(selectedDayData.day)} ${getActiveMonths()[selectedDayData.month - 1]} चे बदल जतन झाले आहेत! (पब्लिश करणे शिल्लक)`, "green");
+  showAlert(uiStr(
+    `${toMarathiDigits(selectedDayData.day)} ${getActiveMonths()[selectedDayData.month - 1]} चे बदल जतन झाले आहेत! (पब्लिश करणे शिल्लक)`,
+    `Changes saved for ${selectedDayData.day} ${getActiveMonths()[selectedDayData.month - 1]}! (Pending publish)`,
+    `${toMarathiDigits(selectedDayData.day)} ${getActiveMonths()[selectedDayData.month - 1]} के बदलाव सेव हो गए! (पब्लिश शेष)`
+  ), "green");
   closeEditModal();
 }
 
 // १५. स्थानिक .enc एक्सपोर्ट
 async function exportEncryptedFile() {
   try {
-    showAlert("AES-256 GCM ने फाईल एन्क्रिप्ट करत आहे...", "blue");
+    showAlert(uiStr("AES-256 GCM ने फाईल एन्क्रिप्ट करत आहे...", "Encrypting file with AES-256 GCM...", "AES-256 GCM से फ़ाइल एन्क्रिप्ट हो रही है..."), "blue");
     const jsonStr = JSON.stringify(activeCalendarData, null, 2);
     const encryptedBytes = await encryptPayload(jsonStr);
 
@@ -3452,9 +4433,9 @@ async function exportEncryptedFile() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showAlert(`✓ calendar_data_${currentYear}.enc डाऊनलोड झाली!`, "green");
+    showAlert(uiStr(`✓ calendar_data_${currentYear}.enc डाऊनलोड झाली!`, `✓ Downloaded calendar_data_${currentYear}.enc!`, `✓ calendar_data_${currentYear}.enc डाउनलोड हो गई!`), "green");
   } catch (err) {
-    showAlert("एन्क्रिप्शन त्रुटी: " + err.message, "red");
+    showAlert(uiStr("एन्क्रिप्शन त्रुटी: ", "Encryption error: ", "एन्क्रिप्शन त्रुटि: ") + err.message, "red");
   }
 }
 
@@ -3537,12 +4518,12 @@ function confirmAddNewYear() {
   const raw = document.getElementById("inputNewYearNumber")?.value.trim() || "";
   const yr = parseInt(normalizePinInput(raw), 10);
   if (Number.isNaN(yr) || yr < 2024 || yr > 2099) {
-    showAlert("कृपया २०२४ ते २०९९ मधील वैध ४-अंकी वर्ष टाका!", "red");
+    showAlert(uiStr("कृपया २०२४ ते २०९९ मधील वैध ४-अंकी वर्ष टाका!", "Please enter a valid 4-digit year between 2024 and 2099!", "कृपया २०२४ से २०९९ के बीच मान्य ४-अंकों का वर्ष दर्ज करें!"), "red");
     return;
   }
   const activeYears = getActiveYearsList();
   if (activeYears.includes(yr)) {
-    showAlert(`वर्ष ${toMarathiDigits(yr)} आधीपासूनच यादीत उपलब्ध आहे!`, "red");
+    showAlert(uiStr(`वर्ष ${toMarathiDigits(yr)} आधीपासूनच यादीत उपलब्ध आहे!`, `Year ${yr} is already in the list!`, `वर्ष ${toMarathiDigits(yr)} पहले से सूची में मौजूद है!`), "red");
     return;
   }
 
@@ -3618,7 +4599,7 @@ function confirmAddNewYear() {
   renderExtrasSection();
   renderPanchangTableSection();
   closeAddYearModal();
-  showAlert(`✓ [${getLangMeta().label}] नवीन वर्ष ${toMarathiDigits(yr)} तयार झाले आहे!`, "green");
+  showAlert(uiStr(`✓ [${getLangMeta().label}] नवीन वर्ष ${toMarathiDigits(yr)} तयार झाले आहे!`, `✓ [${getLangMeta().label}] Created new year ${yr}!`, `✓ [${getLangMeta().label}] नया वर्ष ${toMarathiDigits(yr)} बन गया है!`), "green");
 }
 
 function openDeleteYearModal() {
@@ -3627,7 +4608,7 @@ function openDeleteYearModal() {
   if (!modal || !sel) return;
   const activeYears = getActiveYearsList();
   if (activeYears.length <= 1) {
-    showAlert("किमान १ वर्ष सक्रिय असणे आवश्यक आहे — शेवटचे वर्ष हटवता येणार नाही!", "red");
+    showAlert(uiStr("किमान १ वर्ष सक्रिय असणे आवश्यक आहे — शेवटचे वर्ष हटवता येणार नाही!", "At least 1 active year is required — cannot delete the last year!", "कम से कम १ सक्रिय वर्ष आवश्यक है — अंतिम वर्ष हटाया नहीं जा सकता!"), "red");
     return;
   }
   sel.innerHTML = activeYears.map(yr => `<option value="${yr}">${toMarathiDigits(yr)}</option>`).join("");
@@ -3645,13 +4626,15 @@ function confirmDeleteSelectedYear() {
   const activeYears = getActiveYearsList();
   if (Number.isNaN(targetYr) || !activeYears.includes(targetYr)) return;
   if (activeYears.length <= 1) {
-    showAlert("किमान १ वर्ष सक्रिय असणे आवश्यक आहे!", "red");
+    showAlert(uiStr("किमान १ वर्ष सक्रिय असणे आवश्यक आहे!", "At least 1 active year is required!", "कम से कम १ सक्रिय वर्ष आवश्यक है!"), "red");
     return;
   }
 
-  const ok = confirm(
-    `⚠️ अंतिम खात्री!\n\nतुम्हाला [${getLangMeta().label}] मधील वर्ष ${toMarathiDigits(targetYr)} कायमचे हटवायचे आहे का?\n\n• version.json मधून ${toMarathiDigits(targetYr)} काढला जाईल.\n• सेव्ह/पब्लिश दाबल्यानंतर या वर्षाच्या सर्व फाइल्स डिलीट होतील.`
-  );
+  const ok = confirm(uiStr(
+    `⚠️ अंतिम खात्री!\n\nतुम्हाला [${getLangMeta().label}] मधील वर्ष ${toMarathiDigits(targetYr)} कायमचे हटवायचे आहे का?\n\n• version.json मधून ${toMarathiDigits(targetYr)} काढला जाईल.\n• सेव्ह/पब्लिश दाबल्यानंतर या वर्षाच्या सर्व फाइल्स डिलीट होतील.`,
+    `⚠️ Final Confirmation!\n\nPermanently delete year ${targetYr} in [${getLangMeta().label}]?\n\n• ${targetYr} will be removed from version.json.\n• All files for this year will be deleted on Save/Publish.`,
+    `⚠️ अंतिम पुष्टि!\n\nक्या आप [${getLangMeta().label}] से वर्ष ${toMarathiDigits(targetYr)} स्थायी रूप से हटाना चाहते हैं?\n\n• version.json से ${toMarathiDigits(targetYr)} हट जाएगा।\n• सेव/पब्लिश के बाद इस वर्ष की सभी फ़ाइलें डिलीट होंगी।`
+  ));
   if (!ok) return;
 
   const remainingYears = activeYears.filter(y => y !== targetYr);
@@ -3710,7 +4693,7 @@ function confirmDeleteSelectedYear() {
   renderExtrasSection();
   renderPanchangTableSection();
   closeDeleteYearModal();
-  showAlert(`✓ वर्ष ${toMarathiDigits(targetYr)} हटवले गेले आहे.`, "orange");
+  showAlert(uiStr(`✓ वर्ष ${toMarathiDigits(targetYr)} हटवले गेले आहे.`, `✓ Deleted year ${targetYr}.`, `✓ वर्ष ${toMarathiDigits(targetYr)} हटाया गया।`), "orange");
 }
 
 function setupEventListeners() {
@@ -3811,7 +4794,7 @@ function setupEventListeners() {
 
       updateGitHubConnectionStatus();
       updatePublishButtonState();
-      showAlert("✓ तुम्ही यशस्वीरित्या लॉगआउट झाला आहात! सर्व सेशन सुरक्षित क्लिअर झाले आहे.", "blue");
+      showAlert(uiStr("✓ तुम्ही यशस्वीरित्या लॉगआउट झाला आहात! सर्व सेशन सुरक्षित क्लिअर झाले आहे.", "✓ Logged out successfully! All session data cleared.", "✓ सफलतापूर्वक लॉगआउट! सभी सेशन सुरक्षित रूप से क्लियर हो गए।"), "blue");
 
       setTimeout(() => {
         if (pinInput) pinInput.focus();
@@ -3822,7 +4805,7 @@ function setupEventListeners() {
   const openSettingsModal = () => {
     const { token } = getGitHubCredentials();
     if (!isValidGitHubTokenFormat(token) || githubTokenExpiredState) {
-      openSettingsForKeyUpdate("कृपया खाली तुमची नवीन GitHub Key पेस्ट करून सेव्ह करा.");
+      openSettingsForKeyUpdate(uiStr("कृपया खाली तुमची नवीन GitHub Key पेस्ट करून सेव्ह करा.", "Please paste and save your new GitHub Key below.", "कृपया नीचे अपनी नई GitHub Key पेस्ट कर सेव करें।"));
     } else {
       const modal = document.getElementById("settingsModal");
       if (modal) modal.classList.remove("hidden");
@@ -3849,10 +4832,10 @@ function setupEventListeners() {
       const inp = document.getElementById("inputGitHubToken");
       if (inp.type === "password") {
         inp.type = "text";
-        btnToggleTok.textContent = "🙈 लपवा";
+        btnToggleTok.textContent = uiStr("🙈 लपवा", "🙈 Hide", "🙈 छिपाएं");
       } else {
         inp.type = "password";
-        btnToggleTok.textContent = "👁️ दाखवा";
+        btnToggleTok.textContent = uiStr("👁️ दाखवा", "👁️ Show", "👁️ दिखाएं");
       }
     };
   }
@@ -4261,7 +5244,11 @@ function setupEventListeners() {
         sessionStorage.setItem(ssKey(`rashi_${currentYear}`), JSON.stringify(activeRashiData));
       } catch (_) {}
       setHasUnsavedChanges(true);
-      showAlert(`✓ [${getLangMeta().label}] ${activeRashiMode === 'daily' ? 'दैनिक' : selectedMonth} राशीभविष्य बदल सेव्ह झाले!`, "green");
+      showAlert(uiStr(
+        `✓ [${getLangMeta().label}] ${activeRashiMode === 'daily' ? 'दैनिक' : selectedMonth} राशीभविष्य बदल सेव्ह झाले!`,
+        `✓ [${getLangMeta().label}] ${activeRashiMode === 'daily' ? 'Daily' : selectedMonth} Horoscope saved!`,
+        `✓ [${getLangMeta().label}] ${activeRashiMode === 'daily' ? 'दैनिक' : selectedMonth} राशिफल सेव हुआ!`
+      ), "green");
     };
   }
 
@@ -4386,13 +5373,23 @@ function renderAartiSection() {
   if (badge) badge.textContent = toMarathiDigits(activeAartiData.length);
 
   const headerCount = document.getElementById("aartiHeaderCount");
-  if (headerCount) headerCount.textContent = `(एकूण ${toMarathiDigits(activeAartiData.length)} आरत्या)`;
+  if (headerCount) {
+    headerCount.textContent = uiStr(
+      `(एकूण ${toMarathiDigits(activeAartiData.length)} आरत्या)`,
+      `(${activeAartiData.length} Total)`,
+      `(कुल ${toMarathiDigits(activeAartiData.length)} आरती)`
+    );
+  }
 
   const lblAarti = document.getElementById("lblAartiVersion");
   if (lblAarti) lblAarti.textContent = toMarathiDigits(activeVersionConfig.aarti_version || 1);
 
   // २. वर्गवारी फिल्टर्स रेंडर करा
-  const defaultCats = ["सर्व", "गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना"];
+  const defaultCats = activeLang === "en"
+    ? ["सर्व", "Ganpati", "Shankar", "Devi", "Vitthal", "Datt", "Maruti", "Other", "Prarthana"]
+    : activeLang === "hi"
+      ? ["सर्व", "गणेश", "शंकर", "देवी", "विट्ठल", "दत्त", "मारुती", "अन्य", "प्रार्थना"]
+      : ["सर्व", "गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना"];
   const catSet = new Set(defaultCats);
   activeAartiData.forEach(a => {
     if (a.category && a.category.trim()) catSet.add(a.category.trim());
@@ -4416,7 +5413,7 @@ function renderAartiCategories(categories) {
         ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-sm"
         : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
     }`;
-    btn.textContent = cat;
+    btn.textContent = cat === "सर्व" ? uiStr("सर्व", "All", "सभी") : cat;
     btn.onclick = () => {
       activeAartiCategory = cat;
       renderAartiCategories(categories);
@@ -4445,8 +5442,8 @@ function renderAartiCards() {
     container.innerHTML = `
       <div class="col-span-full py-12 text-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">
         <span class="text-3xl">🪔</span>
-        <p class="text-sm font-semibold mt-2">कोणतीही आरती आढळली नाही.</p>
-        <p class="text-xs text-slate-400 mt-1">नवीन आरती जोडण्यासाठी वरील "+ नवीन आरती जोडा" बटण दाबा.</p>
+        <p class="text-sm font-semibold mt-2">${uiStr("कोणतीही आरती आढळली नाही.", "No Aarti found.", "कोई आरती नहीं मिली।")}</p>
+        <p class="text-xs text-slate-400 mt-1">${uiStr("नवीन आरती जोडण्यासाठी वरील \"+ नवीन आरती जोडा\" बटण दाबा.", "Click \"+ Add New Aarti\" above to add a new Aarti.", "नई आरती जोड़ने के लिए ऊपर \"+ नई आरती जोड़ें\" बटन दबाएं।")}</p>
       </div>
     `;
     return;
@@ -4465,11 +5462,11 @@ function renderAartiCards() {
             <span class="text-2xl">${item.emoji || "🪔"}</span>
             <div>
               <h3 class="font-bold text-slate-800 text-sm leading-tight">${item.title}</h3>
-              <p class="text-xs text-orange-600 font-semibold mt-0.5">${item.deity || "देवता"}</p>
+              <p class="text-xs text-orange-600 font-semibold mt-0.5">${item.deity || uiStr("देवता", "Deity", "देवता")}</p>
             </div>
           </div>
           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap">
-            ${item.category || "इतर"}
+            ${item.category || uiStr("इतर", "Other", "अन्य")}
           </span>
         </div>
 
@@ -4485,11 +5482,11 @@ function renderAartiCards() {
       <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
         <button class="btn-edit-aarti px-3 py-1.5 text-xs font-bold rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 transition flex items-center gap-1 cursor-pointer">
           <span>✏️</span>
-          <span>संपादित करा</span>
+          <span>${uiStr("संपादित करा", "Edit", "संपादित करें")}</span>
         </button>
         <button class="btn-delete-aarti px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition flex items-center gap-1 cursor-pointer">
           <span>🗑️</span>
-          <span>हटवा</span>
+          <span>${uiStr("हटवा", "Delete", "हटाएं")}</span>
         </button>
       </div>
     `;
@@ -4518,14 +5515,16 @@ function openAartiModal(item = null) {
   const inputFirstLine = document.getElementById("aartiInputFirstLine");
   const inputLyrics = document.getElementById("aartiInputLyrics");
 
+  const validOptionVals = inputCategory
+    ? Array.from(inputCategory.options).map(o => o.value).filter(v => v && v !== "__custom__")
+    : [];
+
   if (item) {
-    if (titleEl) titleEl.textContent = "आरती संपादन करा";
+    if (titleEl) titleEl.textContent = uiStr("आरती संपादन करा", "Edit Aarti", "आरती संपादित करें");
     if (emojiPreview) emojiPreview.textContent = item.emoji || "🪔";
     if (inputEmoji) inputEmoji.value = item.emoji || "🪔";
 
-    // Category handling
-    const standardCats = ["गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना"];
-    if (standardCats.includes(item.category)) {
+    if (validOptionVals.includes(item.category)) {
       if (inputCategory) inputCategory.value = item.category;
       if (inputCategoryCustom) {
         inputCategoryCustom.classList.add("hidden");
@@ -4544,10 +5543,10 @@ function openAartiModal(item = null) {
     if (inputFirstLine) inputFirstLine.value = item.firstLine || "";
     if (inputLyrics) inputLyrics.value = item.lyrics || "";
   } else {
-    if (titleEl) titleEl.textContent = "नवीन आरती जोडा";
+    if (titleEl) titleEl.textContent = uiStr("नवीन आरती जोडा", "Add New Aarti", "नई आरती जोड़ें");
     if (emojiPreview) emojiPreview.textContent = "🪔";
     if (inputEmoji) inputEmoji.value = "🪔";
-    if (inputCategory) inputCategory.value = "गणपती";
+    if (inputCategory && validOptionVals.length > 0) inputCategory.value = validOptionVals[0];
     if (inputCategoryCustom) {
       inputCategoryCustom.classList.add("hidden");
       inputCategoryCustom.value = "";
@@ -4582,19 +5581,20 @@ function saveAartiFromModal() {
   const lyrics = (inputLyrics ? inputLyrics.value : "").trim();
   const emoji = (inputEmoji ? inputEmoji.value : "").trim() || "🪔";
 
-  let category = inputCategory ? inputCategory.value : "इतर";
+  const fallbackCat = uiStr("इतर", "Other", "अन्य");
+  let category = inputCategory ? inputCategory.value : fallbackCat;
   if (category === "__custom__") {
-    category = (inputCategoryCustom ? inputCategoryCustom.value : "").trim() || "इतर";
+    category = (inputCategoryCustom ? inputCategoryCustom.value : "").trim() || fallbackCat;
   }
 
   if (!title) {
-    alert("कृपया आरतीचे शीर्षक प्रविष्ट करा!");
+    alert(uiStr("कृपया आरतीचे शीर्षक प्रविष्ट करा!", "Please enter the Aarti title!", "कृपया आरती का शीर्षक दर्ज करें!"));
     if (inputTitle) inputTitle.focus();
     return;
   }
 
   if (!lyrics) {
-    alert("कृपया आरतीचे शब्द (Lyrics) प्रविष्ट करा!");
+    alert(uiStr("कृपया आरतीचे शब्द (Lyrics) प्रविष्ट करा!", "Please enter the Aarti lyrics!", "कृपया आरती के बोल (Lyrics) दर्ज करें!"));
     if (inputLyrics) inputLyrics.focus();
     return;
   }
@@ -4606,7 +5606,6 @@ function saveAartiFromModal() {
   }
 
   if (editingAartiId) {
-    // Existing update
     const idx = activeAartiData.findIndex(a => a.id === editingAartiId);
     if (idx !== -1) {
       activeAartiData[idx] = {
@@ -4620,7 +5619,6 @@ function saveAartiFromModal() {
       };
     }
   } else {
-    // Add new
     const newId = `aarti_${Date.now()}`;
     activeAartiData.push({
       id: newId,
@@ -4637,14 +5635,22 @@ function saveAartiFromModal() {
   setHasUnsavedChanges(true);
   closeAartiModal();
   renderAartiSection();
-  showAlert(`✓ '${title}' आरती सेव्ह झाली! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "green");
+  showAlert(uiStr(
+    `✓ '${title}' आरती सेव्ह झाली! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`,
+    `✓ Saved '${title}'! Click '🚀 Publish Live' above to push changes to the app.`,
+    `✓ '${title}' आरती सेव हो गई! ऐप में भेजने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।`
+  ), "green");
 }
 
 function deleteAarti(id) {
   const item = activeAartiData.find(a => a.id === id);
   if (!item) return;
 
-  if (!confirm(`तुम्हाला '${item.title}' ही आरती नक्की काढून टाकायची आहे का?`)) {
+  if (!confirm(uiStr(
+    `तुम्हाला '${item.title}' ही आरती नक्की काढून टाकायची आहे का?`,
+    `Are you sure you want to delete '${item.title}'?`,
+    `क्या आप वाकई '${item.title}' आरती हटाना चाहते हैं?`
+  ))) {
     return;
   }
 
@@ -4652,7 +5658,11 @@ function deleteAarti(id) {
   hasAartiChanges = true;
   setHasUnsavedChanges(true);
   renderAartiSection();
-  showAlert(`✓ '${item.title}' आरती काढून टाकली आहे. पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "orange");
+  showAlert(uiStr(
+    `✓ '${item.title}' आरती काढून टाकली आहे. पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`,
+    `✓ Deleted '${item.title}'. Click '🚀 Publish Live' above to update the app.`,
+    `✓ '${item.title}' आरती हटा दी गई है। पब्लिश करने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।`
+  ), "orange");
 }
 
 // १६.५ पंचांग विशेष व्यवस्थापन व स्वतंत्र विवाह मुहूर्त (विवाह मुहूर्त, चतुर्थी, एकादशी, शासकीय सुट्ट्या)
@@ -5125,7 +6135,7 @@ function syncVivahMonthAndDatePickerUI(preserveTextInput = false) {
 
   if (previewEl) previewEl.textContent = fullMonthLabel;
   if (hiddenMonth) hiddenMonth.value = fullMonthLabel;
-  if (daysInfo) daysInfo.textContent = `(१ ते ${toMarathiDigits(maxDays)})`;
+  if (daysInfo) daysInfo.textContent = uiStr(`(१ ते ${toMarathiDigits(maxDays)})`, `(1 to ${maxDays})`, `(१ से ${toMarathiDigits(maxDays)})`);
 
   Array.from(vivahSelectedDaysSet).forEach(d => {
     if (d < 1 || d > maxDays) vivahSelectedDaysSet.delete(d);
@@ -5136,7 +6146,11 @@ function syncVivahMonthAndDatePickerUI(preserveTextInput = false) {
   }
 
   if (quickSel) {
-    quickSel.innerHTML = `<option value="">+ तारीख जोडा / काढा (${toMarathiDigits(vivahSelectedDaysSet.size)} निवडल्या)</option>`;
+    quickSel.innerHTML = `<option value="">${uiStr(
+      `+ तारीख जोडा / काढा (${toMarathiDigits(vivahSelectedDaysSet.size)} निवडल्या)`,
+      `+ Add / Remove date (${vivahSelectedDaysSet.size} selected)`,
+      `+ तिथि जोड़ें / हटाएं (${toMarathiDigits(vivahSelectedDaysSet.size)} चयनित)`
+    )}</option>`;
     for (let d = 1; d <= maxDays; d++) {
       const opt = document.createElement("option");
       opt.value = String(d);
@@ -5178,6 +6192,7 @@ function renderExtrasSection() {
   }
   const selYear = document.getElementById("selExtrasYear");
   if (selYear) {
+    const yearOptLabel = (y) => uiStr(`वर्ष ${toMarathiDigits(y)}`, String(y), `वर्ष ${toMarathiDigits(y)}`);
     const currentOpts = Array.from(selYear.options).map(o => parseInt(o.value, 10));
     const needsRebuild = currentOpts.length !== availableYears.length ||
       availableYears.some((y, idx) => currentOpts[idx] !== y);
@@ -5186,8 +6201,13 @@ function renderExtrasSection() {
       availableYears.forEach(y => {
         const opt = document.createElement("option");
         opt.value = String(y);
-        opt.textContent = `वर्ष ${toMarathiDigits(y)}`;
+        opt.textContent = yearOptLabel(y);
         selYear.appendChild(opt);
+      });
+    } else {
+      Array.from(selYear.options).forEach(opt => {
+        const y = parseInt(opt.value, 10);
+        if (y) opt.textContent = yearOptLabel(y);
       });
     }
     selYear.value = String(extrasCurrentYear);
@@ -5211,10 +6231,10 @@ function renderExtrasSection() {
   if (bH) bH.textContent = toMarathiDigits(holidayLen);
 
   const tabMeta = {
-    vivah: { btnId: "extrasSubTabVivah", badgeId: "extrasCountVivah", addLabel: "नवीन विवाह मुहूर्त जोडा" },
-    chaturthi: { btnId: "extrasSubTabChaturthi", badgeId: "extrasCountChaturthi", addLabel: "नवीन चतुर्थी जोडा" },
-    ekadashi: { btnId: "extrasSubTabEkadashi", badgeId: "extrasCountEkadashi", addLabel: "नवीन एकादशी जोडा" },
-    holidays: { btnId: "extrasSubTabHolidays", badgeId: "extrasCountHolidays", addLabel: "नवीन शासकीय सुट्टी जोडा" }
+    vivah: { btnId: "extrasSubTabVivah", badgeId: "extrasCountVivah", addLabel: uiStr("नवीन विवाह मुहूर्त जोडा", "Add New Vivah Muhurat", "नया विवाह मुहूर्त जोड़ें") },
+    chaturthi: { btnId: "extrasSubTabChaturthi", badgeId: "extrasCountChaturthi", addLabel: uiStr("नवीन चतुर्थी जोडा", "Add New Chaturthi", "नई चतुर्थी जोड़ें") },
+    ekadashi: { btnId: "extrasSubTabEkadashi", badgeId: "extrasCountEkadashi", addLabel: uiStr("नवीन एकादशी जोडा", "Add New Ekadashi", "नई एकादशी जोड़ें") },
+    holidays: { btnId: "extrasSubTabHolidays", badgeId: "extrasCountHolidays", addLabel: uiStr("नवीन शासकीय सुट्टी जोडा", "Add New Govt Holiday", "नया सरकारी अवकाश जोड़ें") }
   };
   Object.entries(tabMeta).forEach(([key, meta]) => {
     const btn = document.getElementById(meta.btnId);
@@ -5279,12 +6299,23 @@ function renderExtrasList() {
     container.innerHTML = `
       <div class="col-span-full py-12 text-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">
         <span class="text-3xl">📜</span>
-        <p class="text-sm font-semibold mt-2">वर्ष ${toMarathiDigits(extrasCurrentYear)} साठी कोणतीही नोंद आढळली नाही.</p>
-        <p class="text-xs text-slate-400 mt-1">नवीन नोंद जोडण्यासाठी वरील '➕' बटण दाबा.</p>
+        <p class="text-sm font-semibold mt-2">${uiStr(
+          `वर्ष ${toMarathiDigits(extrasCurrentYear)} साठी कोणतीही नोंद आढळली नाही.`,
+          `No entries found for year ${extrasCurrentYear}.`,
+          `वर्ष ${toMarathiDigits(extrasCurrentYear)} के लिए कोई प्रविष्टि नहीं मिली।`
+        )}</p>
+        <p class="text-xs text-slate-400 mt-1">${uiStr(
+          "नवीन नोंद जोडण्यासाठी वरील '➕' बटण दाबा.",
+          "Click the '➕' button above to add a new entry.",
+          "नई प्रविष्टि जोड़ने के लिए ऊपर '➕' बटन दबाएं।"
+        )}</p>
       </div>
     `;
     return;
   }
+
+  const editBtnTxt = `✏️ ${uiStr("संपादित करा", "Edit", "संपादित करें")}`;
+  const delBtnTxt = `🗑️ ${uiStr("हटवा", "Delete", "हटाएं")}`;
 
   indexed.forEach(({ item, idx }) => {
     const card = document.createElement("div");
@@ -5298,25 +6329,25 @@ function renderExtrasList() {
               <h3 class="font-bold text-slate-800 text-sm">${escapeExtrasHtml(item.month)}</h3>
               <p class="text-xs text-amber-700 font-semibold">${escapeExtrasHtml(item.hinduMonth)}</p>
             </div>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">💍 मुहूर्त</span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">💍 ${uiStr("मुहूर्त", "Muhurat", "मुहूर्त")}</span>
           </div>
           <div class="bg-orange-50/70 border border-orange-100 rounded-xl p-2.5 text-xs space-y-1">
-            <div><strong class="text-slate-700">तारखा:</strong> <span class="font-bold text-[#800000]">${escapeExtrasHtml(item.datesDisplay)}</span></div>
-            <div><strong class="text-slate-700">शुभ वेळ:</strong> <span class="text-slate-700">${escapeExtrasHtml(item.shubhTime)}</span></div>
-            ${item.nakshatras ? `<div><strong class="text-slate-700">नक्षत्रे:</strong> <span class="text-slate-600">${escapeExtrasHtml(item.nakshatras)}</span></div>` : ""}
+            <div><strong class="text-slate-700">${uiStr("तारखा:", "Dates:", "तिथियां:")}</strong> <span class="font-bold text-[#800000]">${escapeExtrasHtml(item.datesDisplay)}</span></div>
+            <div><strong class="text-slate-700">${uiStr("शुभ वेळ:", "Auspicious Time:", "शुभ समय:")}</strong> <span class="text-slate-700">${escapeExtrasHtml(item.shubhTime)}</span></div>
+            ${item.nakshatras ? `<div><strong class="text-slate-700">${uiStr("नक्षत्रे:", "Nakshatras:", "नक्षत्र:")}</strong> <span class="text-slate-600">${escapeExtrasHtml(item.nakshatras)}</span></div>` : ""}
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 mt-3 pt-2.5 border-t border-slate-100">
-          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">✏️ संपादित करा</button>
-          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">🗑️ हटवा</button>
+          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">${editBtnTxt}</button>
+          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">${delBtnTxt}</button>
         </div>
       `;
     } else if (extrasActiveSubTab === "chaturthi") {
       const badgeHtml = item.isAngarki
-        ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">🔥 अंगारकी</span>`
+        ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">🔥 ${uiStr("अंगारकी", "Angarki", "अंगारकी")}</span>`
         : item.isSankashti !== false
-          ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 whitespace-nowrap">🌙 संकष्टी</span>`
-          : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">☀️ विनायक</span>`;
+          ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 whitespace-nowrap">🌙 ${uiStr("संकष्टी", "Sankashti", "संकष्टी")}</span>`
+          : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">☀️ ${uiStr("विनायक", "Vinayak", "विनायक")}</span>`;
       card.innerHTML = `
         <div class="space-y-2">
           <div class="flex items-start justify-between gap-2">
@@ -5327,19 +6358,19 @@ function renderExtrasList() {
             ${badgeHtml}
           </div>
           <div class="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-xs space-y-1">
-            <div><strong class="text-slate-700">प्रकार:</strong> <span class="text-slate-800">${escapeExtrasHtml(item.type)}</span></div>
-            <div><strong class="text-slate-700">चंद्रोदय / वेळ:</strong> <span class="font-bold text-indigo-800">${escapeExtrasHtml(item.moonriseTime)}</span></div>
+            <div><strong class="text-slate-700">${uiStr("प्रकार:", "Type:", "प्रकार:")}</strong> <span class="text-slate-800">${escapeExtrasHtml(item.type)}</span></div>
+            <div><strong class="text-slate-700">${uiStr("चंद्रोदय / वेळ:", "Moonrise / Time:", "चंद्रोदय / समय:")}</strong> <span class="font-bold text-indigo-800">${escapeExtrasHtml(item.moonriseTime)}</span></div>
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 mt-3 pt-2.5 border-t border-slate-100">
-          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">✏️ संपादित करा</button>
-          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">🗑️ हटवा</button>
+          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">${editBtnTxt}</button>
+          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">${delBtnTxt}</button>
         </div>
       `;
     } else if (extrasActiveSubTab === "ekadashi") {
       const mahaBadge = item.isMahaEkadashi
-        ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">⭐ महाएकादशी</span>`
-        : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">${escapeExtrasHtml(item.paksha || "शुक्ल पक्ष")}</span>`;
+        ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap">⭐ ${uiStr("महाएकादशी", "Maha Ekadashi", "महाएकादशी")}</span>`
+        : `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">${escapeExtrasHtml(item.paksha || uiStr("शुक्ल पक्ष", "Shukla Paksha", "शुक्ल पक्ष"))}</span>`;
       card.innerHTML = `
         <div class="space-y-2">
           <div class="flex items-start justify-between gap-2">
@@ -5350,17 +6381,17 @@ function renderExtrasList() {
             ${mahaBadge}
           </div>
           <div class="bg-amber-50/50 border border-amber-100 rounded-xl p-2.5 text-xs space-y-1">
-            <div><strong class="text-slate-700">महिना:</strong> <span class="text-slate-800">${escapeExtrasHtml(item.hinduMonth)}</span></div>
+            <div><strong class="text-slate-700">${uiStr("महिना:", "Month:", "माह:")}</strong> <span class="text-slate-800">${escapeExtrasHtml(item.hinduMonth)}</span></div>
             ${item.significance ? `<div class="text-slate-600 leading-relaxed">${escapeExtrasHtml(item.significance)}</div>` : ""}
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 mt-3 pt-2.5 border-t border-slate-100">
-          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">✏️ संपादित करा</button>
-          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">🗑️ हटवा</button>
+          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">${editBtnTxt}</button>
+          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">${delBtnTxt}</button>
         </div>
       `;
     } else {
-      const isNational = (item.type || "").includes("राष्ट्रीय");
+      const isNational = /राष्ट्रीय|national/i.test(item.type || "");
       card.innerHTML = `
         <div class="space-y-2">
           <div class="flex items-start justify-between gap-2">
@@ -5372,8 +6403,8 @@ function renderExtrasList() {
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 mt-3 pt-2.5 border-t border-slate-100">
-          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">✏️ संपादित करा</button>
-          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">🗑️ हटवा</button>
+          <button type="button" class="btn-edit-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 transition cursor-pointer">${editBtnTxt}</button>
+          <button type="button" class="btn-del-extra px-3 py-1.5 text-xs font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer">${delBtnTxt}</button>
         </div>
       `;
     }
@@ -5384,10 +6415,38 @@ function renderExtrasList() {
   });
 }
 
+function selectNormalizedOption(sel, rawVal, matchRules = []) {
+  if (!sel) return;
+  const opts = Array.from(sel.options);
+  if (!opts.length) return;
+  const valStr = String(rawVal || "").trim();
+  if (!valStr) {
+    sel.selectedIndex = 0;
+    return;
+  }
+  const exact = opts.find(o => o.value === valStr);
+  if (exact) {
+    sel.value = exact.value;
+    return;
+  }
+  for (const rule of matchRules) {
+    if (rule.re.test(valStr) && opts[rule.idx]) {
+      sel.value = opts[rule.idx].value;
+      return;
+    }
+  }
+  const customOpt = document.createElement("option");
+  customOpt.value = valStr;
+  customOpt.textContent = valStr;
+  sel.appendChild(customOpt);
+  sel.value = valStr;
+}
+
 function openExtrasModal(index = null) {
   const modal = document.getElementById("extrasEditModal");
   if (!modal) return;
   editingExtraIndex = index;
+  syncStaticSelectOptionsForLang(activeLang);
 
   const vivahData = getActiveVivahData();
   const chaturthiData = getActiveChaturthiData();
@@ -5397,7 +6456,7 @@ function openExtrasModal(index = null) {
 
   const titleEl = document.getElementById("extrasModalTitle");
   const subEl = document.getElementById("extrasModalSubtitle");
-  if (subEl) subEl.textContent = `वर्ष ${toMarathiDigits(extrasCurrentYear)}`;
+  if (subEl) subEl.textContent = uiStr(`वर्ष ${toMarathiDigits(extrasCurrentYear)}`, `Year ${extrasCurrentYear}`, `वर्ष ${toMarathiDigits(extrasCurrentYear)}`);
 
   const fVivah = document.getElementById("extrasFieldsVivah");
   const fChaturthi = document.getElementById("extrasFieldsChaturthi");
@@ -5410,7 +6469,11 @@ function openExtrasModal(index = null) {
   if (fHoliday) fHoliday.classList.toggle("hidden", extrasActiveSubTab !== "holidays");
 
   if (extrasActiveSubTab === "vivah") {
-    if (titleEl) titleEl.textContent = isEdit ? "विवाह मुहूर्त संपादित करा" : "नवीन विवाह मुहूर्त जोडा";
+    if (titleEl) {
+      titleEl.textContent = isEdit
+        ? uiStr("विवाह मुहूर्त संपादित करा", "Edit Vivah Muhurat", "विवाह मुहूर्त संपादित करें")
+        : uiStr("नवीन विवाह मुहूर्त जोडा", "Add New Vivah Muhurat", "नया विवाह मुहूर्त जोड़ें");
+    }
     const item = isEdit ? vivahData.vivahMuhurtas[index] : null;
     let monthIdx = 1;
     if (item && item.month) {
@@ -5434,32 +6497,52 @@ function openExtrasModal(index = null) {
     document.getElementById("extraVivahTime").value = item?.shubhTime || "";
     document.getElementById("extraVivahNakshatras").value = item?.nakshatras || "";
   } else if (extrasActiveSubTab === "chaturthi") {
-    if (titleEl) titleEl.textContent = isEdit ? "चतुर्थी नोंद संपादित करा" : "नवीन चतुर्थी जोडा";
+    if (titleEl) {
+      titleEl.textContent = isEdit
+        ? uiStr("चतुर्थी नोंद संपादित करा", "Edit Chaturthi Entry", "चतुर्थी प्रविष्टि संपादित करें")
+        : uiStr("नवीन चतुर्थी जोडा", "Add New Chaturthi", "नई चतुर्थी जोड़ें");
+    }
     const item = isEdit ? chaturthiData.sankashtiTimings[index] : null;
     document.getElementById("extraChaturthiHinduMonth").value = item?.hinduMonth || "";
     document.getElementById("extraChaturthiMoonrise").value = item?.moonriseTime || "";
-    document.getElementById("extraChaturthiType").value = item?.type || "संकष्टी चतुर्थी";
+    document.getElementById("extraChaturthiType").value = item?.type || uiStr("संकष्टी चतुर्थी", "Sankashti Chaturthi", "संकष्टी चतुर्थी");
     document.getElementById("extraChaturthiIsSankashti").checked = item ? item.isSankashti !== false : true;
     document.getElementById("extraChaturthiIsAngarki").checked = !!item?.isAngarki;
     initSingleExtraDatePicker("Chaturthi", item?.date || "", extrasCurrentYear);
     if (item?.date) document.getElementById("extraChaturthiDate").value = item.date;
     if (item?.day) document.getElementById("extraChaturthiDay").value = item.day;
   } else if (extrasActiveSubTab === "ekadashi") {
-    if (titleEl) titleEl.textContent = isEdit ? "एकादशी संपादित करा" : "नवीन एकादशी जोडा";
+    if (titleEl) {
+      titleEl.textContent = isEdit
+        ? uiStr("एकादशी संपादित करा", "Edit Ekadashi", "एकादशी संपादित करें")
+        : uiStr("नवीन एकादशी जोडा", "Add New Ekadashi", "नई एकादशी जोड़ें");
+    }
     const item = isEdit ? ekadashiData.ekadashiList[index] : null;
     document.getElementById("extraEkadashiName").value = item?.name || "";
     document.getElementById("extraEkadashiHinduMonth").value = item?.hinduMonth || "";
-    document.getElementById("extraEkadashiPaksha").value = item?.paksha || "शुक्ल पक्ष";
+    selectNormalizedOption(document.getElementById("extraEkadashiPaksha"), item?.paksha, [
+      { re: /शुक्ल|shukla/i, idx: 0 },
+      { re: /कृष्ण|krishna/i, idx: 1 }
+    ]);
     document.getElementById("extraEkadashiIsMaha").checked = !!item?.isMahaEkadashi;
     document.getElementById("extraEkadashiSignificance").value = item?.significance || "";
     initSingleExtraDatePicker("Ekadashi", item?.date || "", extrasCurrentYear);
     if (item?.date) document.getElementById("extraEkadashiDate").value = item.date;
     if (item?.day) document.getElementById("extraEkadashiDay").value = item.day;
   } else {
-    if (titleEl) titleEl.textContent = isEdit ? "शासकीय सुट्टी संपादित करा" : "नवीन शासकीय सुट्टी जोडा";
+    if (titleEl) {
+      titleEl.textContent = isEdit
+        ? uiStr("शासकीय सुट्टी संपादित करा", "Edit Govt Holiday", "सरकारी अवकाश संपादित करें")
+        : uiStr("नवीन शासकीय सुट्टी जोडा", "Add New Govt Holiday", "नया सरकारी अवकाश जोड़ें");
+    }
     const item = isEdit ? govtData.govtHolidays[index] : null;
     document.getElementById("extraHolidayName").value = item?.name || "";
-    document.getElementById("extraHolidayType").value = item?.type || "सार्वजनिक सुट्टी";
+    selectNormalizedOption(document.getElementById("extraHolidayType"), item?.type || uiStr("सार्वजनिक सुट्टी", "Public Holiday", "सार्वजनिक अवकाश"), [
+      { re: /राष्ट्रीय|national/i, idx: 0 },
+      { re: /सार्वजनिक|public/i, idx: 1 },
+      { re: /बँक|बैंक|bank/i, idx: 2 },
+      { re: /ऐच्छिक|optional/i, idx: 3 }
+    ]);
     initSingleExtraDatePicker("Holiday", item?.date || "", extrasCurrentYear);
     if (item?.date) document.getElementById("extraHolidayDate").value = item.date;
     if (item?.day) document.getElementById("extraHolidayDay").value = item.day;
@@ -5493,7 +6576,7 @@ function saveExtrasModalItem() {
     const nakshatras = document.getElementById("extraVivahNakshatras").value.trim();
 
     if (!month || !datesDisplay || !shubhTime) {
-      showAlert("कृपया महिना, विवाह तारखा आणि शुभ वेळ आवश्यक भरा!", "red");
+      showAlert(uiStr("कृपया महिना, विवाह तारखा आणि शुभ वेळ आवश्यक भरा!", "Please enter month, Vivah dates, and auspicious time!", "कृपया माह, विवाह तिथियां और शुभ समय भरें!"), "red");
       return;
     }
     const obj = { month, hinduMonth, datesDisplay, shubhTime, nakshatras };
@@ -5505,19 +6588,19 @@ function saveExtrasModalItem() {
     saveVivahDraft(extrasCurrentYear);
     closeExtrasModal();
     renderExtrasSection();
-    showAlert("✓ विवाह मुहूर्त जतन झाला! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "green");
+    showAlert(uiStr("✓ विवाह मुहूर्त जतन झाला! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "✓ Vivah Muhurat saved! Click '🚀 Publish Live' above to sync to app users.", "✓ विवाह मुहूर्त सेव हुआ! ऐप में भेजने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।"), "green");
     return;
   } else if (extrasActiveSubTab === "chaturthi") {
     const date = toMarathiDigits(document.getElementById("extraChaturthiDate").value.trim());
     const day = document.getElementById("extraChaturthiDay").value.trim();
     const hinduMonth = document.getElementById("extraChaturthiHinduMonth").value.trim();
     const moonriseTime = document.getElementById("extraChaturthiMoonrise").value.trim();
-    const type = document.getElementById("extraChaturthiType").value.trim() || "संकष्टी चतुर्थी";
+    const type = document.getElementById("extraChaturthiType").value.trim() || uiStr("संकष्टी चतुर्थी", "Sankashti Chaturthi", "संकष्टी चतुर्थी");
     const isSankashti = document.getElementById("extraChaturthiIsSankashti").checked;
     const isAngarki = document.getElementById("extraChaturthiIsAngarki").checked;
 
     if (!date || !day || !moonriseTime) {
-      showAlert("कृपया तारीख, वार आणि चंद्रोदय वेळ आवश्यक भरा!", "red");
+      showAlert(uiStr("कृपया तारीख, वार आणि चंद्रोदय वेळ आवश्यक भरा!", "Please enter date, weekday, and moonrise time!", "कृपया तिथि, वार और चंद्रोदय समय भरें!"), "red");
       return;
     }
     const obj = { date, day, hinduMonth, moonriseTime, type, isSankashti, isAngarki };
@@ -5532,12 +6615,12 @@ function saveExtrasModalItem() {
     const date = toMarathiDigits(document.getElementById("extraEkadashiDate").value.trim());
     const day = document.getElementById("extraEkadashiDay").value.trim();
     const hinduMonth = document.getElementById("extraEkadashiHinduMonth").value.trim();
-    const paksha = document.getElementById("extraEkadashiPaksha").value || "शुक्ल पक्ष";
+    const paksha = document.getElementById("extraEkadashiPaksha").value || uiStr("शुक्ल पक्ष", "Shukla Paksha", "शुक्ल पक्ष");
     const isMahaEkadashi = document.getElementById("extraEkadashiIsMaha").checked;
     const significance = document.getElementById("extraEkadashiSignificance").value.trim();
 
     if (!name || !date || !day) {
-      showAlert("कृपया एकादशीचे नाव, तारीख आणि वार आवश्यक भरा!", "red");
+      showAlert(uiStr("कृपया एकादशीचे नाव, तारीख आणि वार आवश्यक भरा!", "Please enter Ekadashi name, date, and weekday!", "कृपया एकादशी का नाम, तिथि और वार भरें!"), "red");
       return;
     }
     const obj = { name, date, day, hinduMonth, paksha, isMahaEkadashi, significance };
@@ -5551,10 +6634,10 @@ function saveExtrasModalItem() {
     const name = document.getElementById("extraHolidayName").value.trim();
     const date = toMarathiDigits(document.getElementById("extraHolidayDate").value.trim());
     const day = document.getElementById("extraHolidayDay").value.trim();
-    const type = document.getElementById("extraHolidayType").value || "सार्वजनिक सुट्टी";
+    const type = document.getElementById("extraHolidayType").value || uiStr("सार्वजनिक सुट्टी", "Public Holiday", "सार्वजनिक अवकाश");
 
     if (!name || !date || !day) {
-      showAlert("कृपया सुट्टीचे नाव, तारीख आणि वार आवश्यक भरा!", "red");
+      showAlert(uiStr("कृपया सुट्टीचे नाव, तारीख आणि वार आवश्यक भरा!", "Please enter holiday name, date, and weekday!", "कृपया अवकाश का नाम, तिथि और वार भरें!"), "red");
       return;
     }
     const obj = { date, day, name, type };
@@ -5568,7 +6651,7 @@ function saveExtrasModalItem() {
 
   closeExtrasModal();
   renderExtrasSection();
-  showAlert("✓ नोंद जतन झाली! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "green");
+  showAlert(uiStr("✓ नोंद जतन झाली! बदल थेट ॲपमध्ये पाठवण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "✓ Entry saved! Click '🚀 Publish Live' above to sync to app users.", "✓ प्रविष्टि सेव हुई! ऐप में भेजने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।"), "green");
 }
 
 function deleteExtrasItem(index) {
@@ -5585,8 +6668,8 @@ function deleteExtrasItem(index) {
 
   const item = list[index];
   if (!item) return;
-  const label = item.name || item.month || item.date || "ही नोंद";
-  if (!confirm(`तुम्हाला '${label}' ही नोंद नक्की काढून टाकायची आहे का?`)) return;
+  const label = item.name || item.month || item.date || uiStr("ही नोंद", "this entry", "यह प्रविष्टि");
+  if (!confirm(uiStr(`तुम्हाला '${label}' ही नोंद नक्की काढून टाकायची आहे का?`, `Are you sure you want to delete '${label}'?`, `क्या आप वाकई '${label}' को हटाना चाहते हैं?`))) return;
 
   list.splice(index, 1);
   if (extrasActiveSubTab === "vivah") saveVivahDraft(extrasCurrentYear);
@@ -5595,18 +6678,22 @@ function deleteExtrasItem(index) {
   else saveGovtHolidaysDraft(extrasCurrentYear);
 
   renderExtrasSection();
-  showAlert(`✓ '${label}' नोंद काढून टाकली आहे. पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`, "orange");
+  showAlert(uiStr(
+    `✓ '${label}' नोंद काढून टाकली आहे. पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.`,
+    `✓ Deleted '${label}'. Click '🚀 Publish Live' above to publish.`,
+    `✓ '${label}' हटा दिया गया है। पब्लिश करने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।`
+  ), "orange");
 }
 
 function saveChaturmasNotice() {
   const vivahData = getActiveVivahData();
-  const title = document.getElementById("inputChaturmasTitle")?.value.trim() || "चातुर्मास कालावधी (विवाह मुहूर्त वर्ज्य)";
+  const title = document.getElementById("inputChaturmasTitle")?.value.trim() || getLangMeta().chaturmasTitle;
   const period = document.getElementById("inputChaturmasPeriod")?.value.trim() || "";
   const description = document.getElementById("inputChaturmasDesc")?.value.trim() || "";
 
   vivahData.chaturmasNotice = { title, period, description };
   saveVivahDraft(extrasCurrentYear);
-  showAlert("✓ चातुर्मास सूचना जतन झाली! पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "green");
+  showAlert(uiStr("✓ चातुर्मास सूचना जतन झाली! पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "✓ Chaturmas notice saved! Click '🚀 Publish Live' above to publish.", "✓ चातुर्मास सूचना सेव हुई! पब्लिश करने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।"), "green");
 }
 
 // १६.५ मासिक पंचांग तक्ता (Panchang Table) व्यवस्थापन फंक्शन्स
@@ -5740,6 +6827,7 @@ function renderPanchangTableSection() {
 
   const selYear = document.getElementById("selPanchangTableYear");
   if (selYear) {
+    const yearOptLabel = (y) => uiStr(`वर्ष ${toMarathiDigits(y)}`, String(y), `वर्ष ${toMarathiDigits(y)}`);
     const currentOpts = Array.from(selYear.options).map(o => parseInt(o.value, 10));
     const needsRebuild = currentOpts.length !== availableYears.length ||
       availableYears.some((y, idx) => currentOpts[idx] !== y);
@@ -5748,8 +6836,13 @@ function renderPanchangTableSection() {
       availableYears.forEach(y => {
         const opt = document.createElement("option");
         opt.value = String(y);
-        opt.textContent = activeLang === "en" ? String(y) : `वर्ष ${toMarathiDigits(y)}`;
+        opt.textContent = yearOptLabel(y);
         selYear.appendChild(opt);
+      });
+    } else {
+      Array.from(selYear.options).forEach(opt => {
+        const y = parseInt(opt.value, 10);
+        if (y) opt.textContent = yearOptLabel(y);
       });
     }
     selYear.value = String(ptCurrentYear);
@@ -5780,7 +6873,11 @@ function renderPanchangTableSection() {
   const monthObj = doc.months?.[String(ptCurrentMonth)];
   const metaTitle = document.getElementById("ptMonthMetaTitle");
   if (metaTitle) {
-    metaTitle.textContent = `${months[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} — विशेष पंचांग माहिती`;
+    metaTitle.textContent = uiStr(
+      `${months[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} — विशेष पंचांग माहिती`,
+      `${months[ptCurrentMonth - 1]} ${ptCurrentYear} — Special Panchang Info`,
+      `${months[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} — विशेष पंचांग जानकारी`
+    );
   }
   const inpShaka = document.getElementById("ptInputShakaInfo");
   const inpNotes = document.getElementById("ptInputNotes");
@@ -5810,20 +6907,22 @@ function renderPanchangTableRows() {
   });
 
   if (indexed.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 font-semibold">कोणताही पंचांग दिवस आढळला नाही.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 font-semibold">${uiStr("कोणताही पंचांग दिवस आढळला नाही.", "No panchang days found.", "कोई पंचांग दिन नहीं मिला।")}</td></tr>`;
     return;
   }
+
+  const editLbl = `✏️ ${uiStr("एडिट", "Edit", "संपादित")}`;
 
   indexed.forEach(({ row, idx }) => {
     const tr = document.createElement("tr");
     tr.className = row.isSunday ? "bg-rose-50/60 hover:bg-rose-50" : "hover:bg-slate-50";
     const festText = Array.isArray(row.festivals) ? row.festivals.join(", ") : "";
     const badges = [
-      row.isShubh ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">शुभ</span>` : "",
-      row.isEkadashi ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">एकादशी</span>` : "",
-      row.isSankashti ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">संकष्टी</span>` : "",
-      row.isPurnima ? `<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold">पौर्णिमा</span>` : "",
-      row.isAmavasya ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">अमावास्या</span>` : ""
+      row.isShubh ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">${uiStr("शुभ", "Shubh", "शुभ")}</span>` : "",
+      row.isEkadashi ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${uiStr("एकादशी", "Ekadashi", "एकादशी")}</span>` : "",
+      row.isSankashti ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${uiStr("संकष्टी", "Sankashti", "संकष्टी")}</span>` : "",
+      row.isPurnima ? `<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold">${uiStr("पौर्णिमा", "Purnima", "पूर्णिमा")}</span>` : "",
+      row.isAmavasya ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">${uiStr("अमावास्या", "Amavasya", "अमावस्या")}</span>` : ""
     ].filter(Boolean).join(" ");
 
     tr.innerHTML = `
@@ -5834,7 +6933,7 @@ function renderPanchangTableRows() {
       <td class="px-3 py-2"><div class="font-semibold text-indigo-800">${escapeExtrasHtml(row.rashi || "—")}</div><div class="text-[10px] text-slate-500">${escapeExtrasHtml(row.saurDate || "")}</div></td>
       <td class="px-3 py-2 whitespace-nowrap text-[11px]">🌅 ${escapeExtrasHtml(row.sunrise || "—")}<br>🌇 ${escapeExtrasHtml(row.sunset || "—")}</td>
       <td class="px-3 py-2 max-w-[200px]"><div class="text-slate-700">${escapeExtrasHtml(festText || "—")}</div><div class="flex flex-wrap gap-1 mt-0.5">${badges}</div></td>
-      <td class="px-3 py-2 text-right whitespace-nowrap"><button type="button" class="btn-edit-pt-row px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold rounded-lg cursor-pointer">✏️ एडिट</button></td>
+      <td class="px-3 py-2 text-right whitespace-nowrap"><button type="button" class="btn-edit-pt-row px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold rounded-lg cursor-pointer">${editLbl}</button></td>
     `;
     tr.querySelector(".btn-edit-pt-row").onclick = () => openPanchangRowModal(idx);
     tbody.appendChild(tr);
@@ -5852,7 +6951,11 @@ function savePanchangMonthMeta() {
   doc.months[key].grahaBadal = parseLines(document.getElementById("ptInputGrahaBadal")?.value);
 
   savePanchangTableDraft(ptCurrentYear);
-  showAlert(`✓ ${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} ची पंचांग माहिती जतन झाली!`, "green");
+  showAlert(uiStr(
+    `✓ ${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} ची पंचांग माहिती जतन झाली!`,
+    `✓ Saved Panchang info for ${getActiveMonths()[ptCurrentMonth - 1]} ${ptCurrentYear}!`,
+    `✓ ${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} की पंचांग जानकारी सेव हुई!`
+  ), "green");
 }
 
 function openPanchangRowModal(dayIdx) {
@@ -5927,17 +7030,21 @@ function savePanchangRowModal() {
   savePanchangTableDraft(ptCurrentYear);
   closePanchangRowModal();
   renderPanchangTableRows();
-  showAlert("✓ पंचांग दिवस जतन झाला! पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "green");
+  showAlert(uiStr("✓ पंचांग दिवस जतन झाला! पब्लिश करण्यासाठी वरचे '🚀 लाईव्ह पब्लिश करा' दाबा.", "✓ Panchang day saved! Click '🚀 Publish Live' above to publish.", "✓ पंचांग दिन सेव हुआ! पब्लिश करने के लिए ऊपर '🚀 लाइव पब्लिश करें' दबाएं।"), "green");
 }
 
 async function syncPanchangMonthFromCalendar() {
-  if (!confirm(`${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} साठी मुख्य कॅलेंडरमधील तिथी, नक्षत्र, योग, करण, राशी, सूर्योदय/अस्त आणि सण पंचांग तक्त्यात कॉपी करायचे का?`)) {
+  if (!confirm(uiStr(
+    `${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} साठी मुख्य कॅलेंडरमधील तिथी, नक्षत्र, योग, करण, राशी, सूर्योदय/अस्त आणि सण पंचांग तक्त्यात कॉपी करायचे का?`,
+    `Copy tithi, nakshatra, yoga, karana, rashi, sunrise/sunset, and festivals from Main Calendar into Panchang Table for ${getActiveMonths()[ptCurrentMonth - 1]} ${ptCurrentYear}?`,
+    `क्या ${getActiveMonths()[ptCurrentMonth - 1]} ${toMarathiDigits(ptCurrentYear)} के लिए मुख्य कैलेंडर से तिथि, नक्षत्र, योग, करण, राशि, सूर्योदय/सूर्यास्त और त्योहार पंचांग तालिका में कॉपी करें?`
+  ))) {
     return;
   }
   const calDays = await loadCalendarDataForYear(ptCurrentYear);
   const monthCalDays = (calDays || []).filter(d => Number(d.month) === Number(ptCurrentMonth));
   if (monthCalDays.length === 0) {
-    showAlert("मुख्य कॅलेंडरमध्ये या महिन्याचा डेटा उपलब्ध नाही.", "red");
+    showAlert(uiStr("मुख्य कॅलेंडरमध्ये या महिन्याचा डेटा उपलब्ध नाही.", "No data available for this month in the main calendar.", "मुख्य कैलेंडर में इस माह का डेटा उपलब्ध नहीं है।"), "red");
     return;
   }
   const doc = getActivePanchangTableDoc();
@@ -5966,7 +7073,11 @@ async function syncPanchangMonthFromCalendar() {
 
   savePanchangTableDraft(ptCurrentYear);
   renderPanchangTableRows();
-  showAlert(`✓ मुख्य कॅलेंडरमधून ${toMarathiDigits(updatedCount)} दिवसांचा डेटा पंचांग तक्त्यात भरला गेला!`, "green");
+  showAlert(uiStr(
+    `✓ मुख्य कॅलेंडरमधून ${toMarathiDigits(updatedCount)} दिवसांचा डेटा पंचांग तक्त्यात भरला गेला!`,
+    `✓ Synced ${updatedCount} days from Main Calendar into Panchang Table!`,
+    `✓ मुख्य कैलेंडर से ${toMarathiDigits(updatedCount)} दिनों का डेटा पंचांग तालिका में भरा गया!`
+  ), "green");
 }
 
 // १७. ॲप इनिशिअलायझेशन & व्हॉल्ट ऑटो-डिटेक्ट
@@ -5984,6 +7095,7 @@ async function initApp() {
     currentMonth = todayNow.getMonth() + 1;
     if (currentYear < 2026) currentYear = 2026;
 
+    applyDashboardLanguageUI(activeLang);
     renderLanguageTabsUI();
     renderCalendarWeekdayHeaders();
     setupMonthTabs();
@@ -6015,13 +7127,21 @@ async function initApp() {
       if (!isValidGitHubTokenFormat(sessionToken)) {
         githubTokenExpiredState = false;
         updateGitHubConnectionStatus();
-        openSettingsForKeyUpdate("डॅशबोर्ड अनलॉक आहे, पण GitHub Key उपलब्ध नाही — कृपया नवीन Key पेस्ट करून सेव्ह करा.");
+        openSettingsForKeyUpdate(uiStr(
+          "डॅशबोर्ड अनलॉक आहे, पण GitHub Key उपलब्ध नाही — कृपया नवीन Key पेस्ट करून सेव्ह करा.",
+          "Dashboard is unlocked, but GitHub Key is missing — please paste and save a new Key.",
+          "डैशबोर्ड अनलॉक है, लेकिन GitHub Key उपलब्ध नहीं है — कृपया नई Key पेस्ट करके सेव करें।"
+        ));
       } else {
         const liveCheck = await verifyGitHubTokenLive(sessionToken);
         if (liveCheck.expired) {
           githubTokenExpiredState = true;
           updateGitHubConnectionStatus();
-          openSettingsForKeyUpdate("तुमची GitHub Key एक्सपायर झाली आहे (401)! कृपया नवीन Key पेस्ट करून सेव्ह करा.");
+          openSettingsForKeyUpdate(uiStr(
+            "तुमची GitHub Key एक्सपायर झाली आहे (401)! कृपया नवीन Key पेस्ट करून सेव्ह करा.",
+            "Your GitHub Key has expired (401)! Please paste and save a new Key.",
+            "आपकी GitHub Key समाप्त हो गई है (401)! कृपया नई Key पेस्ट करके सेव करें।"
+          ));
         } else {
           githubTokenExpiredState = false;
           updateGitHubConnectionStatus();
@@ -6168,10 +7288,10 @@ function updateMarathiTypingButtonUI() {
   if (!btn) return;
   if (marathiTypingEnabled) {
     btn.className = "bg-emerald-500/90 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-emerald-300/60 shadow-sm";
-    btn.innerHTML = `<span class="font-extrabold">अ/A</span><span class="hidden sm:inline">मराठी: ON</span><span class="sm:hidden">ON</span>`;
+    btn.innerHTML = `<span class="font-extrabold">अ/A</span><span class="hidden sm:inline">${uiStr("मराठी: ON", "Marathi: ON", "मराठी: ON")}</span><span class="sm:hidden">ON</span>`;
   } else {
     btn.className = "bg-white/10 hover:bg-white/20 text-white/80 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5 border border-white/20";
-    btn.innerHTML = `<span class="font-extrabold">A</span><span class="hidden sm:inline">मराठी: OFF</span><span class="sm:hidden">OFF</span>`;
+    btn.innerHTML = `<span class="font-extrabold">A</span><span class="hidden sm:inline">${uiStr("मराठी: OFF", "Marathi: OFF", "मराठी: OFF")}</span><span class="sm:hidden">OFF</span>`;
   }
 }
 
@@ -6402,8 +7522,8 @@ function initMarathiPhoneticTyping() {
     if (!marathiTypingEnabled) hideMarathiSuggestPopup();
     showAlert(
       marathiTypingEnabled
-        ? "✓ मराठी फोनेटिक टायपिंग चालू केले (इंग्लिशमधून मराठी लिहा)"
-        : "ℹ️ मराठी टायपिंग बंद केले (नेहमीचे इंग्लिश टायपिंग)",
+        ? uiStr("✓ मराठी फोनेटिक टायपिंग चालू केले (इंग्लिशमधून मराठी लिहा)", "✓ Marathi phonetic typing enabled", "✓ मराठी फ़ोनेटिक टाइपिंग चालू की गई")
+        : uiStr("ℹ️ मराठी टायपिंग बंद केले (नेहमीचे इंग्लिश टायपिंग)", "ℹ️ Marathi phonetic typing disabled (standard typing)", "ℹ️ मराठी टाइपिंग बंद की गई (सामान्य टाइपिंग)"),
       marathiTypingEnabled ? "green" : "blue"
     );
   };
@@ -6621,13 +7741,15 @@ function resolveEventTitlesJS(eventName) {
 function openEventTitlesPickerModal(eventName) {
   etpCurrentEventName = (eventName || "").trim();
   if (!Array.isArray(activeStatusTitlesConfig.master_titles) || activeStatusTitlesConfig.master_titles.length === 0) {
-    activeStatusTitlesConfig.master_titles = [...DEFAULT_MASTER_TITLES];
+    activeStatusTitlesConfig.master_titles = [...getDefaultMasterTitles()];
   }
   if (!activeStatusTitlesConfig.event_titles) activeStatusTitlesConfig.event_titles = {};
 
   const subEl = document.getElementById("etpEventSubtitle");
   if (subEl) {
-    subEl.textContent = etpCurrentEventName ? `प्रसंग: ${etpCurrentEventName}` : "मास्टर शीर्षक यादी व्यवस्थापन";
+    subEl.textContent = etpCurrentEventName
+      ? uiStr(`प्रसंग: ${etpCurrentEventName}`, `Event: ${etpCurrentEventName}`, `प्रसंग: ${etpCurrentEventName}`)
+      : uiStr("मास्टर शीर्षक यादी व्यवस्थापन", "Manage Master Title List", "मास्टर शीर्षक सूची प्रबंधन");
   }
 
   const currentAssigned = etpCurrentEventName ? resolveEventTitlesJS(etpCurrentEventName) : [];
@@ -6653,7 +7775,11 @@ function renderEventTitlesPickerList() {
   if (cntEl) cntEl.textContent = toMarathiDigits(etpDraftSelectedSet.size);
 
   if (master.length === 0) {
-    container.innerHTML = `<div class="p-4 text-center text-slate-400 italic border border-dashed border-slate-300 rounded-xl">मास्टर यादी रिकामी आहे. वरून नवीन शीर्षक जोडा.</div>`;
+    container.innerHTML = `<div class="p-4 text-center text-slate-400 italic border border-dashed border-slate-300 rounded-xl">${uiStr(
+      "मास्टर यादी रिकामी आहे. वरून नवीन शीर्षक जोडा.",
+      "Master list is empty. Add a new title above.",
+      "मास्टर सूची खाली है। ऊपर से नया शीर्षक जोड़ें।"
+    )}</div>`;
     return;
   }
 
@@ -6689,9 +7815,9 @@ function renderEventTitlesPickerList() {
     editBtn.type = "button";
     editBtn.className = "px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer";
     editBtn.textContent = "✏️";
-    editBtn.title = "शीर्षक बदला";
+    editBtn.title = uiStr("शीर्षक बदला", "Edit title", "शीर्षक बदलें");
     editBtn.onclick = () => {
-      const updated = prompt("शीर्षक संपादित करा:", titleStr);
+      const updated = prompt(uiStr("शीर्षक संपादित करा:", "Edit title:", "शीर्षक संपादित करें:"), titleStr);
       if (updated === null) return;
       const cleanUpd = updated.trim();
       if (!cleanUpd || cleanUpd === titleStr) return;
@@ -6711,9 +7837,13 @@ function renderEventTitlesPickerList() {
     delBtn.type = "button";
     delBtn.className = "px-2 py-1 text-[11px] font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer";
     delBtn.textContent = "🗑️";
-    delBtn.title = "मास्टर यादीतून काढा";
+    delBtn.title = uiStr("मास्टर यादीतून काढा", "Remove from master list", "मास्टर सूची से हटाएं");
     delBtn.onclick = () => {
-      if (!confirm(`"${titleStr}" हे शीर्षक मास्टर यादीतून कायमचे काढायचे का?`)) return;
+      if (!confirm(uiStr(
+        `"${titleStr}" हे शीर्षक मास्टर यादीतून कायमचे काढायचे का?`,
+        `Permanently remove "${titleStr}" from the master list?`,
+        `क्या "${titleStr}" शीर्षक को मास्टर सूची से स्थायी रूप से हटाएं?`
+      ))) return;
       activeStatusTitlesConfig.master_titles.splice(idx, 1);
       etpDraftSelectedSet.delete(titleStr);
       Object.keys(activeStatusTitlesConfig.event_titles || {}).forEach(k => {
@@ -6734,9 +7864,13 @@ function renderEventTitlesPickerList() {
   const addFooterBtn = document.createElement("button");
   addFooterBtn.type = "button";
   addFooterBtn.className = "w-full py-2.5 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-xs rounded-xl border border-dashed border-indigo-300 flex items-center justify-center gap-1.5 cursor-pointer mt-2 transition";
-  addFooterBtn.innerHTML = `<span>➕ नवीन शीर्षक जोडा</span>`;
+  addFooterBtn.innerHTML = `<span>➕ ${uiStr("नवीन शीर्षक जोडा", "Add New Title", "नया शीर्षक जोड़ें")}</span>`;
   addFooterBtn.onclick = () => {
-    const val = prompt("नवीन मुख्य शीर्षक टाका (उदा. ॥ शुभ दीपावली ॥):");
+    const val = prompt(uiStr(
+      "नवीन मुख्य शीर्षक टाका (उदा. ॥ शुभ दीपावली ॥):",
+      "Enter new header title (e.g. || Happy Diwali ||):",
+      "नया मुख्य शीर्षक दर्ज करें (उदा. ॥ शुभ दीपावली ॥):"
+    ));
     if (!val) return;
     const cleanVal = val.trim();
     if (!cleanVal) return;
@@ -6777,7 +7911,11 @@ function saveEventTitlesPickerSelection() {
   document.getElementById("eventTitlesPickerModal")?.classList.add("hidden");
   renderStatusFestivalCheckboxes();
   if (typeof applySpPreviewEventDefaults === "function") applySpPreviewEventDefaults();
-  showAlert("✓ या इव्हेंटसाठी मुख्य शीर्षके जतन झाली! (लोकल सेव्ह / पब्लिश केल्यावर ॲपमध्ये अपडेट होईल)", "green");
+  showAlert(uiStr(
+    "✓ या इव्हेंटसाठी मुख्य शीर्षके जतन झाली! (लोकल सेव्ह / पब्लिश केल्यावर ॲपमध्ये अपडेट होईल)",
+    "✓ Saved header titles for this event! (Will update in app after local save / live publish)",
+    "✓ इस प्रसंग के लिए मुख्य शीर्षक सेव हुए! (लोकल सेव / पब्लिश के बाद ऐप में अपडेट होगा)"
+  ), "green");
 }
 
 let etpListenersBound = false;
@@ -6831,10 +7969,11 @@ function cleanEventNameJS(raw) {
 }
 
 function detectEventSentimentJS(name) {
-  const tributeKw = ["महापरिनिर्वाण", "परिनिर्वाण", "पुण्यतिथी", "स्मृतीदिन", "स्मृतिदिन", "हुतात्मा", "शहीद", "बलिदान", "समाधी", "निर्वाण दिन"];
-  const nationalKw = ["स्वातंत्र्य दिन", "प्रजासत्ताक दिन", "संविधान दिन", "महाराष्ट्र दिन", "बालदिन", "शिक्षक दिन", "क्रांती दिन"];
-  if (tributeKw.some(k => name.includes(k))) return "TRIBUTE";
-  if (nationalKw.some(k => name.includes(k))) return "NATIONAL_DAY";
+  const lower = String(name || "").toLowerCase();
+  const tributeKw = ["महापरिनिर्वाण", "परिनिर्वाण", "पुण्यतिथी", "पुण्यतिथि", "स्मृतीदिन", "स्मृतिदिन", "हुतात्मा", "शहीद", "बलिदान", "समाधी", "समाधि", "निर्वाण दिन", "death anniversary", "punyatithi", "mahaparinirvan", "martyr"];
+  const nationalKw = ["स्वातंत्र्य दिन", "स्वतंत्रता दिवस", "प्रजासत्ताक दिन", "गणतंत्र दिवस", "संविधान दिन", "संविधान दिवस", "महाराष्ट्र दिन", "बालदिन", "बाल दिवस", "शिक्षक दिन", "शिक्षक दिवस", "क्रांती दिन", "independence day", "republic day", "constitution day", "maharashtra day", "children's day", "teachers' day"];
+  if (tributeKw.some(k => lower.includes(k))) return "TRIBUTE";
+  if (nationalKw.some(k => lower.includes(k))) return "NATIONAL_DAY";
   return "CELEBRATION";
 }
 
@@ -6844,23 +7983,41 @@ function getHonorificDefaultsJS(eventName) {
   if (sentiment === "TRIBUTE") {
     return {
       sentiment,
-      salutation: "॥ पावन स्मृतीस शतशः प्रणाम ॥",
-      greeting: clean.includes("महापरिनिर्वाण")
-        ? "त्यांच्या उत्तुंग विचारांना, कार्याला व त्यागाला कोटी कोटी प्रणाम आणि विनम्र अभिवादन!"
-        : `${clean} निमित्त त्यांच्या पावन स्मृतीस त्रिवार वंदन व विनम्र अभिवादन!`
+      salutation: uiStr("॥ पावन स्मृतीस शतशः प्रणाम ॥", "|| Humble Tributes ||", "॥ पावन स्मृति को शत-शत नमन ॥"),
+      greeting: clean.includes("महापरिनिर्वाण") || clean.toLowerCase().includes("mahaparinirvan")
+        ? uiStr(
+            "त्यांच्या उत्तुंग विचारांना, कार्याला व त्यागाला कोटी कोटी प्रणाम आणि विनम्र अभिवादन!",
+            "Humble tributes and salutes to their noble thoughts, legacy, and sacrifice!",
+            "उनके महान विचारों, कार्यों और त्याग को कोटि-कोटि नमन एवं विनम्र श्रद्धांजलि!"
+          )
+        : uiStr(
+            `${clean} निमित्त त्यांच्या पावन स्मृतीस त्रिवार वंदन व विनम्र अभिवादन!`,
+            `Remembering and paying humble tributes on ${clean}!`,
+            `${clean} के अवसर पर उनकी पावन स्मृति को सादर नमन एवं विनम्र श्रद्धांजलि!`
+          )
     };
   }
   if (sentiment === "NATIONAL_DAY") {
     return {
       sentiment,
-      salutation: clean.includes("महाराष्ट्र") ? "॥ जय जय महाराष्ट्र माझा ॥" : "॥ जय हिंद • वंदे मातरम् ॥",
-      greeting: `${clean} निमित्त आपणास व आपल्या परिवारास मनःपूर्वक हार्दिक शुभेच्छा!`
+      salutation: clean.includes("महाराष्ट्र") || clean.toLowerCase().includes("maharashtra")
+        ? uiStr("॥ जय जय महाराष्ट्र माझा ॥", "|| Jai Maharashtra ||", "॥ जय जय महाराष्ट्र ॥")
+        : uiStr("॥ जय हिंद • वंदे मातरम् ॥", "|| Jai Hind • Vande Mataram ||", "॥ जय हिंद • वंदे मातरम् ॥"),
+      greeting: uiStr(
+        `${clean} निमित्त आपणास व आपल्या परिवारास मनःपूर्वक हार्दिक शुभेच्छा!`,
+        `Warm wishes to you and your family on ${clean}!`,
+        `${clean} के पावन अवसर पर आपको और आपके परिवार को हार्दिक शुभकामनाएं!`
+      )
     };
   }
   return {
     sentiment,
-    salutation: "॥ श्री गणेशाय नमः ॥",
-    greeting: "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, समृद्धी आणि उत्तम आरोग्य लाभो, हीच ईश्वरचरणी प्रार्थना!"
+    salutation: uiStr("॥ श्री गणेशाय नमः ॥", "|| Om Shri Ganeshaya Namah ||", "॥ श्री गणेशाय नमः ॥"),
+    greeting: uiStr(
+      "या मंगल दिनी आपणास व आपल्या परिवारास सुख, समाधान, समृद्धी आणि उत्तम आरोग्य लाभो, हीच ईश्वरचरणी प्रार्थना!",
+      "Wishing you and your family joy, peace, prosperity, and good health on this auspicious day!",
+      "इस मंगल दिवस पर आपको और आपके परिवार को सुख, शांति, समृद्धि और उत्तम स्वास्थ्य की हार्दिक शुभकामनाएं!"
+    )
   };
 }
 
@@ -7209,7 +8366,7 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   }
 
   // Big extra-bold event title with generous vertical spacing between wrapped lines
-  const cleanTitle = cleanEventNameJS(opts.eventName || "दिनविशेष");
+  const cleanTitle = cleanEventNameJS(opts.eventName || uiStr("दिनविशेष", "Special Day", "विशेष दिवस"));
   let titleSize = cleanTitle.length <= 24 ? 68 : 66;
   let titleLines = [];
   while (true) {
@@ -7274,7 +8431,11 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
     drawRoundedRectPathJS(ctx, 72, senderTop, lw - 144, senderH, 48); ctx.stroke();
     ctx.fillStyle = "#E8C458";
     ctx.font = "700 29px 'Mukta', sans-serif";
-    ctx.fillText(isTribute ? "विनम्र अभिवादक" : "शुभेच्छुक", lw / 2, senderTop + 56);
+    ctx.fillText(
+      isTribute ? uiStr("विनम्र अभिवादक", "Humble Tribute By", "विनम्र अभिवादक") : uiStr("शुभेच्छुक", "Warm Wishes From", "शुभेच्छुक"),
+      lw / 2,
+      senderTop + 56
+    );
     const trimmedSender = opts.senderName.trim();
     let senderNameSize = 52;
     ctx.font = `800 ${senderNameSize}px 'Mukta', sans-serif`;
@@ -7321,7 +8482,7 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   ctx.beginPath(); ctx.arc(icCx, icCy, icS / 2, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = "#0F172A";
   ctx.font = "700 16px 'Mukta', sans-serif";
-  ctx.fillText("वेद दिनदर्शिका", icCx, icY + icS + 24);
+  ctx.fillText(uiStr("वेद दिनदर्शिका", "Ved Dindarshika", "वेद दिनदर्शिका"), icCx, icY + icS + 24);
 
   // Play Store Button
   const btnW = 198, btnH = 54, btnX = lw - 72 - 20 - btnW, btnY = qrTop + (qrH - btnH) / 2;
@@ -7338,8 +8499,8 @@ async function renderStatusCardOnCanvasJS(canvas, opts) {
   const ctaAreaLeft = icX + icS + 14;
   const ctaAreaRight = btnX - 14;
   const maxCtaW = ctaAreaRight - ctaAreaLeft;
-  const ctaLine1 = "अचूक पंचांग व दिनविशेषांसाठी";
-  const ctaLine2 = "मोफत मराठी ॲप डाउनलोड करा";
+  const ctaLine1 = uiStr("अचूक पंचांग व दिनविशेषांसाठी", "For accurate Panchang & Events", "सटीक पंचांग व दिनविशेष के लिए");
+  const ctaLine2 = uiStr("मोफत मराठी ॲप डाउनलोड करा", "Download the Free App", "मुफ़्त हिंदी/मराठी ऐप डाउनलोड करें");
   let ctaSize = 31;
   ctx.font = `800 ${ctaSize}px 'Mukta', sans-serif`;
   while (ctaSize > 18 && (ctx.measureText(ctaLine1).width > maxCtaW || ctx.measureText(ctaLine2).width > maxCtaW)) {
@@ -7396,7 +8557,7 @@ function populateSpPreviewSelectors() {
     dtSel.innerHTML = dates.map(item => `<option value="${item.date}">${toMarathiDigits(item.date)} — ${item.festivals[0]}</option>`).join("");
     if (prevDate && dates.some(d => d.date === prevDate)) dtSel.value = prevDate;
   } else {
-    dtSel.innerHTML = `<option value="">या वर्षी टिक केलेले सण नाहीत</option>`;
+    dtSel.innerHTML = `<option value="">${uiStr("या वर्षी टिक केलेले सण नाहीत", "No checked festivals this year", "इस वर्ष कोई चयनित त्योहार नहीं")}</option>`;
   }
   populateSpPreviewEventSelector();
 }
@@ -7408,7 +8569,11 @@ function selectSpPreviewEventText(eventName, fests = []) {
   const dtSel = document.getElementById("spPreviewDate");
   if (evHidden) evHidden.value = eventName || "";
   if (evTextEl) {
-    evTextEl.textContent = eventName || "या तारखेसाठी कोणताही स्टेटस इव्हेंट टिक केलेला नाही";
+    evTextEl.textContent = eventName || uiStr(
+      "या तारखेसाठी कोणताही स्टेटस इव्हेंट टिक केलेला नाही",
+      "No status event is checked for this date",
+      "इस तिथि के लिए कोई स्टेटस प्रसंग चयनित नहीं है"
+    );
   }
   if (chipsEl) {
     if (fests.length > 1) {
@@ -7436,8 +8601,8 @@ function selectSpPreviewEventText(eventName, fests = []) {
   const matched = eventName && dateStr ? findMatchingPhotoItemJS(dateStr, eventName) : null;
   if (uploadLbl) {
     uploadLbl.textContent = (matched && matched.date === dateStr)
-      ? "या इव्हेंटचा फोटो बदला / एडिट करा"
-      : "या इव्हेंटसाठी फोटो अपलोड करा";
+      ? uiStr("या इव्हेंटचा फोटो बदला / एडिट करा", "Change / Edit Photo for This Event", "इस प्रसंग का फ़ोटो बदलें / संपादित करें")
+      : uiStr("या इव्हेंटसाठी फोटो अपलोड करा", "Upload Photo for This Event", "इस प्रसंग के लिए फ़ोटो अपलोड करें");
   }
   if (uploadBtn) uploadBtn.disabled = !eventName || !dateStr;
 }
@@ -7505,19 +8670,27 @@ async function refreshSpMainCardPreview() {
 
   if (statusEl) {
     if (!eventName) {
-      statusEl.textContent = "ℹ️ या तारखेसाठी स्टेटस चेकबॉक्स टिक केलेला इव्हेंट नाही.";
+      statusEl.textContent = uiStr(
+        "ℹ️ या तारखेसाठी स्टेटस चेकबॉक्स टिक केलेला इव्हेंट नाही.",
+        "ℹ️ No event with status checkbox enabled for this date.",
+        "ℹ️ इस तिथि के लिए स्टेटस चेकबॉक्स वाला कोई प्रसंग नहीं है।"
+      );
     } else if (matched) {
       statusEl.textContent = matched.date === dateStr
-        ? `✅ सर्व्हर फोटो मॅच झाला: ${matched.file_name}`
-        : `🔁 दरवर्षी नियम (Repeat Yearly) नुसार फोटो वापरला: ${matched.file_name}`;
+        ? uiStr(`✅ सर्व्हर फोटो मॅच झाला: ${matched.file_name}`, `✅ Matched server photo: ${matched.file_name}`, `✅ सर्वर फ़ोटो मैच हुआ: ${matched.file_name}`)
+        : uiStr(`🔁 दरवर्षी नियम (Repeat Yearly) नुसार फोटो वापरला: ${matched.file_name}`, `🔁 Using Repeat Yearly photo: ${matched.file_name}`, `🔁 हर वर्ष नियम (Repeat Yearly) से फ़ोटो उपयोग: ${matched.file_name}`);
     } else {
-      statusEl.textContent = "ℹ️ या इव्हेंटसाठी सर्व्हरवर फोटो नाही — ॲपमध्ये प्रसंगानुसार डीफॉल्ट चिन्ह (पर्याय १) दिसेल.";
+      statusEl.textContent = uiStr(
+        "ℹ️ या इव्हेंटसाठी सर्व्हरवर फोटो नाही — ॲपमध्ये प्रसंगानुसार डीफॉल्ट चिन्ह (पर्याय १) दिसेल.",
+        "ℹ️ No photo on server for this event — app will show the default emblem.",
+        "ℹ️ इस प्रसंग के लिए सर्वर पर फ़ोटो नहीं है — ऐप में डिफ़ॉल्ट चिह्न दिखेगा।"
+      );
     }
   }
 
   await renderStatusCardOnCanvasJS(canvas, {
     dateLabel: formatMarathiDateLabelJS(dayObj, dateStr),
-    eventName: eventName || "दिनविशेष",
+    eventName: eventName || uiStr("दिनविशेष", "Special Day", "विशेष दिवस"),
     salutation: salInp ? salInp.value : "",
     greeting: msgInp?.value || "",
     senderName: sndInp?.value || "",
@@ -7565,7 +8738,7 @@ function renderSpManageGrid() {
   if (yrFilter) {
     const curVal = yrFilter.value || "all";
     const yrs = getActiveYearsList();
-    yrFilter.innerHTML = `<option value="all">सर्व वर्षे</option>` + yrs.map(y => `<option value="${y}">${toMarathiDigits(y)}</option>`).join("");
+    yrFilter.innerHTML = `<option value="all">${uiStr("सर्व वर्षे", "All Years", "सभी वर्ष")}</option>` + yrs.map(y => `<option value="${y}">${toMarathiDigits(y)}</option>`).join("");
     yrFilter.value = curVal;
   }
 
@@ -7578,15 +8751,22 @@ function renderSpManageGrid() {
   }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
   if (items.length === 0) {
-    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">अजून कोणताही स्टेटस फोटो अपलोड केलेला नाही. "🎨 कार्ड जनरेटर व लाइव प्रीव्ह्यू" टॅबमध्ये इव्हेंटखालील "📸 या इव्हेंटसाठी फोटो अपलोड करा" बटणावर क्लिक करा.</div>`;
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">${uiStr(
+      `अजून कोणताही स्टेटस फोटो अपलोड केलेला नाही. "🎨 कार्ड जनरेटर व लाइव प्रीव्ह्यू" टॅबमध्ये इव्हेंटखालील "📸 या इव्हेंटसाठी फोटो अपलोड करा" बटणावर क्लिक करा.`,
+      `No status photos uploaded yet. Click "📸 Upload Photo for This Event" below the event in the "🎨 Card Generator & Live Preview" tab.`,
+      `अभी तक कोई स्टेटस फ़ोटो अपलोड नहीं किया गया है। "🎨 कार्ड जनरेटर व लाइव प्रीव्यू" टैब में प्रसंग के नीचे "📸 इस प्रसंग के लिए फ़ोटो अपलोड करें" पर क्लिक करें।`
+    )}</div>`;
     return;
   }
+
+  const editTxt = `✏️ ${uiStr("एडिट", "Edit", "संपादित")}`;
+  const delTxt = `🗑️ ${uiStr("डिलीट", "Delete", "हटाएं")}`;
 
   grid.innerHTML = items.map(it => {
     const imgUrl = getStatusPhotoPreviewUrl(it);
     const repeatBadge = it.repeat_yearly
-      ? `<span class="text-[10px] font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">🔁 दरवर्षी</span>`
-      : `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">फक्त ही तारीख</span>`;
+      ? `<span class="text-[10px] font-extrabold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">🔁 ${uiStr("दरवर्षी", "Yearly", "हर वर्ष")}</span>`
+      : `<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">${uiStr("फक्त ही तारीख", "This date only", "केवल यह तिथि")}</span>`;
     return `
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
         <div class="flex items-center gap-3">
@@ -7601,8 +8781,8 @@ function renderSpManageGrid() {
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-2.5">
-          <button type="button" onclick="openStatusPhotoModalForEdit('${it.id}')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer">✏️ एडिट</button>
-          <button type="button" onclick="deleteStatusPhotoItem('${it.id}')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">🗑️ डिलीट</button>
+          <button type="button" onclick="openStatusPhotoModalForEdit('${it.id}')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer">${editTxt}</button>
+          <button type="button" onclick="deleteStatusPhotoItem('${it.id}')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">${delTxt}</button>
         </div>
       </div>`;
   }).join("");
@@ -7613,8 +8793,8 @@ function updateSpModalContextBanner(dateStr, eventName, lockSelectors) {
   const fields = document.getElementById("spModalSelectorFields");
   const dText = document.getElementById("spModalContextDateText");
   const eText = document.getElementById("spModalContextEventText");
-  if (dText) dText.textContent = `📅 दिनांक: ${toMarathiDigits(dateStr || "")}`;
-  if (eText) eText.textContent = eventName || "दिनविशेष";
+  if (dText) dText.textContent = uiStr(`📅 दिनांक: ${toMarathiDigits(dateStr || "")}`, `📅 Date: ${dateStr || ""}`, `📅 दिनांक: ${toMarathiDigits(dateStr || "")}`);
+  if (eText) eText.textContent = eventName || uiStr("दिनविशेष", "Special Day", "विशेष दिवस");
   if (banner) banner.classList.toggle("hidden", !lockSelectors);
   if (fields) fields.classList.toggle("hidden", !!lockSelectors);
 }
@@ -7642,8 +8822,8 @@ function populateSpModalYearDatesAndEvents(preDate = null, preEvent = null) {
 
   const selY = parseInt(yrSel.value, 10);
   const dates = getDatesWithEventsForYearJS(selY);
-  dtSel.innerHTML = dates.map(it => `<option value="${it.date}">${toMarathiDigits(it.date)} — ${it.festivals[0]}</option>`).join("") +
-    `<option value="__custom__">📅 वेगळी तारीख निवडा...</option>`;
+  dtSel.innerHTML = dates.map(item => `<option value="${item.date}">${toMarathiDigits(item.date)} — ${item.festivals[0]}</option>`).join("") +
+    `<option value="__custom__">${uiStr("📅 वेगळी तारीख निवडा...", "📅 Choose custom date...", "📅 अलग तिथि चुनें...")}</option>`;
 
   if (preDate && dates.some(d => d.date === preDate)) {
     dtSel.value = preDate;
@@ -7674,7 +8854,7 @@ function populateSpModalEventsForCurrentDate(preEvent = null) {
   const fests = getShareableDayFestivalsList(dayObj);
 
   evSel.innerHTML = fests.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("") +
-    `<option value="__custom__">✏️ कस्टम इव्हेंटचे नाव लिहा...</option>`;
+    `<option value="__custom__">${uiStr("✏️ कस्टम इव्हेंटचे नाव लिहा...", "✏️ Enter custom event name...", "✏️ कस्टम प्रसंग नाम लिखें...")}</option>`;
 
   if (preEvent && fests.includes(preEvent)) {
     evSel.value = preEvent;
@@ -7702,14 +8882,14 @@ async function refreshSpModalDualPreviews() {
   const cardCanvas = document.getElementById("spModalFullCardCanvas");
 
   const effectiveDate = (dtSel?.value === "__custom__" ? customDateInp?.value : dtSel?.value) || "";
-  const effectiveEvent = (evSel?.value === "__custom__" ? customEvInp?.value : evSel?.value) || "दिनविशेष";
+  const effectiveEvent = (evSel?.value === "__custom__" ? customEvInp?.value : evSel?.value) || uiStr("दिनविशेष", "Special Day", "विशेष दिवस");
   const defs = getHonorificDefaultsJS(effectiveEvent);
   const yr = parseInt(effectiveDate.split("-")[0], 10) || currentYear;
   const dayObj = (calendarDataCache[yr] || []).find(d => d.date === effectiveDate);
 
   const dText = document.getElementById("spModalContextDateText");
   const eText = document.getElementById("spModalContextEventText");
-  if (dText) dText.textContent = `📅 दिनांक: ${toMarathiDigits(effectiveDate)}`;
+  if (dText) dText.textContent = uiStr(`📅 दिनांक: ${toMarathiDigits(effectiveDate)}`, `📅 Date: ${effectiveDate}`, `📅 दिनांक: ${toMarathiDigits(effectiveDate)}`);
   if (eText) eText.textContent = effectiveEvent;
 
   drawRoundPortraitPreviewJS(roundCanvas, spModalLoadedImage, defs.sentiment, spModalCropState);
@@ -7718,7 +8898,7 @@ async function refreshSpModalDualPreviews() {
     eventName: effectiveEvent,
     salutation: defs.salutation,
     greeting: defs.greeting,
-    senderName: "वेद दिनदर्शिका परिवार",
+    senderName: uiStr("वेद दिनदर्शिका परिवार", "Ved Dindarshika Family", "वेद दिनदर्शिका परिवार"),
     portraitImg: spModalLoadedImage,
     cropState: spModalCropState,
     sentiment: defs.sentiment
@@ -7732,8 +8912,16 @@ function updateSpModalImageMetaFromCrop() {
     const { b64, kb, size } = bakeCroppedStatusPhotoMeta(spModalLoadedImage, spModalCropState);
     spModalProcessedBase64 = b64;
     metaEl.textContent = kb > SP_MAX_FILE_KB
-      ? `⚠️ मूळ आकार ${spModalLoadedImage.width}×${spModalLoadedImage.height} → ${size}×${size} गोलाकार PNG (${kb} KB). फोटो 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा मोठा नसावा.`
-      : `✅ तयार: ${size}×${size} px गोलाकार PNG • ${kb} KB (मूळ: ${spModalLoadedImage.width}×${spModalLoadedImage.height} • सर्कलमध्ये ड्रॅग/झूम करून सेट करा)`;
+      ? uiStr(
+          `⚠️ मूळ आकार ${spModalLoadedImage.width}×${spModalLoadedImage.height} → ${size}×${size} गोलाकार PNG (${kb} KB). फोटो 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा मोठा नसावा.`,
+          `⚠️ Original ${spModalLoadedImage.width}×${spModalLoadedImage.height} → ${size}×${size} circular PNG (${kb} KB). Photo must not exceed 1 MB (${SP_MAX_FILE_KB} KB).`,
+          `⚠️ मूल आकार ${spModalLoadedImage.width}×${spModalLoadedImage.height} → ${size}×${size} गोलाकार PNG (${kb} KB). फ़ोटो 1 MB (${SP_MAX_FILE_KB} KB) से बड़ा न हो।`
+        )
+      : uiStr(
+          `✅ तयार: ${size}×${size} px गोलाकार PNG • ${kb} KB (मूळ: ${spModalLoadedImage.width}×${spModalLoadedImage.height} • सर्कलमध्ये ड्रॅग/झूम करून सेट करा)`,
+          `✅ Ready: ${size}×${size} px circular PNG • ${kb} KB (Original: ${spModalLoadedImage.width}×${spModalLoadedImage.height} • drag/zoom in circle to adjust)`,
+          `✅ तैयार: ${size}×${size} px गोलाकार PNG • ${kb} KB (मूल: ${spModalLoadedImage.width}×${spModalLoadedImage.height} • सर्कल में ड्रैग/ज़ूम कर सेट करें)`
+        );
     metaEl.className = kb > SP_MAX_FILE_KB ? "text-[11px] text-red-700 mt-1.5 font-bold" : "text-[11px] text-emerald-700 mt-1.5 font-bold";
   } catch (_) {}
 }
@@ -7763,7 +8951,7 @@ function openStatusPhotoModalForAdd() {
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
   syncSpModalCropControlsUI();
   const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = "📸 नवीन स्टेटस फोटो अपलोड करा";
+  if (titleEl) titleEl.textContent = uiStr("📸 नवीन स्टेटस फोटो अपलोड करा", "📸 Upload New Status Photo", "📸 नया स्टेटस फ़ोटो अपलोड करें");
   const fileInp = document.getElementById("spModalFileInput");
   if (fileInp) fileInp.value = "";
   const metaEl = document.getElementById("spModalImageMeta");
@@ -7797,7 +8985,7 @@ function openStatusPhotoModalForSelectedContext() {
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
   syncSpModalCropControlsUI();
   const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = "📸 इव्हेंटसाठी फोटो अपलोड करा";
+  if (titleEl) titleEl.textContent = uiStr("📸 इव्हेंटसाठी फोटो अपलोड करा", "📸 Upload Photo for Event", "📸 प्रसंग के लिए फ़ोटो अपलोड करें");
   const fileInp = document.getElementById("spModalFileInput");
   if (fileInp) fileInp.value = "";
   const metaEl = document.getElementById("spModalImageMeta");
@@ -7816,7 +9004,7 @@ window.openStatusPhotoModalForEdit = async function(itemId) {
   spModalProcessedBase64 = null;
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
   const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = "✏️ स्टेटस फोटो एडिट / क्रॉप करा";
+  if (titleEl) titleEl.textContent = uiStr("✏️ स्टेटस फोटो एडिट / क्रॉप करा", "✏️ Edit / Crop Status Photo", "✏️ स्टेटस फ़ोटो संपादित / क्रॉप करें");
   const fileInp = document.getElementById("spModalFileInput");
   if (fileInp) fileInp.value = "";
   const chkRepeat = document.getElementById("spModalRepeatYearly");
@@ -7826,7 +9014,11 @@ window.openStatusPhotoModalForEdit = async function(itemId) {
   syncSpModalCropControlsUI();
   const metaEl = document.getElementById("spModalImageMeta");
   if (metaEl) {
-    metaEl.textContent = `सध्याची फाइल: ${item.file_name} (वरच्या सर्कलमध्ये हलवून पुन्हा सेव्ह किंवा नवीन फाइल निवडू शकता)`;
+    metaEl.textContent = uiStr(
+      `सध्याची फाइल: ${item.file_name} (वरच्या सर्कलमध्ये हलवून पुन्हा सेव्ह किंवा नवीन फाइल निवडू शकता)`,
+      `Current file: ${item.file_name} (drag inside circle above to adjust or pick a new file)`,
+      `वर्तमान फ़ाइल: ${item.file_name} (ऊपर सर्कल में खींचकर पुनः सेव करें या नई फ़ाइल चुनें)`
+    );
     metaEl.className = "text-[11px] text-slate-600 mt-1.5 font-semibold";
   }
   populateSpModalYearDatesAndEvents(item.date, item.event);
@@ -7839,7 +9031,11 @@ window.deleteStatusPhotoItem = function(itemId) {
   const idx = items.findIndex(it => it.id === itemId);
   if (idx < 0) return;
   const item = items[idx];
-  if (!confirm(`"${item.event}" (${toMarathiDigits(item.date)}) चा फोटो कायमचा डिलीट करायचा का?\n\nडिलीट केल्यानंतर लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश केल्यावर तो ॲपमधूनही डिलीट होईल.`)) return;
+  if (!confirm(uiStr(
+    `"${item.event}" (${toMarathiDigits(item.date)}) चा फोटो कायमचा डिलीट करायचा का?\n\nडिलीट केल्यानंतर लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश केल्यावर तो ॲपमधूनही डिलीट होईल.`,
+    `Permanently delete the photo for "${item.event}" (${item.date})?\n\nIt will be removed from the app after Local Test Save or Live Publish.`,
+    `क्या "${item.event}" (${toMarathiDigits(item.date)}) का फ़ोटो स्थायी रूप से हटाएं?\n\nलोकल टेस्ट सेव / लाइव पब्लिश के बाद यह ऐप से भी हट जाएगा।`
+  ))) return;
 
   if (item.file_name) {
     delete pendingStatusPhotoUploads[item.file_name];
@@ -7850,7 +9046,11 @@ window.deleteStatusPhotoItem = function(itemId) {
   renderSpManageGrid();
   refreshSpMainCardPreview();
   populateSpPreviewEventSelector();
-  showAlert("🗑️ फोटो डिलीट यादीत जोडला! बदल लागू करण्यासाठी वरून लोकल टेस्ट सेव्ह किंवा लाईव्ह पब्लिश करा.", "amber");
+  showAlert(uiStr(
+    "🗑️ फोटो डिलीट यादीत जोडला! बदल लागू करण्यासाठी वरून लोकल टेस्ट सेव्ह किंवा लाईव्ह पब्लिश करा.",
+    "🗑️ Photo marked for deletion! Run Local Test Save or Publish Live above to apply.",
+    "🗑️ फ़ोटो हटाने की सूची में जोड़ा गया! लागू करने के लिए ऊपर लोकल टेस्ट सेव या लाइव पब्लिश करें।"
+  ), "amber");
 };
 
 function saveStatusPhotoModalItem() {
@@ -7862,13 +9062,13 @@ function saveStatusPhotoModalItem() {
 
   const effectiveDate = ((dtSel?.value === "__custom__" ? customDateInp?.value : dtSel?.value) || "").trim();
   const effectiveEvent = ((evSel?.value === "__custom__" ? customEvInp?.value : evSel?.value) || "").trim();
-  if (!effectiveDate) { showAlert("कृपया वैध तारीख निवडा!", "red"); return; }
-  if (!effectiveEvent) { showAlert("कृपया इव्हेंटचे नाव निवडा किंवा लिहा!", "red"); return; }
+  if (!effectiveDate) { showAlert(uiStr("कृपया वैध तारीख निवडा!", "Please select a valid date!", "कृपया मान्य तिथि चुनें!"), "red"); return; }
+  if (!effectiveEvent) { showAlert(uiStr("कृपया इव्हेंटचे नाव निवडा किंवा लिहा!", "Please select or enter an event name!", "कृपया प्रसंग का नाम चुनें या लिखें!"), "red"); return; }
 
   const items = activeStatusPhotosManifest.items || (activeStatusPhotosManifest.items = []);
   const existing = editingStatusPhotoId ? items.find(it => it.id === editingStatusPhotoId) : null;
   if (!existing && !spModalLoadedImage && !spModalProcessedBase64) {
-    showAlert("कृपया अपलोडसाठी फोटो फाइल निवडा!", "red");
+    showAlert(uiStr("कृपया अपलोडसाठी फोटो फाइल निवडा!", "Please choose a photo file to upload!", "कृपया अपलोड के लिए फ़ोटो फ़ाइल चुनें!"), "red");
     return;
   }
 
@@ -7876,17 +9076,21 @@ function saveStatusPhotoModalItem() {
     try {
       const baked = bakeCroppedStatusPhotoMeta(spModalLoadedImage, spModalCropState);
       if (baked.kb > SP_MAX_FILE_KB) {
-        showAlert(`⚠️ फोटो साईज ${baked.kb} KB आहे! कृपया 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा लहान फोटो निवडा.`, "red");
+        showAlert(uiStr(
+          `⚠️ फोटो साईज ${baked.kb} KB आहे! कृपया 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा लहान फोटो निवडा.`,
+          `⚠️ Photo size is ${baked.kb} KB! Please choose a photo smaller than 1 MB (${SP_MAX_FILE_KB} KB).`,
+          `⚠️ फ़ोटो आकार ${baked.kb} KB है! कृपया 1 MB (${SP_MAX_FILE_KB} KB) से छोटा फ़ोटो चुनें।`
+        ), "red");
         return;
       }
       spModalProcessedBase64 = baked.b64;
     } catch (e) {
       if (!existing) {
-        showAlert("फोटो प्रोसेस करताना त्रुटी आली, कृपया फाइल पुन्हा निवडा.", "red");
+        showAlert(uiStr("फोटो प्रोसेस करताना त्रुटी आली, कृपया फाइल पुन्हा निवडा.", "Error processing photo, please select the file again.", "फ़ोटो प्रोसेस करने में त्रुटि, कृपया फ़ाइल पुनः चुनें।"), "red");
         return;
       }
       if (spModalCropState.dirty) {
-        showAlert("जुना फोटो सर्व्हरवरून क्रॉप करता आला नाही — कृपया फाइल पुन्हा निवडा.", "amber");
+        showAlert(uiStr("जुना फोटो सर्व्हरवरून क्रॉप करता आला नाही — कृपया फाइल पुन्हा निवडा.", "Could not crop existing server photo — please choose the file again.", "सर्वर से पुराना फ़ोटो क्रॉप नहीं हो सका — कृपया फ़ाइल पुनः चुनें।"), "amber");
         return;
       }
     }
@@ -7928,7 +9132,11 @@ function saveStatusPhotoModalItem() {
   renderSpManageGrid();
   populateSpPreviewEventSelector();
   refreshSpMainCardPreview();
-  showAlert("✅ स्टेटस फोटो जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.", "green");
+  showAlert(uiStr(
+    "✅ स्टेटस फोटो जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.",
+    "✅ Status photo saved! Click Local Test Save or Publish Live above to sync to the app.",
+    "✅ स्टेटस फ़ोटो सेव हुआ! ऐप में भेजने के लिए ऊपर लोकल टेस्ट सेव या लाइव पब्लिश करें।"
+  ), "green");
 }
 
 function bindSpCircleCropInteractions() {
