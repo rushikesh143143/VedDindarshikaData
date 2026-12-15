@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "last_updated": "2026-12-08",
+  "version": 13,
+  "last_updated": "2026-12-15",
   "items": [
     {
       "id": "sp_1796647358399",
@@ -81,6 +81,14 @@
       "file_name": "eventphoto/status_photo_20270102_1796751719281.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1797342816695",
+      "date": "2027-01-01",
+      "event": "नूतन वर्षाभिनंदन",
+      "file_name": "eventphoto/status_photo_20270101_1797342816695.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
     }
   ]
 }
