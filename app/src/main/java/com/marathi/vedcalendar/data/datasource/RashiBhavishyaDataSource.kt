@@ -40,21 +40,21 @@ data class DailyRashiDetail(
 )
 
 data class RashiBhavishyaFile(
-    @SerializedName("year") val year: Int,
-    @SerializedName("rashis") val rashis: List<RashiItemJson>
+    @SerializedName("year") val year: Int = 2026,
+    @SerializedName("rashis") val rashis: List<RashiItemJson>? = null
 )
 
 data class RashiItemJson(
-    @SerializedName("id") val id: String,
-    @SerializedName("nameMarathi") val nameMarathi: String,
-    @SerializedName("nameEnglish") val nameEnglish: String,
-    @SerializedName("symbol") val symbol: String,
-    @SerializedName("rashiSymbolName") val rashiSymbolName: String,
-    @SerializedName("swami") val swami: String,
-    @SerializedName("tatva") val tatva: String,
-    @SerializedName("shubhAnk") val shubhAnk: String,
-    @SerializedName("shubhRang") val shubhRang: String,
-    @SerializedName("monthlyPredictions") val monthlyPredictions: Map<String, String>?
+    @SerializedName("id") val id: String = "",
+    @SerializedName("nameMarathi") val nameMarathi: String = "",
+    @SerializedName("nameEnglish") val nameEnglish: String = "",
+    @SerializedName("symbol") val symbol: String = "",
+    @SerializedName("rashiSymbolName") val rashiSymbolName: String = "",
+    @SerializedName("swami") val swami: String = "",
+    @SerializedName("tatva") val tatva: String = "",
+    @SerializedName("shubhAnk") val shubhAnk: String = "",
+    @SerializedName("shubhRang") val shubhRang: String = "",
+    @SerializedName("monthlyPredictions") val monthlyPredictions: Map<String, String>? = null
 )
 
 object RashiBhavishyaDataSource {
@@ -95,6 +95,9 @@ object RashiBhavishyaDataSource {
         cachedAvailableYears = null
     }
 
+    private fun safeText(value: String?, fallback: String = ""): String =
+        if (value.isNullOrBlank()) fallback else value
+
     /**
      * Loads Rashi Bhavishya for the given month and year.
      * Tries Room Database first (populated from encrypted CDN), fallback to assets if available.
@@ -107,7 +110,7 @@ object RashiBhavishyaDataSource {
             .takeIf { it >= 0 }
             ?: monthsMarathi.indexOfFirst { monthName.contains(it) }.takeIf { it >= 0 }
             ?: monthsEnglish.indexOfFirst { monthName.contains(it, ignoreCase = true) }.takeIf { it >= 0 }
-            ?: 10)
+            ?: 10).coerceIn(0, allMonths.lastIndex)
         val cleanMonth = allMonths[monthIdx]
 
         var dbMonthlyJson: Map<String, Any>? = null
@@ -124,7 +127,7 @@ object RashiBhavishyaDataSource {
                 rawJsonCacheByYear[year] = jsonStr
                 val rootMap = gson.fromJson(jsonStr, Map::class.java)
                 @Suppress("UNCHECKED_CAST")
-                val monthlyMap = rootMap["monthly"] as? Map<String, Any>
+                val monthlyMap = rootMap?.get("monthly") as? Map<String, Any>
                 @Suppress("UNCHECKED_CAST")
                 dbMonthlyJson = (monthlyMap?.get(cleanMonth)
                     ?: monthlyMap?.get(monthsEnglish[monthIdx])
@@ -132,47 +135,51 @@ object RashiBhavishyaDataSource {
             }
         } catch (e: Exception) {
             Log.w("RashiBhavishyaDS", "Error reading monthly rashi JSON from DB", e)
+            com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "RashiBhavishyaDS monthly parse year=$year lang=$lang")
         }
 
         val dataFile = loadYearData(context, year)
-        val defaultList = if (!dataFile.rashis.isNullOrEmpty()) {
-            dataFile.rashis
-        } else if (isEn) {
-            defaultRashiItemsEn
-        } else {
-            defaultRashiItems
-        }
+        val defaults = if (isEn) defaultRashiItemsEn else defaultRashiItems
+        val rawRashis = dataFile.rashis.orEmpty()
+        val defaultList = if (rawRashis.isNotEmpty()) rawRashis else defaults
 
-        return defaultList.map { rashiJson ->
+        return defaultList.mapIndexed { idx, rashiJson ->
+            val fallback = defaults.firstOrNull { it.id == rashiJson.id } ?: defaults[idx % defaults.size]
+            val rId = safeText(rashiJson.id, fallback.id)
+            val rNameMr = safeText(rashiJson.nameMarathi, fallback.nameMarathi)
+            val rNameEn = safeText(rashiJson.nameEnglish, fallback.nameEnglish)
+            val rSymbol = safeText(rashiJson.symbol, fallback.symbol)
+            val rSymbolName = safeText(rashiJson.rashiSymbolName, fallback.rashiSymbolName)
+            val rSwami = safeText(rashiJson.swami, fallback.swami)
+            val rTatva = safeText(rashiJson.tatva, fallback.tatva)
+            val rAnk = safeText(rashiJson.shubhAnk, fallback.shubhAnk)
+            val rRang = safeText(rashiJson.shubhRang, fallback.shubhRang)
+
             @Suppress("UNCHECKED_CAST")
-            val rashiOverride = (dbMonthlyJson?.get(rashiJson.nameMarathi)
-                ?: dbMonthlyJson?.get(rashiJson.nameEnglish)
-                ?: dbMonthlyJson?.get(rashiJson.id)) as? Map<String, Any>
+            val rashiOverride = (dbMonthlyJson?.get(rNameMr)
+                ?: dbMonthlyJson?.get(rNameEn)
+                ?: dbMonthlyJson?.get(rId)) as? Map<String, Any>
 
             val pred = rashiOverride?.get("pred")?.toString()?.takeIf { it.isNotBlank() }
-                ?: rashiJson.monthlyPredictions?.get(cleanMonth)
-                ?: rashiJson.monthlyPredictions?.get(monthsEnglish[monthIdx])
+                ?: rashiJson.monthlyPredictions?.get(cleanMonth)?.takeIf { it.isNotBlank() }
+                ?: rashiJson.monthlyPredictions?.get(monthsEnglish[monthIdx])?.takeIf { it.isNotBlank() }
                 ?: if (isEn) {
                     "Planetary positions in $cleanMonth $year favor steady progress. Hard work will bring positive outcomes and financial planning will keep things balanced."
                 } else {
                     "$cleanMonth $year महिन्यात ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल. आर्थिक नियोजन व्यवस्थित ठेवावे."
                 }
 
-            val finalSwami = rashiOverride?.get("swami")?.toString()?.takeIf { it.isNotBlank() }
-                ?: rashiJson.swami
-            val finalTatva = rashiOverride?.get("tatva")?.toString()?.takeIf { it.isNotBlank() }
-                ?: rashiJson.tatva
-            val finalAnk = rashiOverride?.get("shubhAnk")?.toString()?.takeIf { it.isNotBlank() }
-                ?: rashiJson.shubhAnk
-            val finalRang = rashiOverride?.get("shubhRang")?.toString()?.takeIf { it.isNotBlank() }
-                ?: rashiJson.shubhRang
+            val finalSwami = rashiOverride?.get("swami")?.toString()?.takeIf { it.isNotBlank() } ?: rSwami
+            val finalTatva = rashiOverride?.get("tatva")?.toString()?.takeIf { it.isNotBlank() } ?: rTatva
+            val finalAnk = rashiOverride?.get("shubhAnk")?.toString()?.takeIf { it.isNotBlank() } ?: rAnk
+            val finalRang = rashiOverride?.get("shubhRang")?.toString()?.takeIf { it.isNotBlank() } ?: rRang
 
             RashiDetail(
-                id = rashiJson.id,
-                nameMarathi = rashiJson.nameMarathi,
-                nameEnglish = rashiJson.nameEnglish,
-                symbol = rashiJson.symbol,
-                rashiSymbolName = rashiJson.rashiSymbolName,
+                id = rId,
+                nameMarathi = rNameMr,
+                nameEnglish = rNameEn,
+                symbol = rSymbol,
+                rashiSymbolName = rSymbolName,
                 swami = finalSwami,
                 tatva = finalTatva,
                 shubhAnk = finalAnk,
@@ -349,10 +356,11 @@ object RashiBhavishyaDataSource {
                 rawJsonCacheByYear[year] = jsonStr
                 val rootMap = gson.fromJson(jsonStr, Map::class.java)
                 @Suppress("UNCHECKED_CAST")
-                dbDailyJson = rootMap["daily"] as? Map<String, Any>
+                dbDailyJson = rootMap?.get("daily") as? Map<String, Any>
             }
         } catch (e: Exception) {
             Log.w("RashiBhavishyaDS", "Error reading daily rashi JSON from DB", e)
+            com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "RashiBhavishyaDS daily parse year=$year lang=$lang")
         }
 
         val rashiConfigs = listOf(

@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "626049286748",
+    "firebase_url": "https://codesworldproduction.firebaseio.com",
+    "project_id": "codesworldproduction",
+    "storage_bucket": "codesworldproduction.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626049286748:android:de547bfe38048cfb439c99",
+        "android_client_info": {
+          "package_name": "com.marathi.vedcalendar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626049286748-0bg8ur2n892l8qpfmld382cl3ffq41qk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAiW-AJrgCVW_SwWqs5WUnc6AXgcu621pk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626049286748-0bg8ur2n892l8qpfmld382cl3ffq41qk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -47,4 +47,13 @@ class BackPageVivahHelperTest {
         assertEquals(20270129, getVivahMaxDateInt(jan2027, 2027))
         assertEquals(26, getVivahNextUpcomingDay(jan2027, 2027, todayInt))
     }
+
+    @Test
+    fun safeFormat_handlesMismatchedPlaceholdersWithoutCrashing() {
+        val valid = safeFormat("Hello %1\$s (%2\$s)", "Aries", "2026")
+        assertEquals("Hello Aries (2026)", valid)
+
+        val broken = safeFormat("Broken %3\$s %s", "Aries")
+        assertEquals("Aries", broken)
+    }
 }

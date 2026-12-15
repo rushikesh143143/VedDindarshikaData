@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +64,7 @@ object AdManager {
                 loadInterstitialAd(context.applicationContext)
             } catch (e: Exception) {
                 Log.e(TAG, "Error initializing MobileAds: ${e.message}", e)
+                CrashReporter.recordNonFatal(e, "MobileAds initialize failed")
             }
         }
     }
@@ -167,45 +167,136 @@ object AdManager {
         }
     }
 
+    private const val MAX_NON_VIDEO_RETRY_ATTEMPTS = 1
+
     // Native Ad Caching - स्क्रोलिंग दरम्यान वारंवार निष्फळ Requests पाठवणे रोखण्यासाठी
     private val nativeAdCache = java.util.concurrent.ConcurrentHashMap<String, com.google.android.gms.ads.nativead.NativeAd>()
     private val nativeAdLoading = java.util.Collections.synchronizedSet(mutableSetOf<String>())
-    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
 
-    fun getCachedNativeAd(slotKey: String): com.google.android.gms.ads.nativead.NativeAd? {
-        return nativeAdCache[slotKey]
+    internal fun shouldAcceptNativeAd(
+        hasMediaContent: Boolean,
+        hasVideoContent: Boolean,
+        requireVideoOnly: Boolean
+    ): Boolean {
+        if (!requireVideoOnly) return true
+        return hasMediaContent && hasVideoContent
+    }
+
+    internal fun shouldRetryNonVideoNativeAd(
+        attempt: Int,
+        maxRetryAttempts: Int = MAX_NON_VIDEO_RETRY_ATTEMPTS,
+        requireVideoOnly: Boolean
+    ): Boolean = requireVideoOnly && attempt < maxRetryAttempts
+
+    internal fun isActivityAlive(activity: Activity?): Boolean =
+        activity != null && !activity.isFinishing && !activity.isDestroyed
+
+    internal fun computeMediaHeightPx(density: Float, aspectRatio: Float, widthPx: Int): Int {
+        val safeDensity = if (density > 0f) density else 3f
+        val minH = (170f * safeDensity).toInt()
+        val maxH = (240f * safeDensity).toInt()
+        val defaultH = (195f * safeDensity).toInt()
+        if (aspectRatio <= 0.1f || widthPx <= 0) return defaultH
+        return (widthPx / aspectRatio).toInt().coerceIn(minH, maxH)
+    }
+
+    fun getCachedNativeAd(
+        slotKey: String,
+        requireVideoOnly: Boolean = true
+    ): com.google.android.gms.ads.nativead.NativeAd? {
+        val cached = nativeAdCache[slotKey] ?: return null
+        val media = cached.mediaContent
+        if (!shouldAcceptNativeAd(media != null, media?.hasVideoContent() == true, requireVideoOnly)) {
+            nativeAdCache.remove(slotKey, cached)
+            mainHandler.postDelayed({ runCatching { cached.destroy() } }, 1500L)
+            return null
+        }
+        return cached
     }
 
     fun loadNativeAdForSlot(
         context: Context,
         adUnitId: String,
         slotKey: String,
+        requireVideoOnly: Boolean = true,
+        attempt: Int = 0,
         onLoaded: (com.google.android.gms.ads.nativead.NativeAd) -> Unit,
-        onFailed: (LoadAdError) -> Unit
+        onFailed: (LoadAdError?) -> Unit
     ) {
-        val cached = nativeAdCache[slotKey]
+        val cached = getCachedNativeAd(slotKey, requireVideoOnly)
         if (cached != null) {
             mainHandler.post { onLoaded(cached) }
             return
         }
-        if (!nativeAdLoading.add(slotKey)) {
+        if (attempt == 0 && !nativeAdLoading.add(slotKey)) {
             return
         }
 
         try {
+            val appCtx = context.applicationContext ?: context
             val videoOptions = com.google.android.gms.ads.VideoOptions.Builder()
                 .setStartMuted(true)
+                .setCustomControlsRequested(false)
+                .setClickToExpandRequested(false)
                 .build()
 
-            val adLoader = com.google.android.gms.ads.AdLoader.Builder(context.applicationContext, adUnitId)
+            val adLoader = com.google.android.gms.ads.AdLoader.Builder(appCtx, adUnitId)
                 .forNativeAd { ad ->
+                    val mediaContent = runCatching { ad.mediaContent }.getOrNull()
+                    val hasVideo = runCatching { mediaContent?.hasVideoContent() == true }.getOrDefault(false)
+
+                    if (!shouldAcceptNativeAd(mediaContent != null, hasVideo, requireVideoOnly)) {
+                        Log.w(TAG, "Rejected non-video NativeAd for slot [$slotKey] (attempt=$attempt)")
+                        mainHandler.post { runCatching { ad.destroy() } }
+
+                        if (shouldRetryNonVideoNativeAd(attempt, MAX_NON_VIDEO_RETRY_ATTEMPTS, requireVideoOnly)) {
+                            mainHandler.postDelayed({
+                                loadNativeAdForSlot(
+                                    context = appCtx,
+                                    adUnitId = adUnitId,
+                                    slotKey = slotKey,
+                                    requireVideoOnly = true,
+                                    attempt = attempt + 1,
+                                    onLoaded = onLoaded,
+                                    onFailed = onFailed
+                                )
+                            }, 450L)
+                        } else {
+                            nativeAdLoading.remove(slotKey)
+                            mainHandler.post { onFailed(null) }
+                        }
+                        return@forNativeAd
+                    }
+
                     nativeAdLoading.remove(slotKey)
+                    runCatching {
+                        mediaContent?.videoController?.videoLifecycleCallbacks =
+                            object : com.google.android.gms.ads.VideoController.VideoLifecycleCallbacks() {
+                                override fun onVideoStart() {
+                                    Log.d(TAG, "Native video started [$slotKey]")
+                                }
+
+                                override fun onVideoPlay() {
+                                    Log.d(TAG, "Native video playing [$slotKey]")
+                                }
+
+                                override fun onVideoPause() {
+                                    Log.d(TAG, "Native video paused [$slotKey]")
+                                }
+
+                                override fun onVideoEnd() {
+                                    Log.d(TAG, "Native video ended [$slotKey]")
+                                }
+                            }
+                    }
+
                     val previous = nativeAdCache.put(slotKey, ad)
                     if (previous != null && previous !== ad) {
                         mainHandler.postDelayed({ runCatching { previous.destroy() } }, 1500L)
                     }
                     mainHandler.post { onLoaded(ad) }
-                    Log.d(TAG, "Native Ad loaded for slot [$slotKey]: ${ad.headline}")
+                    Log.d(TAG, "Video Native Ad loaded for slot [$slotKey]: ${ad.headline}")
                 }
                 .withAdListener(object : AdListener() {
                     override fun onAdFailedToLoad(error: LoadAdError) {
@@ -217,6 +308,7 @@ object AdManager {
                 .withNativeAdOptions(
                     com.google.android.gms.ads.nativead.NativeAdOptions.Builder()
                         .setAdChoicesPlacement(com.google.android.gms.ads.nativead.NativeAdOptions.ADCHOICES_TOP_RIGHT)
+                        .setMediaAspectRatio(com.google.android.gms.ads.nativead.NativeAdOptions.NATIVE_MEDIA_ASPECT_RATIO_LANDSCAPE)
                         .setVideoOptions(videoOptions)
                         .build()
                 )
@@ -225,7 +317,9 @@ object AdManager {
             adLoader.loadAd(AdRequest.Builder().build())
         } catch (t: Throwable) {
             nativeAdLoading.remove(slotKey)
+            mainHandler.post { onFailed(null) }
             Log.e(TAG, "Native Ad load exception for slot [$slotKey]: ${t.message}", t)
+            CrashReporter.recordNonFatal(t, "NativeAd load exception slot=$slotKey")
         }
     }
 }
@@ -302,14 +396,15 @@ fun BannerAdView(
 }
 
 /**
- * जेटपॅक कंपोज साठी पॉलिसी-कम्प्लायंट Native Advanced जाहिरात (Card Ad)
- * पंचांग तपशील, सुविचार आणि अधिक माहिती (मुहूर्त/एकादशी) याद्यांमध्ये वापरण्यासाठी.
+ * जेटपॅक कंपोज साठी पॉलिसी-कम्प्लायंट Native Video Advanced जाहिरात (Video-Only Card Ad)
+ * सर्व ठिकाणी फक्त Video Native Ads दाखवून क्रॅश-मुक्त प्लेबॅक सुरक्षित करते.
  */
 @Composable
 fun NativeAdCardView(
     modifier: Modifier = Modifier,
-    adUnitId: String = AdConfig.NATIVE_AD_UNIT_ID,
-    showMedia: Boolean = false,
+    adUnitId: String = AdConfig.nativeAdUnitId(videoOnly = true),
+    showMedia: Boolean = true,
+    requireVideoOnly: Boolean = true,
     slotKey: String = "default",
     enabled: Boolean = true
 ) {
@@ -320,6 +415,11 @@ fun NativeAdCardView(
         return
     }
 
+    val activity = remember(context) { context.findActivity() }
+    if (activity != null && !AdManager.isActivityAlive(activity)) {
+        return
+    }
+
     // एकदा दृश्यमान झाल्यावर AndroidView स्वाइप दरम्यान अचानक unmount होऊ नये म्हणून लॅच वापरणे
     var hasBeenActivated by remember(slotKey) { mutableStateOf(enabled) }
     androidx.compose.runtime.LaunchedEffect(enabled) {
@@ -327,16 +427,17 @@ fun NativeAdCardView(
     }
 
     var nativeAd by remember(slotKey) {
-        mutableStateOf(AdManager.getCachedNativeAd(slotKey))
+        mutableStateOf(AdManager.getCachedNativeAd(slotKey, requireVideoOnly = requireVideoOnly))
     }
     var isFailed by remember(slotKey) { mutableStateOf(false) }
 
-    androidx.compose.runtime.LaunchedEffect(adUnitId, slotKey, hasBeenActivated) {
+    androidx.compose.runtime.LaunchedEffect(adUnitId, slotKey, hasBeenActivated, requireVideoOnly) {
         if (hasBeenActivated && nativeAd == null) {
             AdManager.loadNativeAdForSlot(
                 context = context,
                 adUnitId = adUnitId,
                 slotKey = slotKey,
+                requireVideoOnly = requireVideoOnly,
                 onLoaded = { ad ->
                     LanguageManager.ensureResourcesMatchLanguage(context)
                     nativeAd = ad
@@ -350,7 +451,18 @@ fun NativeAdCardView(
     }
 
     val currentAd = nativeAd
-    if (currentAd != null && !isFailed) {
+    val hasValidVideo = remember(currentAd) {
+        runCatching {
+            val media = currentAd?.mediaContent
+            AdManager.shouldAcceptNativeAd(
+                hasMediaContent = media != null,
+                hasVideoContent = media?.hasVideoContent() == true,
+                requireVideoOnly = requireVideoOnly
+            )
+        }.getOrDefault(false)
+    }
+
+    if (currentAd != null && !isFailed && hasValidVideo) {
         val badgeText = androidx.compose.ui.res.stringResource(com.marathi.vedcalendar.R.string.ad_badge_label)
         val ctaFallbackText = androidx.compose.ui.res.stringResource(com.marathi.vedcalendar.R.string.ad_cta_fallback)
         androidx.compose.runtime.key(slotKey, currentAd) {
@@ -359,10 +471,11 @@ fun NativeAdCardView(
                     .fillMaxWidth()
                     .padding(vertical = 6.dp),
                 factory = { ctx ->
-                    val adView = com.google.android.gms.ads.nativead.NativeAdView(ctx.findActivity() ?: ctx)
+                    val hostCtx = ctx.findActivity()?.takeIf { AdManager.isActivityAlive(it) } ?: ctx
+                    val adView = com.google.android.gms.ads.nativead.NativeAdView(hostCtx)
                     LanguageManager.ensureResourcesMatchLanguage(ctx)
 
-                    val cardLayout = android.widget.LinearLayout(ctx).apply {
+                    val cardLayout = android.widget.LinearLayout(hostCtx).apply {
                         orientation = android.widget.LinearLayout.VERTICAL
                         setPadding(32, 24, 32, 28)
                         val bg = android.graphics.drawable.GradientDrawable().apply {
@@ -373,12 +486,12 @@ fun NativeAdCardView(
                         background = bg
                     }
 
-                    val topRow = android.widget.LinearLayout(ctx).apply {
+                    val topRow = android.widget.LinearLayout(hostCtx).apply {
                         orientation = android.widget.LinearLayout.HORIZONTAL
                         gravity = android.view.Gravity.CENTER_VERTICAL
                     }
 
-                    val adBadge = android.widget.TextView(ctx).apply {
+                    val adBadge = android.widget.TextView(hostCtx).apply {
                         text = badgeText
                         textSize = 10.5f
                         setTextColor(android.graphics.Color.parseColor("#B45309"))
@@ -393,7 +506,7 @@ fun NativeAdCardView(
                     }
                     topRow.addView(adBadge)
 
-                    val advertiserView = android.widget.TextView(ctx).apply {
+                    val advertiserView = android.widget.TextView(hostCtx).apply {
                         textSize = 11.5f
                         setTextColor(android.graphics.Color.parseColor("#64748B"))
                         setPadding(16, 0, 0, 0)
@@ -403,13 +516,13 @@ fun NativeAdCardView(
                     topRow.addView(advertiserView)
                     cardLayout.addView(topRow)
 
-                    val contentRow = android.widget.LinearLayout(ctx).apply {
+                    val contentRow = android.widget.LinearLayout(hostCtx).apply {
                         orientation = android.widget.LinearLayout.HORIZONTAL
                         setPadding(0, 16, 0, 12)
                         gravity = android.view.Gravity.CENTER_VERTICAL
                     }
 
-                    val iconView = android.widget.ImageView(ctx).apply {
+                    val iconView = android.widget.ImageView(hostCtx).apply {
                         layoutParams = android.widget.LinearLayout.LayoutParams(110, 110).apply {
                             marginEnd = 24
                         }
@@ -417,7 +530,7 @@ fun NativeAdCardView(
                     }
                     contentRow.addView(iconView)
 
-                    val textColumn = android.widget.LinearLayout(ctx).apply {
+                    val textColumn = android.widget.LinearLayout(hostCtx).apply {
                         orientation = android.widget.LinearLayout.VERTICAL
                         layoutParams = android.widget.LinearLayout.LayoutParams(
                             0,
@@ -426,7 +539,7 @@ fun NativeAdCardView(
                         )
                     }
 
-                    val headlineView = android.widget.TextView(ctx).apply {
+                    val headlineView = android.widget.TextView(hostCtx).apply {
                         textSize = 15f
                         typeface = android.graphics.Typeface.DEFAULT_BOLD
                         setTextColor(android.graphics.Color.parseColor("#780016"))
@@ -435,7 +548,7 @@ fun NativeAdCardView(
                     }
                     textColumn.addView(headlineView)
 
-                    val bodyView = android.widget.TextView(ctx).apply {
+                    val bodyView = android.widget.TextView(hostCtx).apply {
                         textSize = 12.5f
                         setTextColor(android.graphics.Color.parseColor("#475569"))
                         setPadding(0, 4, 0, 0)
@@ -446,28 +559,37 @@ fun NativeAdCardView(
                     contentRow.addView(textColumn)
                     cardLayout.addView(contentRow)
 
-                    if (showMedia) {
-                        val mediaView = com.google.android.gms.ads.nativead.MediaView(ctx).apply {
-                            val density = ctx.resources.displayMetrics.density
-                            val heightPx = (190 * density).toInt()
+                    if (showMedia || requireVideoOnly) {
+                        val density = hostCtx.resources.displayMetrics.density
+                        val aspect = runCatching { currentAd.mediaContent?.aspectRatio ?: 1.77f }.getOrDefault(1.77f)
+                        val approxW = (hostCtx.resources.displayMetrics.widthPixels - (64 * density).toInt()).coerceAtLeast(300)
+                        val heightPx = AdManager.computeMediaHeightPx(density, aspect, approxW)
+
+                        // MediaView वर थेट clipToOutline लावल्यास काही GPU वर SurfaceView/TextureView क्रॅश होतो,
+                        // म्हणून वेगळा FrameLayout कंटेनर वापरतो.
+                        val mediaContainer = android.widget.FrameLayout(hostCtx).apply {
                             layoutParams = android.widget.LinearLayout.LayoutParams(
                                 android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                                 heightPx
                             ).apply {
                                 setMargins(0, 0, 0, 18)
                             }
-                            val mediaBg = android.graphics.drawable.GradientDrawable().apply {
-                                setColor(android.graphics.Color.parseColor("#F8FAFC"))
-                                cornerRadius = 20f
-                            }
-                            background = mediaBg
-                            clipToOutline = true
+                            setBackgroundColor(android.graphics.Color.parseColor("#0F172A"))
                         }
-                        cardLayout.addView(mediaView)
+
+                        val mediaView = com.google.android.gms.ads.nativead.MediaView(hostCtx).apply {
+                            layoutParams = android.widget.FrameLayout.LayoutParams(
+                                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                                android.view.Gravity.CENTER
+                            )
+                        }
+                        mediaContainer.addView(mediaView)
+                        cardLayout.addView(mediaContainer)
                         adView.mediaView = mediaView
                     }
 
-                    val ctaView = android.widget.Button(ctx).apply {
+                    val ctaView = android.widget.Button(hostCtx).apply {
                         layoutParams = android.widget.LinearLayout.LayoutParams(
                             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                             110
@@ -494,6 +616,10 @@ fun NativeAdCardView(
                 },
                 update = { adView ->
                     runCatching {
+                        val hostActivity = adView.context.findActivity()
+                        if (hostActivity != null && !AdManager.isActivityAlive(hostActivity)) {
+                            return@runCatching
+                        }
                         if (adView.tag !== currentAd) {
                             (adView.headlineView as? android.widget.TextView)?.text = currentAd.headline
                             (adView.bodyView as? android.widget.TextView)?.text = currentAd.body ?: ""
@@ -519,7 +645,7 @@ fun NativeAdCardView(
                             }
 
                             adView.mediaView?.visibility =
-                                if (showMedia && currentAd.mediaContent != null) {
+                                if ((showMedia || requireVideoOnly) && currentAd.mediaContent != null) {
                                     android.view.View.VISIBLE
                                 } else {
                                     android.view.View.GONE
@@ -528,13 +654,16 @@ fun NativeAdCardView(
                             adView.tag = currentAd
                             adView.setNativeAd(currentAd)
                         }
+                    }.onFailure { err ->
+                        Log.e("AdManager", "NativeAdView bind failed for slot [$slotKey]: ${err.message}", err)
+                        CrashReporter.recordNonFatal(err, "NativeAdView bind failed slot=$slotKey")
                     }
                 },
                 onRelease = { adView ->
-                    // Cached NativeAd पुढील स्वाइपवेळी पुन्हा वापरता यावा म्हणून येथे adView.destroy() न करता फक्त संदर्भ मोकळे करतो
+                    // Cached NativeAd पुढील स्वाइप/डायलॉग बंद झाल्यावर पुन्हा सुरक्षितपणे वापरता यावा म्हणून
+                    // adView.destroy() किंवा mediaView.mediaContent = null न करता फक्त tag संदर्भ मोकळा करतो.
                     runCatching {
                         adView.tag = null
-                        adView.mediaView?.mediaContent = null
                     }
                 }
             )

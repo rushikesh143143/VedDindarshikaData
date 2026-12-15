@@ -179,25 +179,27 @@ object PanchangExtrasDataSource {
                 val dao = db.calendarDao()
                 if (!vivahCache.containsKey(year)) {
                     dao.getVivahMuhurtJson(year, lang)?.takeIf { it.isNotBlank() }?.let { json ->
-                        gson.fromJson(json, VivahMuhurtFile::class.java)?.let { vivahCache[year] = it }
+                        gson.fromJson(json, VivahMuhurtFile::class.java)?.sanitize()?.let { vivahCache[year] = it }
                     }
                 }
                 if (!chaturthiCache.containsKey(year)) {
                     dao.getChaturthiJson(year, lang)?.takeIf { it.isNotBlank() }?.let { json ->
-                        gson.fromJson(json, ChaturthiFile::class.java)?.let { chaturthiCache[year] = it }
+                        gson.fromJson(json, ChaturthiFile::class.java)?.sanitize()?.let { chaturthiCache[year] = it }
                     }
                 }
                 if (!ekadashiCache.containsKey(year)) {
                     dao.getEkadashiJson(year, lang)?.takeIf { it.isNotBlank() }?.let { json ->
-                        gson.fromJson(json, EkadashiFile::class.java)?.let { ekadashiCache[year] = it }
+                        gson.fromJson(json, EkadashiFile::class.java)?.sanitize()?.let { ekadashiCache[year] = it }
                     }
                 }
                 if (!govtHolidaysCache.containsKey(year)) {
                     dao.getGovtHolidaysJson(year, lang)?.takeIf { it.isNotBlank() }?.let { json ->
-                        gson.fromJson(json, GovtHolidaysFile::class.java)?.let { govtHolidaysCache[year] = it }
+                        gson.fromJson(json, GovtHolidaysFile::class.java)?.sanitize()?.let { govtHolidaysCache[year] = it }
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "PanchangExtrasDS getExtrasSuspend year=$year lang=$lang")
+            }
             PanchangExtrasFile(
                 year = year,
                 vivahMuhurtas = vivahCache[year]?.vivahMuhurtas ?: emptyList(),
@@ -221,33 +223,35 @@ object PanchangExtrasDataSource {
                 if (!vivahCache.containsKey(year)) {
                     val vivahJson = db.calendarDao().getVivahMuhurtJson(year, lang)
                     if (!vivahJson.isNullOrBlank()) {
-                        val vivah = gson.fromJson(vivahJson, VivahMuhurtFile::class.java)
+                        val vivah = gson.fromJson(vivahJson, VivahMuhurtFile::class.java)?.sanitize()
                         if (vivah != null) vivahCache[year] = vivah
                     }
                 }
                 if (!chaturthiCache.containsKey(year)) {
                     val cJson = db.calendarDao().getChaturthiJson(year, lang)
                     if (!cJson.isNullOrBlank()) {
-                        val ch = gson.fromJson(cJson, ChaturthiFile::class.java)
+                        val ch = gson.fromJson(cJson, ChaturthiFile::class.java)?.sanitize()
                         if (ch != null) chaturthiCache[year] = ch
                     }
                 }
                 if (!ekadashiCache.containsKey(year)) {
                     val eJson = db.calendarDao().getEkadashiJson(year, lang)
                     if (!eJson.isNullOrBlank()) {
-                        val ek = gson.fromJson(eJson, EkadashiFile::class.java)
+                        val ek = gson.fromJson(eJson, EkadashiFile::class.java)?.sanitize()
                         if (ek != null) ekadashiCache[year] = ek
                     }
                 }
                 if (!govtHolidaysCache.containsKey(year)) {
                     val hJson = db.calendarDao().getGovtHolidaysJson(year, lang)
                     if (!hJson.isNullOrBlank()) {
-                        val gh = gson.fromJson(hJson, GovtHolidaysFile::class.java)
+                        val gh = gson.fromJson(hJson, GovtHolidaysFile::class.java)?.sanitize()
                         if (gh != null) govtHolidaysCache[year] = gh
                     }
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "PanchangExtrasDS prewarm lang=$lang")
+        }
     }
 
     fun getExtrasForYear(context: Context, year: Int): PanchangExtrasFile {
@@ -264,7 +268,7 @@ object PanchangExtrasDataSource {
                     if (vivahFile == null) {
                         val vivahJsonFromDb = db.calendarDao().getVivahMuhurtJson(year, lang)
                         if (!vivahJsonFromDb.isNullOrBlank()) {
-                            val parsedVivah = gson.fromJson(vivahJsonFromDb, VivahMuhurtFile::class.java)
+                            val parsedVivah = gson.fromJson(vivahJsonFromDb, VivahMuhurtFile::class.java)?.sanitize()
                             if (parsedVivah != null) {
                                 vivahCache[year] = parsedVivah
                                 vivahFile = parsedVivah
@@ -274,7 +278,7 @@ object PanchangExtrasDataSource {
                     if (chaturthiFile == null) {
                         val cJson = db.calendarDao().getChaturthiJson(year, lang)
                         if (!cJson.isNullOrBlank()) {
-                            val parsedC = gson.fromJson(cJson, ChaturthiFile::class.java)
+                            val parsedC = gson.fromJson(cJson, ChaturthiFile::class.java)?.sanitize()
                             if (parsedC != null) {
                                 chaturthiCache[year] = parsedC
                                 chaturthiFile = parsedC
@@ -284,7 +288,7 @@ object PanchangExtrasDataSource {
                     if (ekadashiFile == null) {
                         val eJson = db.calendarDao().getEkadashiJson(year, lang)
                         if (!eJson.isNullOrBlank()) {
-                            val parsedE = gson.fromJson(eJson, EkadashiFile::class.java)
+                            val parsedE = gson.fromJson(eJson, EkadashiFile::class.java)?.sanitize()
                             if (parsedE != null) {
                                 ekadashiCache[year] = parsedE
                                 ekadashiFile = parsedE
@@ -294,7 +298,7 @@ object PanchangExtrasDataSource {
                     if (govtHolidaysFile == null) {
                         val hJson = db.calendarDao().getGovtHolidaysJson(year, lang)
                         if (!hJson.isNullOrBlank()) {
-                            val parsedH = gson.fromJson(hJson, GovtHolidaysFile::class.java)
+                            val parsedH = gson.fromJson(hJson, GovtHolidaysFile::class.java)?.sanitize()
                             if (parsedH != null) {
                                 govtHolidaysCache[year] = parsedH
                                 govtHolidaysFile = parsedH
@@ -302,7 +306,9 @@ object PanchangExtrasDataSource {
                         }
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "PanchangExtrasDS getExtrasForYear year=$year lang=$lang")
+            }
         }
 
         val resolvedVivah = vivahFile
@@ -317,6 +323,83 @@ object PanchangExtrasDataSource {
             sankashtiTimings = resolvedChaturthi?.sankashtiTimings ?: emptyList(),
             ekadashiList = resolvedEkadashi?.ekadashiList ?: emptyList(),
             govtHolidays = resolvedGovt?.govtHolidays ?: emptyList()
+        )
+    }
+
+    private fun nonNull(value: String?, fallback: String = ""): String = value ?: fallback
+
+    private fun VivahMuhurtFile.sanitize(): VivahMuhurtFile {
+        val list: List<VivahMuhurtaItem>? = vivahMuhurtas
+        val notice: ChaturmasNotice? = chaturmasNotice
+        return VivahMuhurtFile(
+            year = year,
+            vivahMuhurtas = list.orEmpty().map {
+                VivahMuhurtaItem(
+                    month = nonNull(it.month),
+                    hinduMonth = nonNull(it.hinduMonth),
+                    datesDisplay = nonNull(it.datesDisplay),
+                    shubhTime = nonNull(it.shubhTime),
+                    nakshatras = nonNull(it.nakshatras)
+                )
+            },
+            chaturmasNotice = notice?.let {
+                ChaturmasNotice(
+                    title = nonNull(it.title),
+                    period = nonNull(it.period),
+                    description = nonNull(it.description)
+                )
+            }
+        )
+    }
+
+    private fun ChaturthiFile.sanitize(): ChaturthiFile {
+        val list: List<SankashtiTimingItem>? = sankashtiTimings
+        return ChaturthiFile(
+            year = year,
+            sankashtiTimings = list.orEmpty().map {
+                SankashtiTimingItem(
+                    date = nonNull(it.date),
+                    day = nonNull(it.day),
+                    hinduMonth = nonNull(it.hinduMonth),
+                    moonriseTime = nonNull(it.moonriseTime),
+                    type = nonNull(it.type, "संकष्टी चतुर्थी"),
+                    isSankashti = it.isSankashti,
+                    isAngarki = it.isAngarki
+                )
+            }
+        )
+    }
+
+    private fun EkadashiFile.sanitize(): EkadashiFile {
+        val list: List<EkadashiItem>? = ekadashiList
+        return EkadashiFile(
+            year = year,
+            ekadashiList = list.orEmpty().map {
+                EkadashiItem(
+                    name = nonNull(it.name),
+                    date = nonNull(it.date),
+                    day = nonNull(it.day),
+                    hinduMonth = nonNull(it.hinduMonth),
+                    paksha = nonNull(it.paksha, "शुक्ल पक्ष"),
+                    isMahaEkadashi = it.isMahaEkadashi,
+                    significance = nonNull(it.significance)
+                )
+            }
+        )
+    }
+
+    private fun GovtHolidaysFile.sanitize(): GovtHolidaysFile {
+        val list: List<GovtHolidayItem>? = govtHolidays
+        return GovtHolidaysFile(
+            year = year,
+            govtHolidays = list.orEmpty().map {
+                GovtHolidayItem(
+                    date = nonNull(it.date),
+                    day = nonNull(it.day),
+                    name = nonNull(it.name),
+                    type = nonNull(it.type)
+                )
+            }
         )
     }
 }

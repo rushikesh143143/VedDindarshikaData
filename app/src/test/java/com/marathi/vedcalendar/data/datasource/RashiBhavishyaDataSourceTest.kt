@@ -70,4 +70,15 @@ class RashiBhavishyaDataSourceTest {
         val mesh = result.first { it.nameMarathi == "मेष" }
         assertEquals("आजचा दिवस उत्तम राहील", mesh.prediction)
     }
+
+    @Test
+    fun getDailyRashiBhavishya_withLiteralNullJson_doesNotThrowNullPointerException() {
+        val year = 2026
+        RashiBhavishyaDataSource.updateRashiJson(year, "null")
+        val calendar = Calendar.getInstance().apply {
+            set(year, Calendar.JANUARY, 15)
+        }
+        val result = RashiBhavishyaDataSource.getDailyRashiBhavishya(context = null, calendar = calendar)
+        assertEquals(12, result.size)
+    }
 }

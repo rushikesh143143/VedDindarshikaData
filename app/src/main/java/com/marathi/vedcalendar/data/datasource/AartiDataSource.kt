@@ -31,18 +31,33 @@ object AartiDataSource {
             try {
                 val syncedFile = File(context.filesDir, CalendarSyncManager.getAartiLocalFileName(lang))
                 if (syncedFile.exists() && syncedFile.length() > 0) {
-                    val type = object : TypeToken<List<AartiItem>>() {}.type
-                    val list: List<AartiItem>? = Gson().fromJson(syncedFile.readText(), type)
-                    if (list != null) {
+                    val type = object : TypeToken<List<AartiItem?>>() {}.type
+                    val rawList: List<AartiItem?>? = Gson().fromJson(syncedFile.readText(), type)
+                    if (rawList != null) {
+                        val list = rawList.filterNotNull().map {
+                            AartiItem(
+                                id = safeStr(it.id),
+                                title = safeStr(it.title),
+                                deity = safeStr(it.deity),
+                                category = safeStr(it.category),
+                                emoji = safeStr(it.emoji, "🪔"),
+                                firstLine = safeStr(it.firstLine),
+                                lyrics = safeStr(it.lyrics)
+                            )
+                        }
                         if (list.isNotEmpty() || lang != com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
                             return list
                         }
                     }
                 }
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "AartiDataSource parse lang=$lang")
+            }
         }
         return if (lang == com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) defaultAartis else emptyList()
     }
+
+    private fun safeStr(value: String?, fallback: String = ""): String = value ?: fallback
 
     fun getCategories(context: Context?): List<String> {
         val allLabel = if (context != null) {

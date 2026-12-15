@@ -7,9 +7,9 @@
 -repackageclasses ''
 -allowaccessmodification
 
-# फाईलची मूळ नावे (SourceFile) आणि लाईन नंबर्स/व्हेरिएबल नावे काढून टाकणे
--renamesourcefileattribute ""
--keepattributes !SourceFile,!LineNumberTable,!LocalVariableTable,!LocalVariableTypeTable
+# फाईलची मूळ नावे लपवून Crashlytics साठी लाईन नंबर्स जतन ठेवणे (Deobfuscated Stack Traces)
+-renamesourcefileattribute SourceFile
+-keepattributes SourceFile,LineNumberTable,!LocalVariableTable,!LocalVariableTypeTable
 
 # 2. सर्व डीबग व लॉग कॉल्स रिलीझ APK मधून पूर्णपणे काढून टाकणे (Strip all android.util.Log)
 -assumenosideeffects class android.util.Log {

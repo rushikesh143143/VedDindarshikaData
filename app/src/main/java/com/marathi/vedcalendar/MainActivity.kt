@@ -189,6 +189,7 @@ class MainActivity : ComponentActivity() {
             this@MainActivity,
             LanguageManager.currentLangState
         )
+        com.marathi.vedcalendar.util.CrashReporter.syncAppContextKeys(this@MainActivity)
         com.marathi.vedcalendar.data.datasource.PanchangExtrasDataSource.clearCache()
         com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.clearCache()
         com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.clearCache()
@@ -253,6 +254,16 @@ class MainActivity : ComponentActivity() {
                     syncManager.syncData(forceDownload = false) { _, _ -> }
                 }
             }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations && LanguageManager.hasChosenLanguage(this)) {
+            com.marathi.vedcalendar.util.AppIconManager.syncLauncherIcon(
+                this,
+                LanguageManager.isEnglish(this)
+            )
         }
     }
 

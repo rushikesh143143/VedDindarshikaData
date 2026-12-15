@@ -356,13 +356,14 @@ class DailyNotificationReceiver : BroadcastReceiver() {
         val tomorrowDay = dataSource.getDayDetail(tomorrowStr)
 
         val lCtx = LanguageManager.wrapContext(context)
+        val isEnglish = LanguageManager.isEnglish(lCtx)
         val built = DailyNotificationContentBuilder.build(
             slot = slot,
             todayDay = todayDay,
             tomorrowDay = tomorrowDay,
             todayStr = todayStr,
             tomorrowStr = tomorrowStr,
-            isEnglish = LanguageManager.isEnglish(lCtx)
+            isEnglish = isEnglish
         ) ?: run {
             Log.d("DailyNotification", "Notification skipped for slot $slot on $todayStr")
             return
@@ -383,8 +384,11 @@ class DailyNotificationReceiver : BroadcastReceiver() {
         val notificationManager = lCtx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannelExists(lCtx, notificationManager)
 
-        val notification = NotificationCompat.Builder(context, DailyNotificationManager.CHANNEL_ID)
+        val notification = NotificationCompat.Builder(lCtx, DailyNotificationManager.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            .apply {
+                AppIconManager.loadNotificationLargeIcon(lCtx, isEnglish)?.let { setLargeIcon(it) }
+            }
             .setContentTitle(built.title)
             .setContentText(built.summaryText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(built.expandedText))

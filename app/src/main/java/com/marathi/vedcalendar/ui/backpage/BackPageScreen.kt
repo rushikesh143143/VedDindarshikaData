@@ -138,20 +138,28 @@ fun BackPageScreen(
     // दैनिक राशीभविष्य बाय डिफॉल्ट निवडलेले असणे
     var isDailyRashiMode by rememberSaveable { mutableStateOf(true) }
 
+    val safeCurrentPage = pagerState.currentPage.coerceIn(0, (sections.size - 1).coerceAtLeast(0))
+    val currentSectionForLog = sections.getOrNull(safeCurrentPage)
+    LaunchedEffect(currentSectionForLog) {
+        currentSectionForLog?.let {
+            com.marathi.vedcalendar.util.CrashReporter.log("BackPage active tab=${it.name} year=$selectedYear")
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(VedScreenBg)
     ) {
         ScrollableTabRow(
-            selectedTabIndex = pagerState.currentPage,
+            selectedTabIndex = safeCurrentPage,
             containerColor = Color.White,
             contentColor = VedPrimaryMaroon,
             edgePadding = 12.dp,
             indicator = { tabPositions ->
-                if (pagerState.currentPage < tabPositions.size) {
+                if (safeCurrentPage < tabPositions.size) {
                     TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(tabPositions[pagerState.currentPage]),
+                        modifier = Modifier.tabIndicatorOffset(tabPositions[safeCurrentPage]),
                         color = VedPrimaryMaroon,
                         height = 3.dp
                     )
@@ -159,7 +167,7 @@ fun BackPageScreen(
             }
         ) {
             sections.forEachIndexed { index, section ->
-                val isSelected = pagerState.currentPage == index
+                val isSelected = safeCurrentPage == index
                 Tab(
                     selected = isSelected,
                     onClick = {
@@ -283,9 +291,10 @@ private fun RashiBhavishyaSection(
     isDailyMode: Boolean = true,
     onDailyModeChange: (Boolean) -> Unit = {}
 ) {
+    val activeLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
     val defaultMonth = stringResource(R.string.month_november_default)
-    var selectedMonth by remember(monthName, defaultMonth) {
-        val clean = RashiBhavishyaDataSource.allMonths.firstOrNull { monthName.contains(it) } ?: defaultMonth
+    var selectedMonth by remember(monthName, defaultMonth, activeLang) {
+        val clean = RashiBhavishyaDataSource.allMonths.firstOrNull { monthName.contains(it, ignoreCase = true) } ?: defaultMonth
         mutableStateOf(clean)
     }
 
@@ -293,20 +302,22 @@ private fun RashiBhavishyaSection(
     val monthlyRashis by produceState(
         initialValue = emptyList<RashiDetail>(),
         selectedMonth,
-        year
+        year,
+        activeLang
     ) {
         value = RashiBhavishyaDataSource.getRashiBhavishyaSuspend(context, selectedMonth, year)
     }
     val dailyRashis by produceState(
         initialValue = emptyList<DailyRashiDetail>(),
-        year
+        year,
+        activeLang
     ) {
         value = RashiBhavishyaDataSource.getDailyRashiBhavishyaSuspend(context)
     }
 
     val todayCalendar = remember { Calendar.getInstance() }
-    val todayDateFormatted = remember {
-        val locale = if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) Locale.ENGLISH else Locale("mr", "IN")
+    val todayDateFormatted = remember(activeLang) {
+        val locale = if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) Locale.ENGLISH else Locale.forLanguageTag("mr-IN")
         val sdf = SimpleDateFormat("EEEE, d MMMM yyyy", locale)
         sdf.format(todayCalendar.time).toMarathiDigits()
     }
@@ -472,28 +483,36 @@ private fun RashiBhavishyaSection(
         }
 
         if (isDailyMode) {
-            itemsIndexed(dailyRashis, key = { _, r -> "daily_${r.id}" }) { index, rashi ->
+            itemsIndexed(dailyRashis, key = { idx, r -> "daily_${idx}_${r.id}" }) { index, rashi ->
                 if (index == 2) {
-                    com.marathi.vedcalendar.util.NativeAdCardView(
-                        modifier = Modifier.fillMaxWidth(),
-                        showMedia = true,
-                        slotKey = "rashi_daily_slot",
-                        enabled = isVisible
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        com.marathi.vedcalendar.util.NativeAdCardView(
+                            modifier = Modifier.fillMaxWidth(),
+                            showMedia = true,
+                            slotKey = "rashi_daily_slot",
+                            enabled = isVisible
+                        )
+                        DailyRashiDetailCard(rashi = rashi, todayDate = todayDateFormatted)
+                    }
+                } else {
+                    DailyRashiDetailCard(rashi = rashi, todayDate = todayDateFormatted)
                 }
-                DailyRashiDetailCard(rashi = rashi, todayDate = todayDateFormatted)
             }
         } else {
-            itemsIndexed(monthlyRashis, key = { _, r -> "monthly_${r.id}" }) { index, rashi ->
+            itemsIndexed(monthlyRashis, key = { idx, r -> "monthly_${idx}_${r.id}" }) { index, rashi ->
                 if (index == 2) {
-                    com.marathi.vedcalendar.util.NativeAdCardView(
-                        modifier = Modifier.fillMaxWidth(),
-                        showMedia = true,
-                        slotKey = "rashi_monthly_slot",
-                        enabled = isVisible
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        com.marathi.vedcalendar.util.NativeAdCardView(
+                            modifier = Modifier.fillMaxWidth(),
+                            showMedia = true,
+                            slotKey = "rashi_monthly_slot",
+                            enabled = isVisible
+                        )
+                        RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
+                    }
+                } else {
+                    RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
                 }
-                RashiDetailCard(rashi = rashi, selectedMonth = selectedMonth, year = year)
             }
         }
     }
@@ -578,7 +597,7 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                 ) {
                     IconButton(
                         onClick = {
-                            val shareText = String.format(
+                            val shareText = safeFormat(
                                 shareTemplate,
                                 selectedMonth,
                                 year.toMarathiDigits(),
@@ -591,11 +610,7 @@ private fun RashiDetailCard(rashi: RashiDetail, selectedMonth: String, year: Int
                                 rashi.shubhRang,
                                 rashi.prediction
                             )
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(intent, shareChooserTitle))
+                            safeShareText(context, shareText, shareChooserTitle)
                         },
                         modifier = Modifier.size(34.dp)
                     ) {
@@ -767,7 +782,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                 ) {
                     IconButton(
                         onClick = {
-                            val shareText = String.format(
+                            val shareText = safeFormat(
                                 dailyShareTemplate,
                                 rashi.nameMarathi,
                                 rashi.symbol,
@@ -780,11 +795,7 @@ private fun DailyRashiDetailCard(rashi: DailyRashiDetail, todayDate: String) {
                                 rashi.shubhRang,
                                 rashi.shubhDisha
                             )
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(intent, dailyShareTitle))
+                            safeShareText(context, shareText, dailyShareTitle)
                         },
                         modifier = Modifier.size(34.dp)
                     ) {
@@ -1083,21 +1094,30 @@ private fun VivahMuhurtaSection(year: Int = 2026, isVisible: Boolean = true) {
 
         val vivahAdInsertIdx = if (remainingMuhurtas.size > 2) 2 else remainingMuhurtas.lastIndex
         itemsIndexed(remainingMuhurtas, key = { idx, item -> "vivah_${idx}_${item.month}" }) { index, muhurta ->
+            val isPast = getVivahMaxDateInt(muhurta, year) < todayInt
             if (index == vivahAdInsertIdx) {
-                com.marathi.vedcalendar.util.NativeAdCardView(
-                    modifier = Modifier.fillMaxWidth(),
-                    showMedia = true,
-                    slotKey = "vivah_slot",
-                    enabled = isVisible
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
+                        slotKey = "vivah_slot",
+                        enabled = isVisible
+                    )
+                    VivahMuhurtaCardView(
+                        muhurta = muhurta,
+                        year = year,
+                        isUpcoming = false,
+                        isPast = isPast
+                    )
+                }
+            } else {
+                VivahMuhurtaCardView(
+                    muhurta = muhurta,
+                    year = year,
+                    isUpcoming = false,
+                    isPast = isPast
                 )
             }
-            val isPast = getVivahMaxDateInt(muhurta, year) < todayInt
-            VivahMuhurtaCardView(
-                muhurta = muhurta,
-                year = year,
-                isUpcoming = false,
-                isPast = isPast
-            )
         }
 
         if (remainingMuhurtas.isEmpty() && upcomingMuhurta != null) {
@@ -1249,7 +1269,7 @@ private fun VivahMuhurtaCardView(
                 ) {
                     IconButton(
                         onClick = {
-                            val text = String.format(
+                            val text = safeFormat(
                                 muhurtaTemplate,
                                 muhurta.month,
                                 muhurta.datesDisplay,
@@ -1258,11 +1278,7 @@ private fun VivahMuhurtaCardView(
                                 muhurta.hinduMonth,
                                 year.toMarathiDigits()
                             )
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, text)
-                            }
-                            context.startActivity(Intent.createChooser(intent, muhurtaShareTitle))
+                            safeShareText(context, text, muhurtaShareTitle)
                         },
                         modifier = Modifier.size(32.dp)
                     ) {
@@ -1611,21 +1627,30 @@ private fun ChaturthiTimingsSection(year: Int = 2026, isVisible: Boolean = true)
         }
 
         itemsIndexed(remainingItems, key = { idx, item -> "chaturthi_${idx}_${item.date}" }) { index, item ->
+            val isPast = parseMarathiDateToInt(item.date) < todayInt
             if (index == 3) {
-                com.marathi.vedcalendar.util.NativeAdCardView(
-                    modifier = Modifier.fillMaxWidth(),
-                    showMedia = true,
-                    slotKey = "chaturthi_slot",
-                    enabled = isVisible
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
+                        slotKey = "chaturthi_slot",
+                        enabled = isVisible
+                    )
+                    ChaturthiCardView(
+                        item = item,
+                        year = year,
+                        isUpcoming = false,
+                        isPast = isPast
+                    )
+                }
+            } else {
+                ChaturthiCardView(
+                    item = item,
+                    year = year,
+                    isUpcoming = false,
+                    isPast = isPast
                 )
             }
-            val isPast = parseMarathiDateToInt(item.date) < todayInt
-            ChaturthiCardView(
-                item = item,
-                year = year,
-                isUpcoming = false,
-                isPast = isPast
-            )
         }
     }
 }
@@ -1814,7 +1839,7 @@ private fun ChaturthiCardView(
                     ) {
                         IconButton(
                             onClick = {
-                                val shareText = String.format(
+                                val shareText = safeFormat(
                                     chaturthiTemplate,
                                     item.type,
                                     item.date,
@@ -1824,11 +1849,7 @@ private fun ChaturthiCardView(
                                     item.moonriseTime,
                                     year.toMarathiDigits()
                                 )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(intent, chaturthiShareTitle))
+                                safeShareText(context, shareText, chaturthiShareTitle)
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -2125,21 +2146,30 @@ private fun EkadashiSection(year: Int = 2026, isVisible: Boolean = true) {
         }
 
         itemsIndexed(remainingEkadashis, key = { idx, item -> "ekadashi_${idx}_${item.date}_${item.name}" }) { index, item ->
+            val isPast = parseMarathiDateToInt(item.date) < todayInt
             if (index == 3) {
-                com.marathi.vedcalendar.util.NativeAdCardView(
-                    modifier = Modifier.fillMaxWidth(),
-                    showMedia = true,
-                    slotKey = "ekadashi_slot",
-                    enabled = isVisible
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.marathi.vedcalendar.util.NativeAdCardView(
+                        modifier = Modifier.fillMaxWidth(),
+                        showMedia = true,
+                        slotKey = "ekadashi_slot",
+                        enabled = isVisible
+                    )
+                    EkadashiCardView(
+                        item = item,
+                        year = year,
+                        isUpcoming = false,
+                        isPast = isPast
+                    )
+                }
+            } else {
+                EkadashiCardView(
+                    item = item,
+                    year = year,
+                    isUpcoming = false,
+                    isPast = isPast
                 )
             }
-            val isPast = parseMarathiDateToInt(item.date) < todayInt
-            EkadashiCardView(
-                item = item,
-                year = year,
-                isUpcoming = false,
-                isPast = isPast
-            )
         }
 
         if (selectedFilter == EkadashiFilter.MAHA) {
@@ -2338,7 +2368,7 @@ private fun EkadashiCardView(
                     ) {
                         IconButton(
                             onClick = {
-                                val shareText = String.format(
+                                val shareText = safeFormat(
                                     ekadashiTemplate,
                                     item.name,
                                     item.date,
@@ -2347,11 +2377,7 @@ private fun EkadashiCardView(
                                     item.significance,
                                     year.toMarathiDigits()
                                 )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareText)
-                                }
-                                context.startActivity(Intent.createChooser(intent, ekadashiShareTitle))
+                                safeShareText(context, shareText, ekadashiShareTitle)
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
@@ -2533,21 +2559,30 @@ private fun GovtHolidaysSection(year: Int = 2026, isVisible: Boolean = true) {
             }
 
             itemsIndexed(remainingHolidays, key = { idx, h -> "holiday_${idx}_${h.date}_${h.name}" }) { index, item ->
+                val isPast = parseMarathiDateToInt(item.date) < todayInt
                 if (index == 4) {
-                    com.marathi.vedcalendar.util.NativeAdCardView(
-                        modifier = Modifier.fillMaxWidth(),
-                        showMedia = true,
-                        slotKey = "holiday_slot",
-                        enabled = isVisible
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        com.marathi.vedcalendar.util.NativeAdCardView(
+                            modifier = Modifier.fillMaxWidth(),
+                            showMedia = true,
+                            slotKey = "holiday_slot",
+                            enabled = isVisible
+                        )
+                        HolidayCardView(
+                            item = item,
+                            year = year,
+                            isUpcoming = false,
+                            isPast = isPast
+                        )
+                    }
+                } else {
+                    HolidayCardView(
+                        item = item,
+                        year = year,
+                        isUpcoming = false,
+                        isPast = isPast
                     )
                 }
-                val isPast = parseMarathiDateToInt(item.date) < todayInt
-                HolidayCardView(
-                    item = item,
-                    year = year,
-                    isUpcoming = false,
-                    isPast = isPast
-                )
             }
         }
     }
@@ -2723,12 +2758,8 @@ private fun HolidayCardView(
                     val holidayShareTemplate = stringResource(R.string.backpage_share_holiday_template)
                     IconButton(
                         onClick = {
-                            val shareText = String.format(holidayShareTemplate, item.name, item.type, item.date, item.day)
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(intent, holidayShareTitle))
+                            val shareText = safeFormat(holidayShareTemplate, item.name, item.type, item.date, item.day)
+                            safeShareText(context, shareText, holidayShareTitle)
                         },
                         modifier = Modifier
                             .size(34.dp)
@@ -3158,7 +3189,7 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
     val activeLang = com.marathi.vedcalendar.util.LanguageManager.currentLangState
     val allAartis = remember(activeLang) { AartiDataSource.getAartis(context) }
     val categories = remember(activeLang) { AartiDataSource.getCategories(context) }
-    val filteredAartis = remember(selectedCategory, searchQuery, allCat) {
+    val filteredAartis = remember(allAartis, selectedCategory, searchQuery, allCat) {
         allAartis.filter { item ->
             val matchesCategory = if (selectedCategory == allCat || selectedCategory == "सर्व") true else item.category == selectedCategory
             val matchesQuery = if (searchQuery.isBlank()) true else {
@@ -3350,103 +3381,106 @@ private fun AartiSangrahSection(isVisible: Boolean = true) {
             }
         } else {
             itemsIndexed(filteredAartis, key = { idx, aarti -> "aarti_${idx}_${aarti.id.ifBlank { aarti.title }}" }) { index, aarti ->
-                if (index == 3) {
-                    com.marathi.vedcalendar.util.NativeAdCardView(
-                        modifier = Modifier.fillMaxWidth(),
-                        showMedia = true,
-                        slotKey = "aarti_slot",
-                        enabled = isVisible
-                    )
-                }
+                val aartiShareTemplate = stringResource(R.string.aarti_share_template, aarti.title, aarti.lyrics)
+                val aartiShareChooser = stringResource(R.string.aarti_share_chooser_title, aarti.title)
 
-                Card(
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.5.dp),
-                    border = BorderStroke(1.dp, Color(0xFFFED7AA).copy(alpha = 0.5f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectedAartiForReading = aarti }
-                ) {
-                    Row(
+                val cardContent: @Composable () -> Unit = {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.5.dp),
+                        border = BorderStroke(1.dp, Color(0xFFFED7AA).copy(alpha = 0.5f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .clickable { selectedAartiForReading = aarti }
                     ) {
-                        Box(
+                        Row(
                             modifier = Modifier
-                                .size(44.dp)
-                                .background(Color(0xFFFFF7ED), CircleShape)
-                                .border(1.dp, Color(0xFFFDBA74), CircleShape),
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = aarti.emoji, fontSize = 20.sp)
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .background(Color(0xFFFFF7ED), CircleShape)
+                                    .border(1.dp, Color(0xFFFDBA74), CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = aarti.title,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1E293B)
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(4.dp),
-                                    color = Color(0xFFFFF7ED),
-                                    border = BorderStroke(0.6.dp, Color(0xFFFED7AA))
-                                ) {
-                                    Text(
-                                        text = aarti.category,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFFC2410C),
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                    )
-                                }
+                                Text(text = aarti.emoji, fontSize = 20.sp)
                             }
 
-                            Spacer(modifier = Modifier.height(3.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
 
-                            Text(
-                                text = aarti.firstLine,
-                                fontSize = 12.sp,
-                                color = Color(0xFF64748B),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        val aartiShareTemplate = stringResource(R.string.aarti_share_template, aarti.title, aarti.lyrics)
-                        val aartiShareChooser = stringResource(R.string.aarti_share_chooser_title, aarti.title)
-
-                        // Quick Share Button
-                        IconButton(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, aartiShareTemplate)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = aarti.title,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF1E293B)
+                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(4.dp),
+                                        color = Color(0xFFFFF7ED),
+                                        border = BorderStroke(0.6.dp, Color(0xFFFED7AA))
+                                    ) {
+                                        Text(
+                                            text = aarti.category,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color(0xFFC2410C),
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
                                 }
-                                context.startActivity(Intent.createChooser(intent, aartiShareChooser))
-                            },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = stringResource(R.string.aarti_btn_share),
-                                tint = Color(0xFFEA580C),
-                                modifier = Modifier.size(16.dp)
-                            )
+
+                                Spacer(modifier = Modifier.height(3.dp))
+
+                                Text(
+                                    text = aarti.firstLine,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF64748B),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            // Quick Share Button
+                            IconButton(
+                                onClick = {
+                                    safeShareText(context, aartiShareTemplate, aartiShareChooser)
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Share,
+                                    contentDescription = stringResource(R.string.aarti_btn_share),
+                                    tint = Color(0xFFEA580C),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
                     }
+                }
+
+                if (index == 3) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        com.marathi.vedcalendar.util.NativeAdCardView(
+                            modifier = Modifier.fillMaxWidth(),
+                            showMedia = true,
+                            slotKey = "aarti_slot",
+                            enabled = isVisible
+                        )
+                        cardContent()
+                    }
+                } else {
+                    cardContent()
                 }
             }
         }
@@ -3664,6 +3698,27 @@ private fun EmptyYearSectionCard(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
+    }
+}
+
+internal fun safeFormat(template: String, vararg args: Any?): String {
+    return try {
+        String.format(Locale.getDefault(), template, *args)
+    } catch (e: Exception) {
+        com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(e, "BackPage safeFormat failed")
+        args.filterNotNull().joinToString(" • ")
+    }
+}
+
+private fun safeShareText(context: android.content.Context, text: String, chooserTitle: String) {
+    runCatching {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(Intent.createChooser(intent, chooserTitle))
+    }.onFailure { err ->
+        com.marathi.vedcalendar.util.CrashReporter.recordNonFatal(err, "BackPage share failed")
     }
 }
 

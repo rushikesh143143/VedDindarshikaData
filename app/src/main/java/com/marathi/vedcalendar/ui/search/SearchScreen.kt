@@ -514,13 +514,13 @@ private fun SearchFestivalCardWithOptionalAd(
         if (globalIdx == 2) {
             NativeAdCardView(
                 modifier = Modifier.fillMaxWidth(),
-                showMedia = false,
+                showMedia = true,
                 slotKey = "search_list_top"
             )
         } else if (globalIdx == 11) {
             NativeAdCardView(
                 modifier = Modifier.fillMaxWidth(),
-                showMedia = false,
+                showMedia = true,
                 slotKey = "search_list_mid"
             )
         }

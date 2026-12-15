@@ -72,8 +72,12 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
 
         val contentText = if (desc.isNotBlank()) desc else context.getString(R.string.notif_reminder_default_content, date)
 
+        val isEnglish = LanguageManager.isEnglish(context)
         val notification = NotificationCompat.Builder(context, ReminderNotificationManager.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            .apply {
+                AppIconManager.loadNotificationLargeIcon(context, isEnglish)?.let { setLargeIcon(it) }
+            }
             .setContentTitle(context.getString(R.string.notif_reminder_title_prefix, title))
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))

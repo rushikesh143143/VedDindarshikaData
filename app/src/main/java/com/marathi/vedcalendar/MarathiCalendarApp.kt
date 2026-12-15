@@ -18,7 +18,14 @@ class MarathiCalendarApp : Application() {
     override fun onCreate() {
         super.onCreate()
         LanguageManager.init(this)
+        if (LanguageManager.hasChosenLanguage(this)) {
+            com.marathi.vedcalendar.util.AppIconManager.syncLauncherIcon(
+                this,
+                LanguageManager.isEnglish(this)
+            )
+        }
         com.marathi.vedcalendar.util.FeatureFlags.init(this)
+        com.marathi.vedcalendar.util.CrashReporter.init(this)
         container = DefaultAppContainer(this)
         com.marathi.vedcalendar.util.AdManager.initialize(this)
 
