@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "last_updated": "2026-12-15",
+  "items": [
+    {
+      "id": "sp_1796647358399",
+      "date": "2026-12-06",
+      "event": "भारतरत्न डॉ. बाबासाहेब आंबेडकर महापरिनिर्वाण दिवस",
+      "file_name": "status_photo_20261206_1796647358399.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-07"
+    },
+    {
+      "id": "sp_1796648831643",
+      "date": "2026-10-02",
+      "event": "महात्मा गांधी जयंती",
+      "file_name": "status_photo_20261002_1796648831643.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-07"
+    },
+    {
+      "id": "sp_1796696534742",
+      "date": "2026-12-08",
+      "event": "श्री संताजी महाराज जगनाडे जयंती (तारीख अनुसार)",
+      "file_name": "eventphoto/status_photo_20261208_1796696534742.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796723353982",
+      "date": "2026-12-23",
+      "event": "श्री दत्त जयंती",
+      "file_name": "eventphoto/status_photo_20261223_1796723353982.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796730596895",
+      "date": "2026-12-24",
+      "event": "साने गुरुजी जयंती",
+      "file_name": "eventphoto/status_photo_20261224_1796730596895.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796731424167",
+      "date": "2026-12-20",
+      "event": "संत गाडगे महाराज पुण्यतिथि",
+      "file_name": "eventphoto/status_photo_20261220_1796731424167.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796732458118",
+      "date": "2026-12-13",
+      "event": "विनायक चतुर्थी",
+      "file_name": "eventphoto/status_photo_20261213_1796732458118.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796732563110",
+      "date": "2026-12-20",
+      "event": "गीता जयंती",
+      "file_name": "eventphoto/status_photo_20261220_1796732563110.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796751514422",
+      "date": "2027-01-02",
+      "event": "गोंदवलेकर महाराज पुण्यतिथि",
+      "file_name": "eventphoto/status_photo_20270102_1796751514422.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1796751719281",
+      "date": "2027-01-02",
+      "event": "कर्मवीर विठ्ठल रामजी शिंदे पुण्यतिथि",
+      "file_name": "eventphoto/status_photo_20270102_1796751719281.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-08"
+    },
+    {
+      "id": "sp_1797342816695",
+      "date": "2027-01-01",
+      "event": "नव वर्ष की शुभकामनाएं",
+      "file_name": "eventphoto/status_photo_20270101_1797342816695.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    }
+  ]
+}

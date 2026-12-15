@@ -1395,6 +1395,107 @@ function getRashiDisplayMeta(r, lang = activeLang) {
       finance: enExtras.finance,
       family: enExtras.family
     };
+  } else if (lang === "hi") {
+    const hiExtras = {
+      Aries: {
+        name: "मेष", sym: "मेड़ा", swami: "मंगल", tatva: "अग्नि", ank: "९", rang: "लाल", disha: "पूर्व",
+        pred: "आज का दिन ऊर्जा और आत्मविश्वास से भरा रहेगा। रुके हुए कार्य गति पकड़ेंगे और सहकर्मियों का उत्तम सहयोग मिलेगा।",
+        career: "कार्यक्षेत्र में नई जिम्मेदारी मिलने के योग हैं। व्यापारियों को अच्छा लाभ होगा।",
+        finance: "आर्थिक स्थिति मजबूत रहेगी। अचानक धन लाभ की संभावना है।",
+        family: "परिवार में सुख-शांति का वातावरण रहेगा। जीवनसाथी का भरपूर सहयोग मिलेगा।"
+      },
+      Taurus: {
+        name: "वृषभ", sym: "बैल", swami: "शुक्र", tatva: "पृथ्वी", ank: "६", rang: "सफेद/गुलाबी", disha: "आग्नेय",
+        pred: "आज मन प्रसन्न और शांत रहेगा। कला, संगीत और रचनात्मक कार्यों में सफलता मिलेगी।",
+        career: "कार्यस्थल पर धैर्य बनाए रखें, आपके काम की सराहना होगी।",
+        finance: "स्थिर आय के नए स्रोत बनेंगे। अनावश्यक खर्च पर नियंत्रण रखें।",
+        family: "दांपत्य जीवन में मधुरता बढ़ेगी और मानसिक संतोष प्राप्त होगा।"
+      },
+      Gemini: {
+        name: "मिथुन", sym: "जुड़वां", swami: "बुध", tatva: "वायु", ank: "५", rang: "हरा", disha: "उत्तर",
+        pred: "आज आपकी संवाद कला से कठिन कार्य भी सहजता से पूरे होंगे। बौद्धिक चर्चाओं में सम्मान मिलेगा।",
+        career: "नए व्यावसायिक समझौतों पर हस्ताक्षर हो सकते हैं।",
+        finance: "आर्थिक स्थिति संतुलित रहेगी। निवेश सोच-समझकर करें।",
+        family: "परिवार के साथ यात्रा की योजना बन सकती है। संतान की प्रगति से मन प्रसन्न रहेगा।"
+      },
+      Cancer: {
+        name: "कर्क", sym: "केकड़ा", swami: "चंद्र", tatva: "जल", ank: "२", rang: "सफेद/मोती", disha: "वायव्य",
+        pred: "आज भावुक होकर निर्णय लेने से बचें। आध्यात्मिक और शांतिपूर्ण कार्यों में मन लगेगा।",
+        career: "काम में एकाग्रता बनाए रखें, कार्यभार कम महसूस होगा।",
+        finance: "आर्थिक लाभ के सुंदर योग बन रहे हैं।",
+        family: "पुराने मित्र से भेंट आनंददायक रहेगी। परिवार का पूरा सहयोग मिलेगा।"
+      },
+      Leo: {
+        name: "सिंह", sym: "सिंह", swami: "सूर्य", tatva: "अग्नि", ank: "१", rang: "केसरिया/पीला", disha: "पूर्व",
+        pred: "नेतृत्व क्षमता निखरकर सामने आएगी। समाज और कार्यक्षेत्र में आपकी प्रतिष्ठा बढ़ेगी।",
+        career: "वरिष्ठों का मार्गदर्शन महत्वपूर्ण रहेगा। नए प्रोजेक्ट में सफलता मिलेगी।",
+        finance: "आय में वृद्धि होगी और रुका हुआ धन प्राप्त हो सकता है।",
+        family: "घर में मांगलिक कार्य की योजना बनेगी। स्वास्थ्य उत्तम रहेगा।"
+      },
+      Virgo: {
+        name: "कन्या", sym: "कन्या", swami: "बुध", tatva: "पृथ्वी", ank: "५", rang: "हरा/पीला", disha: "उत्तर",
+        pred: "सटीक योजना बनाकर कार्य करने से बड़ी सफलता मिलेगी। अध्ययन और कौशल में प्रगति होगी।",
+        career: "व्यापारियों और पेशेवरों के लिए नए अवसर उपलब्ध होंगे।",
+        finance: "बचत पर ध्यान दें और फिजूलखर्ची से बचें।",
+        family: "रिश्तों में स्पष्टता रखें। परिवार का सहयोग प्राप्त होगा।"
+      },
+      Libra: {
+        name: "तुला", sym: "तराजू", swami: "शुक्र", tatva: "वायु", ank: "६", rang: "गुलाबी/सफेद", disha: "पश्चिम",
+        pred: "जीवनशैली में संतुलन बनाए रखना लाभकारी रहेगा। कला और सौंदर्य से जुड़े कार्यों में रुचि बढ़ेगी।",
+        career: "साझेदारी के व्यापार में उत्तम लाभ प्राप्त होगा।",
+        finance: "आर्थिक लेन-देन में पारदर्शिता रखें। शुभ योगों का लाभ मिलेगा।",
+        family: "जीवनसाथी के साथ मधुर संबंध रहेंगे और घर का माहौल खुशनुमा रहेगा।"
+      },
+      Scorpio: {
+        name: "वृश्चिक", sym: "बिच्छू", swami: "मंगल", tatva: "जल", ank: "९", rang: "गहरा लाल", disha: "उत्तर",
+        pred: "आत्मविश्वास और दृढ़ इच्छाशक्ति से कठिन कार्य भी पूरे होंगे। शोध और गहन अध्ययन में सफलता मिलेगी।",
+        career: "प्रतिस्पर्धियों पर विजय प्राप्त करेंगे। कार्य की सटीकता की प्रशंसा होगी।",
+        finance: "निवेश से अच्छा लाभ मिलने की संभावना है।",
+        family: "परिवार की आवश्यकताओं के प्रति सजग रहें, संबंध मजबूत होंगे।"
+      },
+      Sagittarius: {
+        name: "धनु", sym: "धनुष", swami: "गुरु", tatva: "अग्नि", ank: "३", rang: "पीला/सुनहरा", disha: "ईशान्य",
+        pred: "सकारात्मक दृष्टिकोण और अध्ययनशील प्रवृत्ति से प्रगति के नए मार्ग खुलेंगे।",
+        career: "उच्च शिक्षा, शिक्षण और सलाहकार क्षेत्रों में उत्तम सफलता मिलेगी।",
+        finance: "साझेदारी और दीर्घकालिक निवेश से आर्थिक लाभ होगा।",
+        family: "धार्मिक और सांस्कृतिक कार्यक्रमों में सहभागिता बढ़ेगी।"
+      },
+      Capricorn: {
+        name: "मकर", sym: "मगर", swami: "शनि", tatva: "पृथ्वी", ank: "८", rang: "नीला/काला", disha: "दक्षिण",
+        pred: "अनुशासित दिनचर्या और कठिन परिश्रम का मीठा फल अवश्य प्राप्त होगा।",
+        career: "दीर्घकालिक परियोजनाओं की नींव रखने के लिए उत्तम दिन है।",
+        finance: "संपत्ति और अचल संपत्ति से जुड़े मामलों में लाभ के संकेत हैं।",
+        family: "बड़ों का आशीर्वाद और मार्गदर्शन प्राप्त होगा।"
+      },
+      Aquarius: {
+        name: "कुंभ", sym: "कलश", swami: "शनि", tatva: "वायु", ank: "८", rang: "आसमानी/नीला", disha: "पश्चिम",
+        pred: "नए विचारों और तकनीक के प्रयोग से कार्यों को नई गति मिलेगी।",
+        career: "टीमवर्क, सोशल मीडिया और नवाचार क्षेत्रों से जुड़े लोगों को विशेष सफलता।",
+        finance: "आय के नए मार्ग खुलेंगे और आर्थिक चुनौतियां दूर होंगी।",
+        family: "मित्रों और सामाजिक दायरे से अच्छा सहयोग मिलेगा।"
+      },
+      Pisces: {
+        name: "मीन", sym: "मछली", swami: "गुरु", tatva: "जल", ank: "३", rang: "पीला", disha: "ईशान्य",
+        pred: "सहानुभूति और सेवाभाव से लोगों का प्रेम व सम्मान मिलेगा। आध्यात्मिक उन्नति होगी।",
+        career: "शिक्षा, कला और सेवा क्षेत्र के कार्यों में बड़ी सफलता।",
+        finance: "आर्थिक आवक संतोषजनक रहेगी। शुभ कार्यों पर व्यय होगा।",
+        family: "परिवार में सुख-शांति और आत्मीयता बनी रहेगी।"
+      }
+    }[r.english] || { name: r.name, sym: r.rashiSymbolName, swami: r.swami, tatva: r.tatva, ank: r.ank, rang: r.rang, disha: r.disha, pred: "", career: "", finance: "", family: "" };
+    return {
+      key: hiExtras.name,
+      title: hiExtras.name,
+      sub: hiExtras.sym,
+      swami: hiExtras.swami,
+      tatva: hiExtras.tatva,
+      ank: hiExtras.ank,
+      rang: hiExtras.rang,
+      disha: hiExtras.disha,
+      pred: hiExtras.pred,
+      career: hiExtras.career,
+      finance: hiExtras.finance,
+      family: hiExtras.family
+    };
   }
   return {
     key: r.name,
@@ -1438,7 +1539,8 @@ function normalizeRashiPayload(parsed, lang = activeLang) {
       const low = keyOrItem.trim().toLowerCase();
       return RASHI_LIST.find(r =>
         r.name === keyOrItem ||
-        r.english.toLowerCase() === low
+        r.english.toLowerCase() === low ||
+        getRashiDisplayMeta(r, "hi").key === keyOrItem
       ) || null;
     }
     const idLow = String(keyOrItem.id || "").trim().toLowerCase();
@@ -1448,15 +1550,16 @@ function normalizeRashiPayload(parsed, lang = activeLang) {
       r.english.toLowerCase() === enLow ||
       r.english.toLowerCase() === idLow ||
       r.name === mrStr ||
-      r.name === mrStr
+      getRashiDisplayMeta(r, "hi").key === mrStr
     ) || null;
   };
 
-  // १. दैनिक डेटा नॉर्मलायझेशन (मराठी/इंग्रजी/id कोणत्याही कीवरून activeLang कीकडे मॅप करा)
+  // १. दैनिक डेटा नॉर्मलायझेशन (मराठी/इंग्रजी/हिंदी कोणत्याही कीवरून activeLang कीकडे मॅप करा)
   RASHI_LIST.forEach(r => {
     const meta = getRashiDisplayMeta(r, lang);
     const rKey = meta.key;
-    const candidate = rawDaily[rKey] || rawDaily[r.english] || rawDaily[r.name] || rawDaily[r.english.toLowerCase()];
+    const hiKey = getRashiDisplayMeta(r, "hi").key;
+    const candidate = rawDaily[rKey] || rawDaily[r.english] || rawDaily[r.name] || rawDaily[hiKey] || rawDaily[r.english.toLowerCase()];
     if (candidate && typeof candidate === "object") {
       daily[rKey] = { ...candidate };
     }
@@ -1535,6 +1638,8 @@ function buildFullRashiJson(year, lang = activeLang) {
         monthlyPreds[m] = savedMonthly.pred;
       } else if (lang === "en") {
         monthlyPreds[m] = `Favorable planetary alignment for ${r.english} in ${m} ${year}. Steady efforts will bring good results.`;
+      } else if (lang === "hi") {
+        monthlyPreds[m] = `${m} ${year} में ${meta.title} राशि के लिए ग्रहों की स्थिति अनुकूल रहेगी। आपके परिश्रम का उत्तम फल प्राप्त होगा।`;
       } else {
         monthlyPreds[m] = `${m} ${toMarathiDigits(year)} महिन्यात ${meta.title} राशीसाठी ग्रहमानाची अनुकूल साथ लाभेल. परिश्रमाला चांगले फळ मिळेल.`;
       }
@@ -5397,7 +5502,7 @@ function renderAartiSection() {
   const defaultCats = activeLang === "en"
     ? ["सर्व", "Ganpati", "Shankar", "Devi", "Vitthal", "Datt", "Maruti", "Other", "Prarthana"]
     : activeLang === "hi"
-      ? ["सर्व", "गणेश", "शंकर", "देवी", "विट्ठल", "दत्त", "मारुती", "अन्य", "प्रार्थना"]
+      ? ["सर्व", "गणेश", "शंकर", "देवी", "विट्ठल", "दत्त", "मारुति", "अन्य", "प्रार्थना"]
       : ["सर्व", "गणपती", "शंकर", "देवी", "विठ्ठल", "दत्त", "मारुती", "इतर", "प्रार्थना"];
   const catSet = new Set(defaultCats);
   activeAartiData.forEach(a => {
