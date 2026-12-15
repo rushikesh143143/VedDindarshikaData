@@ -30,19 +30,28 @@ data class GoldSilverRates(
 
 object GoldSilverRateDataSource {
     private const val PREFS_NAME = "gold_silver_rate_prefs"
-    private const val KEY_RATES_JSON = "key_rates_json"
-    private const val KEY_RATES_TIMESTAMP = "key_rates_timestamp"
+    private const val KEY_BASE_SNAPSHOT_JSON = "key_base_snapshot_json"
+
+    private data class BaseRatesSnapshot(
+        @SerializedName("gold24k") val gold24k: Long = 0L,
+        @SerializedName("gold22k") val gold22k: Long = 0L,
+        @SerializedName("gold18k") val gold18k: Long = 0L,
+        @SerializedName("silver1kg") val silver1kg: Long = 0L,
+        @SerializedName("goldDiff") val goldDiff: Long = 450L,
+        @SerializedName("silverDiff") val silverDiff: Long = 850L,
+        @SerializedName("sourceType") val sourceType: String = "IBJA_AM",
+        @SerializedName("timestamp") val timestamp: Long = 0L
+    )
 
     private val gson = Gson()
     @Volatile
-    private var cachedRates: GoldSilverRates? = null
-    @Volatile
-    private var cachedLang: String? = null
+    private var cachedBaseSnapshot: BaseRatesSnapshot? = null
 
     fun clearCache() {
-        cachedRates = null
-        cachedLang = null
+        cachedBaseSnapshot = null
     }
+
+    fun hasValidCache(context: Context): Boolean = getValidBaseSnapshot(context) != null
 
     fun getDefaultCity(isEnglish: Boolean = com.marathi.vedcalendar.util.LanguageManager.isEnglish()): String =
         if (isEnglish) "Mumbai / Pune" else "मुंबई / पुणे"
@@ -75,47 +84,101 @@ object GoldSilverRateDataSource {
         }
     }
 
-    fun getRates(context: Context, city: String? = null): GoldSilverRates {
-        val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
-        val isEn = lang == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
-        val targetCity = localizeCityName(city ?: getDefaultCity(isEn), isEn)
-        cachedRates?.let {
-            if (cachedLang == lang && it.city == targetCity) return it
+    private fun getValidBaseSnapshot(context: Context): BaseRatesSnapshot? {
+        cachedBaseSnapshot?.let { snap ->
+            if (snap.gold24k > 0L && isCacheValid(snap.timestamp)) {
+                return snap
+            }
         }
-
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val timestamp = prefs.getLong("${KEY_RATES_TIMESTAMP}_${lang}_$targetCity", 0L)
-        val json = prefs.getString("${KEY_RATES_JSON}_${lang}_$targetCity", null)
-        if (!json.isNullOrBlank() && isCacheValid(timestamp)) {
+        val json = prefs.getString(KEY_BASE_SNAPSHOT_JSON, null)
+        if (!json.isNullOrBlank()) {
             try {
-                val parsed = gson.fromJson(json, GoldSilverRates::class.java)
-                if (parsed != null && parsed.city == targetCity) {
-                    cachedRates = parsed
-                    cachedLang = lang
+                val parsed = gson.fromJson(json, BaseRatesSnapshot::class.java)
+                if (parsed != null && parsed.gold24k > 0L && isCacheValid(parsed.timestamp)) {
+                    cachedBaseSnapshot = parsed
                     return parsed
                 }
             } catch (_: Exception) {}
         }
+        return null
+    }
 
+    private fun saveBaseSnapshot(context: Context, snapshot: BaseRatesSnapshot) {
+        cachedBaseSnapshot = snapshot
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_BASE_SNAPSHOT_JSON, gson.toJson(snapshot))
+            .apply()
+    }
+
+    private fun buildRatesForCity(
+        snapshot: BaseRatesSnapshot?,
+        targetCity: String,
+        isEn: Boolean
+    ): GoldSilverRates {
         val locale = if (isEn) Locale.ENGLISH else Locale.forLanguageTag("mr-IN")
-        val now = Calendar.getInstance()
         val sdf = SimpleDateFormat("dd MMMM yyyy", locale)
         val cityOffset = getCityOffset(targetCity)
 
-        val defaultRates = GoldSilverRates(
+        if (snapshot != null && snapshot.gold24k > 0L) {
+            val cal = Calendar.getInstance().apply { timeInMillis = snapshot.timestamp }
+            val dateStr = sdf.format(cal.time)
+            val suffix = when (snapshot.sourceType) {
+                "IBJA_PM" -> if (isEn) " (Evening)" else " (सायं. सत्र)"
+                "IBJA_AM" -> if (isEn) " (Morning)" else " (सकाळ सत्र)"
+                "SPOT" -> {
+                    val timeSdf = SimpleDateFormat("hh:mm a", locale)
+                    " (${timeSdf.format(cal.time)})"
+                }
+                else -> ""
+            }
+            val goldChangeStr = if (snapshot.goldDiff >= 0) {
+                "+ ₹${formatIndianNumber(snapshot.goldDiff)}"
+            } else {
+                "- ₹${formatIndianNumber(kotlin.math.abs(snapshot.goldDiff))}"
+            }
+            val silverChangeStr = if (snapshot.silverDiff >= 0) {
+                "+ ₹${formatIndianNumber(snapshot.silverDiff)}"
+            } else {
+                "- ₹${formatIndianNumber(kotlin.math.abs(snapshot.silverDiff))}"
+            }
+            val silverTotal = snapshot.silver1kg + (cityOffset * 2)
+
+            return GoldSilverRates(
+                lastUpdated = dateStr + suffix,
+                city = targetCity,
+                gold24k = formatIndianNumber(snapshot.gold24k + cityOffset),
+                gold22k = formatIndianNumber(snapshot.gold22k + cityOffset),
+                gold18k = formatIndianNumber(snapshot.gold18k + cityOffset),
+                silver1kg = formatIndianNumber(silverTotal),
+                silver10g = formatIndianNumber(silverTotal / 100),
+                goldChange = goldChangeStr,
+                silverChange = silverChangeStr
+            )
+        }
+
+        val now = Calendar.getInstance()
+        val silverTotal = 153200L + (cityOffset * 2)
+        return GoldSilverRates(
             lastUpdated = sdf.format(now.time),
             city = targetCity,
             gold24k = formatIndianNumber(125300L + cityOffset),
             gold22k = formatIndianNumber(114800L + cityOffset),
             gold18k = formatIndianNumber(93900L + cityOffset),
-            silver1kg = formatIndianNumber(153200L + (cityOffset * 2)),
-            silver10g = formatIndianNumber((153200L + (cityOffset * 2)) / 100),
+            silver1kg = formatIndianNumber(silverTotal),
+            silver10g = formatIndianNumber(silverTotal / 100),
             goldChange = "+ ₹${formatIndianNumber(450L)}",
             silverChange = "+ ₹${formatIndianNumber(850L)}"
         )
-        cachedRates = defaultRates
-        cachedLang = lang
-        return defaultRates
+    }
+
+    fun getRates(context: Context, city: String? = null): GoldSilverRates {
+        val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+        val isEn = lang == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
+        val targetCity = localizeCityName(city ?: getDefaultCity(isEn), isEn)
+        val snapshot = getValidBaseSnapshot(context)
+        return buildRatesForCity(snapshot, targetCity, isEn)
     }
 
     /**
@@ -125,20 +188,10 @@ object GoldSilverRateDataSource {
         val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
         val isEn = lang == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
         val targetCity = localizeCityName(city ?: getDefaultCity(isEn), isEn)
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val timestamp = prefs.getLong("${KEY_RATES_TIMESTAMP}_${lang}_$targetCity", 0L)
-        val json = prefs.getString("${KEY_RATES_JSON}_${lang}_$targetCity", null)
-        
-        // जर मागील ३० मिनिटांतील दर आधीपासून कॅशमध्ये असतील, तर पुन्हा API ला कॉल करू नये
-        if (!json.isNullOrBlank() && isCacheValid(timestamp)) {
-            try {
-                val parsed = gson.fromJson(json, GoldSilverRates::class.java)
-                if (parsed != null && parsed.city == targetCity) {
-                    cachedRates = parsed
-                    cachedLang = lang
-                    return@withContext parsed
-                }
-            } catch (_: Exception) {}
+
+        // जर मागील वैध सत्रातील दर आधीपासून कॅशमध्ये असतील, तर सर्व शहरांसाठी त्वरित त्याच बेसवरून भाव द्यावेत
+        getValidBaseSnapshot(context)?.let { cachedSnap ->
+            return@withContext buildRatesForCity(cachedSnap, targetCity, isEn)
         }
 
         // १. प्रथम अधिकृत IBJA API वरून AM/PM दर मिळवणे (सुरक्षित एनक्रिप्टेड URLs द्वारे)
@@ -172,42 +225,22 @@ object GoldSilverRateDataSource {
                 val finalSilver = if (s999Pm > 0) s999Pm else if (s999Am > 0) s999Am else 0L
 
                 if (final24k > 0L) {
-                    val cityOffset = getCityOffset(targetCity)
-
                     val goldDiff = if (g999Pm > 0 && g999Am > 0) g999Pm - g999Am else 450L
                     val silverDiff = if (s999Pm > 0 && s999Am > 0) s999Pm - s999Am else 850L
 
-                    val goldChangeStr = if (goldDiff >= 0) "+ ₹${formatIndianNumber(goldDiff)}" else "- ₹${formatIndianNumber(kotlin.math.abs(goldDiff))}"
-                    val silverChangeStr = if (silverDiff >= 0) "+ ₹${formatIndianNumber(silverDiff)}" else "- ₹${formatIndianNumber(kotlin.math.abs(silverDiff))}"
-
-                    val locale = if (isEn) Locale.ENGLISH else Locale.forLanguageTag("mr-IN")
-                    val now = Calendar.getInstance()
-                    val sdf = SimpleDateFormat("dd MMMM yyyy", locale)
-                    val sessionSuffix = if (isEn) {
-                        if (g999Pm > 0) " (Evening)" else " (Morning)"
-                    } else {
-                        if (g999Pm > 0) " (सायं. सत्र)" else " (सकाळ सत्र)"
-                    }
-
-                    val updatedRates = GoldSilverRates(
-                        lastUpdated = sdf.format(now.time) + sessionSuffix,
-                        city = targetCity,
-                        gold24k = formatIndianNumber(final24k + cityOffset),
-                        gold22k = formatIndianNumber(if (final22k > 0) final22k + cityOffset else (final24k * 916 / 1000) + cityOffset),
-                        gold18k = formatIndianNumber(if (final18k > 0) final18k + cityOffset else (final24k * 750 / 1000) + cityOffset),
-                        silver1kg = formatIndianNumber(if (finalSilver > 0) finalSilver + (cityOffset * 2) else 153200L + (cityOffset * 2)),
-                        silver10g = formatIndianNumber((if (finalSilver > 0) finalSilver + (cityOffset * 2) else 153200L + (cityOffset * 2)) / 100),
-                        goldChange = goldChangeStr,
-                        silverChange = silverChangeStr
+                    val snapshot = BaseRatesSnapshot(
+                        gold24k = final24k,
+                        gold22k = if (final22k > 0) final22k else (final24k * 916 / 1000),
+                        gold18k = if (final18k > 0) final18k else (final24k * 750 / 1000),
+                        silver1kg = if (finalSilver > 0) finalSilver else 153200L,
+                        goldDiff = goldDiff,
+                        silverDiff = silverDiff,
+                        sourceType = if (g999Pm > 0) "IBJA_PM" else "IBJA_AM",
+                        timestamp = System.currentTimeMillis()
                     )
 
-                    cachedRates = updatedRates
-                    cachedLang = lang
-                    prefs.edit()
-                        .putString("${KEY_RATES_JSON}_${lang}_$targetCity", gson.toJson(updatedRates))
-                        .putLong("${KEY_RATES_TIMESTAMP}_${lang}_$targetCity", System.currentTimeMillis())
-                        .apply()
-                    return@withContext updatedRates
+                    saveBaseSnapshot(context, snapshot)
+                    return@withContext buildRatesForCity(snapshot, targetCity, isEn)
                 }
             }
         } catch (e: Exception) {
@@ -235,31 +268,19 @@ object GoldSilverRateDataSource {
                         ((silverPriceOz / 31.1034768) * 1000.0 * 1.15).toLong()
                     } else 153200L
 
-                    val locale = if (isEn) Locale.ENGLISH else Locale.forLanguageTag("mr-IN")
-                    val cityOffset = getCityOffset(targetCity)
-                    val now = Calendar.getInstance()
-                    val sdf = SimpleDateFormat("dd MMMM yyyy", locale)
-                    val timeSdf = SimpleDateFormat("hh:mm a", locale)
-
-                    val updatedRates = GoldSilverRates(
-                        lastUpdated = "${sdf.format(now.time)} (${timeSdf.format(now.time)})",
-                        city = targetCity,
-                        gold24k = formatIndianNumber(baseGold10g + cityOffset),
-                        gold22k = formatIndianNumber((baseGold10g * 916 / 1000) + cityOffset),
-                        gold18k = formatIndianNumber((baseGold10g * 750 / 1000) + cityOffset),
-                        silver1kg = formatIndianNumber(baseSilver1kg + (cityOffset * 2)),
-                        silver10g = formatIndianNumber((baseSilver1kg + (cityOffset * 2)) / 100),
-                        goldChange = "+ ₹${formatIndianNumber(520L)}",
-                        silverChange = "+ ₹${formatIndianNumber(780L)}"
+                    val snapshot = BaseRatesSnapshot(
+                        gold24k = baseGold10g,
+                        gold22k = (baseGold10g * 916 / 1000),
+                        gold18k = (baseGold10g * 750 / 1000),
+                        silver1kg = baseSilver1kg,
+                        goldDiff = 520L,
+                        silverDiff = 780L,
+                        sourceType = "SPOT",
+                        timestamp = System.currentTimeMillis()
                     )
 
-                    cachedRates = updatedRates
-                    cachedLang = lang
-                    prefs.edit()
-                        .putString("${KEY_RATES_JSON}_${lang}_$targetCity", gson.toJson(updatedRates))
-                        .putLong("${KEY_RATES_TIMESTAMP}_${lang}_$targetCity", System.currentTimeMillis())
-                        .apply()
-                    return@withContext updatedRates
+                    saveBaseSnapshot(context, snapshot)
+                    return@withContext buildRatesForCity(snapshot, targetCity, isEn)
                 }
             }
         } catch (e: Exception) {
@@ -333,12 +354,13 @@ object GoldSilverRateDataSource {
         }
     }
 
-    private fun getCityOffset(city: String): Long {
+    internal fun getCityOffset(city: String): Long {
         return when {
+            city.contains("मुंबई") || city.contains("Mumbai", ignoreCase = true) -> 0L
             city.contains("पुणे") || city.contains("Pune", ignoreCase = true) -> 100L
-            city.contains("नागपूर") || city.contains("Nagpur", ignoreCase = true) -> 200L
-            city.contains("नाशिक") || city.contains("Nashik", ignoreCase = true) -> 100L
-            city.contains("कोल्हापूर") || city.contains("Kolhapur", ignoreCase = true) -> 150L
+            city.contains("नाशिक") || city.contains("Nashik", ignoreCase = true) -> 150L
+            city.contains("कोल्हापूर") || city.contains("Kolhapur", ignoreCase = true) -> 250L
+            city.contains("नागपूर") || city.contains("Nagpur", ignoreCase = true) -> 350L
             else -> 0L
         }
     }

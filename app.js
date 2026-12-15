@@ -407,19 +407,91 @@ let hasRashiChanges = false;
 function getRashiDisplayMeta(r, lang = activeLang) {
   if (lang === "en") {
     const enExtras = {
-      Aries: { sym: "Ram", swami: "Mars", tatva: "Fire", ank: "9", rang: "Red", disha: "East" },
-      Taurus: { sym: "Bull", swami: "Venus", tatva: "Earth", ank: "6", rang: "White/Pink", disha: "South-East" },
-      Gemini: { sym: "Twins", swami: "Mercury", tatva: "Air", ank: "5", rang: "Green", disha: "North" },
-      Cancer: { sym: "Crab", swami: "Moon", tatva: "Water", ank: "2", rang: "White/Pearl", disha: "North-West" },
-      Leo: { sym: "Lion", swami: "Sun", tatva: "Fire", ank: "1", rang: "Orange/Yellow", disha: "East" },
-      Virgo: { sym: "Maiden", swami: "Mercury", tatva: "Earth", ank: "5", rang: "Green/Yellow", disha: "North" },
-      Libra: { sym: "Scales", swami: "Venus", tatva: "Air", ank: "6", rang: "Pink/White", disha: "West" },
-      Scorpio: { sym: "Scorpion", swami: "Mars", tatva: "Water", ank: "9", rang: "Red/Maroon", disha: "North" },
-      Sagittarius: { sym: "Archer", swami: "Jupiter", tatva: "Fire", ank: "3", rang: "Yellow/Gold", disha: "North-East" },
-      Capricorn: { sym: "Goat", swami: "Saturn", tatva: "Earth", ank: "8", rang: "Blue/Black", disha: "South" },
-      Aquarius: { sym: "Water Bearer", swami: "Saturn", tatva: "Air", ank: "8", rang: "Sky Blue", disha: "West" },
-      Pisces: { sym: "Fish", swami: "Jupiter", tatva: "Water", ank: "3", rang: "Yellow", disha: "North-East" }
-    }[r.english] || { sym: r.english, swami: "", tatva: "", ank: "1", rang: "Yellow", disha: "East" };
+      Aries: {
+        sym: "Ram", swami: "Mars", tatva: "Fire", ank: "9", rang: "Red", disha: "East",
+        pred: "A day filled with energy and confidence. Pending tasks will gain momentum with good support from colleagues.",
+        career: "Good prospects for recognition or new responsibilities at work.",
+        finance: "Financial stability remains strong; avoid impulsive spending.",
+        family: "Warmth and harmony at home; enjoy meaningful time with loved ones."
+      },
+      Taurus: {
+        sym: "Bull", swami: "Venus", tatva: "Earth", ank: "6", rang: "White / Pink", disha: "South-East",
+        pred: "A calm and pleasant day ahead. Creative pursuits will bring satisfaction; stay mindful in financial matters.",
+        career: "Patience at the workplace brings appreciation.",
+        finance: "Keep discretionary expenses in check to maintain your budget.",
+        family: "Harmony in relationships and peaceful atmosphere at home."
+      },
+      Gemini: {
+        sym: "Twins", swami: "Mercury", tatva: "Air", ank: "5", rang: "Green", disha: "North",
+        pred: "Your communication skills help resolve tricky matters smoothly today. Short travel is possible.",
+        career: "Great day for professionals in media, IT, and education.",
+        finance: "Finances stay balanced; evaluate options before committing funds.",
+        family: "Family plans and light conversations bring joy."
+      },
+      Cancer: {
+        sym: "Crab", swami: "Moon", tatva: "Water", ank: "2", rang: "White / Pearl", disha: "North-West",
+        pred: "Avoid emotional decisions today. Spiritual or reflective activities bring peace. Reconnecting with an old friend delights you.",
+        career: "Diplomatic handling of workplace matters yields positive results.",
+        finance: "Financial dealings run smoothly; steady returns on savings.",
+        family: "Affection and understanding prevail at home."
+      },
+      Leo: {
+        sym: "Lion", swami: "Sun", tatva: "Fire", ank: "1", rang: "Orange / Gold", disha: "East",
+        pred: "Leadership qualities shine today. Recognition and respect grow in your social and professional circles.",
+        career: "Strong support from seniors and mentors at work.",
+        finance: "Good financial inflow and recovery of pending dues.",
+        family: "Strong backing from family and elders."
+      },
+      Virgo: {
+        sym: "Maiden", swami: "Mercury", tatva: "Earth", ank: "5", rang: "Green / Yellow", disha: "North",
+        pred: "Well-planned tasks succeed today. Attention to detail brings clear rewards; take care of rest and diet.",
+        career: "Analytical, technical, and financial tasks progress well.",
+        finance: "Smart budgeting prevents unexpected outlays.",
+        family: "Helpful support from relatives and close friends."
+      },
+      Libra: {
+        sym: "Scales", swami: "Venus", tatva: "Air", ank: "6", rang: "Pink / White", disha: "West",
+        pred: "Maintain balance in every decision today. Teamwork and partnerships bring rewarding outcomes.",
+        career: "Collaborative efforts lead to strong accomplishments.",
+        finance: "New avenues for income may open up.",
+        family: "Peace and sweetness in personal relationships."
+      },
+      Scorpio: {
+        sym: "Scorpion", swami: "Mars", tatva: "Water", ank: "9", rang: "Deep Red", disha: "North",
+        pred: "Determination and courage help you complete challenging tasks. Research and deep study feel rewarding.",
+        career: "You handle competitive or demanding tasks effectively.",
+        finance: "Financial resources strengthen steadily.",
+        family: "Care and attentiveness toward family needs strengthen bonds."
+      },
+      Sagittarius: {
+        sym: "Archer", swami: "Jupiter", tatva: "Fire", ank: "3", rang: "Yellow", disha: "North-East",
+        pred: "Fortune favors your efforts today. Travel or higher learning brings positive momentum.",
+        career: "Favorable developments in career or advisory roles.",
+        finance: "Financial growth and wise long-term investments.",
+        family: "Joyful moments and warm conversations at home."
+      },
+      Capricorn: {
+        sym: "Sea-Goat", swami: "Saturn", tatva: "Earth", ank: "8", rang: "Black / Navy", disha: "South",
+        pred: "Hard work earns due respect today. Discipline and patience keep everything on track.",
+        career: "Good day to lay the foundation for long-term projects.",
+        finance: "Prudent saving keeps finances secure.",
+        family: "Guidance from senior family members helps."
+      },
+      Aquarius: {
+        sym: "Water-Bearer", swami: "Saturn", tatva: "Air", ank: "8", rang: "Purple / Sky Blue", disha: "West",
+        pred: "Fresh, innovative ideas spark today. Technology and group collaborations move quickly.",
+        career: "Strong performance in team projects and creative problem-solving.",
+        finance: "Satisfactory financial flow; focus on safe savings.",
+        family: "Great support from friends and social circle."
+      },
+      Pisces: {
+        sym: "Fish", swami: "Jupiter", tatva: "Water", ank: "3", rang: "Turmeric Yellow", disha: "North-East",
+        pred: "Peace of mind and intuition guide you well today. Creative and compassionate acts bring fulfillment.",
+        career: "Success for those in education, healthcare, and service fields.",
+        finance: "Steady income flow; keep track of routine expenses.",
+        family: "Affection and warmth surround family life."
+      }
+    }[r.english] || { sym: r.english, swami: "", tatva: "", ank: "1", rang: "Yellow", disha: "East", pred: "", career: "", finance: "", family: "" };
     return {
       key: r.english,
       title: r.english,
@@ -429,10 +501,10 @@ function getRashiDisplayMeta(r, lang = activeLang) {
       ank: enExtras.ank,
       rang: enExtras.rang,
       disha: enExtras.disha,
-      pred: "",
-      career: "",
-      finance: "",
-      family: ""
+      pred: enExtras.pred,
+      career: enExtras.career,
+      finance: enExtras.finance,
+      family: enExtras.family
     };
   }
   return {
@@ -449,6 +521,113 @@ function getRashiDisplayMeta(r, lang = activeLang) {
     finance: lang === "mr" ? r.finance : "",
     family: lang === "mr" ? r.family : ""
   };
+}
+
+function escapeRashiAttr(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function normalizeRashiPayload(parsed, lang = activeLang) {
+  const daily = {};
+  const monthly = {};
+  const rawDaily = (parsed && typeof parsed.daily === "object" && parsed.daily) ? parsed.daily : {};
+  const rawMonthly = (parsed && typeof parsed.monthly === "object" && parsed.monthly) ? parsed.monthly : {};
+  const rawRashis = Array.isArray(parsed?.rashis) ? parsed.rashis : [];
+
+  const monthsActive = getActiveMonths(lang);
+  const monthsEn = LANGUAGE_META.en.months;
+  const monthsMr = LANGUAGE_META.mr.months;
+  const monthsHi = LANGUAGE_META.hi.months;
+
+  const findRashiEntry = (keyOrItem) => {
+    if (!keyOrItem) return null;
+    if (typeof keyOrItem === "string") {
+      const low = keyOrItem.trim().toLowerCase();
+      return RASHI_LIST.find(r =>
+        r.name === keyOrItem ||
+        r.english.toLowerCase() === low
+      ) || null;
+    }
+    const idLow = String(keyOrItem.id || "").trim().toLowerCase();
+    const enLow = String(keyOrItem.nameEnglish || "").trim().toLowerCase();
+    const mrStr = String(keyOrItem.nameMarathi || "").trim();
+    return RASHI_LIST.find(r =>
+      r.english.toLowerCase() === enLow ||
+      r.english.toLowerCase() === idLow ||
+      r.name === mrStr ||
+      r.name === mrStr
+    ) || null;
+  };
+
+  // १. दैनिक डेटा नॉर्मलायझेशन (मराठी/इंग्रजी/id कोणत्याही कीवरून activeLang कीकडे मॅप करा)
+  RASHI_LIST.forEach(r => {
+    const meta = getRashiDisplayMeta(r, lang);
+    const rKey = meta.key;
+    const candidate = rawDaily[rKey] || rawDaily[r.english] || rawDaily[r.name] || rawDaily[r.english.toLowerCase()];
+    if (candidate && typeof candidate === "object") {
+      daily[rKey] = { ...candidate };
+    }
+  });
+  Object.keys(rawDaily).forEach(k => {
+    if (!daily[k] && rawDaily[k] && typeof rawDaily[k] === "object") {
+      const matched = findRashiEntry(k);
+      const targetKey = matched ? getRashiDisplayMeta(matched, lang).key : k;
+      if (!daily[targetKey]) daily[targetKey] = { ...rawDaily[k] };
+    }
+  });
+
+  // २. मासिक डेटा नॉर्मलायझेशन (parsed.monthly + parsed.rashis[].monthlyPredictions दोन्ही एकत्र करणे)
+  Object.keys(rawMonthly).forEach(mKey => {
+    const mBlock = rawMonthly[mKey];
+    if (!mBlock || typeof mBlock !== "object") return;
+    let idx = monthsActive.indexOf(mKey);
+    if (idx < 0) idx = monthsEn.findIndex(m => m.toLowerCase() === String(mKey).toLowerCase());
+    if (idx < 0) idx = monthsMr.indexOf(mKey);
+    if (idx < 0) idx = monthsHi.indexOf(mKey);
+    const targetMonth = idx >= 0 ? monthsActive[idx] : mKey;
+    if (!monthly[targetMonth]) monthly[targetMonth] = {};
+    Object.keys(mBlock).forEach(rk => {
+      const matched = findRashiEntry(rk);
+      const targetKey = matched ? getRashiDisplayMeta(matched, lang).key : rk;
+      if (mBlock[rk] && typeof mBlock[rk] === "object") {
+        monthly[targetMonth][targetKey] = { ...mBlock[rk] };
+      }
+    });
+  });
+
+  rawRashis.forEach((item, idx) => {
+    const matched = findRashiEntry(item) || RASHI_LIST[idx];
+    if (!matched) return;
+    const meta = getRashiDisplayMeta(matched, lang);
+    const rKey = meta.key;
+    const preds = (item && typeof item.monthlyPredictions === "object" && item.monthlyPredictions) ? item.monthlyPredictions : {};
+    Object.keys(preds).forEach(mKey => {
+      const predText = String(preds[mKey] || "").trim();
+      if (!predText) return;
+      let mIdx = monthsActive.indexOf(mKey);
+      if (mIdx < 0) mIdx = monthsEn.findIndex(m => m.toLowerCase() === String(mKey).toLowerCase());
+      if (mIdx < 0) mIdx = monthsMr.indexOf(mKey);
+      if (mIdx < 0) mIdx = monthsHi.indexOf(mKey);
+      const targetMonth = mIdx >= 0 ? monthsActive[mIdx] : mKey;
+      if (!monthly[targetMonth]) monthly[targetMonth] = {};
+      const existing = monthly[targetMonth][rKey];
+      if (!existing || !existing.pred) {
+        monthly[targetMonth][rKey] = {
+          pred: existing?.pred || predText,
+          swami: existing?.swami || item.swami || meta.swami,
+          tatva: existing?.tatva || item.tatva || meta.tatva,
+          shubhAnk: existing?.shubhAnk || item.shubhAnk || meta.ank,
+          shubhRang: existing?.shubhRang || item.shubhRang || meta.rang
+        };
+      }
+    });
+  });
+
+  return { daily, monthly };
 }
 
 function buildFullRashiJson(year, lang = activeLang) {
@@ -550,36 +729,40 @@ function renderRashiSection() {
           <div class="grid grid-cols-1 gap-1.5">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">💼 नोकरी/व्यवसाय (Career):</label>
-              <input type="text" id="txtRashi_career_${rKey}" value="${currCareer}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              <input type="text" id="txtRashi_career_${rKey}" value="${escapeRashiAttr(currCareer)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">💰 आर्थिक स्थिती (Finance):</label>
-              <input type="text" id="txtRashi_finance_${rKey}" value="${currFinance}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              <input type="text" id="txtRashi_finance_${rKey}" value="${escapeRashiAttr(currFinance)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">👨‍👩‍👧 कुटुंब व आरोग्य (Family):</label>
-              <input type="text" id="txtRashi_family_${rKey}" value="${currFamily}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
+              <input type="text" id="txtRashi_family_${rKey}" value="${escapeRashiAttr(currFamily)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500">
             </div>
           </div>
 
           <div class="grid grid-cols-3 gap-1.5 pt-1">
             <div>
               <label class="block text-[10px] font-bold text-slate-500">शुभ अंक:</label>
-              <input type="text" id="txtRashi_ank_${rKey}" value="${currAnk}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+              <input type="text" id="txtRashi_ank_${rKey}" value="${escapeRashiAttr(currAnk)}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">शुभ रंग:</label>
-              <input type="text" id="txtRashi_rang_${rKey}" value="${currRang}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+              <input type="text" id="txtRashi_rang_${rKey}" value="${escapeRashiAttr(currRang)}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">शुभ दिशा:</label>
-              <input type="text" id="txtRashi_disha_${rKey}" value="${currDisha}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
+              <input type="text" id="txtRashi_disha_${rKey}" value="${escapeRashiAttr(currDisha)}" class="w-full text-xs text-center font-bold bg-white/90 border border-slate-300 rounded-lg p-1">
             </div>
           </div>
         </div>
       `;
     } else {
-      const currPred = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.pred ?? (activeLang === "en" ? "" : `${selectedMonth} महिन्यात ${meta.title} राशीसाठी शुभ योग जुळून येतील...`);
+      const currPred = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.pred ?? (
+        activeLang === "en"
+          ? `Favorable planetary alignment for ${meta.title} in ${selectedMonth} ${currentYear}. Steady efforts will bring good results.`
+          : `${selectedMonth} महिन्यात ${meta.title} राशीसाठी शुभ योग जुळून येतील...`
+      );
       const currSwami = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.swami || meta.swami;
       const currTatva = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.tatva || meta.tatva;
       const currAnk = activeRashiData.monthly?.[selectedMonth]?.[rKey]?.shubhAnk || meta.ank;
@@ -606,22 +789,22 @@ function renderRashiSection() {
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">स्वामी (Swami):</label>
-              <input type="text" id="txtRashi_m_swami_${rKey}" value="${currSwami}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_swami_${rKey}" value="${escapeRashiAttr(currSwami)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">तत्त्व (Tatva):</label>
-              <input type="text" id="txtRashi_m_tatva_${rKey}" value="${currTatva}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_tatva_${rKey}" value="${escapeRashiAttr(currTatva)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">शुभ अंक:</label>
-              <input type="text" id="txtRashi_m_ank_${rKey}" value="${currAnk}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_ank_${rKey}" value="${escapeRashiAttr(currAnk)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-0.5">शुभ रंग:</label>
-              <input type="text" id="txtRashi_m_rang_${rKey}" value="${currRang}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
+              <input type="text" id="txtRashi_m_rang_${rKey}" value="${escapeRashiAttr(currRang)}" class="w-full text-xs font-medium bg-white/90 border border-slate-300 rounded-lg p-1.5">
             </div>
           </div>
         </div>
@@ -1324,7 +1507,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
       const draft = localStorage.getItem(lsKey(`draft_rashi_${yr}`));
       if (draft && getHasUnsavedChanges()) {
         const parsedDraft = JSON.parse(draft);
-        const normalized = { daily: parsedDraft?.daily || {}, monthly: parsedDraft?.monthly || {} };
+        const normalized = normalizeRashiPayload(parsedDraft, activeLang);
         rashiCacheByYear[yr] = normalized;
         rashiChangedYears[yr] = true;
         if (yr === Number(currentYear)) activeRashiData = normalized;
@@ -1333,10 +1516,13 @@ async function loadRashiForYear(year, preferGitHub = false) {
       const stored = sessionStorage.getItem(ssKey(`rashi_${yr}`));
       if (stored) {
         const parsedStored = JSON.parse(stored);
-        const normalized = { daily: parsedStored?.daily || {}, monthly: parsedStored?.monthly || {} };
-        rashiCacheByYear[yr] = normalized;
-        if (yr === Number(currentYear)) activeRashiData = normalized;
-        return normalized;
+        const normalized = normalizeRashiPayload(parsedStored, activeLang);
+        const hasCachedEntries = Object.keys(normalized.daily || {}).length > 0 || Object.keys(normalized.monthly || {}).length > 0;
+        if (hasCachedEntries) {
+          rashiCacheByYear[yr] = normalized;
+          if (yr === Number(currentYear)) activeRashiData = normalized;
+          return normalized;
+        }
       }
     } catch (_) {}
   }
@@ -1353,7 +1539,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
         const encBytes = base64ToUint8Array(rFile.content);
         const decJson = await decryptPayload(encBytes);
         const parsed = JSON.parse(decJson);
-        const normalized = { daily: parsed?.daily || {}, monthly: parsed?.monthly || {} };
+        const normalized = normalizeRashiPayload(parsed, activeLang);
         rashiCacheByYear[yr] = normalized;
         if (yr === Number(currentYear)) activeRashiData = normalized;
         try { sessionStorage.setItem(ssKey(`rashi_${yr}`), JSON.stringify(normalized)); } catch (_) {}
@@ -1365,7 +1551,7 @@ async function loadRashiForYear(year, preferGitHub = false) {
   try {
     const parsed = await fetchDashboardDataFile(`rashi_bhavishya_${yr}.enc`, "enc");
     if (parsed) {
-      const normalized = { daily: parsed?.daily || {}, monthly: parsed?.monthly || {} };
+      const normalized = normalizeRashiPayload(parsed, activeLang);
       rashiCacheByYear[yr] = normalized;
       if (yr === Number(currentYear)) activeRashiData = normalized;
       try { sessionStorage.setItem(ssKey(`rashi_${yr}`), JSON.stringify(normalized)); } catch (_) {}
@@ -3303,6 +3489,7 @@ async function switchCalendarYear(year) {
   }
   activeCalendarData = calendarDataCache[currentYear] || [];
   await loadRashiForYear(currentYear);
+  renderRashiSection();
   setupMonthTabs();
   renderCalendarGrid();
 }

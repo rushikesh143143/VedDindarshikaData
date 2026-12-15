@@ -55,6 +55,12 @@ object StatusPhotoRepository {
         return dir
     }
 
+    private val thumbnailCache = java.util.Collections.synchronizedMap(
+        object : LinkedHashMap<String, Bitmap>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?): Boolean = size > 48
+        }
+    )
+
     internal fun findMatchingItem(
         items: List<StatusPhotoItem>,
         date: String,
@@ -74,6 +80,110 @@ object StatusPhotoRepository {
         return items.firstOrNull { item ->
             item.repeatYearly && isSameEvent(item.event, rawNorm, cleanNorm)
         }
+    }
+
+    /**
+     * सुट्टीच्या यादीसाठी (Holiday List) स्मार्ट फोटो मॅचिंग:
+     * १. अचूक तारीख + नाव
+     * २. repeat_yearly + नाव / कंसातील व स्लॅशसह रूपे
+     * ३. समान महिना-दिवस (MM-DD) + नाव
+     * ४. डॅशबोर्डवर उपलब्ध असलेल्या संबंधित सणाचा / महापुरुषाचा फोटो
+     */
+    internal fun findMatchingHolidayItem(
+        items: List<StatusPhotoItem>,
+        date: String,
+        holidayName: String
+    ): StatusPhotoItem? {
+        if (items.isEmpty() || holidayName.isBlank()) return null
+
+        // १. प्रथम विद्यमान स्टँडर्ड मॅच तपासा
+        findMatchingItem(items, date, holidayName)?.let { return it }
+
+        val targetVariants = holidayEventVariants(holidayName)
+        if (targetVariants.isEmpty()) return null
+
+        val normDate = date.trim()
+        val targetMonthDay = extractMonthDay(normDate)
+
+        // २. अचूक तारीख + सुट्टीचे रूप (उदा. "दसरा (विजयादशमी)" <-> "दसरा", "श्री गणेश चतुर्थी" <-> "गणेश चतुर्थी")
+        if (normDate.isNotEmpty()) {
+            items.firstOrNull { item ->
+                item.date.trim() == normDate && sharesHolidayVariant(item.event, targetVariants)
+            }?.let { return it }
+        }
+
+        // ३. दरवर्षी पुनरावृत्ती (repeat_yearly) + सुट्टीचे रूप
+        items.firstOrNull { item ->
+            item.repeatYearly && sharesHolidayVariant(item.event, targetVariants)
+        }?.let { return it }
+
+        // ४. त्याच तारखेचा (MM-DD) फोटो इतर वर्षांतील असला तरी (उदा. २ ऑक्टोबर, १४ एप्रिल, १९ फेब्रुवारी)
+        if (targetMonthDay != null) {
+            items.filter { item ->
+                extractMonthDay(item.date.trim()) == targetMonthDay && sharesHolidayVariant(item.event, targetVariants)
+            }.maxByOrNull { it.date }?.let { return it }
+        }
+
+        // ५. हलत्या सणांसाठी (गणेश चतुर्थी, दसरा, दिवाळी इ.) नावावरून उपलब्ध स्टेटस फोटो
+        return items.filter { item ->
+            sharesHolidayVariant(item.event, targetVariants)
+        }.maxByOrNull { it.date }
+    }
+
+    private fun extractMonthDay(isoDate: String): String? {
+        val parts = isoDate.split("-")
+        return if (parts.size == 3 && parts[1].length == 2 && parts[2].length == 2) {
+            "${parts[1]}-${parts[2]}"
+        } else {
+            null
+        }
+    }
+
+    private fun sharesHolidayVariant(candidate: String, targetVariants: Set<String>): Boolean {
+        val candVariants = holidayEventVariants(candidate)
+        return candVariants.any { it in targetVariants }
+    }
+
+    internal fun holidayEventVariants(name: String): Set<String> {
+        val variants = LinkedHashSet<String>()
+        fun addNormalized(raw: String) {
+            val n = normalizeEventName(raw)
+            if (n.isNotEmpty()) {
+                variants.add(n)
+                val noPrefix = n
+                    .removePrefix("श्री ")
+                    .removePrefix("भारतरत्न ")
+                    .trim()
+                if (noPrefix.isNotEmpty()) variants.add(noPrefix)
+            }
+        }
+
+        addNormalized(name)
+        addNormalized(EventHonorificEngine.cleanFestivalNameForBanner(name))
+
+        // "/" ने विभागलेले भाग (उदा. "दिवाळी पाडवा / बलिप्रतिपदा")
+        val slashParts = name.split("/")
+        for (part in slashParts) {
+            val trimmedPart = part.trim()
+            if (trimmedPart.isEmpty()) continue
+            addNormalized(trimmedPart)
+
+            // कंसाबाहेरील मुख्य नाव (उदा. "दसरा (विजयादशमी)" -> "दसरा", "लक्ष्मीपूजन (दिवाळी)" -> "लक्ष्मीपूजन")
+            val beforeParen = trimmedPart.substringBefore("(").trim()
+            if (beforeParen.isNotEmpty()) {
+                addNormalized(beforeParen)
+            }
+
+            // कंसातील पर्यायी नाव (उदा. "विजयादशमी", "दिवाळी", "होळी", "नाताळ")
+            val parenRegex = Regex("\\(([^)]+)\\)")
+            for (match in parenRegex.findAll(trimmedPart)) {
+                val inner = match.groupValues.getOrNull(1)?.trim().orEmpty()
+                if (inner.length >= 3) {
+                    addNormalized(inner)
+                }
+            }
+        }
+        return variants
     }
 
     private fun isSameEvent(candidate: String, rawNorm: String, cleanNorm: String): Boolean {
@@ -162,28 +272,54 @@ object StatusPhotoRepository {
             val manifest = readLocalManifest(context) ?: return@withContext null
             val item = findMatchingItem(manifest.items, date, eventName) ?: return@withContext null
             val photoFile = File(getCacheDir(context), item.fileName)
-            if (!photoFile.exists() || photoFile.length() <= 0L) return@withContext null
-
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(photoFile.absolutePath, bounds)
-            var sampleSize = 1
-            val maxDim = 1080
-            if (bounds.outWidth > maxDim || bounds.outHeight > maxDim) {
-                val halfW = bounds.outWidth / 2
-                val halfH = bounds.outHeight / 2
-                while ((halfW / sampleSize) >= maxDim && (halfH / sampleSize) >= maxDim) {
-                    sampleSize *= 2
-                }
-            }
-            val opts = BitmapFactory.Options().apply {
-                inSampleSize = sampleSize
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
-            BitmapFactory.decodeFile(photoFile.absolutePath, opts)
+            decodePortraitFile(photoFile, maxDim = 1080)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to decode portrait for $date / $eventName: ${e.message}")
             null
         }
+    }
+
+    suspend fun getPortraitForHoliday(
+        context: Context,
+        date: String,
+        holidayName: String,
+        maxDim: Int = 256
+    ): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            val manifest = readLocalManifest(context) ?: return@withContext null
+            val item = findMatchingHolidayItem(manifest.items, date, holidayName) ?: return@withContext null
+            val cacheKey = "${activeLang(context)}|${item.fileName}|$maxDim"
+            thumbnailCache[cacheKey]?.takeIf { !it.isRecycled }?.let { return@withContext it }
+
+            val photoFile = File(getCacheDir(context), item.fileName)
+            val decoded = decodePortraitFile(photoFile, maxDim = maxDim)
+            if (decoded != null) {
+                thumbnailCache[cacheKey] = decoded
+            }
+            decoded
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to decode holiday portrait for $date / $holidayName: ${e.message}")
+            null
+        }
+    }
+
+    private fun decodePortraitFile(photoFile: File, maxDim: Int): Bitmap? {
+        if (!photoFile.exists() || photoFile.length() <= 0L) return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(photoFile.absolutePath, bounds)
+        var sampleSize = 1
+        if (bounds.outWidth > maxDim || bounds.outHeight > maxDim) {
+            val halfW = bounds.outWidth / 2
+            val halfH = bounds.outHeight / 2
+            while ((halfW / sampleSize) >= maxDim && (halfH / sampleSize) >= maxDim) {
+                sampleSize *= 2
+            }
+        }
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        return BitmapFactory.decodeFile(photoFile.absolutePath, opts)
     }
 
     suspend fun syncManifestAndPhotos(
@@ -244,6 +380,7 @@ object StatusPhotoRepository {
                 }
             }
 
+            thumbnailCache.clear()
             prefs.edit().putInt(prefKey, remoteVersion).apply()
             safeLogD("Status photos synced ($lang): version=$remoteVersion, items=${manifest.items.size}")
         } catch (e: Exception) {

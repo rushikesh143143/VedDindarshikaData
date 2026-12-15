@@ -112,4 +112,23 @@ class LocalizedDialogsAndMonthsTest {
         val marathiSections = visibleBackPageSections(isGoldSilverEnabled = true, isEnglish = false)
         assertTrue(marathiSections.contains(BackPageSection.AARTI_SANGRAH))
     }
+
+    @Test
+    fun goldSilverRates_differAcrossAllDistrictCitiesInBothLanguages() {
+        val ctx = LanguageOnboardingTest.createMockPrefsContext(prefsStore)
+
+        LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_ENGLISH, markChosen = true)
+        val enCities = listOf("Mumbai / Pune", "Nagpur", "Nashik", "Kolhapur")
+        val enGoldRates = enCities.map { GoldSilverRateDataSource.getRates(ctx, it).gold24k }.toSet()
+        val enSilverRates = enCities.map { GoldSilverRateDataSource.getRates(ctx, it).silver1kg }.toSet()
+        assertEquals(4, enGoldRates.size)
+        assertEquals(4, enSilverRates.size)
+
+        LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_MARATHI, markChosen = true)
+        val mrCities = listOf("मुंबई / पुणे", "नागपूर", "नाशिक", "कोल्हापूर")
+        val mrGoldRates = mrCities.map { GoldSilverRateDataSource.getRates(ctx, it).gold24k }.toSet()
+        val mrSilverRates = mrCities.map { GoldSilverRateDataSource.getRates(ctx, it).silver1kg }.toSet()
+        assertEquals(4, mrGoldRates.size)
+        assertEquals(4, mrSilverRates.size)
+    }
 }

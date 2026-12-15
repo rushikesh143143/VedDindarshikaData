@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -339,59 +341,63 @@ fun BannerAdView(
         return
     }
 
-    var isAdLoaded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    var currentAdSize by androidx.compose.runtime.remember(context) {
-        androidx.compose.runtime.mutableStateOf(AdManager.getAdaptiveAdSize(context))
+    var isAdLoaded by remember { mutableStateOf(false) }
+    var currentAdSize by remember(context) {
+        mutableStateOf(AdManager.getAdaptiveAdSize(context))
     }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(if (isAdLoaded) currentAdSize.height.dp else 0.dp)
-            .background(if (isAdLoaded) Color.White else Color.Transparent),
+            .background(if (isAdLoaded) Color.White else Color.Transparent)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val displayHeight = if (isAdLoaded) placeable.height else 0
+                layout(placeable.width, displayHeight) {
+                    if (isAdLoaded) {
+                        placeable.placeRelative(0, 0)
+                    }
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxWidth(),
-            factory = { ctx ->
-                val adCtx = ctx.findActivity() ?: ctx
-                AdView(adCtx).apply {
-                    LanguageManager.ensureResourcesMatchLanguage(ctx)
-                    setAdSize(currentAdSize)
-                    this.adUnitId = adUnitId
-                    adListener = object : AdListener() {
-                        override fun onAdLoaded() {
-                            isAdLoaded = true
-                            LanguageManager.ensureResourcesMatchLanguage(ctx)
-                            Log.d("AdManager", "Banner ad successfully loaded ($currentAdSize) [Unit: $adUnitId]")
-                        }
+        key(currentAdSize, adUnitId) {
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(currentAdSize.height.dp),
+                factory = { ctx ->
+                    val adCtx = ctx.findActivity() ?: ctx
+                    AdView(adCtx).apply {
+                        LanguageManager.ensureResourcesMatchLanguage(ctx)
+                        setAdSize(currentAdSize)
+                        this.adUnitId = adUnitId
+                        adListener = object : AdListener() {
+                            override fun onAdLoaded() {
+                                isAdLoaded = true
+                                LanguageManager.ensureResourcesMatchLanguage(ctx)
+                                Log.d("AdManager", "Banner ad successfully loaded ($currentAdSize) [Unit: $adUnitId]")
+                            }
 
-                        override fun onAdFailedToLoad(error: LoadAdError) {
-                            LanguageManager.ensureResourcesMatchLanguage(ctx)
-                            Log.w("AdManager", "Banner ad failed to load ($currentAdSize): ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
-                            if (currentAdSize != AdSize.BANNER) {
-                                currentAdSize = AdSize.BANNER
-                                setAdSize(AdSize.BANNER)
-                                loadAd(AdRequest.Builder().build())
-                            } else {
-                                isAdLoaded = false
+                            override fun onAdFailedToLoad(error: LoadAdError) {
+                                LanguageManager.ensureResourcesMatchLanguage(ctx)
+                                Log.w("AdManager", "Banner ad failed to load ($currentAdSize): ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
+                                if (currentAdSize != AdSize.BANNER) {
+                                    isAdLoaded = false
+                                    currentAdSize = AdSize.BANNER
+                                } else {
+                                    isAdLoaded = false
+                                }
                             }
                         }
+                        loadAd(AdRequest.Builder().build())
                     }
-                    loadAd(AdRequest.Builder().build())
+                },
+                onRelease = { adView ->
+                    runCatching { adView.destroy() }
                 }
-            },
-            update = { adView ->
-                runCatching {
-                    if (adView.adSize != currentAdSize) {
-                        adView.setAdSize(currentAdSize)
-                    }
-                }
-            },
-            onRelease = { adView ->
-                runCatching { adView.destroy() }
-            }
-        )
+            )
+        }
     }
 }
 

@@ -116,7 +116,7 @@ fun TodayEventMarqueeTicker(
             ) {
                 Box(
                     modifier = Modifier
-                        .width(42.dp)
+                        .width(46.dp)
                         .height(28.dp)
                         .background(KalnirnayPrimaryBlue),
                     contentAlignment = Alignment.Center
@@ -126,7 +126,9 @@ fun TodayEventMarqueeTicker(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 

@@ -77,4 +77,32 @@ class StatusPhotoRepositoryTest {
         assertTrue(activeNested.exists())
         assertFalse(staleNested.exists())
     }
+
+    @Test
+    fun findMatchingHolidayItem_matchesParentheticalAndPrefixVariantsEvenWithoutRepeatYearly() {
+        val items = listOf(
+            StatusPhotoItem(id = "1", date = "2026-09-14", event = "श्री गणेश चतुर्थी", fileName = "ganesh.png", repeatYearly = false),
+            StatusPhotoItem(id = "2", date = "2026-10-20", event = "दसरा", fileName = "dasara.png", repeatYearly = false),
+            StatusPhotoItem(id = "3", date = "2026-11-08", event = "लक्ष्मीपूजन", fileName = "lakshmi.png", repeatYearly = false),
+            StatusPhotoItem(id = "4", date = "2026-04-14", event = "भारतरत्न डॉ. बाबासाहेब आंबेडकर जयंती", fileName = "ambedkar.png", repeatYearly = false),
+            StatusPhotoItem(id = "5", date = "2026-11-10", event = "बलिप्रतिपदा", fileName = "padwa.png", repeatYearly = false)
+        )
+
+        assertEquals("ganesh.png", StatusPhotoRepository.findMatchingHolidayItem(items, "2027-09-04", "गणेश चतुर्थी")?.fileName)
+        assertEquals("dasara.png", StatusPhotoRepository.findMatchingHolidayItem(items, "2027-10-09", "दसरा (विजयादशमी)")?.fileName)
+        assertEquals("lakshmi.png", StatusPhotoRepository.findMatchingHolidayItem(items, "2027-10-28", "लक्ष्मीपूजन (दिवाळी)")?.fileName)
+        assertEquals("ambedkar.png", StatusPhotoRepository.findMatchingHolidayItem(items, "2027-04-14", "डॉ. बाबासाहेब आंबेडकर जयंती")?.fileName)
+        assertEquals("padwa.png", StatusPhotoRepository.findMatchingHolidayItem(items, "2027-10-30", "दिवाळी पाडवा / बलिप्रतिपदा")?.fileName)
+        assertNull(StatusPhotoRepository.findMatchingHolidayItem(items, "2026-04-03", "गुड फ्रायडे"))
+    }
+
+    @Test
+    fun extractHolidayInitialBadge_preservesDevanagariConjunctsAndMatras() {
+        assertEquals("प्र", com.marathi.vedcalendar.ui.backpage.extractHolidayInitialBadge("प्रजासत्ताक दिन"))
+        assertEquals("स्वा", com.marathi.vedcalendar.ui.backpage.extractHolidayInitialBadge("स्वातंत्र्य दिन"))
+        assertEquals("ख्रि", com.marathi.vedcalendar.ui.backpage.extractHolidayInitialBadge("ख्रिसमस (नाताळ)"))
+        assertEquals("डॉ", com.marathi.vedcalendar.ui.backpage.extractHolidayInitialBadge("डॉ. बाबासाहेब आंबेडकर जयंती"))
+        assertEquals("म", com.marathi.vedcalendar.ui.backpage.extractHolidayInitialBadge("महात्मा गांधी जयंती"))
+        assertEquals("R", com.marathi.vedcalendar.ui.backpage.extractHolidayInitialBadge("Republic Day"))
+    }
 }

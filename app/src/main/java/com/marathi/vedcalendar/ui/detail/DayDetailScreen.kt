@@ -582,22 +582,6 @@ private fun MainDateDisplayCard(
                             )
                         }
                     }
-                    if (day.isShubhDiwas) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = Color(0xFFFEF2F2),
-                            border = BorderStroke(0.8.dp, Color(0xFFFECACA))
-                        ) {
-                            Text(
-                                text = stringResource(R.string.shubh_divas),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = KalnirnayRed,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
                 }
 
                 Surface(
@@ -740,6 +724,22 @@ private fun MainDateDisplayCard(
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF334155)
                     )
+
+                    if (day.isShubhDiwas) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = KalnirnayPrimaryBlue
+                        ) {
+                            Text(
+                                text = stringResource(R.string.shubh_divas),
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.5.dp)
+                            )
+                        }
+                    }
                 }
             }
 
