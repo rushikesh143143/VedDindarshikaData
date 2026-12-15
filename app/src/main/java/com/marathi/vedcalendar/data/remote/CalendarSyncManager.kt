@@ -24,7 +24,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 data class LanguageVersionConfig(
-    @SerializedName("enabled") val enabled: Boolean = true,
+    @SerializedName("enabled") val enabled: Boolean? = true,
     @SerializedName("name") val name: String = "",
     @SerializedName("base_path") val basePath: String = "",
     @SerializedName("version") val version: Int = 1,
@@ -166,6 +166,10 @@ class CalendarSyncManager(private val context: Context) {
         }
 
         private val sharedGson = Gson()
+
+        internal fun resolveEnglishEnabled(versionResponse: VersionResponse): Boolean {
+            return versionResponse.languages?.get(LanguageManager.LANG_ENGLISH)?.enabled ?: true
+        }
 
         internal fun resolveLanguageBundle(versionResponse: VersionResponse, lang: String): ResolvedLangBundle {
             if (lang == LanguageManager.LANG_MARATHI) {
@@ -671,6 +675,7 @@ class CalendarSyncManager(private val context: Context) {
         FeatureFlags.setStatusShareEnabled(context, response.enableStatusShare)
         FeatureFlags.setTodayMarqueeEnabled(context, response.enableTodayMarquee)
         FeatureFlags.setGoldSilverEnabled(context, response.enableGoldSilver)
+        FeatureFlags.setEnglishLanguageEnabled(context, resolveEnglishEnabled(response))
         FeatureFlags.updateAdFlags(
             context = context,
             enableAds = response.enableAds,

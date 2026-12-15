@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
 import com.marathi.vedcalendar.ui.navigation.CalendarNavGraph
 import com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme
+import com.marathi.vedcalendar.util.FeatureFlags
 import com.marathi.vedcalendar.util.InAppUpdateManager
 import com.marathi.vedcalendar.util.LanguageManager
 import androidx.lifecycle.Lifecycle
@@ -117,12 +119,36 @@ class MainActivity : ComponentActivity() {
         setContent {
             val activeLang = LanguageManager.currentLangState
             val syncTick = LanguageManager.resourceSyncTick
+            val isEnglishEnabled = FeatureFlags.isEnglishLanguageEnabled
             val localizedContext = remember(activeLang, syncTick) {
                 LanguageManager.wrapActivityContextForLang(this@MainActivity, activeLang)
             }
             val localizedConfig = remember(localizedContext, activeLang, syncTick) {
                 LanguageManager.createLocalizedConfig(localizedContext, activeLang)
             }
+
+            LaunchedEffect(isEnglishEnabled, activeLang) {
+                if (!isEnglishEnabled && activeLang == LanguageManager.LANG_ENGLISH) {
+                    val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
+                    val marathiReady = withContext(Dispatchers.IO) {
+                        val empty = syncManager.isDatabaseEmpty(lang = LanguageManager.LANG_MARATHI)
+                        if (!empty) {
+                            true
+                        } else {
+                            syncManager.syncData(forceDownload = false, lang = LanguageManager.LANG_MARATHI) { _, _ -> }.isSuccess
+                        }
+                    }
+                    if (marathiReady) {
+                        LanguageManager.setSelectedLanguage(
+                            this@MainActivity,
+                            LanguageManager.LANG_MARATHI,
+                            markChosen = true
+                        )
+                        handleLanguageChanged(container)
+                    }
+                }
+            }
+
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
                 LocalConfiguration provides localizedConfig,
@@ -140,22 +166,7 @@ class MainActivity : ComponentActivity() {
                         onRequestPermission = { onComplete ->
                             requestNotificationPermission(onComplete)
                         },
-                        onLanguageChanged = {
-                            LanguageManager.applyLanguageToContextResources(
-                                this@MainActivity,
-                                LanguageManager.currentLangState
-                            )
-                            com.marathi.vedcalendar.data.datasource.PanchangExtrasDataSource.clearCache()
-                            com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.clearCache()
-                            com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.clearCache()
-                            container.localDataSource.clearCache()
-                            com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(this@MainActivity)
-                            com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(this@MainActivity)
-                            com.marathi.vedcalendar.util.DailyNotificationManager(this@MainActivity).scheduleNextDailyNotification()
-                            lifecycleScope.launch(Dispatchers.IO) {
-                                com.marathi.vedcalendar.util.DynamicShortcutHelper.updateDynamicShortcuts(this@MainActivity)
-                            }
-                        }
+                        onLanguageChanged = { handleLanguageChanged(container) }
                     )
 
                     if (inAppUpdateManager.isUpdateAvailable || isUpdateRequired) {
@@ -170,6 +181,23 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun handleLanguageChanged(container: com.marathi.vedcalendar.di.AppContainer) {
+        LanguageManager.applyLanguageToContextResources(
+            this@MainActivity,
+            LanguageManager.currentLangState
+        )
+        com.marathi.vedcalendar.data.datasource.PanchangExtrasDataSource.clearCache()
+        com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.clearCache()
+        com.marathi.vedcalendar.data.datasource.GoldSilverRateDataSource.clearCache()
+        container.localDataSource.clearCache()
+        com.marathi.vedcalendar.widget.CalendarWidgetProvider.updateAllWidgets(this@MainActivity)
+        com.marathi.vedcalendar.widget.UpcomingFestivalsWidgetProvider.updateAllWidgets(this@MainActivity)
+        com.marathi.vedcalendar.util.DailyNotificationManager(this@MainActivity).scheduleNextDailyNotification()
+        lifecycleScope.launch(Dispatchers.IO) {
+            com.marathi.vedcalendar.util.DynamicShortcutHelper.updateDynamicShortcuts(this@MainActivity)
         }
     }
 

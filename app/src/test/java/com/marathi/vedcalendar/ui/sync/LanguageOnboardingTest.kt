@@ -3,6 +3,7 @@ package com.marathi.vedcalendar.ui.sync
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import com.marathi.vedcalendar.util.FeatureFlags
 import com.marathi.vedcalendar.util.LanguageManager
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,11 +20,13 @@ class LanguageOnboardingTest {
     @Before
     fun setUp() {
         LanguageManager.resetForTest()
+        FeatureFlags.resetForTest()
         prefsStore = mutableMapOf()
     }
 
     @After
     fun tearDown() {
+        FeatureFlags.resetForTest()
         LanguageManager.resetForTest()
     }
 
@@ -56,13 +59,31 @@ class LanguageOnboardingTest {
     }
 
     @Test
-    fun orderedOptions_englishIsFirstAndMarathiIsSecond() {
-        val options = LanguageDialogConfig.getOrderedOptions()
+    fun orderedOptions_englishIsFirstAndMarathiIsSecond_andHidesEnglishWhenDisabled() {
+        val options = LanguageDialogConfig.getOrderedOptions(isEnglishEnabled = true)
         assertEquals(2, options.size)
         assertEquals(LanguageManager.LANG_ENGLISH, options[0].langCode)
         assertEquals("English", options[0].title)
         assertEquals(LanguageManager.LANG_MARATHI, options[1].langCode)
         assertEquals("मराठी (Marathi)", options[1].title)
+
+        val disabledOptions = LanguageDialogConfig.getOrderedOptions(isEnglishEnabled = false)
+        assertEquals(1, disabledOptions.size)
+        assertEquals(LanguageManager.LANG_MARATHI, disabledOptions[0].langCode)
+    }
+
+    @Test
+    fun featureFlags_englishLanguageFlagPersistsAndUpdatesReactiveState() {
+        val ctx = createMockPrefsContext(prefsStore)
+        assertTrue(FeatureFlags.isEnglishLanguageEnabled(ctx))
+
+        FeatureFlags.setEnglishLanguageEnabled(ctx, false)
+        assertFalse(FeatureFlags.isEnglishLanguageEnabled)
+        assertFalse(FeatureFlags.isEnglishLanguageEnabled(ctx))
+
+        FeatureFlags.setEnglishLanguageEnabled(ctx, true)
+        assertTrue(FeatureFlags.isEnglishLanguageEnabled)
+        assertTrue(FeatureFlags.isEnglishLanguageEnabled(ctx))
     }
 
     @Test

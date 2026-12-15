@@ -73,4 +73,25 @@ class CalendarSyncIsolationTest {
         assertEquals("aarti_data_synced.json", mrAarti)
         assertEquals("aarti_data_synced_en.json", enAarti)
     }
+
+    @Test
+    fun resolveEnglishEnabled_respectsJsonFlagAndDefaultsSafelyToTrue() {
+        val enTrue = CalendarSyncManager.parseVersionResponse(
+            """{"version": 10, "languages": {"en": {"enabled": true}}}"""
+        )
+        val enFalse = CalendarSyncManager.parseVersionResponse(
+            """{"version": 10, "languages": {"en": {"enabled": false}}}"""
+        )
+        val enOmittedEnabled = CalendarSyncManager.parseVersionResponse(
+            """{"version": 10, "languages": {"en": {"version": 5}}}"""
+        )
+        val noLanguages = CalendarSyncManager.parseVersionResponse(
+            """{"version": 10}"""
+        )
+
+        assertEquals(true, CalendarSyncManager.resolveEnglishEnabled(enTrue))
+        assertEquals(false, CalendarSyncManager.resolveEnglishEnabled(enFalse))
+        assertEquals(true, CalendarSyncManager.resolveEnglishEnabled(enOmittedEnabled))
+        assertEquals(true, CalendarSyncManager.resolveEnglishEnabled(noLanguages))
+    }
 }

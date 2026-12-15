@@ -66,20 +66,26 @@ object LanguageDialogConfig {
         }
     }
 
-    fun getOrderedOptions(): List<LanguageDialogOption> = listOf(
-        LanguageDialogOption(
-            langCode = LanguageManager.LANG_ENGLISH,
-            badgeText = "EN",
-            title = "English",
-            subtitle = "Calendar, Panchang & Festivals in English"
-        ),
-        LanguageDialogOption(
-            langCode = LanguageManager.LANG_MARATHI,
-            badgeText = "मरा",
-            title = "मराठी (Marathi)",
-            subtitle = "पारंपारिक मराठी दिनदर्शिका व पंचांग"
+    fun getOrderedOptions(isEnglishEnabled: Boolean = true): List<LanguageDialogOption> = buildList {
+        if (isEnglishEnabled) {
+            add(
+                LanguageDialogOption(
+                    langCode = LanguageManager.LANG_ENGLISH,
+                    badgeText = "EN",
+                    title = "English",
+                    subtitle = "Calendar, Panchang & Festivals in English"
+                )
+            )
+        }
+        add(
+            LanguageDialogOption(
+                langCode = LanguageManager.LANG_MARATHI,
+                badgeText = "मरा",
+                title = "मराठी (Marathi)",
+                subtitle = "पारंपारिक मराठी दिनदर्शिका व पंचांग"
+            )
         )
-    )
+    }
 }
 
 /**
@@ -93,8 +99,13 @@ fun LanguageSelectionDialog(
     onDismiss: () -> Unit = {},
     onLanguageConfirmed: (String) -> Unit
 ) {
-    var selectedLang by remember(initialLang) { mutableStateOf(initialLang) }
-    val options = remember { LanguageDialogConfig.getOrderedOptions() }
+    val isEnglishEnabled = com.marathi.vedcalendar.util.FeatureFlags.isEnglishLanguageEnabled
+    val options = remember(isEnglishEnabled) { LanguageDialogConfig.getOrderedOptions(isEnglishEnabled) }
+    var selectedLang by remember(initialLang, options) {
+        val validInitial = if (options.any { it.langCode == initialLang }) initialLang
+        else options.firstOrNull()?.langCode ?: LanguageManager.LANG_MARATHI
+        mutableStateOf(validInitial)
+    }
 
     val dialogLang = if (forceEnglishUi) LanguageManager.LANG_ENGLISH else LanguageManager.currentLangState
     ProvideLocalizedContext(langCode = dialogLang) {

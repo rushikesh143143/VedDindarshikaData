@@ -21,6 +21,7 @@ object FeatureFlags {
     const val PREF_INTERSTITIAL_INTERVAL = "pref_interstitial_interval"
     const val PREF_ENABLE_TODAY_MARQUEE = "pref_enable_today_marquee"
     const val PREF_ENABLE_GOLD_SILVER = "pref_enable_gold_silver"
+    const val PREF_ENABLE_ENGLISH_LANGUAGE = "pref_enable_english_language"
 
     private var initialized = false
 
@@ -43,6 +44,8 @@ object FeatureFlags {
         private set
     var isGoldSilverEnabled by mutableStateOf(false)
         private set
+    var isEnglishLanguageEnabled by mutableStateOf(true)
+        private set
 
     fun init(context: Context) {
         if (initialized) return
@@ -57,6 +60,7 @@ object FeatureFlags {
         val statusShare = prefs.getBoolean(PREF_ENABLE_STATUS_SHARE, true)
         val todayMarquee = prefs.getBoolean(PREF_ENABLE_TODAY_MARQUEE, false)
         val goldSilver = prefs.getBoolean(PREF_ENABLE_GOLD_SILVER, false)
+        val englishLang = prefs.getBoolean(PREF_ENABLE_ENGLISH_LANGUAGE, true)
 
         isAdsEnabled = ads
         isBannerAdsEnabled = ads && banner
@@ -67,6 +71,39 @@ object FeatureFlags {
         isStatusShareEnabled = statusShare
         isTodayMarqueeEnabled = todayMarquee
         isGoldSilverEnabled = goldSilver
+        isEnglishLanguageEnabled = englishLang
+    }
+
+    internal fun resetForTest() {
+        initialized = false
+        isAdsEnabled = true
+        isBannerAdsEnabled = true
+        isInterstitialAdsEnabled = true
+        isNativeAdsEnabled = true
+        isForceTestAds = false
+        interstitialInterval = 3
+        isStatusShareEnabled = true
+        isTodayMarqueeEnabled = false
+        isGoldSilverEnabled = false
+        isEnglishLanguageEnabled = true
+    }
+
+    /**
+     * English भाषा रिमोटली (version.json वरून) सुरू आहे का हे तपासणे
+     */
+    fun isEnglishLanguageEnabled(context: Context): Boolean {
+        init(context)
+        return isEnglishLanguageEnabled
+    }
+
+    /**
+     * रिमोटली (version.json वरून) किंवा लोकली English भाषा ऑन/ऑफ फ्लॅग अपडेट करणे
+     */
+    fun setEnglishLanguageEnabled(context: Context, enabled: Boolean) {
+        init(context)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(PREF_ENABLE_ENGLISH_LANGUAGE, enabled).apply()
+        isEnglishLanguageEnabled = enabled
     }
 
     /**

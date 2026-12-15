@@ -176,17 +176,21 @@ fun SettingsScreen(
                 .padding(bottom = 16.dp)
         ) {
             Column {
-                SettingsClickableItem(
-                    icon = Icons.Default.Language,
-                    title = stringResource(R.string.settings_language_title),
-                    subtitle = if (currentLang == LanguageManager.LANG_ENGLISH) {
-                        stringResource(R.string.settings_language_english)
-                    } else {
-                        stringResource(R.string.settings_language_marathi)
-                    },
-                    onClick = { showLanguageDialog = true }
-                )
-                HorizontalDivider(color = Color(0xFFF1F5F9))
+                val showLanguageOption = com.marathi.vedcalendar.util.FeatureFlags.isEnglishLanguageEnabled ||
+                    currentLang == LanguageManager.LANG_ENGLISH
+                if (showLanguageOption) {
+                    SettingsClickableItem(
+                        icon = Icons.Default.Language,
+                        title = stringResource(R.string.settings_language_title),
+                        subtitle = if (currentLang == LanguageManager.LANG_ENGLISH) {
+                            stringResource(R.string.settings_language_english)
+                        } else {
+                            stringResource(R.string.settings_language_marathi)
+                        },
+                        onClick = { showLanguageDialog = true }
+                    )
+                    HorizontalDivider(color = Color(0xFFF1F5F9))
+                }
                 SettingsClickableItem(
                     icon = Icons.Default.Star,
                     title = stringResource(R.string.settings_rate_app_title),

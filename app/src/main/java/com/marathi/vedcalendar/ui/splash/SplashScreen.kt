@@ -187,12 +187,37 @@ fun SplashScreen(
             delay(150)
             loaderProgress = 0.25f
             loadingStatusText = strLoading2
-            delay(200)
+            kotlinx.coroutines.withTimeoutOrNull(2500L) {
+                syncManager.syncFeatureFlagsOnly()
+            }
+            delay(100)
 
+            val isEnglishEnabled = com.marathi.vedcalendar.util.FeatureFlags.isEnglishLanguageEnabled
             if (!com.marathi.vedcalendar.util.LanguageManager.hasChosenLanguage(context)) {
-                showLanguageDialog = true
+                if (isEnglishEnabled) {
+                    showLanguageDialog = true
+                } else {
+                    com.marathi.vedcalendar.util.LanguageManager.setSelectedLanguage(
+                        context = context,
+                        langCode = com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI,
+                        markChosen = true
+                    )
+                    onLanguageChanged()
+                    proceedAfterLanguageChosen(com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI)
+                }
             } else {
-                proceedAfterLanguageChosen()
+                val chosen = if (!isEnglishEnabled && activeLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) {
+                    com.marathi.vedcalendar.util.LanguageManager.setSelectedLanguage(
+                        context = context,
+                        langCode = com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI,
+                        markChosen = true
+                    )
+                    onLanguageChanged()
+                    com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI
+                } else {
+                    activeLang()
+                }
+                proceedAfterLanguageChosen(chosen)
             }
         }
     }
