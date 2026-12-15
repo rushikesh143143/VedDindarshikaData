@@ -1,5 +1,5 @@
 {
-  "version": 126,
+  "version": 127,
   "last_updated": "2026-12-15",
   "active_years": [
     2026,
@@ -41,7 +41,7 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 12,
+  "status_photos_version": 13,
   "status_photos_file": "status_photos_manifest.json",
   "status_titles_version": 9,
   "status_titles_file": "status_titles.json",
@@ -50,7 +50,7 @@
       "enabled": true,
       "name": "English",
       "base_path": "english/",
-      "version": 9,
+      "version": 10,
       "last_updated": "2026-12-15",
       "active_years": [
         2026,
@@ -59,7 +59,7 @@
       "aarti_version": 1,
       "aarti_file": "aarti_data.enc",
       "rashi_version": 1,
-      "status_photos_version": 3,
+      "status_photos_version": 4,
       "status_photos_file": "status_photos_manifest.json",
       "status_titles_version": 2,
       "status_titles_file": "status_titles.json",
