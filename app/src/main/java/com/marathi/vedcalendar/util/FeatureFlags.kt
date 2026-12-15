@@ -17,6 +17,7 @@ object FeatureFlags {
     const val PREF_ENABLE_BANNER_ADS = "pref_enable_banner_ads"
     const val PREF_ENABLE_INTERSTITIAL_ADS = "pref_enable_interstitial_ads"
     const val PREF_ENABLE_NATIVE_ADS = "pref_enable_native_ads"
+    const val PREF_ENABLE_REWARDED_ADS = "pref_enable_rewarded_ads"
     const val PREF_FORCE_TEST_ADS = "pref_force_test_ads"
     const val PREF_INTERSTITIAL_INTERVAL = "pref_interstitial_interval"
     const val PREF_ENABLE_TODAY_MARQUEE = "pref_enable_today_marquee"
@@ -33,6 +34,8 @@ object FeatureFlags {
     var isInterstitialAdsEnabled by mutableStateOf(true)
         private set
     var isNativeAdsEnabled by mutableStateOf(true)
+        private set
+    var isRewardedAdsEnabled by mutableStateOf(true)
         private set
     var isForceTestAds by mutableStateOf(false)
         private set
@@ -55,6 +58,7 @@ object FeatureFlags {
         val banner = prefs.getBoolean(PREF_ENABLE_BANNER_ADS, true)
         val interstitial = prefs.getBoolean(PREF_ENABLE_INTERSTITIAL_ADS, true)
         val native = prefs.getBoolean(PREF_ENABLE_NATIVE_ADS, true)
+        val rewarded = prefs.getBoolean(PREF_ENABLE_REWARDED_ADS, true)
         val forceTest = prefs.getBoolean(PREF_FORCE_TEST_ADS, false)
         val interval = prefs.getInt(PREF_INTERSTITIAL_INTERVAL, 3)
         val statusShare = prefs.getBoolean(PREF_ENABLE_STATUS_SHARE, true)
@@ -66,6 +70,7 @@ object FeatureFlags {
         isBannerAdsEnabled = ads && banner
         isInterstitialAdsEnabled = ads && interstitial
         isNativeAdsEnabled = ads && native
+        isRewardedAdsEnabled = ads && rewarded
         isForceTestAds = forceTest
         interstitialInterval = interval
         isStatusShareEnabled = statusShare
@@ -80,6 +85,7 @@ object FeatureFlags {
         isBannerAdsEnabled = true
         isInterstitialAdsEnabled = true
         isNativeAdsEnabled = true
+        isRewardedAdsEnabled = true
         isForceTestAds = false
         interstitialInterval = 3
         isStatusShareEnabled = true
@@ -184,6 +190,14 @@ object FeatureFlags {
     }
 
     /**
+     * रिवॉर्डेड (Rewarded) जाहिराती सुरू आहेत का हे तपासणे
+     */
+    fun isRewardedAdsEnabled(context: Context): Boolean {
+        init(context)
+        return isRewardedAdsEnabled
+    }
+
+    /**
      * थेट Google Test Ads दाखवायच्या आहेत का (रिलीज मोडमध्येही टेस्ट करण्यासाठी)
      */
     fun isForceTestAds(context: Context): Boolean {
@@ -209,7 +223,8 @@ object FeatureFlags {
         enableInterstitialAds: Boolean,
         forceTestAds: Boolean,
         interstitialInterval: Int,
-        enableNativeAds: Boolean = true
+        enableNativeAds: Boolean = true,
+        enableRewardedAds: Boolean = true
     ) {
         init(context)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -218,6 +233,7 @@ object FeatureFlags {
             .putBoolean(PREF_ENABLE_BANNER_ADS, enableBannerAds)
             .putBoolean(PREF_ENABLE_INTERSTITIAL_ADS, enableInterstitialAds)
             .putBoolean(PREF_ENABLE_NATIVE_ADS, enableNativeAds)
+            .putBoolean(PREF_ENABLE_REWARDED_ADS, enableRewardedAds)
             .putBoolean(PREF_FORCE_TEST_ADS, forceTestAds)
             .putInt(PREF_INTERSTITIAL_INTERVAL, interstitialInterval)
             .apply()
@@ -226,6 +242,7 @@ object FeatureFlags {
         isBannerAdsEnabled = enableAds && enableBannerAds
         isInterstitialAdsEnabled = enableAds && enableInterstitialAds
         isNativeAdsEnabled = enableAds && enableNativeAds
+        isRewardedAdsEnabled = enableAds && enableRewardedAds
         isForceTestAds = forceTestAds
         this.interstitialInterval = interstitialInterval
     }

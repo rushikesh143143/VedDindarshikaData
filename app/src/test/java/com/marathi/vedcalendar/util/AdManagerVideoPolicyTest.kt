@@ -95,4 +95,28 @@ class AdManagerVideoPolicyTest {
         assertEquals(AdConfig.TEST_NATIVE_VIDEO_AD_UNIT_ID, AdConfig.nativeAdUnitId(videoOnly = true))
         assertEquals(AdConfig.TEST_NATIVE_VIDEO_AD_UNIT_ID, AdConfig.NATIVE_AD_UNIT_ID)
     }
+
+    @Test
+    fun adConfig_testModeUsesOfficialRewardedTestUnitId() {
+        assertEquals("ca-app-pub-3940256099942544/5224354917", AdConfig.TEST_REWARDED_AD_UNIT_ID)
+        assertEquals(AdConfig.TEST_REWARDED_AD_UNIT_ID, AdConfig.REWARDED_AD_UNIT_ID)
+    }
+
+    @Test
+    fun rewardedUnlock_resetsOnNextCalendarDayAtMidnight() {
+        assertFalse(AdManager.isUnlockedForDate(null, "2026-12-15"))
+        assertFalse(AdManager.isUnlockedForDate("", "2026-12-15"))
+        assertTrue(AdManager.isUnlockedForDate("2026-12-15", "2026-12-15"))
+        // After 12:00 AM midnight rollover to next day
+        assertFalse(AdManager.isUnlockedForDate("2026-12-15", "2026-12-16"))
+    }
+
+    @Test
+    fun interstitialCooldown_suppressesImmediatelyAfterRewardedAd() {
+        val shownAt = 1_000_000L
+        assertFalse(AdManager.isWithinCooldown(0L, nowMs = shownAt))
+        assertTrue(AdManager.isWithinCooldown(shownAt, nowMs = shownAt + 10_000L, cooldownMs = 60_000L))
+        assertFalse(AdManager.isWithinCooldown(shownAt, nowMs = shownAt + 60_000L, cooldownMs = 60_000L))
+        assertFalse(AdManager.isWithinCooldown(shownAt, nowMs = shownAt + 120_000L, cooldownMs = 60_000L))
+    }
 }

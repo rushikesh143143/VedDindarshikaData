@@ -384,6 +384,18 @@
     <string name="ad_badge_label">जाहिरात</string>
     <string name="ad_cta_fallback">अधिक माहिती</string>
 
+    <!-- Rewarded Ad Status Share Unlock -->
+    <string name="rewarded_unlock_title">व्हॉट्सॲप स्टेटस शेअर अनलॉक करा</string>
+    <string name="rewarded_unlock_message">हे फीचर वापरण्यासाठी तुम्हाला १ छोटी जाहिरात पहावी लागेल.</string>
+    <string name="rewarded_unlock_daily_hint">एकदा जाहिरात पाहिल्यावर आज रात्री १२:०० वाजेपर्यंत पुन्हा जाहिरात दिसणार नाही.</string>
+    <string name="rewarded_unlock_loading_ad">जाहिरात लोड होत आहे…</string>
+    <string name="rewarded_unlock_btn_watch">ॲड पहा</string>
+    <string name="rewarded_unlock_btn_cancel">रद्द करा</string>
+    <string name="rewarded_unlock_offline_error">इंटरनेट कनेक्शन नाही. कृपया मोबाईल डेटा किंवा वाय-फाय चालू करून पुन्हा प्रयत्न करा.</string>
+    <string name="rewarded_unlock_closed_early_error">पूर्ण जाहिरात पाहिल्यावरच हे फीचर आजसाठी अनलॉक होईल.</string>
+    <string name="rewarded_unlock_nofill_fallback">सध्या जाहिरात उपलब्ध नाही — स्टेटस शेअर सुरू करत आहे.</string>
+    <string name="rewarded_unlocked_today_badge">✓ आज रात्री १२ वाजेपर्यंत अनलॉक</string>
+
     <!-- BackPage Tabs -->
     <string name="backpage_tab_gold_silver">सराफा बाजार</string>
     <string name="backpage_tab_aarti">आरती संग्रह</string>

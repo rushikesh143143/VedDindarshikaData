@@ -54,6 +54,7 @@ android {
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
             buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
             buildConfigField("Boolean", "IS_TEST_ADS", "true")
             buildConfigField("Boolean", "USE_LOCAL_TEST_SERVER", "false")
         }
@@ -70,6 +71,7 @@ android {
             buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-1544747082437260/4357328113\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-1544747082437260/4277437069\"")
             buildConfigField("String", "ADMOB_NATIVE_ID", "\"ca-app-pub-1544747082437260/9945242857\"")
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"ca-app-pub-1544747082437260/4698203888\"")
             buildConfigField("Boolean", "IS_TEST_ADS", "false")
             buildConfigField("Boolean", "USE_LOCAL_TEST_SERVER", "false")
         }

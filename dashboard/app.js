@@ -124,6 +124,8 @@ const DASHBOARD_UI_I18N = {
       flag_banner_sub: "Bottom banner on screens",
       flag_interstitial_title: "Interstitial Ads (enable_interstitial)",
       flag_interstitial_sub: "Full screen ads",
+      flag_rewarded_title: "Rewarded Ads (enable_rewarded_ads)",
+      flag_rewarded_sub: "Status share unlock (until 12 AM)",
       flag_interval_title: "Interstitial Frequency",
       flag_interval_sub: "Click count (e.g. 4)",
       flag_test_ads_title: "Google Test Ads (force_test)",
@@ -466,6 +468,8 @@ const DASHBOARD_UI_I18N = {
       flag_banner_sub: "स्क्रीन के नीचे बैनर",
       flag_interstitial_title: "इंटरस्टिशियल विज्ञापन (enable_interstitial)",
       flag_interstitial_sub: "फुल स्क्रीन विज्ञापन",
+      flag_rewarded_title: "रिवॉर्डेड विज्ञापन (enable_rewarded_ads)",
+      flag_rewarded_sub: "स्टेटस शेयर अनलॉक (रात १२ बजे तक)",
       flag_interval_title: "इंटरस्टिशियल अंतराल",
       flag_interval_sub: "क्लिक संख्या (उदा. 4)",
       flag_test_ads_title: "गूगल टेस्ट विज्ञापन (force_test)",
@@ -1716,6 +1720,7 @@ let activeVersionConfig = {
   enable_banner_ads: true,
   enable_interstitial_ads: true,
   enable_native_ads: true,
+  enable_rewarded_ads: true,
   force_test_ads: false,
   interstitial_interval: 4,
   years: {
@@ -2314,6 +2319,8 @@ function updateVersionAndFlagsUI() {
   document.getElementById("cfgEnableNativeAds").checked = (activeVersionConfig.enable_native_ads !== false);
   document.getElementById("cfgEnableBanner").checked = (activeVersionConfig.enable_banner_ads !== false);
   document.getElementById("cfgEnableInterstitial").checked = (activeVersionConfig.enable_interstitial_ads !== false);
+  const elRewardedAds = document.getElementById("cfgEnableRewardedAds");
+  if (elRewardedAds) elRewardedAds.checked = (activeVersionConfig.enable_rewarded_ads !== false);
   document.getElementById("cfgInterstitialInterval").value = activeVersionConfig.interstitial_interval || 4;
   document.getElementById("cfgForceTestAds").checked = !!activeVersionConfig.force_test_ads;
   document.getElementById("cfgEnableStatusShare").checked = !!activeVersionConfig.enable_status_share;
@@ -2863,6 +2870,8 @@ function syncMasterFlagsToConfig() {
   activeVersionConfig.enable_native_ads = document.getElementById("cfgEnableNativeAds").checked;
   activeVersionConfig.enable_banner_ads = document.getElementById("cfgEnableBanner").checked;
   activeVersionConfig.enable_interstitial_ads = document.getElementById("cfgEnableInterstitial").checked;
+  const elRewardedAdsSave = document.getElementById("cfgEnableRewardedAds");
+  if (elRewardedAdsSave) activeVersionConfig.enable_rewarded_ads = elRewardedAdsSave.checked;
   activeVersionConfig.interstitial_interval = parseInt(document.getElementById("cfgInterstitialInterval").value, 10) || 4;
   activeVersionConfig.force_test_ads = document.getElementById("cfgForceTestAds").checked;
   activeVersionConfig.enable_status_share = document.getElementById("cfgEnableStatusShare").checked;
@@ -4882,7 +4891,7 @@ function setupEventListeners() {
   }
 
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
-  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver"];
+  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver"];
   adFlagIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) {

@@ -49,11 +49,15 @@ import com.marathi.vedcalendar.ui.components.PournimaMoonIcon
 import com.marathi.vedcalendar.ui.components.RashiSymbolIcon
 import com.marathi.vedcalendar.ui.components.RatingPreferenceManager
 import com.marathi.vedcalendar.ui.components.RedModakIcon
+import com.marathi.vedcalendar.ui.components.RewardedShareUnlockDialog
 import com.marathi.vedcalendar.ui.components.StatusMakerDialog
 import com.marathi.vedcalendar.ui.components.StatusShareType
 import com.marathi.vedcalendar.ui.theme.*
+import com.marathi.vedcalendar.util.AdManager
 import com.marathi.vedcalendar.util.FeatureFlags
+import com.marathi.vedcalendar.util.RewardedAdOutcome
 import com.marathi.vedcalendar.util.StatusImageGenerator
+import com.marathi.vedcalendar.util.findActivity
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -77,18 +81,42 @@ fun DayDetailScreen(
 
     val day = uiState.currentDay
     val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
     val lifecycleOwner = LocalLifecycleOwner.current
     var totalDragX by remember { mutableFloatStateOf(0f) }
     var showStatusDialog by rememberSaveable { mutableStateOf(false) }
+    var showRewardedPromptDialog by rememberSaveable { mutableStateOf(false) }
+    var isRewardedAdLoading by remember { mutableStateOf(false) }
+    var rewardedPromptCancelled by remember { mutableStateOf(false) }
+    var rewardedInlineError by remember { mutableStateOf<String?>(null) }
+    var rewardedOfflineError by remember { mutableStateOf(false) }
+    var isStatusUnlockedToday by remember { mutableStateOf(AdManager.isStatusShareUnlockedToday(context)) }
     var showRatingDialog by rememberSaveable { mutableStateOf(false) }
     var pendingRatingAfterResume by rememberSaveable { mutableStateOf(false) }
 
+    val handleStatusShareClick: () -> Unit = {
+        if (AdManager.isStatusShareUnlockedToday(context)) {
+            isStatusUnlockedToday = true
+            showStatusDialog = true
+        } else {
+            rewardedInlineError = null
+            rewardedOfflineError = false
+            rewardedPromptCancelled = false
+            isRewardedAdLoading = false
+            AdManager.loadRewardedAd(context.applicationContext)
+            showRewardedPromptDialog = true
+        }
+    }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && pendingRatingAfterResume) {
-                pendingRatingAfterResume = false
-                if (RatingPreferenceManager.recordPositiveActionAndShouldPrompt(context)) {
-                    showRatingDialog = true
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isStatusUnlockedToday = AdManager.isStatusShareUnlockedToday(context)
+                if (pendingRatingAfterResume) {
+                    pendingRatingAfterResume = false
+                    if (RatingPreferenceManager.recordPositiveActionAndShouldPrompt(context)) {
+                        showRatingDialog = true
+                    }
                 }
             }
         }
@@ -111,7 +139,7 @@ fun DayDetailScreen(
                 canGoPrevious = uiState.canGoPrevious,
                 canGoNext = uiState.canGoNext,
                 onBackClick = onBackClick,
-                onShareStatusClick = { showStatusDialog = true },
+                onShareStatusClick = handleStatusShareClick,
                 onPreviousDate = { viewModel.navigateToPreviousDay() },
                 onNextDate = { viewModel.navigateToNextDay() }
             )
@@ -243,29 +271,42 @@ fun DayDetailScreen(
                                         card1Y = coordinates.positionInParent().y.toInt()
                                     }
                                     .clickable {
-                                        showStatusDialog = true
+                                        handleStatusShareClick()
                                     }
                             ) {
-                                Row(
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(vertical = 12.dp, horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Share,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = stringResource(R.string.detail_create_banner_cta),
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Share,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Text(
+                                            text = stringResource(R.string.detail_create_banner_cta),
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
+                                        )
+                                    }
+                                    if (FeatureFlags.isRewardedAdsEnabled && isStatusUnlockedToday) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = stringResource(R.string.rewarded_unlocked_today_badge),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color(0xFFDCFCE7)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -273,7 +314,7 @@ fun DayDetailScreen(
                         Spacer(modifier = Modifier.height(14.dp))
 
                         // पॉलिसी-कम्प्लायंट Native Video/Media Ad (शेअर बटणाखाली - डायलॉग उघडा असताना ओव्हरलॅप टाळण्यासाठी लपवणे)
-                        if (!showStatusDialog) {
+                        if (!showStatusDialog && !showRewardedPromptDialog) {
                             com.marathi.vedcalendar.util.NativeAdCardView(
                                 modifier = Modifier.fillMaxWidth(),
                                 showMedia = true,
@@ -348,7 +389,7 @@ fun DayDetailScreen(
                         Spacer(modifier = Modifier.height(14.dp))
 
                         // ४.५ दुसरी सेफ नेटीव्ह जाहिरात (Native Ad #2 - सुविचार व नोंदींच्या मध्ये)
-                        if (!showStatusDialog) {
+                        if (!showStatusDialog && !showRewardedPromptDialog) {
                             com.marathi.vedcalendar.util.NativeAdCardView(
                                 modifier = Modifier.fillMaxWidth(),
                                 showMedia = true,
@@ -397,6 +438,70 @@ fun DayDetailScreen(
                         if (RatingPreferenceManager.recordPositiveActionAndShouldPrompt(context)) {
                             showRatingDialog = true
                         }
+                    }
+                )
+            }
+
+            if (showRewardedPromptDialog && day != null) {
+                val offlineMsg = stringResource(R.string.rewarded_unlock_offline_error)
+                val closedMsg = stringResource(R.string.rewarded_unlock_closed_early_error)
+                val noFillMsg = stringResource(R.string.rewarded_unlock_nofill_fallback)
+
+                RewardedShareUnlockDialog(
+                    isLoadingAd = isRewardedAdLoading,
+                    inlineErrorMessage = rewardedInlineError,
+                    isOfflineError = rewardedOfflineError,
+                    onWatchAdClick = {
+                        rewardedInlineError = null
+                        rewardedOfflineError = false
+                        rewardedPromptCancelled = false
+                        val hostActivity = activity
+                        if (hostActivity == null) {
+                            if (!FeatureFlags.isRewardedAdsEnabled(context)) {
+                                showRewardedPromptDialog = false
+                                showStatusDialog = true
+                            } else {
+                                rewardedInlineError = noFillMsg
+                            }
+                            return@RewardedShareUnlockDialog
+                        }
+
+                        AdManager.showRewardedAdForStatusShare(
+                            activity = hostActivity,
+                            isCancelled = { rewardedPromptCancelled },
+                            onLoadingChanged = { loading -> isRewardedAdLoading = loading },
+                            onOutcome = { outcome ->
+                                when (outcome) {
+                                    RewardedAdOutcome.Unlocked -> {
+                                        isStatusUnlockedToday = true
+                                        showRewardedPromptDialog = false
+                                        showStatusDialog = true
+                                    }
+                                    RewardedAdOutcome.NoFillFallback -> {
+                                        showRewardedPromptDialog = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            noFillMsg,
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                        showStatusDialog = true
+                                    }
+                                    RewardedAdOutcome.ClosedWithoutReward -> {
+                                        rewardedOfflineError = false
+                                        rewardedInlineError = closedMsg
+                                    }
+                                    RewardedAdOutcome.Offline -> {
+                                        rewardedOfflineError = true
+                                        rewardedInlineError = offlineMsg
+                                    }
+                                }
+                            }
+                        )
+                    },
+                    onDismiss = {
+                        rewardedPromptCancelled = true
+                        isRewardedAdLoading = false
+                        showRewardedPromptDialog = false
                     }
                 )
             }

@@ -2,6 +2,8 @@ package com.marathi.vedcalendar.util
 
 import android.app.Activity
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,12 +33,28 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+sealed interface RewardedAdOutcome {
+    data object Unlocked : RewardedAdOutcome
+    data object ClosedWithoutReward : RewardedAdOutcome
+    data object NoFillFallback : RewardedAdOutcome
+    data object Offline : RewardedAdOutcome
+}
 
 object AdManager {
     private const val TAG = "AdManager"
+    private const val REWARD_PREFS_NAME = "rewarded_ad_prefs"
+    private const val KEY_STATUS_SHARE_UNLOCK_DATE = "status_share_unlocked_date"
+    private const val REWARDED_AD_LOAD_TIMEOUT_MS = 10_000L
+    private const val INTERSTITIAL_COOLDOWN_AFTER_REWARDED_MS = 60_000L
 
     @Volatile
     private var isInitialized = false
@@ -44,6 +62,13 @@ object AdManager {
     private var interstitialAd: InterstitialAd? = null
     @Volatile
     private var isInterstitialLoading = false
+    @Volatile
+    private var rewardedAd: RewardedAd? = null
+    @Volatile
+    private var isRewardedLoading = false
+    @Volatile
+    private var lastRewardedShownAtMs = 0L
+    private val pendingRewardedCallbacks = mutableListOf<(Boolean, LoadAdError?) -> Unit>()
     private val clickCounter = java.util.concurrent.atomic.AtomicInteger(0)
 
     /**
@@ -62,8 +87,9 @@ object AdManager {
                 MobileAds.initialize(context) { initializationStatus ->
                     Log.d(TAG, "MobileAds initialized: $initializationStatus")
                 }
-                // पहिली इंटरस्टिशियल ॲड मेन थ्रेडवर प्री-लोड करा
+                // पहिली इंटरस्टिशियल आणि रिवॉर्डेड ॲड मेन थ्रेडवर प्री-लोड करा
                 loadInterstitialAd(context.applicationContext)
+                loadRewardedAd(context.applicationContext)
             } catch (e: Exception) {
                 Log.e(TAG, "Error initializing MobileAds: ${e.message}", e)
                 CrashReporter.recordNonFatal(e, "MobileAds initialize failed")
@@ -122,6 +148,12 @@ object AdManager {
             return
         }
 
+        if (isWithinCooldown(lastRewardedShownAtMs)) {
+            Log.d(TAG, "Skipping interstitial during post-rewarded cooldown")
+            onActionAfterAd()
+            return
+        }
+
         val currentCount = clickCounter.incrementAndGet()
         val interval = FeatureFlags.getInterstitialInterval(activity)
         Log.d(TAG, "Click count: $currentCount, Interval: $interval")
@@ -155,6 +187,223 @@ object AdManager {
             onActionAfterAd()
         }
     }
+
+    internal fun formatDateKey(timeMillis: Long = System.currentTimeMillis()): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(timeMillis))
+
+    internal fun isUnlockedForDate(savedDate: String?, todayDate: String): Boolean =
+        !savedDate.isNullOrBlank() && savedDate == todayDate
+
+    internal fun isWithinCooldown(
+        lastShownAtMs: Long,
+        nowMs: Long = System.currentTimeMillis(),
+        cooldownMs: Long = INTERSTITIAL_COOLDOWN_AFTER_REWARDED_MS
+    ): Boolean = lastShownAtMs > 0L && (nowMs - lastShownAtMs) in 0L until cooldownMs
+
+    /**
+     * व्हॉट्सॲप स्टेटस शेअर फीचर आज रात्री १२ वाजेपर्यंत अनलॉक आहे का ते तपासणे.
+     * जर Rewarded Ads रिमोटली बंद असतील तर आपोआप अनलॉक (true) राहील.
+     */
+    fun isStatusShareUnlockedToday(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (!FeatureFlags.isRewardedAdsEnabled(context)) {
+            return true
+        }
+        val prefs = context.getSharedPreferences(REWARD_PREFS_NAME, Context.MODE_PRIVATE)
+        val savedDate = prefs.getString(KEY_STATUS_SHARE_UNLOCK_DATE, null)
+        return isUnlockedForDate(savedDate, formatDateKey(nowMillis))
+    }
+
+    fun markStatusShareUnlockedToday(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
+        val prefs = context.getSharedPreferences(REWARD_PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STATUS_SHARE_UNLOCK_DATE, formatDateKey(nowMillis)).apply()
+    }
+
+    fun isNetworkConnected(context: Context): Boolean {
+        return try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+            val network = cm.activeNetwork ?: return false
+            val capabilities = cm.getNetworkCapabilities(network) ?: return false
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ||
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun notifyPendingRewardedCallbacks(success: Boolean, error: LoadAdError?) {
+        val callbacks = synchronized(pendingRewardedCallbacks) {
+            val copy = pendingRewardedCallbacks.toList()
+            pendingRewardedCallbacks.clear()
+            copy
+        }
+        callbacks.forEach { cb -> runCatching { cb(success, error) } }
+    }
+
+    /**
+     * Rewarded Ad आधीच बॅकग्राउंडला मेन थ्रेडवर प्री-लोड करून ठेवणे
+     */
+    fun loadRewardedAd(
+        context: Context,
+        onLoadFinished: ((Boolean, LoadAdError?) -> Unit)? = null
+    ) {
+        CoroutineScope(Dispatchers.Main).launch {
+            if (!FeatureFlags.isRewardedAdsEnabled(context)) {
+                Log.d(TAG, "Rewarded ads are disabled via FeatureFlags")
+                rewardedAd = null
+                onLoadFinished?.invoke(false, null)
+                return@launch
+            }
+
+            if (rewardedAd != null) {
+                onLoadFinished?.invoke(true, null)
+                return@launch
+            }
+
+            if (onLoadFinished != null) {
+                synchronized(pendingRewardedCallbacks) {
+                    pendingRewardedCallbacks.add(onLoadFinished)
+                }
+            }
+
+            if (isRewardedLoading) {
+                return@launch
+            }
+
+            isRewardedLoading = true
+            val appCtx = context.applicationContext ?: context
+            val adUnitId = AdConfig.REWARDED_AD_UNIT_ID
+            Log.d(TAG, "Loading Rewarded Ad with ID: $adUnitId (isTestMode=${AdConfig.IS_TEST_MODE})")
+            RewardedAd.load(
+                appCtx,
+                adUnitId,
+                AdRequest.Builder().build(),
+                object : RewardedAdLoadCallback() {
+                    override fun onAdLoaded(ad: RewardedAd) {
+                        Log.d(TAG, "Rewarded ad successfully loaded")
+                        rewardedAd = ad
+                        isRewardedLoading = false
+                        notifyPendingRewardedCallbacks(true, null)
+                    }
+
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        Log.w(TAG, "Rewarded ad failed to load: ${error.message} (Code: ${error.code})")
+                        rewardedAd = null
+                        isRewardedLoading = false
+                        notifyPendingRewardedCallbacks(false, error)
+                    }
+                }
+            )
+        }
+    }
+
+    /**
+     * युझरने 'ॲड पहा' निवडल्यानंतर Policy-Compliant पद्धतीने Rewarded Ad दाखवणे.
+     * - इंटरनेट नसेल तर Offline परत पाठवते (बायपास किंवा खोटे लोडिंग नाही).
+     * - ऑनलाइन असूनही No-Fill / Timeout आल्यास NoFillFallback देऊन युझरला अडकवत नाही.
+     * - फक्त OnUserEarnedRewardListener मध्येच आजच्या दिवसासाठी अनलॉक सेव्ह होते.
+     */
+    fun showRewardedAdForStatusShare(
+        activity: Activity,
+        isCancelled: () -> Boolean = { false },
+        onLoadingChanged: (Boolean) -> Unit = {},
+        onOutcome: (RewardedAdOutcome) -> Unit
+    ) {
+        if (!isActivityAlive(activity)) return
+
+        if (!FeatureFlags.isRewardedAdsEnabled(activity) || isStatusShareUnlockedToday(activity)) {
+            onOutcome(RewardedAdOutcome.Unlocked)
+            return
+        }
+
+        if (!isNetworkConnected(activity)) {
+            onOutcome(RewardedAdOutcome.Offline)
+            return
+        }
+
+        fun presentLoadedAd(ad: RewardedAd) {
+            if (isCancelled() || !isActivityAlive(activity)) return
+            var rewardEarned = false
+            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                override fun onAdShowedFullScreenContent() {
+                    Log.d(TAG, "Rewarded ad showed fullscreen content")
+                    lastRewardedShownAtMs = System.currentTimeMillis()
+                    clickCounter.set(0)
+                }
+
+                override fun onAdDismissedFullScreenContent() {
+                    Log.d(TAG, "Rewarded ad dismissed (rewardEarned=$rewardEarned)")
+                    rewardedAd = null
+                    loadRewardedAd(activity.applicationContext)
+                    if (rewardEarned) {
+                        onOutcome(RewardedAdOutcome.Unlocked)
+                    } else {
+                        onOutcome(RewardedAdOutcome.ClosedWithoutReward)
+                    }
+                }
+
+                override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                    Log.w(TAG, "Rewarded ad failed to show: ${error.message}")
+                    rewardedAd = null
+                    loadRewardedAd(activity.applicationContext)
+                    if (isNetworkConnected(activity)) {
+                        onOutcome(RewardedAdOutcome.NoFillFallback)
+                    } else {
+                        onOutcome(RewardedAdOutcome.Offline)
+                    }
+                }
+            }
+            ad.show(activity) { rewardItem ->
+                rewardEarned = true
+                markStatusShareUnlockedToday(activity.applicationContext)
+                Log.d(TAG, "User earned reward: ${rewardItem.amount} ${rewardItem.type}")
+            }
+        }
+
+        val cached = rewardedAd
+        if (cached != null) {
+            presentLoadedAd(cached)
+            return
+        }
+
+        onLoadingChanged(true)
+        var settled = false
+        val timeoutRunnable = Runnable {
+            if (settled) return@Runnable
+            settled = true
+            onLoadingChanged(false)
+            if (!isCancelled() && isActivityAlive(activity)) {
+                onOutcome(
+                    if (isNetworkConnected(activity)) RewardedAdOutcome.NoFillFallback
+                    else RewardedAdOutcome.Offline
+                )
+            }
+        }
+        mainHandler.postDelayed(timeoutRunnable, REWARDED_AD_LOAD_TIMEOUT_MS)
+
+        loadRewardedAd(activity.applicationContext) { loaded, error ->
+            if (settled) return@loadRewardedAd
+            settled = true
+            mainHandler.removeCallbacks(timeoutRunnable)
+            onLoadingChanged(false)
+            if (isCancelled() || !isActivityAlive(activity)) return@loadRewardedAd
+
+            val readyAd = if (loaded) rewardedAd else null
+            if (readyAd != null) {
+                presentLoadedAd(readyAd)
+            } else {
+                val isOffline = !isNetworkConnected(activity) ||
+                    (error?.code == AdRequest.ERROR_CODE_NETWORK_ERROR && !isNetworkConnected(activity))
+                onOutcome(if (isOffline) RewardedAdOutcome.Offline else RewardedAdOutcome.NoFillFallback)
+            }
+        }
+    }
+
     fun getAdaptiveAdSize(context: Context): AdSize {
         return try {
             val displayMetrics = context.resources.displayMetrics

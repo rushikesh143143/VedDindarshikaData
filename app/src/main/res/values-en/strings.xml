@@ -384,6 +384,18 @@
     <string name="ad_badge_label">Ad</string>
     <string name="ad_cta_fallback">Learn More</string>
 
+    <!-- Rewarded Ad Status Share Unlock -->
+    <string name="rewarded_unlock_title">Unlock WhatsApp Status Share</string>
+    <string name="rewarded_unlock_message">To use this feature, please watch 1 short ad.</string>
+    <string name="rewarded_unlock_daily_hint">Once watched, this feature stays unlocked until 12:00 AM midnight.</string>
+    <string name="rewarded_unlock_loading_ad">Loading ad…</string>
+    <string name="rewarded_unlock_btn_watch">Watch Ad</string>
+    <string name="rewarded_unlock_btn_cancel">Cancel</string>
+    <string name="rewarded_unlock_offline_error">No internet connection. Please turn on Mobile Data or Wi-Fi and try again.</string>
+    <string name="rewarded_unlock_closed_early_error">Please watch the full ad to unlock this feature for today.</string>
+    <string name="rewarded_unlock_nofill_fallback">No ad available right now — opening Status Share.</string>
+    <string name="rewarded_unlocked_today_badge">✓ Unlocked until 12:00 AM tonight</string>
+
     <!-- BackPage Tabs -->
     <string name="backpage_tab_gold_silver">Bullion Rates</string>
     <string name="backpage_tab_aarti">Aarti Collection</string>

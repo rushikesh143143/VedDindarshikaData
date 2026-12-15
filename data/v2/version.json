@@ -14,6 +14,7 @@
   "enable_banner_ads": true,
   "enable_interstitial_ads": true,
   "enable_native_ads": true,
+  "enable_rewarded_ads": true,
   "force_test_ads": false,
   "interstitial_interval": 3,
   "years": {

@@ -13,6 +13,7 @@ object AdConfig {
     const val TEST_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
     const val TEST_NATIVE_AD_UNIT_ID = "ca-app-pub-3940256099942544/2247696110"
     const val TEST_NATIVE_VIDEO_AD_UNIT_ID = "ca-app-pub-3940256099942544/1044960115"
+    const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
 
     val IS_TEST_MODE: Boolean
         get() = BuildConfig.IS_TEST_ADS || FeatureFlags.isForceTestAds
@@ -22,6 +23,9 @@ object AdConfig {
 
     val INTERSTITIAL_AD_UNIT_ID: String
         get() = if (IS_TEST_MODE) TEST_INTERSTITIAL_AD_UNIT_ID else BuildConfig.ADMOB_INTERSTITIAL_ID
+
+    val REWARDED_AD_UNIT_ID: String
+        get() = if (IS_TEST_MODE) TEST_REWARDED_AD_UNIT_ID else BuildConfig.ADMOB_REWARDED_ID
 
     val NATIVE_AD_UNIT_ID: String
         get() = nativeAdUnitId(videoOnly = true)
