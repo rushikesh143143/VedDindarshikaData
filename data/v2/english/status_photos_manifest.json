@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "last_updated": "2026-12-15",
   "items": [
     {
@@ -87,6 +87,14 @@
       "date": "2027-03-06",
       "event": "Mahashivratri / Shiva Puja",
       "file_name": "eventphoto/status_photo_20270306_1797341562633.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797342896985",
+      "date": "2027-01-01",
+      "event": "Happy New Year",
+      "file_name": "eventphoto/status_photo_20270101_1797342896985.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-15"
     }
