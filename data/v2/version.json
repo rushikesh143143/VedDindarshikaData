@@ -1,5 +1,5 @@
 {
-  "version": 128,
+  "version": 130,
   "last_updated": "2026-12-16",
   "active_years": [
     2026,
@@ -16,7 +16,7 @@
   "enable_native_ads": true,
   "enable_rewarded_ads": true,
   "force_test_ads": false,
-  "interstitial_interval": 2,
+  "interstitial_interval": 3,
   "years": {
     "2026": {
       "version": 72,
@@ -78,6 +78,48 @@
         },
         "2027": {
           "version": 2,
+          "calendar_file": "calendar_data_2027.enc",
+          "vivah_file": "vivah_muhurt_2027.enc",
+          "chaturthi_file": "chaturthi_2027.enc",
+          "ekadashi_file": "ekadashi_2027.enc",
+          "govt_holidays_file": "govt_holidays_2027.enc",
+          "rashi_file": "rashi_bhavishya_2027.enc",
+          "panchang_table_file": "panchang_data_2027.enc",
+          "rashi_version": 1
+        }
+      }
+    },
+    "hi": {
+      "enabled": false,
+      "name": "हिन्दी",
+      "base_path": "hindi/",
+      "version": 2,
+      "last_updated": "2026-12-16",
+      "active_years": [
+        2026,
+        2027
+      ],
+      "aarti_version": 1,
+      "aarti_file": "aarti_data.enc",
+      "rashi_version": 1,
+      "status_photos_version": 1,
+      "status_photos_file": "status_photos_manifest.json",
+      "status_titles_version": 1,
+      "status_titles_file": "status_titles.json",
+      "years": {
+        "2026": {
+          "version": 1,
+          "calendar_file": "calendar_data_2026.enc",
+          "vivah_file": "vivah_muhurt_2026.enc",
+          "chaturthi_file": "chaturthi_2026.enc",
+          "ekadashi_file": "ekadashi_2026.enc",
+          "govt_holidays_file": "govt_holidays_2026.enc",
+          "rashi_file": "rashi_bhavishya_2026.enc",
+          "panchang_table_file": "panchang_data_2026.enc",
+          "rashi_version": 1
+        },
+        "2027": {
+          "version": 1,
           "calendar_file": "calendar_data_2027.enc",
           "vivah_file": "vivah_muhurt_2027.enc",
           "chaturthi_file": "chaturthi_2027.enc",
