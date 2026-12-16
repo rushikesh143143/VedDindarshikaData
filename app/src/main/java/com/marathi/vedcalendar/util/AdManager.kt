@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -576,14 +580,13 @@ object AdManager {
 }
 
 /**
- * जेटपॅक कंपोज साठी पूर्ण आडवी जागा व्यापणारी Adaptive Banner जाहिरात
+ * जेटपॅक कंपोज साठी ३२०x५० Standard Banner जाहिरात (सेंटर्ड आणि नो-व्हाईट-पट्टी)
  */
 @Composable
 fun BannerAdView(
     modifier: Modifier = Modifier,
     adUnitId: String = AdConfig.BANNER_AD_UNIT_ID
 ) {
-    val context = LocalContext.current
     val isBannerEnabled = FeatureFlags.isBannerAdsEnabled
 
     if (!isBannerEnabled) {
@@ -591,52 +594,38 @@ fun BannerAdView(
     }
 
     var isAdLoaded by remember { mutableStateOf(false) }
-    var currentAdSize by remember(context) {
-        mutableStateOf(AdManager.getAdaptiveAdSize(context))
-    }
+    val adSize = AdSize.BANNER
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(if (isAdLoaded) Color.White else Color.Transparent)
-            .layout { measurable, constraints ->
-                val placeable = measurable.measure(constraints)
-                val displayHeight = if (isAdLoaded) placeable.height else 0
-                layout(placeable.width, displayHeight) {
-                    if (isAdLoaded) {
-                        placeable.placeRelative(0, 0)
-                    }
-                }
-            },
+            .height(if (isAdLoaded) adSize.height.dp else 0.dp)
+            .clipToBounds(),
         contentAlignment = Alignment.Center
     ) {
-        key(currentAdSize, adUnitId) {
+        key(adUnitId) {
             AndroidView(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(currentAdSize.height.dp),
+                    .requiredWidth(adSize.width.dp)
+                    .requiredHeight(adSize.height.dp),
                 factory = { ctx ->
                     val adCtx = ctx.findActivity() ?: ctx
+                    Log.d("AdManager", "Initializing AdView with unitId=$adUnitId (isTestMode=${AdConfig.IS_TEST_MODE})")
                     AdView(adCtx).apply {
                         LanguageManager.ensureResourcesMatchLanguage(ctx)
-                        setAdSize(currentAdSize)
+                        setAdSize(adSize)
                         this.adUnitId = adUnitId
                         adListener = object : AdListener() {
                             override fun onAdLoaded() {
                                 isAdLoaded = true
                                 LanguageManager.ensureResourcesMatchLanguage(ctx)
-                                Log.d("AdManager", "Banner ad successfully loaded ($currentAdSize) [Unit: $adUnitId]")
+                                Log.d("AdManager", "Standard Banner ad successfully loaded (320x50) [Unit: $adUnitId]")
                             }
 
                             override fun onAdFailedToLoad(error: LoadAdError) {
+                                isAdLoaded = false
                                 LanguageManager.ensureResourcesMatchLanguage(ctx)
-                                Log.w("AdManager", "Banner ad failed to load ($currentAdSize): ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
-                                if (currentAdSize != AdSize.BANNER) {
-                                    isAdLoaded = false
-                                    currentAdSize = AdSize.BANNER
-                                } else {
-                                    isAdLoaded = false
-                                }
+                                Log.w("AdManager", "Standard Banner ad failed to load: ${error.message} (Code: ${error.code}) [Unit: $adUnitId]")
                             }
                         }
                         loadAd(AdRequest.Builder().build())

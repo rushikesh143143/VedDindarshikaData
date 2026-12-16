@@ -18,7 +18,7 @@ data class PanchangTableUiState(
     val selectedMonth: Int = 1,
     val panchangDoc: PanchangDoc? = null,
     val currentMonthData: MonthlyPanchangData? = null,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val errorMessage: String? = null
 )
 
@@ -72,8 +72,11 @@ class PanchangTableViewModel(
                         currentMonthData = monthData,
                         isLoading = false,
                         errorMessage = if (doc == null) {
-                            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "Yearly panchang table unavailable"
-                            else "सदर वर्षाचा पंचांग तक्ता उपलब्ध नाही"
+                            when (com.marathi.vedcalendar.util.LanguageManager.getCurrentLanguageOrDefault()) {
+                                com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH -> "Yearly panchang table unavailable"
+                                com.marathi.vedcalendar.util.LanguageManager.LANG_HINDI -> "वार्षिक पंचांग सारणी उपलब्ध नहीं है"
+                                else -> "सदर वर्षाचा पंचांग तक्ता उपलब्ध नाही"
+                            }
                         } else null
                     )
                 }

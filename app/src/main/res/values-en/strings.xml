@@ -481,6 +481,7 @@
     <string name="settings_language_title">App Language</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_marathi">मराठी</string>
+    <string name="settings_language_hindi">हिन्दी</string>
     <string name="settings_autostart_title">Notification &amp; Auto-Start Permission</string>
     <string name="settings_autostart_subtitle">Keep enabled so Panchang and festival alerts work even after device restart</string>
     <string name="settings_version_format">Version %s</string>

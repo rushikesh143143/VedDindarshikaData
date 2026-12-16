@@ -38,11 +38,17 @@ interface CalendarDao {
     @Query("SELECT COUNT(*) FROM calendar_days WHERE language = :language AND year = :year")
     suspend fun getDayCountForYear(year: Int, language: String = "mr"): Int
 
+    @Query("SELECT * FROM calendar_days WHERE language = :language AND year = :year ORDER BY month ASC, day ASC")
+    fun getDaysForYearDirectSync(year: Int, language: String = "mr"): List<CalendarDayEntity>
+
     @Query("SELECT DISTINCT year FROM calendar_days WHERE language = :language ORDER BY year ASC")
     fun getAvailableYears(language: String = "mr"): Flow<List<Int>>
 
     @Query("SELECT DISTINCT year FROM calendar_days WHERE language = :language ORDER BY year ASC")
     suspend fun getAvailableYearsDirect(language: String = "mr"): List<Int>
+
+    @Query("SELECT DISTINCT year FROM calendar_days WHERE language = :language ORDER BY year ASC")
+    fun getAvailableYearsDirectSync(language: String = "mr"): List<Int>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCalendarDays(days: List<CalendarDayEntity>)
@@ -60,6 +66,9 @@ interface CalendarDao {
     @Query("SELECT jsonContent FROM panchang_extras WHERE language = :language AND year = :year LIMIT 1")
     suspend fun getPanchangExtrasJson(year: Int, language: String = "mr"): String?
 
+    @Query("SELECT jsonContent FROM panchang_extras WHERE language = :language AND year = :year LIMIT 1")
+    fun getPanchangExtrasJsonSync(year: Int, language: String = "mr"): String?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPanchangExtras(extras: PanchangExtrasEntity)
 
@@ -75,6 +84,9 @@ interface CalendarDao {
     // Rashi Bhavishya
     @Query("SELECT jsonContent FROM rashi_bhavishya WHERE language = :language AND year = :year LIMIT 1")
     suspend fun getRashiBhavishyaJson(year: Int, language: String = "mr"): String?
+
+    @Query("SELECT jsonContent FROM rashi_bhavishya WHERE language = :language AND year = :year LIMIT 1")
+    fun getRashiBhavishyaJsonSync(year: Int, language: String = "mr"): String?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRashiBhavishya(rashi: RashiBhavishyaEntity)

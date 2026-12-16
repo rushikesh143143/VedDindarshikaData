@@ -177,15 +177,16 @@ fun SettingsScreen(
         ) {
             Column {
                 val showLanguageOption = com.marathi.vedcalendar.util.FeatureFlags.isEnglishLanguageEnabled ||
-                    currentLang == LanguageManager.LANG_ENGLISH
+                    com.marathi.vedcalendar.util.FeatureFlags.isHindiLanguageEnabled ||
+                    currentLang != LanguageManager.LANG_MARATHI
                 if (showLanguageOption) {
                     SettingsClickableItem(
                         icon = Icons.Default.Language,
                         title = stringResource(R.string.settings_language_title),
-                        subtitle = if (currentLang == LanguageManager.LANG_ENGLISH) {
-                            stringResource(R.string.settings_language_english)
-                        } else {
-                            stringResource(R.string.settings_language_marathi)
+                        subtitle = when (currentLang) {
+                            LanguageManager.LANG_ENGLISH -> stringResource(R.string.settings_language_english)
+                            LanguageManager.LANG_HINDI -> stringResource(R.string.settings_language_hindi)
+                            else -> stringResource(R.string.settings_language_marathi)
                         },
                         onClick = { showLanguageDialog = true }
                     )

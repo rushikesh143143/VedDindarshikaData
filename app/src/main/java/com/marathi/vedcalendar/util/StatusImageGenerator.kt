@@ -92,9 +92,9 @@ object StatusImageGenerator {
 
     private fun loadAppIconBitmap(context: Context, sizePx: Int): Bitmap? {
         return try {
-            val isEnglish = LanguageManager.isEnglish(context)
-            val primaryRes = AppIconManager.getStatusCardLogoRes(isEnglish)
-            val fallbackRes = AppIconManager.getStatusCardLogoFallbackRes(isEnglish)
+            val lang = LanguageManager.getSelectedLanguage(context)
+            val primaryRes = AppIconManager.getStatusCardLogoRes(lang)
+            val fallbackRes = AppIconManager.getStatusCardLogoFallbackRes(lang)
             val drawable = ContextCompat.getDrawable(context, primaryRes)
                 ?: ContextCompat.getDrawable(context, fallbackRes)
                 ?: return null

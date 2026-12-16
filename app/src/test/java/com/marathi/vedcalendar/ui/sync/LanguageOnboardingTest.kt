@@ -59,15 +59,17 @@ class LanguageOnboardingTest {
     }
 
     @Test
-    fun orderedOptions_englishIsFirstAndMarathiIsSecond_andHidesEnglishWhenDisabled() {
-        val options = LanguageDialogConfig.getOrderedOptions(isEnglishEnabled = true)
-        assertEquals(2, options.size)
-        assertEquals(LanguageManager.LANG_ENGLISH, options[0].langCode)
-        assertEquals("English", options[0].title)
-        assertEquals(LanguageManager.LANG_MARATHI, options[1].langCode)
-        assertEquals("मराठी (Marathi)", options[1].title)
+    fun orderedOptions_supportsMarathiEnglishAndHindi() {
+        val options = LanguageDialogConfig.getOrderedOptions(isEnglishEnabled = true, isHindiEnabled = true)
+        assertEquals(3, options.size)
+        assertEquals(LanguageManager.LANG_MARATHI, options[0].langCode)
+        assertEquals("मराठी (Marathi)", options[0].title)
+        assertEquals(LanguageManager.LANG_ENGLISH, options[1].langCode)
+        assertEquals("English", options[1].title)
+        assertEquals(LanguageManager.LANG_HINDI, options[2].langCode)
+        assertEquals("हिन्दी (Hindi)", options[2].title)
 
-        val disabledOptions = LanguageDialogConfig.getOrderedOptions(isEnglishEnabled = false)
+        val disabledOptions = LanguageDialogConfig.getOrderedOptions(isEnglishEnabled = false, isHindiEnabled = false)
         assertEquals(1, disabledOptions.size)
         assertEquals(LanguageManager.LANG_MARATHI, disabledOptions[0].langCode)
     }

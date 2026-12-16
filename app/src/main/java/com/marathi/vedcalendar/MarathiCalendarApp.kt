@@ -21,7 +21,7 @@ class MarathiCalendarApp : Application() {
         if (LanguageManager.hasChosenLanguage(this)) {
             com.marathi.vedcalendar.util.AppIconManager.syncLauncherIcon(
                 this,
-                LanguageManager.isEnglish(this)
+                LanguageManager.getSelectedLanguage(this)
             )
         }
         com.marathi.vedcalendar.util.FeatureFlags.init(this)

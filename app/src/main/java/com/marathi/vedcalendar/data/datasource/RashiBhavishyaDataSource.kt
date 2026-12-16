@@ -67,23 +67,33 @@ object RashiBhavishyaDataSource {
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
     )
+    val monthsHindi = listOf(
+        "जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून",
+        "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"
+    )
+
     val allMonths: List<String>
-        get() = if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) monthsEnglish else monthsMarathi
+        get() = when (com.marathi.vedcalendar.util.LanguageManager.getCurrentLanguageOrDefault()) {
+            com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH -> monthsEnglish
+            com.marathi.vedcalendar.util.LanguageManager.LANG_HINDI -> monthsHindi
+            else -> monthsMarathi
+        }
 
     private val gson = Gson()
-    private val cacheByYear = ConcurrentHashMap<Int, RashiBhavishyaFile>()
+    private val cacheByYear = ConcurrentHashMap<Pair<Int, String>, RashiBhavishyaFile>()
 
     private var appContext: Context? = null
 
-    private val rawJsonCacheByYear = ConcurrentHashMap<Int, String>()
+    private val rawJsonCacheByYear = ConcurrentHashMap<Pair<Int, String>, String>()
 
-    fun updateRashiJson(year: Int, jsonStr: String) {
+    fun updateRashiJson(year: Int, jsonStr: String, lang: String = com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI) {
+        val cacheKey = Pair(year, lang)
         if (jsonStr.isNotBlank()) {
-            rawJsonCacheByYear[year] = jsonStr
+            rawJsonCacheByYear[cacheKey] = jsonStr
             try {
                 val file = gson.fromJson(jsonStr, RashiBhavishyaFile::class.java)
                 if (file != null) {
-                    cacheByYear[year] = file
+                    cacheByYear[cacheKey] = file
                 }
             } catch (_: Exception) {}
         }
@@ -116,7 +126,9 @@ object RashiBhavishyaDataSource {
         var dbMonthlyJson: Map<String, Any>? = null
         try {
             val fallbackYear = getAvailableYears(context).firstOrNull() ?: year
-            val jsonStr = rawJsonCacheByYear[year] ?: rawJsonCacheByYear[fallbackYear] ?: run {
+            val cacheKey = Pair(year, lang)
+            val fallbackKey = Pair(fallbackYear, lang)
+            val jsonStr = rawJsonCacheByYear[cacheKey] ?: rawJsonCacheByYear[fallbackKey] ?: run {
                 val db = AppDatabase.getInstance(context)
                 runBlocking(kotlinx.coroutines.Dispatchers.IO) {
                     db.calendarDao().getRashiBhavishyaJson(year, lang)
@@ -124,7 +136,7 @@ object RashiBhavishyaDataSource {
                 }
             }
             if (!jsonStr.isNullOrBlank()) {
-                rawJsonCacheByYear[year] = jsonStr
+                rawJsonCacheByYear[cacheKey] = jsonStr
                 val rootMap = gson.fromJson(jsonStr, Map::class.java)
                 @Suppress("UNCHECKED_CAST")
                 val monthlyMap = rootMap?.get("monthly") as? Map<String, Any>
@@ -231,13 +243,14 @@ object RashiBhavishyaDataSource {
             val db = AppDatabase.getInstance(context)
             val activeYears = db.calendarDao().getAvailableYearsDirect(lang).ifEmpty { years }
             for (year in activeYears) {
-                if (!cacheByYear.containsKey(year)) {
+                val cacheKey = Pair(year, lang)
+                if (!cacheByYear.containsKey(cacheKey)) {
                     val json = db.calendarDao().getRashiBhavishyaJson(year, lang)
                     if (!json.isNullOrBlank()) {
-                        rawJsonCacheByYear[year] = json
+                        rawJsonCacheByYear[cacheKey] = json
                         val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
                         if (file != null) {
-                            cacheByYear[year] = file
+                            cacheByYear[cacheKey] = file
                         }
                     }
                 }
@@ -267,8 +280,13 @@ object RashiBhavishyaDataSource {
         val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
         return try {
             val db = AppDatabase.getInstance(context)
-            val dbYears = runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                db.calendarDao().getAvailableYearsDirect(lang)
+            val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            val dbYears = if (isMainThread) {
+                runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                    db.calendarDao().getAvailableYearsDirectSync(lang)
+                }
+            } else {
+                db.calendarDao().getAvailableYearsDirectSync(lang)
             }
             val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context, lang)
             val combined = (dbYears + syncedYears).distinct().sorted()
@@ -284,22 +302,23 @@ object RashiBhavishyaDataSource {
     }
 
     private fun loadYearData(context: Context, year: Int): RashiBhavishyaFile {
-        cacheByYear[year]?.let { return it }
         val lang = com.marathi.vedcalendar.util.LanguageManager.getSelectedLanguage(context)
+        val cacheKey = Pair(year, lang)
+        cacheByYear[cacheKey]?.let { return it }
 
         // 1. Try Room Database first
         try {
-            val json = rawJsonCacheByYear[year] ?: run {
+            val json = rawJsonCacheByYear[cacheKey] ?: run {
                 val db = AppDatabase.getInstance(context)
                 runBlocking(kotlinx.coroutines.Dispatchers.IO) {
                     db.calendarDao().getRashiBhavishyaJson(year, lang)
                 }
             }
             if (!json.isNullOrBlank()) {
-                rawJsonCacheByYear[year] = json
+                rawJsonCacheByYear[cacheKey] = json
                 val file = gson.fromJson(json, RashiBhavishyaFile::class.java)
                 if (file != null && !file.rashis.isNullOrEmpty()) {
-                    cacheByYear[year] = file
+                    cacheByYear[cacheKey] = file
                     return file
                 }
             }
@@ -314,7 +333,7 @@ object RashiBhavishyaDataSource {
                 InputStreamReader(inputStream, "UTF-8").use { reader ->
                     val file = gson.fromJson(reader, RashiBhavishyaFile::class.java)
                     if (file != null) {
-                        cacheByYear[year] = file
+                        cacheByYear[cacheKey] = file
                         return file
                     }
                 }
@@ -343,7 +362,9 @@ object RashiBhavishyaDataSource {
         var dbDailyJson: Map<String, Any>? = null
         try {
             val fallbackYear = appContext?.let { getAvailableYears(it).firstOrNull() } ?: year
-            val jsonStr = rawJsonCacheByYear[year] ?: rawJsonCacheByYear[fallbackYear] ?: run {
+            val cacheKey = Pair(year, lang)
+            val fallbackKey = Pair(fallbackYear, lang)
+            val jsonStr = rawJsonCacheByYear[cacheKey] ?: rawJsonCacheByYear[fallbackKey] ?: run {
                 if (appContext != null) {
                     val db = AppDatabase.getInstance(appContext!!)
                     runBlocking(kotlinx.coroutines.Dispatchers.IO) {
@@ -353,7 +374,7 @@ object RashiBhavishyaDataSource {
                 } else null
             }
             if (!jsonStr.isNullOrBlank()) {
-                rawJsonCacheByYear[year] = jsonStr
+                rawJsonCacheByYear[cacheKey] = jsonStr
                 val rootMap = gson.fromJson(jsonStr, Map::class.java)
                 @Suppress("UNCHECKED_CAST")
                 dbDailyJson = rootMap?.get("daily") as? Map<String, Any>

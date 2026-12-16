@@ -481,6 +481,7 @@
     <string name="settings_language_title">ॲपची भाषा (Language)</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_marathi">मराठी</string>
+    <string name="settings_language_hindi">हिन्दी</string>
     <string name="settings_autostart_title">नोटिफिकेशन व ऑटो-स्टार्ट परवानगी</string>
     <string name="settings_autostart_subtitle">फोन री-स्टार्ट झाल्यावरही पंचांग व सणांच्या सूचना मिळण्यासाठी चालू ठेवा</string>
     <string name="settings_version_format">आवृत्ती %s</string>

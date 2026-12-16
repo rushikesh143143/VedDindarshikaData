@@ -193,8 +193,9 @@ fun SplashScreen(
             delay(100)
 
             val isEnglishEnabled = com.marathi.vedcalendar.util.FeatureFlags.isEnglishLanguageEnabled
+            val isHindiEnabled = com.marathi.vedcalendar.util.FeatureFlags.isHindiLanguageEnabled
             if (!com.marathi.vedcalendar.util.LanguageManager.hasChosenLanguage(context)) {
-                if (isEnglishEnabled) {
+                if (isEnglishEnabled || isHindiEnabled) {
                     showLanguageDialog = true
                 } else {
                     com.marathi.vedcalendar.util.LanguageManager.setSelectedLanguage(

@@ -262,7 +262,7 @@ class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations && LanguageManager.hasChosenLanguage(this)) {
             com.marathi.vedcalendar.util.AppIconManager.syncLauncherIcon(
                 this,
-                LanguageManager.isEnglish(this)
+                LanguageManager.getSelectedLanguage(this)
             )
         }
     }

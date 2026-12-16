@@ -23,6 +23,7 @@ object FeatureFlags {
     const val PREF_ENABLE_TODAY_MARQUEE = "pref_enable_today_marquee"
     const val PREF_ENABLE_GOLD_SILVER = "pref_enable_gold_silver"
     const val PREF_ENABLE_ENGLISH_LANGUAGE = "pref_enable_english_language"
+    const val PREF_ENABLE_HINDI_LANGUAGE = "pref_enable_hindi_language"
 
     private var initialized = false
 
@@ -49,6 +50,8 @@ object FeatureFlags {
         private set
     var isEnglishLanguageEnabled by mutableStateOf(true)
         private set
+    var isHindiLanguageEnabled by mutableStateOf(true)
+        private set
 
     fun init(context: Context) {
         if (initialized) return
@@ -65,6 +68,7 @@ object FeatureFlags {
         val todayMarquee = prefs.getBoolean(PREF_ENABLE_TODAY_MARQUEE, false)
         val goldSilver = prefs.getBoolean(PREF_ENABLE_GOLD_SILVER, false)
         val englishLang = prefs.getBoolean(PREF_ENABLE_ENGLISH_LANGUAGE, true)
+        val hindiLang = prefs.getBoolean(PREF_ENABLE_HINDI_LANGUAGE, true)
 
         isAdsEnabled = ads
         isBannerAdsEnabled = ads && banner
@@ -77,6 +81,7 @@ object FeatureFlags {
         isTodayMarqueeEnabled = todayMarquee
         isGoldSilverEnabled = goldSilver
         isEnglishLanguageEnabled = englishLang
+        isHindiLanguageEnabled = hindiLang
     }
 
     internal fun resetForTest() {
@@ -92,6 +97,7 @@ object FeatureFlags {
         isTodayMarqueeEnabled = false
         isGoldSilverEnabled = false
         isEnglishLanguageEnabled = true
+        isHindiLanguageEnabled = true
     }
 
     /**
@@ -110,6 +116,24 @@ object FeatureFlags {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putBoolean(PREF_ENABLE_ENGLISH_LANGUAGE, enabled).apply()
         isEnglishLanguageEnabled = enabled
+    }
+
+    /**
+     * Hindi भाषा रिमोटली (version.json वरून) सुरू आहे का हे तपासणे
+     */
+    fun isHindiLanguageEnabled(context: Context): Boolean {
+        init(context)
+        return isHindiLanguageEnabled
+    }
+
+    /**
+     * रिमोटली (version.json वरून) किंवा लोकली Hindi भाषा ऑन/ऑफ फ्लॅग अपडेट करणे
+     */
+    fun setHindiLanguageEnabled(context: Context, enabled: Boolean) {
+        init(context)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(PREF_ENABLE_HINDI_LANGUAGE, enabled).apply()
+        isHindiLanguageEnabled = enabled
     }
 
     /**

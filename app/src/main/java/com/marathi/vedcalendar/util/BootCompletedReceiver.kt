@@ -26,7 +26,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
             try {
                 // ०. निवडलेल्या भाषेनुसार लाँचर आयकॉन सिंक ठेवणे (App Update नंतरही योग्य आयकॉन दिसेल)
                 if (LanguageManager.hasChosenLanguage(context)) {
-                    AppIconManager.syncLauncherIcon(context, LanguageManager.isEnglish(context))
+                    AppIconManager.syncLauncherIcon(context, LanguageManager.getSelectedLanguage(context))
                 }
 
                 // १. दैनिक पंचांग व सण अलर्ट्स शेड्युल करणे

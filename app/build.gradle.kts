@@ -59,6 +59,8 @@ android {
             buildConfigField("Boolean", "USE_LOCAL_TEST_SERVER", "false")
         }
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             ndk {
                 debugSymbolLevel = "FULL"

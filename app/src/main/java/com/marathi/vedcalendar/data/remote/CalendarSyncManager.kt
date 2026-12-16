@@ -172,6 +172,10 @@ class CalendarSyncManager(private val context: Context) {
             return versionResponse.languages?.get(LanguageManager.LANG_ENGLISH)?.enabled ?: true
         }
 
+        internal fun resolveHindiEnabled(versionResponse: VersionResponse): Boolean {
+            return versionResponse.languages?.get(LanguageManager.LANG_HINDI)?.enabled ?: true
+        }
+
         internal fun resolveLanguageBundle(versionResponse: VersionResponse, lang: String): ResolvedLangBundle {
             if (lang == LanguageManager.LANG_MARATHI) {
                 return ResolvedLangBundle(
@@ -677,6 +681,7 @@ class CalendarSyncManager(private val context: Context) {
         FeatureFlags.setTodayMarqueeEnabled(context, response.enableTodayMarquee)
         FeatureFlags.setGoldSilverEnabled(context, response.enableGoldSilver)
         FeatureFlags.setEnglishLanguageEnabled(context, resolveEnglishEnabled(response))
+        FeatureFlags.setHindiLanguageEnabled(context, resolveHindiEnabled(response))
         FeatureFlags.updateAdFlags(
             context = context,
             enableAds = response.enableAds,

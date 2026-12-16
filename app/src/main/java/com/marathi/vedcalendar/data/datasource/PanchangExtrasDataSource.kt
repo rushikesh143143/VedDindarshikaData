@@ -145,8 +145,13 @@ object PanchangExtrasDataSource {
         val lang = currentLang(context)
         return try {
             val db = com.marathi.vedcalendar.data.local.database.AppDatabase.getInstance(context)
-            val dbYears = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
-                db.calendarDao().getAvailableYearsDirect(lang)
+            val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            val dbYears = if (isMainThread) {
+                kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+                    db.calendarDao().getAvailableYearsDirectSync(lang)
+                }
+            } else {
+                db.calendarDao().getAvailableYearsDirectSync(lang)
             }
             val syncedYears = com.marathi.vedcalendar.data.remote.CalendarSyncManager.getSyncedActiveYears(context, lang)
             val combined = (dbYears + syncedYears).distinct().sorted()

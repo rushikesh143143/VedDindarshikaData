@@ -27,17 +27,32 @@ data class MonthCalendarData(
     companion object {
         private val DAY_NAMES_MR = listOf("रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार")
         private val DAY_NAMES_EN = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        private val DAY_NAMES_HI = listOf("रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार")
+
         private val DAY_RIBBON_LABELS_EN = listOf("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
         private val DAY_SHORT_MR = listOf("र", "सो", "मं", "बु", "गु", "शु", "श")
         private val DAY_SHORT_EN = listOf("S", "M", "T", "W", "T", "F", "S")
+        private val DAY_SHORT_HI = listOf("र", "सो", "मं", "बु", "गु", "शु", "श")
 
         val DAY_NAMES: List<String>
-            get() = if (LanguageManager.isEnglish()) DAY_NAMES_EN else DAY_NAMES_MR
+            get() = when (LanguageManager.getCurrentLanguageOrDefault()) {
+                LanguageManager.LANG_ENGLISH -> DAY_NAMES_EN
+                LanguageManager.LANG_HINDI -> DAY_NAMES_HI
+                else -> DAY_NAMES_MR
+            }
 
         val DAY_RIBBON_LABELS: List<String>
-            get() = if (LanguageManager.isEnglish()) DAY_RIBBON_LABELS_EN else DAY_NAMES_MR
+            get() = when (LanguageManager.getCurrentLanguageOrDefault()) {
+                LanguageManager.LANG_ENGLISH -> DAY_RIBBON_LABELS_EN
+                LanguageManager.LANG_HINDI -> DAY_NAMES_HI
+                else -> DAY_NAMES_MR
+            }
 
         val DAY_SHORT_LABELS: List<String>
-            get() = if (LanguageManager.isEnglish()) DAY_SHORT_EN else DAY_SHORT_MR
+            get() = when (LanguageManager.getCurrentLanguageOrDefault()) {
+                LanguageManager.LANG_ENGLISH -> DAY_SHORT_EN
+                LanguageManager.LANG_HINDI -> DAY_SHORT_HI
+                else -> DAY_SHORT_MR
+            }
     }
 }

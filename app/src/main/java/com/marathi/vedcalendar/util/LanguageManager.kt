@@ -19,11 +19,12 @@ import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
 /**
- * ॲपची भाषा व्यवस्थापन (English / मराठी) आणि अंकांचे स्थानिक स्वरूप (0-9 / ०-९)
+ * ॲपची भाषा व्यवस्थापन (English / मराठी / हिन्दी) आणि अंकांचे स्थानिक स्वरूप (0-9 / ०-९)
  */
 object LanguageManager {
     const val LANG_MARATHI = "mr"
     const val LANG_ENGLISH = "en"
+    const val LANG_HINDI = "hi"
 
     private const val PREF_NAME = "ved_language_prefs"
     private const val KEY_SELECTED_LANG = "selected_language"
@@ -39,7 +40,11 @@ object LanguageManager {
         private set
 
     fun normalizeLang(langCode: String?): String =
-        if (langCode == LANG_ENGLISH) LANG_ENGLISH else LANG_MARATHI
+        when (langCode) {
+            LANG_ENGLISH -> LANG_ENGLISH
+            LANG_HINDI -> LANG_HINDI
+            else -> LANG_MARATHI
+        }
 
     fun init(context: Context) {
         val effective = getEffectiveUiLanguage(context)
@@ -78,6 +83,11 @@ object LanguageManager {
     fun isEnglish(context: Context? = null): Boolean {
         val lang = if (context != null) getSelectedLanguage(context) else getCurrentLanguageOrDefault()
         return lang == LANG_ENGLISH
+    }
+
+    fun isHindi(context: Context? = null): Boolean {
+        val lang = if (context != null) getSelectedLanguage(context) else getCurrentLanguageOrDefault()
+        return lang == LANG_HINDI
     }
 
     fun useDevanagariDigits(): Boolean = getCurrentLanguageOrDefault() != LANG_ENGLISH
@@ -168,10 +178,10 @@ object LanguageManager {
     }
 
     fun getLocale(langCode: String): Locale {
-        return if (langCode == LANG_ENGLISH) {
-            Locale.forLanguageTag("en-US")
-        } else {
-            Locale.forLanguageTag("mr-IN")
+        return when (langCode) {
+            LANG_ENGLISH -> Locale.forLanguageTag("en-US")
+            LANG_HINDI -> Locale.forLanguageTag("hi-IN")
+            else -> Locale.forLanguageTag("mr-IN")
         }
     }
 

@@ -1,0 +1,469 @@
+<resources>
+    <!-- App Name & General Info -->
+    <string name="app_name">वेद पंचांग २०२७</string>
+    <string name="top_bar_title">वेद पंचांग व कैलेंडर २०२७</string>
+    <string name="app_tagline">हिन्दी पंचांग एवं कैलेंडर २०२६ - २०२७</string>
+    <string name="app_sub_tagline">सटीक पंचांग • व्रत-त्यौहार • शुभ मुहूर्त • राशिफल • आरती संग्रह</string>
+    <string name="app_share_text">🚩 *वेद हिन्दी पंचांग २०२६ - २०२७* 🚩\n\nपारंपरिक हिन्दी कैलेंडर एवं पंचांग ऐप!\n\n✨ दैनिक सटीक पंचांग व शुभ-अशुभ समय\n🎉 व्रत, त्यौहार एवं सरकारी छुट्टियों की सूची\n🌙 संकष्टी चतुर्थी चंद्रोदय समय\n🚩 सभी एकादशी, पूर्णिमा व अमावस्या निर्णय\n💍 २०२६-२०२७ के सभी शुभ विवाह मुहूर्त\n🔮 १२ राशियों का सम्पूर्ण राशिफल\n🪔 संपूर्ण आरती संग्रह\n\n📲 *निःशुल्क डाउनलोड करें:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="app_share_chooser_title">वेद पंचांग शेयर करें</string>
+    <string name="copyright_text">© २०२६ सर्वाधिकार सुरक्षित</string>
+    <string name="month_november_default">नवंबर</string>
+    <string name="app_default_year">२०२६</string>
+    <string name="om_symbol">ॐ</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_loading_initial">पंचांग व कैलेंडर लोड हो रहा है...</string>
+    <string name="splash_loading_data">कैलेंडर डेटा लोड हो रहा है...</string>
+    <string name="splash_loading_festivals">व्रत, त्यौहार एवं तिथियां मिलाई जा रही हैं...</string>
+    <string name="splash_loading_ready">तैयार हो रहा है...</string>
+
+    <!-- Top Bar & Menu -->
+    <string name="top_bar_share">शेयर</string>
+    <string name="top_bar_share_desc">शेयर करें</string>
+    <string name="top_bar_search_desc">खोजें</string>
+    <string name="top_bar_more_desc">अधिक विकल्प</string>
+    <string name="menu_today">आज का दिन</string>
+    <string name="menu_search_festivals">त्यौहार व छुट्टियां खोजें</string>
+    <string name="menu_about">वेद पंचांग के बारे में</string>
+    <string name="menu_app_demo">ऐप का उपयोग कैसे करें (डेमो)</string>
+
+    <!-- Bottom Navigation Tabs -->
+    <string name="tab_home">कैलेंडर</string>
+    <string name="tab_back_page">विशेष</string>
+    <string name="tab_panchang">पंचांग</string>
+    <string name="tab_notes">मेरी टिप्पणियां</string>
+    <string name="tab_settings">सेटिंग्स</string>
+
+    <!-- Calendar Screen -->
+    <string name="calendar_prev_month">पिछला महीना</string>
+    <string name="calendar_next_month">अगला महीना</string>
+    <string name="calendar_select_month">महीना चुनें</string>
+    <string name="shubh_divas">शुभ दिवस</string>
+    <string name="sunday_holiday">रविवार अवकाश</string>
+    <string name="icon_sankashti_moon">संकष्टी चंद्र</string>
+    <string name="icon_purnima">पूर्णिमा</string>
+    <string name="icon_amavasya">अमावस्या</string>
+    <string name="icon_ekadashi">एकादशी</string>
+
+    <!-- Day Detail Screen -->
+    <string name="btn_back">पीछे जाएं</string>
+    <string name="detail_prev_date">पिछली तिथि</string>
+    <string name="detail_next_date">अगली तिथि</string>
+    <string name="detail_add_reminder">आज के दिन का नोट लिखें</string>
+    <string name="detail_share_status_btn">पंचांग व विचार स्टेटस शेयर करें</string>
+    <string name="detail_sunrise">सूर्योदय</string>
+    <string name="detail_sunset">सूर्यास्त</string>
+    <string name="detail_rashi">राशि</string>
+    <string name="detail_panchang_title">पंचांग विवरण</string>
+    <string name="detail_tithi">तिथि</string>
+    <string name="detail_nakshatra">नक्षत्र</string>
+    <string name="detail_yoga">योग</string>
+    <string name="detail_karana">करण</string>
+    <string name="detail_rashtriya">राष्ट्रीय</string>
+    <string name="detail_moonrise">चंद्रोदय</string>
+    <string name="detail_notes_title">मेरी टिप्पणियां / रिमाइंडर्स</string>
+    <string name="detail_no_notes">इस तिथि के लिए कोई नोट नहीं है। \'नोट जोड़ें\' बटन दबाकर जोड़ें।</string>
+    <string name="detail_btn_add">जोड़ें</string>
+    <string name="detail_btn_add_note">नोट जोड़ें</string>
+    <string name="detail_btn_delete">हटाएं</string>
+    <string name="detail_muhurat_rahukaal_title">शुभ मुहूर्त व राहुकाल</string>
+    <string name="detail_amrit_kaal_label">शुभ समय (अमृत काल)</string>
+    <string name="detail_amrit_kaal_badge">शुभ</string>
+    <string name="detail_abhijit_muhurat_label">अभिजित मुहूर्त</string>
+    <string name="detail_abhijit_muhurat_badge">उत्तम</string>
+    <string name="detail_rahukaal_label">वर्जित समय (राहुकाल)</string>
+    <string name="detail_rahukaal_badge">अशुभ</string>
+    <string name="detail_gulika_kaal_label">गुलिक काल</string>
+    <string name="detail_gulika_kaal_badge">सामान्य</string>
+    <string name="detail_suvichar_title">आज का सुविचार</string>
+    <string name="detail_dinvishesh_title">आज का दिन विशेष</string>
+
+    <!-- Add Note Dialog -->
+    <string name="dialog_add_note_title">टिप्पणी / रिमाइंडर जोड़ें</string>
+    <string name="dialog_note_title_hint">शीर्षक (जैसे जन्मदिन, पूजा, कार्यक्रम)</string>
+    <string name="dialog_note_desc_hint">विवरण (वैकल्पिक)</string>
+    <string name="reminder_time_label">रिमाइंडर समय (Alarm Time)</string>
+    <string name="reminder_change_time">समय बदलें</string>
+    <string name="reminder_channel_name">कैलेंडर रिमाइंडर्स</string>
+    <string name="reminder_channel_desc">महत्वपूर्ण त्यौहारों एवं व्यक्तिगत टिप्पणियों के लिए सूचनाएं</string>
+    <string name="reminder_time_past_warning">⚠️ चुना हुआ समय बीत चुका है। कृपया अगला समय चुनें।</string>
+    <string name="reminder_date_past_warning">⚠️ पिछली तिथि के लिए रिमाइंडर नहीं जोड़ा जा सकता।</string>
+    <string name="btn_cancel">रद्द करें</string>
+    <string name="btn_save">सुरक्षित करें</string>
+
+    <!-- Search Dialog -->
+    <string name="search_dialog_title">त्यौहार व छुट्टियां खोजें</string>
+    <string name="search_hint">त्यौहार, तिथि या तारीख खोजें (जैसे दिवाली, diwali, एकादशी)...</string>
+    <string name="search_input_placeholder">खोजें या बोलें (जैसे दिवाली, diwali, एकादशी)...</string>
+    <string name="search_voice_prompt">त्यौहार का नाम या प्रश्न बोलें...</string>
+    <string name="search_voice_unavailable">वॉइस सर्च उपलब्ध नहीं है</string>
+    <string name="search_voice_desc">हिन्दी वॉइस सर्च</string>
+    <string name="search_no_results">कोई त्यौहार या दिन नहीं मिला।</string>
+    <string name="btn_close">बंद करें</string>
+    <string name="chip_ekadashi">एकादशी</string>
+    <string name="chip_sankashti">संकष्टी</string>
+    <string name="chip_holiday">छुट्टी</string>
+    <string name="chip_shubh_divas">शुभ दिवस</string>
+    <string name="chip_purnima">पूर्णिमा</string>
+    <string name="chip_amavasya">अमावस्या</string>
+
+    <!-- Spotlight Feature Discovery -->
+    <string name="spotlight_step1_title">होम (कैलेंडर)</string>
+    <string name="spotlight_step1_subtitle">पारंपरिक हिन्दी पंचांग व कैलेंडर</string>
+    <string name="spotlight_step1_desc">यहां आपको पूरे महीने का पारंपरिक कैलेंडर, सटीक तिथि, नक्षत्र, व्रत-त्यौहार, एकादशी, संकष्टी व शुभ दिन स्पष्ट दिखाई देंगे।</string>
+
+    <string name="spotlight_step2_title">विशेष (Back Page)</string>
+    <string name="spotlight_step2_subtitle">पंचांग एवं धार्मिक निर्णय</string>
+    <string name="spotlight_step2_desc">यहां १२ राशियों का मासिक राशिफल, वर्ष के सभी विवाह मुहूर्त, चतुर्थी व चंद्रोदय समय, २४ एकादशी और सरकारी छुट्टियों की विस्तृत जानकारी मिलेगी।</string>
+
+    <string name="spotlight_step_panchang_title">पंचांग (महासारणी)</string>
+    <string name="spotlight_step_panchang_subtitle">मासिक पंचांग सारणी (१४ स्तंभ)</string>
+    <string name="spotlight_step_panchang_desc">यहां प्रत्येक महीने की विस्तृत पंचांग सारणी उपलब्ध है — तिथि, नक्षत्र, योग, करण, चंद्रराशि, सूर्योदय-सूर्यास्त और सौर दिनांक एक ही स्थान पर!</string>
+
+    <string name="spotlight_step3_title">टिप्पणियां एवं यादें</string>
+    <string name="spotlight_step3_subtitle">महत्वपूर्ण टिप्पणियां व अलर्ट</string>
+    <string name="spotlight_step3_desc">यहां आपकी सभी व्यक्तिगत टिप्पणियां, त्यौहार, एकादशी और सेट किए गए रिमाइंडर्स की सूचनाएं एक साथ देखने को मिलेंगी।</string>
+
+    <string name="spotlight_step4_title">सेटिंग्स</string>
+    <string name="spotlight_step4_subtitle">ऐप विकल्प व पंचांग शहर</string>
+    <string name="spotlight_step4_desc">यहां से आप अपना पंचांग शहर चुन सकते हैं, ५-स्टार रेटिंग दे सकते हैं और ऐप दोस्तों के साथ शेयर कर सकते हैं।</string>
+
+    <string name="spotlight_step5_title">अधिक विकल्प (३-डॉट्स मेनू)</string>
+    <string name="spotlight_step5_subtitle">महत्वपूर्ण शॉर्टकट्स</string>
+    <string name="spotlight_step5_desc">यहां क्लिक करने पर आज की चालू तिथि पर जाना, यह डेमो पुनः देखना और वेद पंचांग के बारे में विस्तृत जानकारी मिलती है।</string>
+
+    <string name="spotlight_step6_title">ऐप शेयर करें</string>
+    <string name="spotlight_step6_subtitle">मित्रों एवं परिवार को भेजें</string>
+    <string name="spotlight_step6_desc">यह सुंदर पारंपरिक हिन्दी पंचांग ऐप अपने मित्रों व परिवार के साथ व्हाट्सएप पर एक क्लिक में शेयर करें।</string>
+
+    <string name="spotlight_step7_title">त्यौहार व छुट्टियां खोजें</string>
+    <string name="spotlight_step7_subtitle">त्वरित खोज व वॉइस सर्च</string>
+    <string name="spotlight_step7_desc">यहां क्लिक करके वर्ष का कोई भी त्यौहार, एकादशी, संकष्टी या महापुरुषों की जयंती एक सेकंड में खोज सकते हैं।</string>
+    <string name="spotlight_step7_extra">माइक आइकन पर बोलकर वॉइस सर्च भी कर सकते हैं!</string>
+
+    <string name="spotlight_step8_title">महीना व वर्ष ड्रॉपडाउन</string>
+    <string name="spotlight_step8_subtitle">कैलेंडर चयन (वर्ष / महीना)</string>
+    <string name="spotlight_step8_desc">नीचे दिए गए तीर (▼) या महीने के नाम पर क्लिक करने पर \'वर्ष व महीना चयन\' संवाद खुलता है। इससे आप सीधे २०२६, २०२७ या किसी भी वर्ष और महीने का कैलेंडर देख सकते हैं।</string>
+    <string name="spotlight_step8_extra">आज के चालू महीने पर जाने के लिए भी इस संवाद का उपयोग होता है।</string>
+
+    <string name="spotlight_step_gold_silver_title">लाइव सोना-चांदी के भाव</string>
+    <string name="spotlight_step_gold_silver_subtitle">आज के आधिकारिक सर्राफा बाजार दर</string>
+    <string name="spotlight_step_gold_silver_desc">मुख्य स्क्रीन पर प्रतिदिन के २४ कैरेट, २२ कैरेट सोना व चांदी के आधिकारिक ताजा बाजार भाव सीधे और सटीक देख सकते हैं।</string>
+    <string name="spotlight_step_gold_silver_extra">यह दर आधिकारिक IBJA बेंचमार्क के अनुसार दिन में २ बार स्वतः अपडेट होती है।</string>
+
+    <string name="spotlight_step_gold_details_title">सोना-चांदी विस्तृत विवरण</string>
+    <string name="spotlight_step_gold_details_subtitle">२४K, २२K, १८K भाव व शहर चयन</string>
+    <string name="spotlight_step_gold_details_desc">\'विवरण\' पर टैप करने पर २४ कैरेट शुद्ध सोना, २२ कैरेट आभूषण सोना, १८ कैरेट हॉलमार्क, १ किलो व १० ग्राम चांदी के विस्तृत भाव, दिल्ली, मुंबई, जयपुर आदि शहरों के अनुसार दर और आज की तेजी/मंदी देख सकते हैं।</string>
+    <string name="spotlight_step_gold_details_extra">यहां से आप अपना पसंदीदा शहर बदलकर वहां का स्थानीय सर्राफा दर देख सकते हैं।</string>
+
+    <string name="spotlight_btn_prev">← पिछला</string>
+    <string name="spotlight_btn_skip">छोड़ें</string>
+    <string name="spotlight_btn_next">अगला चरण →</string>
+    <string name="spotlight_btn_done">समझ गया • शुरू करें ✓</string>
+    <string name="spotlight_tip_label">सुझाव</string>
+
+    <!-- App Rating Dialog -->
+    <string name="rating_dialog_title">वेद पंचांग पसंद आया?</string>
+    <string name="rating_dialog_subtitle_high">आपकी ५ स्टार रेटिंग हमें यह ऐप अधिक लोगों तक पहुंचाने में मदद करेगी!</string>
+    <string name="rating_dialog_subtitle_low">ऐप में क्या सुधार चाहिए? अपनी प्रतिक्रिया हमें अवश्य बताएं।</string>
+    <string name="rating_star_desc">%d स्टार</string>
+    <string name="rating_star_5">अत्यंत उत्तम! ⭐⭐⭐⭐⭐</string>
+    <string name="rating_star_4">बहुत अच्छा! ⭐⭐⭐⭐</string>
+    <string name="rating_star_3">ठीक है ⭐⭐⭐</string>
+    <string name="rating_star_2">सुधार चाहिए ⭐⭐</string>
+    <string name="rating_star_1">संतुष्ट नहीं ⭐</string>
+    <string name="rating_feedback_hint">कृपया अपनी बहुमूल्य प्रतिक्रिया या सुझाव यहां लिखें...</string>
+    <string name="rating_btn_play_store">Google Play पर रेट करें ⭐</string>
+    <string name="rating_btn_send_feedback">प्रतिक्रिया भेजें</string>
+    <string name="rating_toast_thanks">आपकी बहुमूल्य प्रतिक्रिया के लिए धन्यवाद!</string>
+    <string name="rating_btn_remind_later">बाद में याद दिलाएं</string>
+
+    <!-- Back Page Screen -->
+    <string name="backpage_tab_rashibhavishya">राशिफल</string>
+    <string name="backpage_tab_muhurta">विवाह मुहूर्त</string>
+    <string name="backpage_tab_chaturthi">चतुर्थी</string>
+    <string name="backpage_tab_ekadashi">एकादशी</string>
+    <string name="backpage_tab_holidays">सरकारी छुट्टियां</string>
+    <string name="backpage_rashi_header">मासिक राशिफल %s</string>
+    <string name="backpage_rashi_swami_tatva">स्वामी: %1$s • तत्व: %2$s</string>
+    <string name="backpage_rashi_share_title">राशिफल शेयर करें</string>
+    <string name="backpage_shubh_ank">शुभ अंक: </string>
+    <string name="backpage_shubh_rang">शुभ रंग: </string>
+    <string name="backpage_muhurta_header">शुभ विवाह मुहूर्त • %s</string>
+    <string name="backpage_muhurta_subtitle">धर्मसिंधु एवं निर्णयसिंधु पंचांग सम्मत शुभ तिथियां</string>
+    <string name="backpage_muhurta_months_count">%d महीने</string>
+    <string name="backpage_muhurta_dates_label">शुभ तिथियां: </string>
+    <string name="backpage_muhurta_time_label">शुभ समय: %s</string>
+    <string name="backpage_muhurta_nakshatra_label">नक्षत्र: %s</string>
+    <string name="backpage_muhurta_share_title">विवाह मुहूर्त शेयर करें</string>
+    <string name="backpage_chaturthi_header">चतुर्थी निर्णय एवं समय • %s</string>
+    <string name="backpage_chaturthi_subtitle">सभी संकष्टी, अंगारकी एवं विनायक चतुर्थी</string>
+    <string name="backpage_sankashti_count_badge">%d संकष्टी</string>
+    <string name="backpage_filter_all">सभी</string>
+    <string name="backpage_filter_all_count">सभी (%d)</string>
+    <string name="backpage_filter_sankashti">संकष्टी</string>
+    <string name="backpage_filter_sankashti_count">संकष्टी (%d)</string>
+    <string name="backpage_filter_vinayak">विनायक</string>
+    <string name="backpage_filter_vinayak_count">विनायक (%d)</string>
+    <string name="backpage_badge_mahaparva">महापर्व</string>
+    <string name="backpage_badge_vinayak">विनायक</string>
+    <string name="backpage_moonrise_time_label">चंद्रोदय</string>
+    <string name="backpage_pooja_time_label">पूजा समय</string>
+    <string name="backpage_ekadashi_header">एकादशी व्रत निर्णय • %s</string>
+    <string name="backpage_ekadashi_subtitle">सभी २४ एकादशी • आषाढ़ी व कार्तिकी महाएकादशी</string>
+    <string name="backpage_ekadashi_count_badge">%d एकादशी</string>
+    <string name="backpage_filter_shukla">शुक्ल</string>
+    <string name="backpage_filter_shukla_paksha">शुक्ल पक्ष</string>
+    <string name="backpage_filter_krishna">कृष्ण</string>
+    <string name="backpage_filter_krishna_paksha">कृष्ण पक्ष</string>
+    <string name="backpage_filter_maha_ekadashi">महाएकादशी</string>
+    <string name="backpage_filter_maha_ekadashi_count">महाएकादशी (२)</string>
+    <string name="backpage_badge_maha_ekadashi">महाएकादशी</string>
+    <string name="backpage_ekadashi_share_title">एकादशी शेयर करें</string>
+    <string name="backpage_share_rashi_template">🌟 वेद पंचांग - मासिक राशिफल (%1$s %2$s)\n\n✨ राशि: %3$s (%4$s %5$s)\n🪐 स्वामी: %6$s | तत्व: %7$s\n🔢 शुभ अंक: %8$s | 🎨 शुभ रंग: %9$s\n\n🔮 भविष्य:\n%10$s\n\n📲 निःशुल्क ऐप डाउनलोड करें:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_share_muhurta_template">✨ शुभ विवाह मुहूर्त (%1$s)\n\n📅 शुभ तिथियां: %2$s\n⏰ शुभ समय: %3$s\n🌟 नक्षत्र: %4$s\n🌙 हिंदू मास: %5$s\n\n📲 वेद पंचांग ऐप डाउनलोड करें:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="backpage_maha_ekadashi_info_title">॥ आषाढ़ी एवं कार्तिकी महाएकादशी महात्म्य ॥</string>
+    <string name="backpage_maha_ekadashi_info_desc">आषाढ़ी एकादशी (देवशयनी) और कार्तिकी एकादशी (प्रबोधिनी) वर्ष की दो सबसे महत्वपूर्ण एकादशी मानी जाती हैं।</string>
+    <string name="backpage_share_ekadashi_template">🚩 %1$s (%2$s)\n\n📅 तारीख: %2$s (%3$s)\n🌙 पक्ष: %4$s\n✨ महात्म्य: %5$s\n\n📲 वेद पंचांग ऐप डाउनलोड करें:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_share_template">॥ वेद पंचांग ॥\n📅 %1$s %2$s %3$s (%4$s)\n✨ तिथि: %5$s\n%6$s\n\n💭 सुविचार:\n\"%7$s\"\n\n%8$s\n\n📲 *सटीक पंचांग के लिए डाउनलोड करें:*\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="status_festival_line">आज : %s</string>
+    <string name="backpage_holidays_header">सरकारी एवं सार्वजनिक छुट्टियां • %s</string>
+    <string name="backpage_holidays_subtitle">केंद्र एवं राज्य सरकार आधिकारिक छुट्टियों की सूची</string>
+    <string name="backpage_holidays_count_badge">%d छुट्टियां</string>
+    <string name="backpage_holiday_national">राष्ट्रीय छुट्टी</string>
+
+    <!-- My Notes & Reminders Screen -->
+    <string name="notes_title">मेरी टिप्पणियां एवं यादें</string>
+    <string name="notes_subtitle">सभी तिथियों की महत्वपूर्ण टिप्पणियां व रिमाइंडर्स एक ही स्थान पर</string>
+    <string name="notes_empty_title">कोई टिप्पणी उपलब्ध नहीं है</string>
+    <string name="notes_empty_desc">कैलेंडर में किसी भी तिथि पर जाकर या नीचे दिए गए बटन पर क्लिक करके जन्मदिन, त्यौहार, पूजा या महत्वपूर्ण याद दर्ज करें।</string>
+    <string name="notes_add_btn">+ नई टिप्पणी जोड़ें</string>
+    <string name="notes_tip_text">टिप्पणी जोड़ते समय समय देने पर, सही समय पर आपको अलार्म व सूचना (Notification) द्वारा याद दिलाया जाएगा।</string>
+    <string name="notes_tip_label">सुझाव:</string>
+    <string name="notes_count_format">%s टिप्पणियां</string>
+    <string name="notes_delete_confirm_title">टिप्पणी हटाएं?</string>
+    <string name="notes_delete_confirm_msg">क्या आप इस टिप्पणी को स्थायी रूप से हटाना चाहते हैं?</string>
+    <string name="notes_btn_delete">हटाएं</string>
+    <string name="notes_btn_cancel">रद्द करें</string>
+    <string name="notes_view_detail_hint">विवरण देखने के लिए टैप करें →</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_app_info_section">ऐप विवरण</string>
+    <string name="settings_rate_app_title">ऐप को ५ स्टार रेटिंग दें</string>
+    <string name="settings_rate_app_subtitle">Google Play Store पर प्रतिक्रिया दर्ज करें</string>
+    <string name="settings_demo_title">सर्च कैसे करें (डेमो)</string>
+    <string name="settings_demo_subtitle">त्यौहार व छुट्टियां खोजने का ट्यूटोरियल</string>
+    <string name="settings_share_app">ऐप दोस्तों को भेजें</string>
+    <string name="settings_share_subtitle">पंचांग ऐप शेयर करें</string>
+    <string name="settings_app_version">वेद पंचांग संस्करण</string>
+    <string name="settings_about_title">वेद पंचांग के बारे में</string>
+    <string name="settings_about_desc">\'वेद पंचांग\' एक पारंपरिक पंचांग एवं कैलेंडर ऐप है। इसमें सटीक तिथि, नक्षत्र, व्रत-त्यौहार, शुभ दिवस और संकष्टी समय की परिपूर्ण जानकारी दी गई है।</string>
+
+    <!-- Daily Notifications & Reminders -->
+    <string name="notif_channel_daily_name">दैनिक पंचांग व सुविचार</string>
+    <string name="notif_channel_daily_desc">सुबह का पंचांग, सुविचार एवं व्रत-त्यौहारों की दैनिक सूचनाएं</string>
+    <string name="notif_reminder_title_prefix">वेद पंचांग: %s</string>
+    <string name="notif_reminder_default_title">स्मरण</string>
+    <string name="notif_reminder_default_content">आज %s की महत्वपूर्ण टिप्पणी!</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_panchang_label">आज का पंचांग व तिथि</string>
+    <string name="widget_upcoming_label">आगामी त्यौहार व व्रत</string>
+    <string name="widget_rahukaal_prefix">राहुकाल: </string>
+    <string name="shortcut_upcoming_default">आगामी त्यौहार</string>
+    <string name="widget_shubh_divas">✨ आज शुभ दिवस है</string>
+    <string name="widget_default_greeting">🚩 वेद पंचांग - आज का दिन मंगलमय हो</string>
+    <string name="widget_panchang_desc">आज का पंचांग, तिथि, नक्षत्र, राहूकाल व त्यौहारों की जानकारी</string>
+    <string name="widget_upcoming_desc">आगे के महत्वपूर्ण त्यौहार, एकादशी, संकष्टी व पूर्णिमा काउंटडाउन</string>
+    <string name="widget_prev_day_desc">पिछला दिन</string>
+    <string name="widget_next_day_desc">अगला दिन</string>
+    <string name="widget_today_btn">आज</string>
+    <string name="widget_upcoming_header">🎉 आगामी त्यौहार व व्रत</string>
+    <string name="widget_upcoming_search_btn">खोजें 🔍</string>
+    <string name="widget_upcoming_empty">आगे के त्यौहार लोड हो रहे हैं...</string>
+
+    <!-- App Icon Long-Press Shortcuts -->
+    <string name="shortcut_today_short">आज का पंचांग</string>
+    <string name="shortcut_today_long">आज का पंचांग व राहुकाल</string>
+    <string name="shortcut_search_short">त्यौहार व खोज</string>
+    <string name="shortcut_search_long">त्यौहार, एकादशी व संकष्टी खोजें</string>
+    <string name="shortcut_notes_short">टिप्पणियां व अलर्ट</string>
+    <string name="shortcut_notes_long">मेरी टिप्पणियां व रिमाइंडर</string>
+    <string name="shortcut_rashi_short">राशि व आरती</string>
+    <string name="shortcut_rashi_long">दैनिक राशिफल, मुहूर्त व आरती</string>
+
+    <!-- Status Image Generator Strings -->
+    <string name="status_header_title">॥ वेद पंचांग ॥</string>
+    <string name="status_subheader_title">हिन्दी पंचांग, सुविचार व दिन विशेष</string>
+    <string name="status_festivals_header">✨ आज का दिन विशेष ✨</string>
+    <string name="status_suvichar_header">💭 आज का सुविचार</string>
+    <string name="status_footer_app_name">वेद पंचांग - हिन्दी पंचांग ऐप</string>
+    <string name="status_share_chooser_title">पंचांग स्टेटस शेयर करें</string>
+
+    <!-- In-App Immediate Update Dialog -->
+    <string name="update_badge_text">नवीन फीचर्स • तेज प्रदर्शन</string>
+    <string name="update_dialog_title">नया अपडेट उपलब्ध!</string>
+    <string name="update_dialog_desc">वेद पंचांग का नया और सुधरा हुआ संस्करण उपलब्ध है। अभी अपडेट करें।</string>
+    <string name="update_required_title">नया अपडेट उपलब्ध है</string>
+    <string name="update_required_desc">वेद पंचांग का नया और सुधरा हुआ संस्करण उपलब्ध है। कृपया ऐप अभी अपडेट करें।</string>
+    <string name="btn_update_now">अभी अपडेट करें</string>
+    <string name="update_checking">अपडेट जांच रहा है...</string>
+
+    <!-- Month & Year Selector Dialog -->
+    <string name="select_month_year_dialog_title">वर्ष / महीना चुनें</string>
+    <string name="btn_today_date">आज की तारीख</string>
+    <string name="btn_apply_change">बदलाव लागू करें</string>
+
+    <!-- App Exit Dialog -->
+    <string name="exit_dialog_title">ऐप से बाहर निकलें?</string>
+    <string name="exit_dialog_desc">क्या आप \'वेद पंचांग\' ऐप से बाहर निकलना चाहते हैं?</string>
+    <string name="btn_exit_yes">हां</string>
+    <string name="btn_exit_no">नहीं</string>
+    <string name="icon_ganesha_desc">श्री गणेश</string>
+    <string name="backpage_chaturthi_share_title">चतुर्थी निर्णय एवं समय शेयर करें</string>
+    <string name="backpage_share_chaturthi_template">🌺 %1$s 🌺\n\n📅 तारीख: %2$s (%3$s)\n🌙 मास व तिथि: %4$s\n⏰ %5$s: %6$s\n\n📲 वेद पंचांग ऐप डाउनलोड करें:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Status Maker Dialog -->
+    <string name="status_maker_dialog_title">आज का पंचांग व विशेष कार्ड</string>
+    <string name="status_tab_panchang_suvichar">पंचांग व सुविचार</string>
+    <string name="status_tab_festivals">त्यौहार शुभकामना</string>
+    <string name="status_tab_festivals_count">त्यौहार शुभकामना (%d)</string>
+    <string name="status_select_festival_label">त्यौहार चुनें:</string>
+    <string name="status_festival_name_field">त्यौहार का नाम</string>
+    <string name="status_custom_wish_label">शुभकामना संदेश (वैकल्पिक):</string>
+    <string name="status_default_greeting_message">इस पावन अवसर पर आपको एवं आपके परिवार को सुख, शांति, उत्तम स्वास्थ्य एवं दीर्घायु प्राप्त हो, यही ईश्वर से प्रार्थना है!</string>
+    <string name="status_default_festival_name">शुभ दिन</string>
+    <string name="status_sender_name_title">आपका नाम / परिवार (बैनर पर दिखेगा):</string>
+    <string name="status_sender_name_hint">यहां अपना नाम लिखें</string>
+    <string name="status_btn_share_whatsapp_label">व्हाट्सएप पर शेयर करें</string>
+    <string name="status_btn_share_other_label">अन्य ऐप्स पर भेजें</string>
+
+    <!-- Search Dialog & Full-Screen Search Items -->
+    <string name="search_chip_today">आज</string>
+    <string name="search_chip_upcoming">आगामी</string>
+    <string name="search_tithi_format">तिथि: %s</string>
+    <string name="search_screen_title">त्यौहार खोजें</string>
+    <string name="search_screen_placeholder">त्यौहार या तिथि खोजें...</string>
+    <string name="search_chip_all_festivals">सभी त्यौहार</string>
+    <string name="search_year_all">सभी</string>
+    <string name="search_popular_title">लोकप्रिय त्यौहार</string>
+    <string name="search_upcoming_header">आने वाले त्यौहार (%s)</string>
+    <string name="search_results_count_format">%s दिन मिले</string>
+    <string name="search_past_section_header">पिछले त्यौहार / तिथियां</string>
+    <string name="search_chip_tomorrow">कल</string>
+    <string name="search_chip_days_left">%s दिनों में</string>
+    <string name="search_chip_past">बीत चुके</string>
+    <string name="search_reset_filters">सभी त्यौहार देखें</string>
+    <string name="search_empty_query_title">कोई त्यौहार नहीं मिला</string>
+    <string name="search_empty_query_desc">कृपया अलग नाम या शब्द का उपयोग करके पुनः प्रयास करें।</string>
+    <string name="search_month_count_format">%s दिन</string>
+    <string name="search_smart_answer_label">त्वरित उत्तर</string>
+    <string name="search_tts_listen">सुनें</string>
+    <string name="search_tts_stop">रोकें</string>
+    <string name="search_tts_unavailable">आपके डिवाइस पर हिन्दी आवाज़ (TTS) उपलब्ध नहीं है।</string>
+    <string name="search_did_you_mean_format">क्या आपका मतलब ‘%s’ था?</string>
+    <string name="search_smart_answer_open_day">विवरण देखें</string>
+
+    <!-- Download & Sync Error Screen -->
+    <string name="error_no_internet_title">इंटरनेट कनेक्शन उपलब्ध नहीं है</string>
+    <string name="error_no_internet_message">पंचांग डेटा डाउनलोड करने के लिए इंटरनेट आवश्यक है। कृपया अपना इंटरनेट जांचें और पुनः प्रयास करें।</string>
+    <string name="error_details_format">विवरण: %s</string>
+    <string name="btn_try_again">पुनः प्रयास करें</string>
+    <string name="error_icon_desc">इंटरनेट त्रुटि</string>
+
+    <!-- Sync Dialogs -->
+    <string name="download_progress_title">पंचांग जानकारी लोड हो रही है</string>
+    <string name="permission_notif_icon_desc">सूचना अनुमति</string>
+    <string name="permission_notif_dialog_title">दैनिक पंचांग व त्यौहार सूचनाएं</string>
+    <string name="permission_notif_dialog_desc">प्रतिदिन सुबह तिथि, वार, त्यौहार और संकष्टी/एकादशी की याद दिलाने के लिए सूचनाएं (Notifications) चालू करें।</string>
+    <string name="permission_notif_btn_allow">हां, सूचनाएं चालू करें</string>
+    <string name="permission_notif_btn_later">बाद में याद दिलाएं</string>
+
+    <!-- Splash Screen Status -->
+    <string name="splash_status_checking_data">नवीन जानकारी जांच रहा है...</string>
+    <string name="splash_status_fetching_server">पंचांग व व्रत-त्यौहार अद्यतन कर रहा है...</string>
+    <string name="splash_error_no_internet">इंटरनेट कनेक्शन उपलब्ध नहीं है। कृपया मोबाइल डेटा या वाई-फाई चालू करें।</string>
+    <string name="powered_by_label">Powered by</string>
+    <string name="developer_name">Shreemant Developers</string>
+
+    <!-- Native Ad Label -->
+    <string name="ad_badge_label">विज्ञापन</string>
+    <string name="ad_cta_fallback">अधिक जानकारी</string>
+
+    <!-- Rewarded Ad Status Share Unlock -->
+    <string name="rewarded_unlock_title">व्हाट्सएप स्टेटस शेयर अनलॉक करें</string>
+    <string name="rewarded_unlock_message">इस सुविधा का उपयोग करने के लिए आपको १ छोटा विज्ञापन देखना होगा।</string>
+    <string name="rewarded_unlock_daily_hint">एक बार विज्ञापन देखने के बाद आज रात १२:०० बजे तक पुनः विज्ञापन नहीं दिखेगा।</string>
+    <string name="rewarded_unlock_loading_ad">विज्ञापन लोड हो रहा है…</string>
+    <string name="rewarded_unlock_btn_watch">विज्ञापन देखें</string>
+    <string name="rewarded_unlock_btn_cancel">रद्द करें</string>
+    <string name="rewarded_unlock_offline_error">इंटरनेट कनेक्शन नहीं है। कृपया मोबाइल डेटा या वाई-फाई चालू करके पुनः प्रयास करें।</string>
+    <string name="rewarded_unlock_closed_early_error">पूरा विज्ञापन देखने पर ही यह सुविधा आज के लिए अनलॉक होगी।</string>
+    <string name="rewarded_unlock_nofill_fallback">वर्तमान में विज्ञापन उपलब्ध नहीं है — स्टेटस शेयर शुरू हो रहा है।</string>
+    <string name="rewarded_unlocked_today_badge">✓ आज रात १२ बजे तक अनलॉक</string>
+
+    <!-- Language Selection & Sync -->
+    <string name="lang_dialog_title">अपनी भाषा चुनें</string>
+    <string name="lang_dialog_subtitle">अपनी पसंदीदा भाषा का चयन करें</string>
+    <string name="lang_dialog_continue">आगे बढ़ें</string>
+    <string name="settings_language_title">ऐप की भाषा (Language)</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_marathi">मराठी</string>
+    <string name="settings_language_hindi">हिन्दी</string>
+    <string name="settings_autostart_title">सूचना एवं ऑटो-स्टार्ट अनुमति</string>
+    <string name="settings_autostart_subtitle">फ़ोन री-स्टार्ट होने पर भी पंचांग सूचनाएं प्राप्त करने के लिए चालू रखें</string>
+    <string name="settings_version_format">संस्करण %s</string>
+    <string name="sync_status_already_up_to_date">डेटा पहले से अद्यतन है</string>
+    <string name="sync_status_complete">डेटा अपडेट पूर्ण हुआ!</string>
+
+    <!-- Gold & Silver Live Rates -->
+    <string name="gold_silver_default_city">दिल्ली / मुंबई</string>
+    <string name="gold_silver_dialog_title">सोने-चांदी के आज के भाव</string>
+    <string name="gold_silver_bazaar_suffix">सर्राफा बाजार</string>
+    <string name="gold_silver_bazaar_update_format">%1$s • %2$s</string>
+    <string name="gold_silver_update_label">आज के ताजा सोने व चांदी के दर • अपडेट: %s</string>
+    <string name="gold_silver_live_section_title">लाइव सर्राफा बाजार दर</string>
+    <string name="gold_silver_btn_refresh">दर रिफ्रेश करें</string>
+    <string name="gold_silver_btn_close">बंद करें</string>
+    <string name="gold_silver_btn_understood">समझ गया</string>
+    <string name="gold_silver_live_badge">LIVE</string>
+    <string name="gold_silver_ticker_format">🪙 सोना: ₹%1$s • ⚪ चांदी: ₹%2$s</string>
+    <string name="gold_silver_ticker_details">विवरण ❯</string>
+
+    <string name="gold_card_header">✨ सोना (Gold) प्रति १० ग्राम</string>
+    <string name="gold_rate_24k_label">२४ कैरेट (शुद्ध सोना):</string>
+    <string name="gold_rate_22k_label">२२ कैरेट (आभूषण सोना):</string>
+    <string name="gold_rate_18k_label">१८ कैरेट (हॉलमार्क):</string>
+    <string name="gold_rate_value_format">₹%s</string>
+
+    <string name="silver_card_header">⚪ चांदी (Silver)</string>
+    <string name="silver_rate_1kg_label">प्रति १ किलो (1 KG):</string>
+    <string name="silver_rate_10g_label">प्रति १० ग्राम (10 GM):</string>
+
+    <string name="gold_silver_disclaimer">* जीएसटी (३%) एवं मेकिंग चार्ज अलग हो सकता है।</string>
+    <string name="gold_silver_session_morning"> (सुबह का सत्र)</string>
+    <string name="gold_silver_session_evening"> (शाम का सत्र)</string>
+
+    <!-- Gold Silver Cities -->
+    <string name="gold_city_mumbai_pune">दिल्ली / मुंबई</string>
+    <string name="gold_city_nagpur">नागपुर</string>
+    <string name="gold_city_nashik">नासिक</string>
+    <string name="gold_city_kolhapur">कानपुर / लखनऊ</string>
+
+    <string name="gold_silver_share_title">सोने-चांदी के दर शेयर करें</string>
+    <string name="gold_silver_share_template">✨ आज के लाइव सर्राफा बाजार दर (%1$s) ✨\n\n🥇 सोना (प्रति १० ग्राम):\n• २४ कैरेट (शुद्ध): ₹%2$s\n• २२ कैरेट (आभूषण): ₹%3$s\n• १८ कैरेट (हॉलमार्क): ₹%4$s\n\n🥈 चांदी:\n• प्रति १ किलो: ₹%5$s\n• प्रति १० ग्राम: ₹%6$s\n\n📅 अपडेट: %7$s\n\n📲 ताजा पंचांग व सर्राफा दरों के लिए वेद पंचांग ऐप डाउनलोड करें:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+
+    <!-- Aarti Sangrah -->
+    <string name="aarti_section_title">संपूर्ण आरती संग्रह</string>
+    <string name="aarti_search_hint">आरती खोजें (जैसे जय गणेश, दुर्गे दुर्गट...)</string>
+    <string name="aarti_empty_search">कोई आरती नहीं मिली</string>
+    <string name="aarti_dialog_close">बंद करें</string>
+    <string name="aarti_btn_share">आरती शेयर करें</string>
+    <string name="aarti_share_template">🌺 %1$s 🌺\n\n%2$s\n\n📲 वेद पंचांग ऐप डाउनलोड करें:\nhttps://play.google.com/store/apps/details?id=com.marathi.vedcalendar</string>
+    <string name="aarti_category_all">सभी</string>
+
+    <!-- Additional Gold Silver Rate strings -->
+    <string name="gold_silver_today_badge">%s आज</string>
+    <string name="gold_rate_24k_title">२४ कैरेट शुद्ध सोना (९९.९%)</string>
+</resources>

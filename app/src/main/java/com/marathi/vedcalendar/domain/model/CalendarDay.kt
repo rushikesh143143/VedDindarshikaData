@@ -192,7 +192,11 @@ data class CalendarDay(
 
     val safeShubhDivas: String
         get() = if (isShubhDiwas) {
-            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "Auspicious Day" else "शुभ दिवस"
+            when (com.marathi.vedcalendar.util.LanguageManager.getCurrentLanguageOrDefault()) {
+                com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH -> "Auspicious Day"
+                com.marathi.vedcalendar.util.LanguageManager.LANG_HINDI -> "शुभ दिन"
+                else -> "शुभ दिवस"
+            }
         } else ""
 
     val shubhDivas: String?
@@ -215,6 +219,8 @@ data class CalendarDay(
             tithi
         } else if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
             "Day $dayMarathi"
+        } else if (com.marathi.vedcalendar.util.LanguageManager.isHindi()) {
+            "$dayMarathi तिथि"
         } else {
             "$dayMarathi तारीख"
         }

@@ -66,7 +66,18 @@ object LanguageDialogConfig {
         }
     }
 
-    fun getOrderedOptions(isEnglishEnabled: Boolean = true): List<LanguageDialogOption> = buildList {
+    fun getOrderedOptions(
+        isEnglishEnabled: Boolean = true,
+        isHindiEnabled: Boolean = true
+    ): List<LanguageDialogOption> = buildList {
+        add(
+            LanguageDialogOption(
+                langCode = LanguageManager.LANG_MARATHI,
+                badgeText = "मरा",
+                title = "मराठी (Marathi)",
+                subtitle = "पारंपारिक मराठी दिनदर्शिका व पंचांग"
+            )
+        )
         if (isEnglishEnabled) {
             add(
                 LanguageDialogOption(
@@ -77,19 +88,21 @@ object LanguageDialogConfig {
                 )
             )
         }
-        add(
-            LanguageDialogOption(
-                langCode = LanguageManager.LANG_MARATHI,
-                badgeText = "मरा",
-                title = "मराठी (Marathi)",
-                subtitle = "पारंपारिक मराठी दिनदर्शिका व पंचांग"
+        if (isHindiEnabled) {
+            add(
+                LanguageDialogOption(
+                    langCode = LanguageManager.LANG_HINDI,
+                    badgeText = "हिं",
+                    title = "हिन्दी (Hindi)",
+                    subtitle = "पावन हिन्दी पंचांग व त्यौहार"
+                )
             )
-        )
+        }
     }
 }
 
 /**
- * स्प्लॅश स्क्रीननंतर किंवा सेटिंग्जमधून भाषा निवडण्यासाठी संवाद बॉक्स (English / मराठी)
+ * स्प्लॅश स्क्रीननंतर किंवा सेटिंग्जमधून भाषा निवडण्यासाठी संवाद बॉक्स (English / मराठी / हिन्दी)
  */
 @Composable
 fun LanguageSelectionDialog(
@@ -100,7 +113,10 @@ fun LanguageSelectionDialog(
     onLanguageConfirmed: (String) -> Unit
 ) {
     val isEnglishEnabled = com.marathi.vedcalendar.util.FeatureFlags.isEnglishLanguageEnabled
-    val options = remember(isEnglishEnabled) { LanguageDialogConfig.getOrderedOptions(isEnglishEnabled) }
+    val isHindiEnabled = com.marathi.vedcalendar.util.FeatureFlags.isHindiLanguageEnabled
+    val options = remember(isEnglishEnabled, isHindiEnabled) {
+        LanguageDialogConfig.getOrderedOptions(isEnglishEnabled, isHindiEnabled)
+    }
     var selectedLang by remember(initialLang, options) {
         val validInitial = if (options.any { it.langCode == initialLang }) initialLang
         else options.firstOrNull()?.langCode ?: LanguageManager.LANG_MARATHI

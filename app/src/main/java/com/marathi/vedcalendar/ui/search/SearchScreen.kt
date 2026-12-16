@@ -83,6 +83,11 @@ private val shortEnglishMonths = listOf(
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 )
 
+private val shortHindiMonths = listOf(
+    "जन", "फ़र", "मार्च", "अप्रे", "मई", "जून",
+    "जुलाई", "अग", "सितं", "अक्तू", "नवंबर", "दिसं"
+)
+
 @Composable
 fun SearchScreen(
     allDays: List<CalendarDay>,
@@ -907,7 +912,11 @@ private fun SearchFestivalCard(
     modifier: Modifier = Modifier,
     isPast: Boolean = false
 ) {
-    val shortMonth = (if (LanguageManager.isEnglish()) shortEnglishMonths else shortMarathiMonths).getOrElse(day.month - 1) { "" }
+    val shortMonth = when (LanguageManager.getCurrentLanguageOrDefault()) {
+        LanguageManager.LANG_ENGLISH -> shortEnglishMonths
+        LanguageManager.LANG_HINDI -> shortHindiMonths
+        else -> shortMarathiMonths
+    }.getOrElse(day.month - 1) { "" }
     val zeroChar = if (LanguageManager.isEnglish()) '0' else '०'
     val shortYear = (day.year % 100).toMarathiDigits().padStart(2, zeroChar)
     val isRedAccent = day.isHoliday || day.isSunday
