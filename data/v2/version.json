@@ -1,5 +1,5 @@
 {
-  "version": 132,
+  "version": 133,
   "last_updated": "2026-12-16",
   "active_years": [
     2026,
@@ -42,7 +42,7 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 13,
+  "status_photos_version": 14,
   "status_photos_file": "status_photos_manifest.json",
   "status_titles_version": 9,
   "status_titles_file": "status_titles.json",
