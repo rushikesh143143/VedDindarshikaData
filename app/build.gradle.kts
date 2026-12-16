@@ -11,28 +11,12 @@ android {
     compileSdk = 37
     ndkVersion = "30.0.16248370"
 
-    // Auto-increment versionCode & versionName dynamically via Jenkins BUILD_NUMBER
-    val jenkinsBuildNumber = System.getenv("BUILD_NUMBER")?.toIntOrNull()
-    val computedVersionCode = if (jenkinsBuildNumber != null) {
-        9 + jenkinsBuildNumber
-    } else {
-        15
-    }
-    val computedVersionName = if (jenkinsBuildNumber != null) {
-        val totalMinor = 8 + (jenkinsBuildNumber - 1)
-        val major = 5 + (totalMinor / 10)
-        val minor = totalMinor % 10
-        "$major.$minor"
-    } else {
-        "5.8"
-    }
-
     defaultConfig {
         applicationId = "com.marathi.vedcalendar"
         minSdk = 24
         targetSdk = 36
-        versionCode = computedVersionCode
-        versionName = computedVersionName
+        versionCode = 34
+        versionName = "8.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

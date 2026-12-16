@@ -648,12 +648,17 @@ private fun MainDateDisplayCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f, fill = false)
+                ) {
                     Text(
                         text = day.formattedPakshaTithiHeader,
-                        fontSize = 19.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = KalnirnayPrimaryBlue
+                        color = KalnirnayPrimaryBlue,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     if (day.isShravanDay) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -696,10 +701,12 @@ private fun MainDateDisplayCard(
                 ) {
                     Text(
                         text = day.dayOfWeek,
-                        fontSize = 14.sp,
+                        fontSize = 13.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp)
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                 }
             }
@@ -956,15 +963,18 @@ private fun MainDateDisplayCard(
                         Column {
                             Text(
                                 text = stringResource(R.string.detail_chandra_rashi),
-                                fontSize = 11.sp,
+                                fontSize = 10.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color(0xFF64748B)
                             )
                             Text(
                                 text = day.displayRashi,
-                                fontSize = 13.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = KalnirnayPrimaryBlue
+                                color = KalnirnayPrimaryBlue,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                softWrap = false
                             )
                         }
                     }
@@ -1357,19 +1367,27 @@ private fun MuhuratRowItem(
         ) {
             Text(
                 text = label,
-                fontSize = 13.5.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF334155)
+                color = Color(0xFF334155),
+                modifier = Modifier.weight(1f, fill = false)
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
                 Text(
                     text = time,
-                    fontSize = 13.5.sp,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold,
-                    color = textColor
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     shape = RoundedCornerShape(4.dp),
                     color = badgeColor.copy(alpha = 0.15f)
@@ -1379,6 +1397,8 @@ private fun MuhuratRowItem(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = badgeColor,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -1893,13 +1913,16 @@ private fun MoonPhaseVisualizerCard(
 
             Surface(
                 shape = RoundedCornerShape(6.dp),
-                color = KalnirnayPrimaryBlue
+                color = KalnirnayPrimaryBlue,
+                modifier = Modifier.padding(start = 4.dp)
             ) {
                 Text(
                     text = badgeText,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.5.dp)
                 )
             }
@@ -1982,6 +2005,75 @@ private fun DetailNavigationChipsRow(
                     )
                 }
             }
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Small Screen 320dp (English)", widthDp = 320, heightDp = 800)
+@Composable
+private fun DayDetailSmallScreenPreview() {
+    val sampleDay = com.marathi.vedcalendar.domain.model.CalendarDay(
+        date = "2026-12-23",
+        day = 23,
+        month = 12,
+        year = 2026,
+        dayOfWeek = "Wednesday",
+        dayOfWeekIndex = 4,
+        isHoliday = false,
+        isShubhDiwas = true,
+        marathiMonth = "मार्गशीर्ष",
+        tithi = "Margashirsha Purnima",
+        nakshatra = "Mithuna / Karka",
+        yoga = "Shukla",
+        karana = "Bava",
+        rashi = "Mithuna",
+        festival1 = "Shri Datta Jayanti",
+        festival2 = "Hazrat Ali Birthday",
+        festival3 = "Purnima Begins 10:47 AM",
+        sunrise = "06:45",
+        sunset = "18:30",
+        isPurnima = true
+    )
+    com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme {
+        com.marathi.vedcalendar.util.ProvideLocalizedContext(langCode = com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) {
+            MainDateDisplayCard(
+                day = sampleDay,
+                isPastDate = false,
+                lunarCountdownLabel = "Full Moon Today",
+                onAddReminderClick = {},
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Muhurat Card 320dp (English)", widthDp = 320, heightDp = 400)
+@Composable
+private fun MuhuratCardSmallScreenPreview() {
+    val sampleDay = com.marathi.vedcalendar.domain.model.CalendarDay(
+        date = "2026-12-23",
+        day = 23,
+        month = 12,
+        year = 2026,
+        dayOfWeek = "Wednesday",
+        dayOfWeekIndex = 4,
+        isHoliday = false,
+        isShubhDiwas = true,
+        marathiMonth = "मार्गशीर्ष",
+        tithi = "Margashirsha Purnima",
+        nakshatra = "Mithuna / Karka",
+        yoga = "Shukla",
+        karana = "Bava",
+        rashi = "Mithuna",
+        sunrise = "06:45",
+        sunset = "18:30"
+    )
+    com.marathi.vedcalendar.ui.theme.MarathiCalendarTheme {
+        com.marathi.vedcalendar.util.ProvideLocalizedContext(langCode = com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) {
+            ShubhMuhuratCard(
+                day = sampleDay,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
