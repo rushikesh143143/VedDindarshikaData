@@ -599,8 +599,17 @@ fun BannerAdView(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(if (isAdLoaded) adSize.height.dp else 0.dp)
-            .clipToBounds(),
+            .layout { measurable, constraints ->
+                if (!isAdLoaded) {
+                    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = 0))
+                    layout(placeable.width, 0) {}
+                } else {
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, placeable.height) {
+                        placeable.placeRelative(0, 0)
+                    }
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         key(adUnitId) {
@@ -612,6 +621,7 @@ fun BannerAdView(
                     val adCtx = ctx.findActivity() ?: ctx
                     Log.d("AdManager", "Initializing AdView with unitId=$adUnitId (isTestMode=${AdConfig.IS_TEST_MODE})")
                     AdView(adCtx).apply {
+                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
                         LanguageManager.ensureResourcesMatchLanguage(ctx)
                         setAdSize(adSize)
                         this.adUnitId = adUnitId
