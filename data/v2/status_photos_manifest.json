@@ -1,5 +1,5 @@
 {
-  "version": 14,
+  "version": 15,
   "last_updated": "2026-12-16",
   "items": [
     {
@@ -103,6 +103,30 @@
       "date": "2027-01-12",
       "event": "स्वामी विवेकानंद जयंती • राष्ट्रीय युवक दिन",
       "file_name": "eventphoto/status_photo_20270112_1797399530497.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-16"
+    },
+    {
+      "id": "sp_1797430314826",
+      "date": "2026-12-17",
+      "event": "मार्गशीर्ष दुसरा गुरुवार (महालक्ष्मी व्रत)",
+      "file_name": "eventphoto/status_photo_20261217_1797430314826.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-16"
+    },
+    {
+      "id": "sp_1797430504880",
+      "date": "2026-12-24",
+      "event": "मार्गशीर्ष तिसरा गुरुवार (महालक्ष्मी व्रत)",
+      "file_name": "eventphoto/status_photo_20261224_1797430504880.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-16"
+    },
+    {
+      "id": "sp_1797430521527",
+      "date": "2026-12-31",
+      "event": "मार्गशीर्ष चौथा गुरुवार (महालक्ष्मी व्रत उद्यापन)",
+      "file_name": "eventphoto/status_photo_20261231_1797430521527.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-16"
     }
