@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "last_updated": "2026-12-15",
+  "version": 14,
+  "last_updated": "2026-12-16",
   "items": [
     {
       "id": "sp_1796647358399",
@@ -89,6 +89,22 @@
       "file_name": "eventphoto/status_photo_20270101_1797342816695.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797399478352",
+      "date": "2027-01-12",
+      "event": "राजमाता जिजाऊ जयंती",
+      "file_name": "eventphoto/status_photo_20270112_1797399478352.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-16"
+    },
+    {
+      "id": "sp_1797399530497",
+      "date": "2027-01-12",
+      "event": "स्वामी विवेकानंद जयंती • राष्ट्रीय युवक दिन",
+      "file_name": "eventphoto/status_photo_20270112_1797399530497.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-16"
     }
   ]
 }
