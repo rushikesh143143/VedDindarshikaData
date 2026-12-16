@@ -4194,7 +4194,7 @@ function generateBlankPanchangTableForYear(year, lang = activeLang) {
     months[String(m)] = {
       month: m,
       monthName: `${meta.months[m - 1]} ${toMarathiDigits(year, lang)}`,
-      shakaInfo: lang === "en" ? `Shalivahan Shaka ${shakaBase}` : `श्री शालिवाहन शके ${toMarathiDigits(shakaBase, lang)}`,
+      shakaInfo: lang === "en" ? `Shalivahan Shaka ${shakaBase}` : (lang === "hi" ? `श्री शालिवाहन शक ${toMarathiDigits(shakaBase, lang)}` : `श्री शालिवाहन शके ${toMarathiDigits(shakaBase, lang)}`),
       notes: [],
       grahasthiti: [],
       grahaBadal: [],
@@ -5229,7 +5229,7 @@ function setupEventListeners() {
         if (chkAng) chkAng.checked = false;
         if (inpType && inpType.value.includes("संकष्टी")) inpType.value = "विनायक चतुर्थी";
       } else {
-        const isTue = weekday === "मंगळवार";
+        const isTue = weekday === "मंगळवार" || weekday === "मंगलवार" || weekday.toLowerCase() === "tuesday";
         if (chkAng) chkAng.checked = isTue;
         if (inpType && (inpType.value.includes("विनायक") || !inpType.value.trim())) {
           inpType.value = isTue ? "अंगारकी संकष्टी चतुर्थी" : "संकष्टी चतुर्थी";
