@@ -1,5 +1,5 @@
 {
-  "version": 131,
+  "version": 132,
   "last_updated": "2026-12-16",
   "active_years": [
     2026,
@@ -93,7 +93,7 @@
       "enabled": true,
       "name": "हिन्दी",
       "base_path": "hindi/",
-      "version": 3,
+      "version": 4,
       "last_updated": "2026-12-16",
       "active_years": [
         2026,
@@ -108,7 +108,7 @@
       "status_titles_file": "status_titles.json",
       "years": {
         "2026": {
-          "version": 1,
+          "version": 2,
           "calendar_file": "calendar_data_2026.enc",
           "vivah_file": "vivah_muhurt_2026.enc",
           "chaturthi_file": "chaturthi_2026.enc",
