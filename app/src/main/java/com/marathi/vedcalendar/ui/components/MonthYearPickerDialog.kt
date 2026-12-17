@@ -16,10 +16,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -217,14 +220,16 @@ fun MonthYearPickerDialog(
                         border = ButtonDefaults.outlinedButtonBorder.copy(
                             brush = androidx.compose.ui.graphics.SolidColor(VedPrimaryMaroon)
                         ),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .height(44.dp)
+                            .heightIn(min = 44.dp)
                     ) {
-                        Text(
+                        AutoSingleLineText(
                             text = stringResource(R.string.btn_today_date),
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold
+                            initialFontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = VedPrimaryMaroon
                         )
                     }
 
@@ -236,13 +241,14 @@ fun MonthYearPickerDialog(
                         },
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = VedPrimaryMaroon),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .height(44.dp)
+                            .heightIn(min = 44.dp)
                     ) {
-                        Text(
+                        AutoSingleLineText(
                             text = stringResource(R.string.btn_apply_change),
-                            fontSize = 14.sp,
+                            initialFontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -252,4 +258,44 @@ fun MonthYearPickerDialog(
         }
         }
     }
+}
+
+@Composable
+private fun AutoSingleLineText(
+    text: String,
+    modifier: Modifier = Modifier,
+    initialFontSize: TextUnit = 13.5.sp,
+    minFontSize: TextUnit = 8.5.sp,
+    fontWeight: FontWeight? = null,
+    color: Color = Color.Unspecified
+) {
+    var resizedFontSize by remember(text) { mutableStateOf(initialFontSize) }
+    var shouldDraw by remember(text) { mutableStateOf(false) }
+
+    Text(
+        text = text,
+        color = color,
+        fontWeight = fontWeight,
+        fontSize = resizedFontSize,
+        maxLines = 1,
+        softWrap = false,
+        textAlign = TextAlign.Center,
+        overflow = TextOverflow.Clip,
+        modifier = modifier.drawWithContent {
+            if (shouldDraw) {
+                drawContent()
+            }
+        },
+        onTextLayout = { textLayoutResult ->
+            if (textLayoutResult.didOverflowWidth) {
+                if (resizedFontSize.value > minFontSize.value) {
+                    resizedFontSize = (resizedFontSize.value - 0.5f).sp
+                } else {
+                    shouldDraw = true
+                }
+            } else {
+                shouldDraw = true
+            }
+        }
+    )
 }

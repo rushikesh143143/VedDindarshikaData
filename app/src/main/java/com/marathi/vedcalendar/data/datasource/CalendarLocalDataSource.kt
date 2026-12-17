@@ -249,9 +249,31 @@ class CalendarLocalDataSource(private val context: Context) {
     fun getShakaSamvat(year: Int, month: Int): String {
         val baseShaka = year - 78
         val prevShaka = year - 79
-        val baseFormatted = baseShaka.toMarathiDigits()
-        val prevFormatted = prevShaka.toMarathiDigits()
-        if (currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_HINDI) {
+        val isEn = currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH
+        val isHi = currentLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_HINDI
+
+        val baseFormatted = if (isEn) baseShaka.toString() else baseShaka.toMarathiDigits()
+        val prevFormatted = if (isEn) prevShaka.toString() else prevShaka.toMarathiDigits()
+
+        if (isEn) {
+            return when (month) {
+                1 -> "Pausha / Magha Shaka $prevFormatted"
+                2 -> "Magha / Phalguna Shaka $prevFormatted"
+                3 -> "Phalguna / Chaitra Shaka $prevFormatted-$baseFormatted"
+                4 -> "Chaitra / Vaishakha Shaka $baseFormatted"
+                5 -> "Vaishakha / Jyeshtha Shaka $baseFormatted"
+                6 -> "Jyeshtha / Ashadha Shaka $baseFormatted"
+                7 -> "Ashadha / Shravana Shaka $baseFormatted"
+                8 -> "Shravana / Bhadrapada Shaka $baseFormatted"
+                9 -> "Bhadrapada Shaka $baseFormatted"
+                10 -> "Bhadrapada / Ashwin Shaka $baseFormatted"
+                11 -> "Ashwin / Kartik Shaka $baseFormatted"
+                12 -> "Kartik / Margashirsha Shaka $baseFormatted"
+                else -> "Shaka $baseFormatted"
+            }
+        }
+
+        if (isHi) {
             return when (month) {
                 1 -> "पौष / माघ शक $prevFormatted"
                 2 -> "माघ / फाल्गुन शक $prevFormatted"

@@ -490,7 +490,7 @@ class CalendarSyncManager(private val context: Context) {
                                 RashiBhavishyaEntity(language = lang, year = year, jsonContent = rashiJson)
                             )
                             if (lang == currentLang()) {
-                                com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.updateRashiJson(year, rashiJson)
+                                com.marathi.vedcalendar.data.datasource.RashiBhavishyaDataSource.updateRashiJson(year, rashiJson, lang)
                             }
                         }
                     } catch (e: Exception) {

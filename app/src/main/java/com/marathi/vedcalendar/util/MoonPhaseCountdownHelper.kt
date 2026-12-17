@@ -18,7 +18,8 @@ object MoonPhaseCountdownHelper {
         day: CalendarDay,
         nextPurnimaDate: String?,
         nextAmavasyaDate: String?,
-        isEnglish: Boolean = LanguageManager.isEnglish()
+        isEnglish: Boolean = LanguageManager.isEnglish(),
+        isHindi: Boolean = LanguageManager.isHindi()
     ): String {
         val tithiText = day.tithi?.trim() ?: ""
         val isTodayPurnima = day.hasPurnima ||
@@ -26,34 +27,42 @@ object MoonPhaseCountdownHelper {
             tithiText.contains("पूर्णिमा") ||
             tithiText.contains("purnima", true) ||
             tithiText.contains("full moon", true)
-        if (isTodayPurnima) return if (isEnglish) "Full Moon Today" else "आज पौर्णिमा"
+        if (isTodayPurnima) return when {
+            isEnglish -> "Full Moon Today"
+            isHindi -> "आज पूर्णिमा"
+            else -> "आज पौर्णिमा"
+        }
 
         val isTodayAmavasya = day.hasAmavasya ||
             tithiText.contains("अमावास्या") ||
             tithiText.contains("अमावस्या") ||
             tithiText.contains("amavasya", true) ||
             tithiText.contains("new moon", true)
-        if (isTodayAmavasya) return if (isEnglish) "New Moon Today" else "आज अमावास्या"
+        if (isTodayAmavasya) return when {
+            isEnglish -> "New Moon Today"
+            isHindi -> "आज अमावस्या"
+            else -> "आज अमावास्या"
+        }
 
         val pDiff = daysBetween(day.date, nextPurnimaDate)
         val aDiff = daysBetween(day.date, nextAmavasyaDate)
 
         if (pDiff != null && pDiff > 0 && (aDiff == null || aDiff <= 0 || pDiff <= aDiff)) {
-            return if (isEnglish) {
-                "Full Moon in $pDiff ${if (pDiff == 1) "day" else "days"}"
-            } else {
-                "पौर्णिमा ${pDiff.toMarathiDigits()} दिवस बाकी"
+            return when {
+                isEnglish -> "Full Moon in $pDiff ${if (pDiff == 1) "day" else "days"}"
+                isHindi -> "पूर्णिमा ${pDiff.toMarathiDigits()} दिन शेष"
+                else -> "पौर्णिमा ${pDiff.toMarathiDigits()} दिवस बाकी"
             }
         }
         if (aDiff != null && aDiff > 0) {
-            return if (isEnglish) {
-                "New Moon in $aDiff ${if (aDiff == 1) "day" else "days"}"
-            } else {
-                "अमावास्या ${aDiff.toMarathiDigits()} दिवस बाकी"
+            return when {
+                isEnglish -> "New Moon in $aDiff ${if (aDiff == 1) "day" else "days"}"
+                isHindi -> "अमावस्या ${aDiff.toMarathiDigits()} दिन शेष"
+                else -> "अमावास्या ${aDiff.toMarathiDigits()} दिवस बाकी"
             }
         }
 
-        return estimateFromTithi(tithiText, isEnglish)
+        return estimateFromTithi(tithiText, isEnglish, isHindi)
     }
 
     internal fun daysBetween(startDateStr: String, endDateStr: String?): Int? {
@@ -70,7 +79,7 @@ object MoonPhaseCountdownHelper {
         }
     }
 
-    private fun estimateFromTithi(tithiText: String, isEnglish: Boolean = false): String {
+    private fun estimateFromTithi(tithiText: String, isEnglish: Boolean = false, isHindi: Boolean = false): String {
         val isKrishna = tithiText.contains("व.") ||
             tithiText.contains("कृ.") ||
             tithiText.contains("कृष्ण") ||
@@ -80,11 +89,17 @@ object MoonPhaseCountdownHelper {
         val tithiNum = parseTithiNumber(tithiText)
         val remaining = (15 - tithiNum).coerceIn(1, 14)
         return if (isKrishna) {
-            if (isEnglish) "New Moon in $remaining ${if (remaining == 1) "day" else "days"}"
-            else "अमावास्या ${remaining.toMarathiDigits()} दिवस बाकी"
+            when {
+                isEnglish -> "New Moon in $remaining ${if (remaining == 1) "day" else "days"}"
+                isHindi -> "अमावस्या ${remaining.toMarathiDigits()} दिन शेष"
+                else -> "अमावास्या ${remaining.toMarathiDigits()} दिवस बाकी"
+            }
         } else {
-            if (isEnglish) "Full Moon in $remaining ${if (remaining == 1) "day" else "days"}"
-            else "पौर्णिमा ${remaining.toMarathiDigits()} दिवस बाकी"
+            when {
+                isEnglish -> "Full Moon in $remaining ${if (remaining == 1) "day" else "days"}"
+                isHindi -> "पूर्णिमा ${remaining.toMarathiDigits()} दिन शेष"
+                else -> "पौर्णिमा ${remaining.toMarathiDigits()} दिवस बाकी"
+            }
         }
     }
 

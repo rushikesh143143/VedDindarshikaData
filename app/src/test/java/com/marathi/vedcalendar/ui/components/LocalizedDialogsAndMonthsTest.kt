@@ -131,4 +131,41 @@ class LocalizedDialogsAndMonthsTest {
         assertEquals(4, mrGoldRates.size)
         assertEquals(4, mrSilverRates.size)
     }
+
+    @Test
+    fun allDefaultStringsArePresentInHindiStringsXmlAndValidated() {
+        val defFile = java.io.File("src/main/res/values/strings.xml")
+        val hiFile = java.io.File("src/main/res/values-hi/strings.xml")
+        assertTrue(defFile.exists())
+        assertTrue(hiFile.exists())
+
+        val builder = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        val defDoc = builder.parse(defFile)
+        val hiDoc = builder.parse(hiFile)
+
+        fun getMap(doc: org.w3c.dom.Document): Map<String, String> {
+            val nodes = doc.getElementsByTagName("string")
+            val map = mutableMapOf<String, String>()
+            for (i in 0 until nodes.length) {
+                val node = nodes.item(i)
+                val name = node.attributes.getNamedItem("name")?.nodeValue
+                if (name != null) {
+                    map[name] = node.textContent
+                }
+            }
+            return map
+        }
+
+        val defMap = getMap(defDoc)
+        val hiMap = getMap(hiDoc)
+
+        val missingKeys = defMap.keys.filter { !hiMap.containsKey(it) }
+        assertTrue("Missing in values-hi/strings.xml: $missingKeys", missingKeys.isEmpty())
+
+        val marathiWords = listOf(" आहे", " नाही", "दिनदर्शिका", "झाले", "करावे", "असेल", "झाला", " साठी", "वरून", " येथे", "काढा")
+        val invalidEntries = hiMap.entries.filter { entry ->
+            marathiWords.any { word -> entry.value.contains(word) }
+        }
+        assertTrue("Found untranslated Marathi words in values-hi/strings.xml: $invalidEntries", invalidEntries.isEmpty())
+    }
 }

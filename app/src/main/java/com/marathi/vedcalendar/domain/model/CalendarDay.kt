@@ -244,6 +244,7 @@ data class CalendarDay(
         get() {
             if (!rashi.isNullOrBlank()) return rashi
             val isEn = com.marathi.vedcalendar.util.LanguageManager.isEnglish()
+            val isHi = com.marathi.vedcalendar.util.LanguageManager.isHindi()
             val nak = nakshatra?.trim() ?: ""
             return when {
                 nak.contains("अश्विनी") || nak.contains("भरणी") || nak.contains("कृत्तिका") ||
@@ -258,8 +259,8 @@ data class CalendarDay(
                     nak.contains("Magha", true) || nak.contains("Purva Phalguni", true) -> if (isEn) "Leo" else "सिंह"
                 nak.contains("उत्तरा फाल्गुनी") || nak.contains("उ.फाल्गुनी") || nak.contains("हस्त") ||
                     nak.contains("Uttara Phalguni", true) || nak.contains("Hasta", true) -> if (isEn) "Virgo" else "कन्या"
-                nak.contains("चित्रा") || nak.contains("स्वाती") || nak.contains("विशाखा") ||
-                    nak.contains("Chitra", true) || nak.contains("Swati", true) || nak.contains("Vishakha", true) -> if (isEn) "Libra" else "तूळ"
+                nak.contains("चित्रा") || nak.contains("स्वाती") || nak.contains("स्वाति") || nak.contains("विशाखा") ||
+                    nak.contains("Chitra", true) || nak.contains("Swati", true) || nak.contains("Vishakha", true) -> if (isEn) "Libra" else if (isHi) "तुला" else "तूळ"
                 nak.contains("अनुराधा") || nak.contains("ज्येष्ठा") ||
                     nak.contains("Anuradha", true) || nak.contains("Jyeshtha", true) -> if (isEn) "Scorpio" else "वृश्चिक"
                 nak.contains("मूळ") || nak.contains("पूर्वाषाढा") ||
@@ -295,10 +296,10 @@ data class CalendarDay(
         }
 
     private fun formatTimeRange(start: String, end: String): String {
-        return if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) {
-            "$start to $end"
-        } else {
-            "${start.toMarathiDigits()} ते ${end.toMarathiDigits()}"
+        return when {
+            com.marathi.vedcalendar.util.LanguageManager.isEnglish() -> "$start to $end"
+            com.marathi.vedcalendar.util.LanguageManager.isHindi() -> "${start.toMarathiDigits()} से ${end.toMarathiDigits()}"
+            else -> "${start.toMarathiDigits()} ते ${end.toMarathiDigits()}"
         }
     }
 
@@ -316,7 +317,11 @@ data class CalendarDay(
 
     val abhijitMuhurat: String
         get() = if (dayOfWeekIndex == 4) {
-            if (com.marathi.vedcalendar.util.LanguageManager.isEnglish()) "Avoid Abhijit on Wed" else "बुधवारी अभिजित वर्ज्य"
+            when {
+                com.marathi.vedcalendar.util.LanguageManager.isEnglish() -> "Avoid Abhijit on Wed"
+                com.marathi.vedcalendar.util.LanguageManager.isHindi() -> "बुधवार को अभिजित वर्ज्य"
+                else -> "बुधवारी अभिजित वर्ज्य"
+            }
         } else {
             formatTimeRange("11:48", "12:36")
         }

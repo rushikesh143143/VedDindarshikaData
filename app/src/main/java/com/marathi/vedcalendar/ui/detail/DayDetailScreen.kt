@@ -1415,6 +1415,15 @@ private fun SuvicharAndDinvisheshCard(
     day: CalendarDay,
     modifier: Modifier = Modifier
 ) {
+    val suvicharText = day.suvichar.trim()
+    val dinvisheshText = day.dinvishesh.trim()
+
+    val showSuvichar = suvicharText.isNotBlank()
+    val showDinvishesh = dinvisheshText.isNotBlank()
+
+    // जर दोन्ही माहिती नसेल तर कार्ड पूर्णपणे लपवा (Do not render empty block)
+    if (!showSuvichar && !showDinvishesh) return
+
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -1423,61 +1432,67 @@ private fun SuvicharAndDinvisheshCard(
         border = BorderStroke(1.dp, Color(0xFFE2E8F0))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // सुविचार
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "💭", fontSize = 18.sp)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.detail_suvichar_title),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = KalnirnayPrimaryBlue
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Color(0xFFF0FDF4),
-                border = BorderStroke(1.dp, Color(0xFFBBF7D0)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "\"${day.suvichar}\"",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF166534),
-                    lineHeight = 20.sp,
-                    modifier = Modifier.padding(12.dp)
-                )
+            // १. सुविचार (जर उपलब्ध असेल तरच दाखवा)
+            if (showSuvichar) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "💭", fontSize = 18.sp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.detail_suvichar_title),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = KalnirnayPrimaryBlue
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFF0FDF4),
+                    border = BorderStroke(1.dp, Color(0xFFBBF7D0)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "\"$suvicharText\"",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF166534),
+                        lineHeight = 20.sp,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // दिनविशेष
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "📜", fontSize = 18.sp)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.detail_dinvishesh_title),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = KalnirnayPrimaryBlue
-                )
+            if (showSuvichar && showDinvishesh) {
+                Spacer(modifier = Modifier.height(14.dp))
             }
-            Spacer(modifier = Modifier.height(6.dp))
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Color(0xFFFEF3C7),
-                border = BorderStroke(1.dp, Color(0xFFFDE68A)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = day.dinvishesh,
-                    fontSize = 13.5.sp,
-                    color = Color(0xFF92400E),
-                    lineHeight = 19.sp,
-                    modifier = Modifier.padding(12.dp)
-                )
+
+            // २. दिनविशेष (जर उपलब्ध असेल तरच दाखवा)
+            if (showDinvishesh) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "📜", fontSize = 18.sp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.detail_dinvishesh_title),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = KalnirnayPrimaryBlue
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFFEF3C7),
+                    border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = dinvisheshText,
+                        fontSize = 13.5.sp,
+                        color = Color(0xFF92400E),
+                        lineHeight = 19.sp,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
             }
         }
     }

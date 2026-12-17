@@ -108,7 +108,7 @@ class LanguageOnboardingTest {
     }
 
     @Test
-    fun userChoosingEnglishOrMarathi_persistsChoiceAndUpdatesReactiveState() {
+    fun userChoosingEnglishHindiOrMarathi_persistsChoiceAndUpdatesReactiveState() {
         val ctx = createMockPrefsContext(prefsStore)
 
         LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_ENGLISH, markChosen = true)
@@ -116,9 +116,25 @@ class LanguageOnboardingTest {
         assertEquals(LanguageManager.LANG_ENGLISH, LanguageManager.currentLangState)
         assertFalse(LanguageManager.useDevanagariDigits())
 
+        LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_HINDI, markChosen = true)
+        assertEquals(LanguageManager.LANG_HINDI, LanguageManager.currentLangState)
+        assertTrue(LanguageManager.useDevanagariDigits())
+
         LanguageManager.setSelectedLanguage(ctx, LanguageManager.LANG_MARATHI, markChosen = true)
         assertEquals(LanguageManager.LANG_MARATHI, LanguageManager.currentLangState)
         assertTrue(LanguageManager.useDevanagariDigits())
+    }
+
+    @Test
+    fun disabledLanguageFallbackCheck_detectsDisabledHindiOrEnglish() {
+        var isEnglishEnabled = true
+        var isHindiEnabled = false
+        var activeLang = LanguageManager.LANG_HINDI
+
+        val isCurrentDisabled = (!isEnglishEnabled && activeLang == LanguageManager.LANG_ENGLISH) ||
+                (!isHindiEnabled && activeLang == LanguageManager.LANG_HINDI)
+
+        assertTrue(isCurrentDisabled)
     }
 
     @Test

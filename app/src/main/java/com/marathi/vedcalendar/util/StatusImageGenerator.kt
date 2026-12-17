@@ -27,7 +27,8 @@ object StatusImageGenerator {
 
     internal fun getTimeOfDayGreeting(
         hourOfDay: Int,
-        isEnglish: Boolean = LanguageManager.isEnglish()
+        isEnglish: Boolean = LanguageManager.isEnglish(),
+        isHindi: Boolean = LanguageManager.isHindi()
     ): TimeOfDayGreeting {
         if (isEnglish) {
             return when (hourOfDay) {
@@ -46,6 +47,26 @@ object StatusImageGenerator {
                 else -> TimeOfDayGreeting(
                     cardFooter = "🌙 Good Night! Wishing you peaceful sleep and sweet dreams! 🌙",
                     shareMessage = "🙏 Good Night! Wishing you a calm and restful night."
+                )
+            }
+        }
+        if (isHindi) {
+            return when (hourOfDay) {
+                in 4..11 -> TimeOfDayGreeting(
+                    cardFooter = "🌸 शुभ प्रभात! आपका दिन मंगलमय और आनंददायी हो! 🌸",
+                    shareMessage = "🙏 शुभ प्रभात! आपका आज का दिन आनंददायी व मंगलमय हो।"
+                )
+                in 12..16 -> TimeOfDayGreeting(
+                    cardFooter = "☀️ शुभ दोपहर! आपका शेष दिन सुखद व सफल हो! ☀️",
+                    shareMessage = "🙏 शुभ दोपहर! आपका शेष दिन सुखमय व सफल हो।"
+                )
+                in 17..19 -> TimeOfDayGreeting(
+                    cardFooter = "🌇 शुभ संध्या! आपकी शाम शांत व आनंदमयी हो! 🌇",
+                    shareMessage = "🙏 शुभ संध्या! आपकी शाम शांत, मंगलमय व आनंददायी हो।"
+                )
+                else -> TimeOfDayGreeting(
+                    cardFooter = "🌙 शुभ रात्रि! शांत निद्रा व सुखद स्वप्नों की शुभकामनाएं! 🌙",
+                    shareMessage = "🙏 शुभ रात्रि! आपकी रात्रि शांत व विश्रामदायक हो।"
                 )
             }
         }
@@ -258,7 +279,7 @@ object StatusImageGenerator {
     ) {
         val lCtx = LanguageManager.wrapContext(context)
         val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val timeGreeting = getTimeOfDayGreeting(currentHour, LanguageManager.isEnglish(context))
+        val timeGreeting = getTimeOfDayGreeting(currentHour, LanguageManager.isEnglish(context), LanguageManager.isHindi(context))
 
         // दैनिक पंचांग शेअर करताना इमेज व मजकुरामध्ये 'शुभेच्छुक' नाव दाखवायचे नाही
         val bitmap = renderDailyPanchangBitmap(
@@ -766,11 +787,12 @@ object StatusImageGenerator {
     ) {
         val lCtx = LanguageManager.wrapContext(context)
         val isEn = LanguageManager.isEnglish(context)
+        val isHi = LanguageManager.isHindi(context)
         val honorific = EventHonorificEngine.analyze(festivalTitle, userSentimentOverride, isEn)
         val isTribute = honorific.sentimentType == EventSentimentType.TRIBUTE
         val isNational = honorific.sentimentType == EventSentimentType.NATIONAL_DAY
         val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        val timeGreeting = getTimeOfDayGreeting(currentHour, isEn)
+        val timeGreeting = getTimeOfDayGreeting(currentHour, isEn, isHi)
 
         val salutationText = customSalutation ?: honorific.mangalacharan
         val finalGreeting = customGreeting?.takeIf { it.isNotBlank() } ?: honorific.defaultGreetingText
@@ -797,7 +819,8 @@ object StatusImageGenerator {
             isNational = isNational,
             timeGreeting = timeGreeting,
             packageName = context.packageName,
-            isEnglish = isEn
+            isEnglish = isEn,
+            isHindi = isHi
         )
 
         dispatchShare(
@@ -827,7 +850,8 @@ object StatusImageGenerator {
         isNational: Boolean,
         timeGreeting: TimeOfDayGreeting,
         packageName: String,
-        isEnglish: Boolean = LanguageManager.isEnglish()
+        isEnglish: Boolean = LanguageManager.isEnglish(),
+        isHindi: Boolean = LanguageManager.isHindi()
     ): String {
         val formattedTitle = formatTitleWithDanda(salutationText)
         return buildString {
@@ -850,6 +874,20 @@ object StatusImageGenerator {
                 appendLine(timeGreeting.shareMessage)
                 appendLine()
                 appendLine("📲 *Download now for accurate Panchang & Festivals:*")
+                append("https://play.google.com/store/apps/details?id=$packageName")
+            } else if (isHindi) {
+                appendLine("📅 दिनांक: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")
+                val t = day.tithi?.takeIf { it.isNotBlank() }
+                if (t != null) appendLine("✨ तिथि: $t")
+                if (!senderName.isNullOrBlank()) {
+                    val label = if (isTribute) "विनम्र श्रद्धांजलि" else "शुभेच्छुक"
+                    appendLine()
+                    appendLine("$label: ${senderName.trim()}")
+                }
+                appendLine()
+                appendLine(timeGreeting.shareMessage)
+                appendLine()
+                appendLine("📲 *सटीक पंचांग व दिनविशेष के लिए तुरंत डाउनलोड करें:*")
                 append("https://play.google.com/store/apps/details?id=$packageName")
             } else {
                 appendLine("📅 तारीख: ${day.dayMarathi} $monthName ${day.yearMarathi} (${day.dayOfWeek})")

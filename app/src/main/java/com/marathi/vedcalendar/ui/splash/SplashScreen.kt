@@ -207,7 +207,10 @@ fun SplashScreen(
                     proceedAfterLanguageChosen(com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI)
                 }
             } else {
-                val chosen = if (!isEnglishEnabled && activeLang() == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) {
+                val active = activeLang()
+                val isCurrentDisabled = (!isEnglishEnabled && active == com.marathi.vedcalendar.util.LanguageManager.LANG_ENGLISH) ||
+                        (!isHindiEnabled && active == com.marathi.vedcalendar.util.LanguageManager.LANG_HINDI)
+                val chosen = if (isCurrentDisabled) {
                     com.marathi.vedcalendar.util.LanguageManager.setSelectedLanguage(
                         context = context,
                         langCode = com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI,
@@ -216,7 +219,7 @@ fun SplashScreen(
                     onLanguageChanged()
                     com.marathi.vedcalendar.util.LanguageManager.LANG_MARATHI
                 } else {
-                    activeLang()
+                    active
                 }
                 proceedAfterLanguageChosen(chosen)
             }

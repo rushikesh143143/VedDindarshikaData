@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
             val activeLang = LanguageManager.currentLangState
             val syncTick = LanguageManager.resourceSyncTick
             val isEnglishEnabled = FeatureFlags.isEnglishLanguageEnabled
+            val isHindiEnabled = FeatureFlags.isHindiLanguageEnabled
             val localizedContext = remember(activeLang, syncTick) {
                 LanguageManager.wrapActivityContextForLang(this@MainActivity, activeLang)
             }
@@ -127,8 +128,10 @@ class MainActivity : ComponentActivity() {
                 LanguageManager.createLocalizedConfig(localizedContext, activeLang)
             }
 
-            LaunchedEffect(isEnglishEnabled, activeLang) {
-                if (!isEnglishEnabled && activeLang == LanguageManager.LANG_ENGLISH) {
+            LaunchedEffect(isEnglishEnabled, isHindiEnabled, activeLang) {
+                val isCurrentDisabled = (!isEnglishEnabled && activeLang == LanguageManager.LANG_ENGLISH) ||
+                        (!isHindiEnabled && activeLang == LanguageManager.LANG_HINDI)
+                if (isCurrentDisabled) {
                     val syncManager = com.marathi.vedcalendar.data.remote.CalendarSyncManager(this@MainActivity)
                     val marathiReady = withContext(Dispatchers.IO) {
                         val empty = syncManager.isDatabaseEmpty(lang = LanguageManager.LANG_MARATHI)
