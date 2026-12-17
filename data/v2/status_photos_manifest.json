@@ -1,6 +1,6 @@
 {
-  "version": 15,
-  "last_updated": "2026-12-16",
+  "version": 16,
+  "last_updated": "2026-12-17",
   "items": [
     {
       "id": "sp_1796647358399",
@@ -108,19 +108,11 @@
     },
     {
       "id": "sp_1797430314826",
-      "date": "2026-12-17",
-      "event": "मार्गशीर्ष दुसरा गुरुवार (महालक्ष्मी व्रत)",
-      "file_name": "eventphoto/status_photo_20261217_1797430314826.png",
-      "repeat_yearly": false,
-      "updated_at": "2026-12-16"
-    },
-    {
-      "id": "sp_1797430504880",
       "date": "2026-12-24",
       "event": "मार्गशीर्ष तिसरा गुरुवार (महालक्ष्मी व्रत)",
-      "file_name": "eventphoto/status_photo_20261224_1797430504880.png",
+      "file_name": "eventphoto/status_photo_20261217_1797430314826.png",
       "repeat_yearly": false,
-      "updated_at": "2026-12-16"
+      "updated_at": "2026-12-17"
     },
     {
       "id": "sp_1797430521527",
@@ -129,6 +121,38 @@
       "file_name": "eventphoto/status_photo_20261231_1797430521527.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-16"
+    },
+    {
+      "id": "sp_1797530963529",
+      "date": "2027-01-14",
+      "event": "मराठा शौर्य दिवस",
+      "file_name": "eventphoto/status_photo_20270114_1797530963529.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-17"
+    },
+    {
+      "id": "sp_1797531048596",
+      "date": "2027-01-15",
+      "event": "मकर संक्रांती",
+      "file_name": "eventphoto/status_photo_20270115_1797531048596.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-17"
+    },
+    {
+      "id": "sp_1797531137739",
+      "date": "2027-01-15",
+      "event": "सेना दिन",
+      "file_name": "eventphoto/status_photo_20270115_1797531137739.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-17"
+    },
+    {
+      "id": "sp_1797531301619",
+      "date": "2027-01-16",
+      "event": "छत्रपती संभाजी महाराज राज्याभिषेक दिन",
+      "file_name": "eventphoto/status_photo_20270116_1797531301619.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-17"
     }
   ]
 }
