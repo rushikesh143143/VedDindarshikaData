@@ -1,0 +1,102 @@
+{
+  "version": 4,
+  "last_updated": "2026-12-15",
+  "items": [
+    {
+      "id": "sp_1797339834430",
+      "date": "2026-12-25",
+      "event": "Christmas",
+      "file_name": "eventphoto/status_photo_20261225_1797339834430.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797340117810",
+      "date": "2026-12-24",
+      "event": "National Consumer Day",
+      "file_name": "eventphoto/status_photo_20261224_1797340117810.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797340166750",
+      "date": "2026-12-24",
+      "event": "Sane Guruji Jayanti",
+      "file_name": "eventphoto/status_photo_20261224_1797340166750.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797340718457",
+      "date": "2026-12-23",
+      "event": "Shri Datta Jayanti",
+      "file_name": "eventphoto/status_photo_20261223_1797340718457.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797340835040",
+      "date": "2026-12-20",
+      "event": "Mokshada Ekadashi",
+      "file_name": "eventphoto/status_photo_20261220_1797340835040.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797340857424",
+      "date": "2026-12-20",
+      "event": "Gita Jayanti",
+      "file_name": "eventphoto/status_photo_20261220_1797340857424.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797340870493",
+      "date": "2026-12-20",
+      "event": "Sant Gadage Maharaj Punyatithi",
+      "file_name": "eventphoto/status_photo_20261220_1797340870493.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341182594",
+      "date": "2026-12-13",
+      "event": "Vinayak Chaturthi",
+      "file_name": "eventphoto/status_photo_20261213_1797341182594.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341385110",
+      "date": "2027-01-26",
+      "event": "Republic Day",
+      "file_name": "eventphoto/status_photo_20270126_1797341385110.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341476237",
+      "date": "2027-02-19",
+      "event": "Chhatrapati Shivaji Maharaj Jayanti (by Date)",
+      "file_name": "eventphoto/status_photo_20270219_1797341476237.png",
+      "repeat_yearly": true,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797341562634",
+      "date": "2027-03-06",
+      "event": "Mahashivratri / Shiva Puja",
+      "file_name": "eventphoto/status_photo_20270306_1797341562633.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1797342896985",
+      "date": "2027-01-01",
+      "event": "Happy New Year",
+      "file_name": "eventphoto/status_photo_20270101_1797342896985.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-15"
+    }
+  ]
+}

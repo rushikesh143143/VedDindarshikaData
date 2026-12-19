@@ -1,6 +1,6 @@
 {
-  "version": 108,
-  "last_updated": "2026-12-08",
+  "version": 142,
+  "last_updated": "2026-12-17",
   "active_years": [
     2026,
     2027
@@ -14,11 +14,12 @@
   "enable_banner_ads": true,
   "enable_interstitial_ads": true,
   "enable_native_ads": true,
+  "enable_rewarded_ads": true,
   "force_test_ads": false,
-  "interstitial_interval": 2,
+  "interstitial_interval": 3,
   "years": {
     "2026": {
-      "version": 67,
+      "version": 73,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
@@ -29,7 +30,7 @@
       "rashi_version": 3
     },
     "2027": {
-      "version": 32,
+      "version": 37,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
@@ -41,8 +42,94 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 8,
+  "status_photos_version": 16,
   "status_photos_file": "status_photos_manifest.json",
-  "status_titles_version": 3,
-  "status_titles_file": "status_titles.json"
+  "status_titles_version": 11,
+  "status_titles_file": "status_titles.json",
+  "languages": {
+    "en": {
+      "enabled": true,
+      "name": "English",
+      "base_path": "english/",
+      "version": 10,
+      "last_updated": "2026-12-15",
+      "active_years": [
+        2026,
+        2027
+      ],
+      "aarti_version": 1,
+      "aarti_file": "aarti_data.enc",
+      "rashi_version": 1,
+      "status_photos_version": 4,
+      "status_photos_file": "status_photos_manifest.json",
+      "status_titles_version": 2,
+      "status_titles_file": "status_titles.json",
+      "years": {
+        "2026": {
+          "version": 4,
+          "calendar_file": "calendar_data_2026.enc",
+          "vivah_file": "vivah_muhurt_2026.enc",
+          "chaturthi_file": "chaturthi_2026.enc",
+          "ekadashi_file": "ekadashi_2026.enc",
+          "govt_holidays_file": "govt_holidays_2026.enc",
+          "rashi_file": "rashi_bhavishya_2026.enc",
+          "panchang_table_file": "panchang_data_2026.enc",
+          "rashi_version": 1
+        },
+        "2027": {
+          "version": 2,
+          "calendar_file": "calendar_data_2027.enc",
+          "vivah_file": "vivah_muhurt_2027.enc",
+          "chaturthi_file": "chaturthi_2027.enc",
+          "ekadashi_file": "ekadashi_2027.enc",
+          "govt_holidays_file": "govt_holidays_2027.enc",
+          "rashi_file": "rashi_bhavishya_2027.enc",
+          "panchang_table_file": "panchang_data_2027.enc",
+          "rashi_version": 1
+        }
+      }
+    },
+    "hi": {
+      "enabled": false,
+      "name": "हिन्दी",
+      "base_path": "hindi/",
+      "version": 11,
+      "last_updated": "2026-12-17",
+      "active_years": [
+        2026,
+        2027
+      ],
+      "aarti_version": 1,
+      "aarti_file": "aarti_data.enc",
+      "rashi_version": 1,
+      "status_photos_version": 1,
+      "status_photos_file": "status_photos_manifest.json",
+      "status_titles_version": 1,
+      "status_titles_file": "status_titles.json",
+      "years": {
+        "2026": {
+          "version": 2,
+          "calendar_file": "calendar_data_2026.enc",
+          "vivah_file": "vivah_muhurt_2026.enc",
+          "chaturthi_file": "chaturthi_2026.enc",
+          "ekadashi_file": "ekadashi_2026.enc",
+          "govt_holidays_file": "govt_holidays_2026.enc",
+          "rashi_file": "rashi_bhavishya_2026.enc",
+          "panchang_table_file": "panchang_data_2026.enc",
+          "rashi_version": 1
+        },
+        "2027": {
+          "version": 1,
+          "calendar_file": "calendar_data_2027.enc",
+          "vivah_file": "vivah_muhurt_2027.enc",
+          "chaturthi_file": "chaturthi_2027.enc",
+          "ekadashi_file": "ekadashi_2027.enc",
+          "govt_holidays_file": "govt_holidays_2027.enc",
+          "rashi_file": "rashi_bhavishya_2027.enc",
+          "panchang_table_file": "panchang_data_2027.enc",
+          "rashi_version": 1
+        }
+      }
+    }
+  }
 }

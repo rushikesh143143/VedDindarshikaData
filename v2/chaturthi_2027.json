@@ -1,0 +1,221 @@
+{
+  "year": 2027,
+  "sankashtiTimings": [
+    {
+      "date": "११ जानेवारी २०२७",
+      "day": "सोमवार",
+      "hinduMonth": "पौष शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२६ जानेवारी २०२७",
+      "day": "मंगळवार",
+      "hinduMonth": "पौष वद्य चतुर्थी (अंगारकी महायोग)",
+      "moonriseTime": "रात्री ०९:३५",
+      "type": "अंगारकी संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": true
+    },
+    {
+      "date": "१० फेब्रुवारी २०२७",
+      "day": "बुधवार",
+      "hinduMonth": "माघ शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी (तिलकुंद चतुर्थी)",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२४ फेब्रुवारी २०२७",
+      "day": "बुधवार",
+      "hinduMonth": "माघ वद्य चतुर्थी",
+      "moonriseTime": "रात्री १०:०५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१२ मार्च २०२७",
+      "day": "शुक्रवार",
+      "hinduMonth": "फाल्गुन शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२६ मार्च २०२७",
+      "day": "शुक्रवार",
+      "hinduMonth": "फाल्गुन वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:५०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१० एप्रिल २०२७",
+      "day": "शनिवार",
+      "hinduMonth": "चैत्र शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२४ एप्रिल २०२७",
+      "day": "शनिवार",
+      "hinduMonth": "चैत्र वद्य चतुर्थी",
+      "moonriseTime": "रात्री १०:००",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "१० मे २०२७",
+      "day": "सोमवार",
+      "hinduMonth": "वैशाख शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२४ मे २०२७",
+      "day": "सोमवार",
+      "hinduMonth": "वैशाख वद्य चतुर्थी",
+      "moonriseTime": "रात्री १०:२५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "८ जून २०२७",
+      "day": "मंगळवार",
+      "hinduMonth": "ज्येष्ठ शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२२ जून २०२७",
+      "day": "मंगळवार",
+      "hinduMonth": "ज्येष्ठ वद्य चतुर्थी (अंगारकी महायोग)",
+      "moonriseTime": "रात्री १०:४५",
+      "type": "अंगारकी संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": true
+    },
+    {
+      "date": "८ जुलै २०२७",
+      "day": "गुरुवार",
+      "hinduMonth": "आषाढ शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२२ जुलै २०२७",
+      "day": "गुरुवार",
+      "hinduMonth": "आषाढ वद्य चतुर्थी",
+      "moonriseTime": "रात्री १०:१५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "६ ऑगस्ट २०२७",
+      "day": "शुक्रवार",
+      "hinduMonth": "श्रावण शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:२० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "२० ऑगस्ट २०२७",
+      "day": "शुक्रवार",
+      "hinduMonth": "श्रावण वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:३५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "४ सप्टेंबर २०२७",
+      "day": "शनिवार",
+      "hinduMonth": "भाद्रपद शुक्ल चतुर्थी",
+      "moonriseTime": "सकाळी ११:२० ते ०१:४५ (मध्यान्ह गणेश स्थापना)",
+      "type": "श्री गणेश चतुर्थी (गणेशोत्सव प्रारंभ)",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "१९ सप्टेंबर २०२७",
+      "day": "रविवार",
+      "hinduMonth": "भाद्रपद वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:००",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "४ ऑक्टोबर २०२७",
+      "day": "सोमवार",
+      "hinduMonth": "आश्विन शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:०५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "१८ ऑक्टोबर २०२७",
+      "day": "सोमवार",
+      "hinduMonth": "आश्विन वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०८:४०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "३ नोव्हेंबर २०२७",
+      "day": "बुधवार",
+      "hinduMonth": "कार्तिक शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:०० (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "१७ नोव्हेंबर २०२७",
+      "day": "बुधवार",
+      "hinduMonth": "कार्तिक वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०८:३०",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    },
+    {
+      "date": "२ डिसेंबर २०२७",
+      "day": "गुरुवार",
+      "hinduMonth": "मार्गशीर्ष शुक्ल चतुर्थी",
+      "moonriseTime": "दुपारी १२:१५ (मध्यान्ह पूजा)",
+      "type": "विनायक चतुर्थी",
+      "isSankashti": false,
+      "isAngarki": false
+    },
+    {
+      "date": "१६ डिसेंबर २०२७",
+      "day": "गुरुवार",
+      "hinduMonth": "मार्गशीर्ष वद्य चतुर्थी",
+      "moonriseTime": "रात्री ०९:०५",
+      "type": "संकष्टी चतुर्थी",
+      "isSankashti": true,
+      "isAngarki": false
+    }
+  ]
+}
