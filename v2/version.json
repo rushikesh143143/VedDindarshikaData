@@ -1,6 +1,6 @@
 {
-  "version": 143,
-  "last_updated": "2026-12-20",
+  "version": 144,
+  "last_updated": "2026-12-21",
   "active_years": [
     2026,
     2027
@@ -90,11 +90,11 @@
       }
     },
     "hi": {
-      "enabled": true,
+      "enabled": false,
       "name": "हिन्दी",
       "base_path": "hindi/",
-      "version": 12,
-      "last_updated": "2026-12-20",
+      "version": 13,
+      "last_updated": "2026-12-21",
       "active_years": [
         2026,
         2027
