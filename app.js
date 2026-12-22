@@ -8059,6 +8059,7 @@ async function initApp() {
     setupMonthTabs();
     setupEventListeners();
     initEventTitlesModalUI();
+    initWhatsappPhotosSectionUI();
     initMarathiPhoneticTyping();
     initInactivityAutoLock();
 
@@ -10470,6 +10471,13 @@ async function loadWhatsappPhotosManifest(preferGitHub = false) {
       const draftRaw = localStorage.getItem(lsKey("draft_whatsapp_photos_manifest"));
       if (draftRaw) {
         activeWhatsappPhotosManifest = normalizeWhatsappManifest(JSON.parse(draftRaw));
+        try {
+          const upRaw = localStorage.getItem(lsKey("draft_wp_uploads"));
+          if (upRaw) pendingWhatsappPhotoUploads = JSON.parse(upRaw) || {};
+          const delRaw = localStorage.getItem(lsKey("draft_wp_deletes"));
+          if (delRaw) pendingWhatsappPhotoDeletes = new Set(JSON.parse(delRaw) || []);
+        } catch (_) {}
+        hasWhatsappPhotosChanges = true;
         updateWhatsappPhotosBadges();
         return;
       }
@@ -10616,11 +10624,26 @@ function renderWhatsappPhotosSection() {
   }
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">${uiStr(
-      "निवडलेल्या फिल्टरमध्ये कोणताही फोटो सापडला नाही.",
-      "No photos found matching the selected filter.",
-      "चयनित फ़िल्टर में कोई फ़ोटो नहीं मिला।"
-    )}</div>`;
+    const selectedCatObj = wpActiveCategoryFilter !== "all" ? cats.find(c => c.id === wpActiveCategoryFilter) : null;
+    if (selectedCatObj && !q && fStatus === "all") {
+      grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border-2 border-dashed border-emerald-300 p-8 text-center space-y-3">
+        <div class="text-3xl">🖼️</div>
+        <p class="text-xs font-extrabold text-slate-700">${uiStr(
+          `"${escapeHtml(selectedCatObj.name)}" ही Category तयार आहे, पण यात अजून एकही फोटो नाही.`,
+          `Category "${escapeHtml(selectedCatObj.name)}" is ready, with no photos yet.`,
+          `"${escapeHtml(selectedCatObj.name)}" Category तैयार है, लेकिन इसमें अभी कोई फ़ोटो नहीं है।`
+        )}</p>
+        <button type="button" onclick="openWpUploadForCategory('${selectedCatObj.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer">
+          ➕ "${escapeHtml(selectedCatObj.name)}" ${uiStr("मध्ये फोटो अपलोड करा", "— Upload Photo", "में फ़ोटो अपलोड करें")}
+        </button>
+      </div>`;
+    } else {
+      grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">${uiStr(
+        "निवडलेल्या फिल्टरमध्ये कोणताही फोटो सापडला नाही.",
+        "No photos found matching the selected filter.",
+        "चयनित फ़िल्टर में कोई फ़ोटो नहीं मिला।"
+      )}</div>`;
+    }
     return;
   }
 
@@ -10705,6 +10728,7 @@ function renderWpCategoriesModalList() {
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openWpUploadForCategory('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] cursor-pointer">➕ ${uiStr("फोटो", "Photo", "फ़ोटो")}</button>
           <button type="button" onclick="editWpCategory('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] cursor-pointer">✏️ ${uiStr("एडिट", "Edit", "संपादित")}</button>
           <button type="button" onclick="deleteWpCategory('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-[11px] cursor-pointer">🗑️ ${uiStr("डिलीट", "Delete", "हटाएं")}</button>
         </div>
@@ -10816,6 +10840,9 @@ function saveWpCategoryFromForm() {
   }
 
   saveWhatsappPhotosDraft();
+  if (!wasEdit && savedCatId) {
+    wpActiveCategoryFilter = savedCatId;
+  }
   resetWpCategoryForm();
   renderWpCategoriesModalList();
   populateWpModalCategorySelect(savedCatId);
@@ -10824,9 +10851,52 @@ function saveWpCategoryFromForm() {
     "wpCatModalStatusMsg",
     wasEdit
       ? uiStr(`✅ "${name}" Category अपडेट झाली!`, `✅ Updated category "${name}"!`, `✅ "${name}" Category अपडेट हुई!`)
-      : uiStr(`✅ "${name}" Category जोडली! वरून '🚀 लाईव्ह पब्लिश करा' दाबल्यावर Git वर सेव्ह होईल.`, `✅ Added category "${name}"! Click 'Publish Live' above to save to Git.`, `✅ "${name}" Category जोड़ी गई!`),
+      : uiStr(`✅ "${name}" Category जोडली! आता 'फोटो' बटण दाबून यात फोटो अपलोड करा किंवा 'बंद करा' दाबा.`, `✅ Added category "${name}"! Upload a photo now or close this dialog.`, `✅ "${name}" Category जोड़ी गई!`),
     "green"
   );
+}
+
+window.openWpUploadForCategory = function(catId) {
+  document.getElementById("wpCategoryModal")?.classList.add("hidden");
+  wpActiveCategoryFilter = catId || "all";
+  renderWhatsappPhotosSection();
+  openWpPhotoModalForNew(catId);
+};
+
+function addWpQuickCategory() {
+  const inp = document.getElementById("wpQuickCatNameInput");
+  const msgEl = document.getElementById("wpQuickCatMsg");
+  const name = (inp?.value || "").trim();
+  const showQuickMsg = (txt, ok) => {
+    if (!msgEl) return;
+    msgEl.textContent = txt;
+    msgEl.className = ok
+      ? "text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800"
+      : "text-xs font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-700";
+    setTimeout(() => { if (msgEl) msgEl.className = "hidden"; }, 3500);
+  };
+  if (!name) {
+    showQuickMsg(uiStr("कृपया Category चे नाव लिहा!", "Enter category name!", "Category का नाम लिखें!"), false);
+    inp?.focus();
+    return;
+  }
+  const cats = activeWhatsappPhotosManifest.categories || (activeWhatsappPhotosManifest.categories = []);
+  const dup = cats.find(c => (c.name || "").trim().toLowerCase() === name.toLowerCase());
+  if (dup) {
+    wpActiveCategoryFilter = dup.id;
+    renderWhatsappPhotosSection();
+    showQuickMsg(uiStr(`"${dup.name}" आधीच आहे — निवडली!`, `"${dup.name}" already exists — selected!`, `"${dup.name}" पहले से है!`), true);
+    return;
+  }
+  const nextOrder = cats.reduce((mx, c) => Math.max(mx, Number(c.order) || 0), 0) + 1;
+  const newCat = { id: `cat_${Date.now()}`, name, order: nextOrder, enabled: true };
+  cats.push(newCat);
+  wpActiveCategoryFilter = newCat.id;
+  if (inp) inp.value = "";
+  saveWhatsappPhotosDraft();
+  populateWpModalCategorySelect(newCat.id);
+  renderWhatsappPhotosSection();
+  showQuickMsg(uiStr(`✅ "${name}" जोडली! आता फोटो अपलोड करा.`, `✅ Added "${name}"! Now upload photos.`, `✅ "${name}" जोड़ी गई!`), true);
 }
 
 // --- Photo Upload / Edit Modal (Fixed 800x800 WebP Conversion + Live Card Preview) ---
@@ -11001,7 +11071,7 @@ function refreshWpModalPreviewsFromImage() {
   }
 }
 
-function openWpPhotoModalForNew() {
+function openWpPhotoModalForNew(preferCatId = null) {
   editingWpPhotoId = null;
   wpModalLoadedImage = null;
   wpModalProcessedBase64 = null;
@@ -11010,7 +11080,8 @@ function openWpPhotoModalForNew() {
 
   document.getElementById("wpPhotoModalTitle").textContent = uiStr("🖼️ नवीन WhatsApp फोटो अपलोड करा", "🖼️ Upload New WhatsApp Photo", "🖼️ नया WhatsApp फ़ोटो अपलोड करें");
   document.getElementById("wpPhotoModalPathHint").textContent = `${uiStr("सेव्ह पाथ:", "Save Path:", "सेव पथ:")} ${getWhatsappDataPrefix(activeLang)}`;
-  populateWpModalCategorySelect(wpActiveCategoryFilter !== "all" ? wpActiveCategoryFilter : null);
+  const targetCat = preferCatId || (wpActiveCategoryFilter !== "all" ? wpActiveCategoryFilter : null);
+  populateWpModalCategorySelect(targetCat);
   document.getElementById("wpModalTitleInput").value = "";
   document.getElementById("wpModalEnabledChk").checked = true;
   document.getElementById("wpModalFitMode").value = "cover";
@@ -11088,7 +11159,7 @@ window.deleteWpPhotoItem = function(photoId) {
   renderWhatsappPhotosSection();
 };
 
-function saveWpPhotoFromModal() {
+function saveWpPhotoFromModal(keepOpenForNext = false) {
   const catId = document.getElementById("wpModalCategorySelect")?.value || "";
   const title = (document.getElementById("wpModalTitleInput")?.value || "").trim();
   const enabled = !!document.getElementById("wpModalEnabledChk")?.checked;
@@ -11161,30 +11232,64 @@ function saveWpPhotoFromModal() {
     });
   }
 
+  wpActiveCategoryFilter = catId;
   saveWhatsappPhotosDraft();
-  document.getElementById("wpPhotoModal")?.classList.add("hidden");
   renderWhatsappPhotosSection();
-  showAlert(uiStr(
-    `✅ WhatsApp फोटो जतन झाला! Git वर पाठवण्यासाठी वरून '🚀 लाईव्ह पब्लिश करा' दाबा.`,
-    `✅ WhatsApp photo saved! Click 'Publish Live' above to push to Git.`,
-    `✅ WhatsApp फ़ोटो सेव हुआ! Git पर भेजने के लिए ऊपर 'लाइव पब्लिश करें' दबाएं।`
-  ), "green");
+
+  if (keepOpenForNext) {
+    editingWpPhotoId = null;
+    wpModalLoadedImage = null;
+    wpModalProcessedBase64 = null;
+    document.getElementById("wpModalTitleInput").value = "";
+    const fileInp = document.getElementById("wpModalFileInput");
+    if (fileInp) fileInp.value = "";
+    refreshWpModalPreviewsFromImage();
+    setWpModalFeedback("wpPhotoModalStatusMsg", uiStr(
+      `✅ "${title}" फोटो जतन झाला! आता या Category मधील पुढचा फोटो निवडा.`,
+      `✅ "${title}" saved! Now select the next photo in this category.`,
+      `✅ "${title}" सेव हुआ! अब अगला फ़ोटो चुनें।`
+    ), "green");
+  } else {
+    document.getElementById("wpPhotoModal")?.classList.add("hidden");
+    showAlert(uiStr(
+      `✅ WhatsApp फोटो जतन झाला! सर्व फोटो झाल्यावर वरून '🚀 लाईव्ह पब्लिश करा' दाबा.`,
+      `✅ WhatsApp photo saved! When all photos are done, click 'Publish Live' above.`,
+      `✅ WhatsApp फ़ोटो सेव हुआ! सभी फ़ोटो होने के बाद ऊपर 'लाइव पब्लिश करें' दबाएं।`
+    ), "green");
+  }
 }
 
 function initWhatsappPhotosSectionUI() {
   if (!wpSectionListenersBound) {
     wpSectionListenersBound = true;
+    document.getElementById("btnWpQuickCatAdd")?.addEventListener("click", addWpQuickCategory);
+    document.getElementById("wpQuickCatNameInput")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
+        e.preventDefault();
+        addWpQuickCategory();
+      }
+    });
+    document.getElementById("wpCatNameInput")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
+        e.preventDefault();
+        saveWpCategoryFromForm();
+      }
+    });
+
     document.getElementById("btnWpManageCategories")?.addEventListener("click", openWpCategoryModal);
     document.getElementById("btnCloseWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
     document.getElementById("btnDoneWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
     document.getElementById("btnWpCatCancelEdit")?.addEventListener("click", resetWpCategoryForm);
     document.getElementById("btnWpCatSave")?.addEventListener("click", saveWpCategoryFromForm);
 
-    document.getElementById("btnWpOpenUploadModal")?.addEventListener("click", openWpPhotoModalForNew);
+    document.getElementById("btnWpOpenUploadModal")?.addEventListener("click", () => openWpPhotoModalForNew());
     document.getElementById("btnWpQuickAddCatFromUpload")?.addEventListener("click", openWpCategoryModal);
     document.getElementById("btnCloseWpPhotoModal")?.addEventListener("click", () => document.getElementById("wpPhotoModal")?.classList.add("hidden"));
     document.getElementById("btnCancelWpPhotoModal")?.addEventListener("click", () => document.getElementById("wpPhotoModal")?.classList.add("hidden"));
-    document.getElementById("btnSaveWpPhotoModal")?.addEventListener("click", saveWpPhotoFromModal);
+    document.getElementById("btnSaveWpPhotoModal")?.addEventListener("click", () => saveWpPhotoFromModal(false));
+    document.getElementById("btnSaveWpPhotoAndNext")?.addEventListener("click", () => saveWpPhotoFromModal(true));
 
     document.getElementById("wpSearchInput")?.addEventListener("input", renderWhatsappPhotosSection);
     document.getElementById("wpStatusFilter")?.addEventListener("change", renderWhatsappPhotosSection);
