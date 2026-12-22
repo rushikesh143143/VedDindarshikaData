@@ -1117,10 +1117,37 @@ function createEmptyLangBucket(lang) {
     activeAartiData: [],
     hasAartiChanges: false,
     pendingDeletedYears: [],
-    activeStatusPhotosManifest: { version: 1, last_updated: "", items: [] },
-    pendingStatusPhotoUploads: {},
-    pendingStatusPhotoDeletes: new Set(),
-    hasStatusPhotosChanges: false,
+    activeStatusPhotosManifest: (() => {
+      try {
+        const raw = localStorage.getItem(lsKey("draft_status_photos_manifest", lang));
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.items)) return p;
+        }
+      } catch (_) {}
+      return { version: 1, last_updated: "", items: [] };
+    })(),
+    pendingStatusPhotoUploads: (() => {
+      try {
+        const raw = localStorage.getItem(lsKey("draft_sp_uploads", lang));
+        if (raw) return JSON.parse(raw) || {};
+      } catch (_) {}
+      return {};
+    })(),
+    pendingStatusPhotoDeletes: (() => {
+      try {
+        const raw = localStorage.getItem(lsKey("draft_sp_deletes", lang));
+        if (raw) return new Set(JSON.parse(raw) || []);
+      } catch (_) {}
+      return new Set();
+    })(),
+    hasStatusPhotosChanges: (() => {
+      try {
+        return !!(localStorage.getItem(lsKey("draft_status_photos_manifest", lang)) ||
+          localStorage.getItem(lsKey("draft_sp_uploads", lang)) ||
+          localStorage.getItem(lsKey("draft_sp_deletes", lang)));
+      } catch (_) { return false; }
+    })(),
     activeStatusTitlesConfig: { version: 1, last_updated: "", master_titles: [...getDefaultMasterTitles(lang)], event_titles: {} },
     hasStatusTitlesChanges: false
   };
@@ -2941,6 +2968,8 @@ async function loadLiveDataFromGitHub() {
       try {
         localStorage.removeItem(lsKey("pending_deleted_years", l));
         localStorage.removeItem(lsKey("draft_status_photos_manifest", l));
+        localStorage.removeItem(lsKey("draft_sp_uploads", l));
+        localStorage.removeItem(lsKey("draft_sp_deletes", l));
         localStorage.removeItem(lsKey("draft_status_titles", l));
         localStorage.removeItem(lsKey("has_unsaved_changes", l));
       } catch (_) {}
@@ -3206,7 +3235,7 @@ async function collectLanguageBundleOperations(lang, { isInitialV2Seed = false }
       filesToDelete.push(`${dataPrefix}${delFile}`);
       purgePaths.push(`${dataPrefix}${delFile}`);
     });
-    b.activeStatusPhotosManifest.version = (b.activeStatusPhotosManifest.version || 1) + 1;
+    b.activeStatusPhotosManifest.version = Math.max(b.activeStatusPhotosManifest.version || 1, langNode.status_photos_version || 1) + 1;
     const dNow = new Date();
     b.activeStatusPhotosManifest.last_updated = `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`;
     const manifestJsonStr = JSON.stringify(b.activeStatusPhotosManifest, null, 2);
@@ -3220,6 +3249,8 @@ async function collectLanguageBundleOperations(lang, { isInitialV2Seed = false }
     try {
       sessionStorage.setItem(ssKey("status_photos_manifest", lang), manifestJsonStr);
       localStorage.removeItem(lsKey("draft_status_photos_manifest", lang));
+      localStorage.removeItem(lsKey("draft_sp_uploads", lang));
+      localStorage.removeItem(lsKey("draft_sp_deletes", lang));
     } catch (_) {}
   }
 
@@ -3292,68 +3323,169 @@ async function publishToGitHubLive() {
   const modal = document.getElementById("publishProgressModal");
   modal.classList.remove("hidden");
 
+  const cardEl = document.getElementById("publishProgressCard");
+  const iconWrap = document.getElementById("publishIconWrapper");
   const titleEl = document.getElementById("publishModalTitle");
   const statusEl = document.getElementById("publishModalStatus");
   const footerEl = document.getElementById("publishModalFooter");
+  const barFill = document.getElementById("publishProgressBarFill");
+  const barPct = document.getElementById("publishProgressPercent");
+  const barCount = document.getElementById("publishProgressCount");
+  const langBadgesEl = document.getElementById("publishLangBadges");
   const stepEnc = document.getElementById("stepEncrypt");
   const stepPushCal = document.getElementById("stepPushCalendar");
   const stepVer = document.getElementById("stepUpdateVersion");
   const stepFin = document.getElementById("stepFinalize");
 
-  titleEl.textContent = uiStr("थेट GitHub वर पब्लिश करत आहे...", "Publishing Live to GitHub...", "सीधे GitHub पर पब्लिश हो रहा है...");
-  statusEl.textContent = uiStr("कृपया थांबा, डेटा एन्क्रिप्ट करून पाठवला जात आहे...", "Please wait, encrypting and uploading data...", "कृपया प्रतीक्षा करें, डेटा एन्क्रिप्ट कर भेजा जा रहा है...");
-  footerEl.classList.add("hidden");
-
+  const setStepPending = (el) => {
+    if (!el) return;
+    el.className = "flex items-center gap-2 text-slate-400";
+    if (el.firstElementChild) el.firstElementChild.className = "w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0";
+  };
   const setStepActive = (el, text) => {
-    el.className = "flex items-center gap-2 text-blue-600 font-bold";
-    el.firstElementChild.className = "w-2 h-2 rounded-full bg-blue-500 animate-ping";
-    if (text) statusEl.textContent = text;
+    if (el) {
+      el.className = "flex items-center gap-2 text-blue-700 font-bold";
+      if (el.firstElementChild) el.firstElementChild.className = "w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping shrink-0";
+    }
+    if (text && statusEl) statusEl.textContent = text;
   };
   const setStepDone = (el) => {
-    el.className = "flex items-center gap-2 text-emerald-600 font-bold";
-    el.firstElementChild.className = "w-2 h-2 rounded-full bg-emerald-500";
+    if (!el) return;
+    el.className = "flex items-center gap-2 text-emerald-700 font-bold";
+    if (el.firstElementChild) el.firstElementChild.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0";
+  };
+  const setStepFailed = (el) => {
+    if (!el) return;
+    el.className = "flex items-center gap-2 text-red-700 font-bold";
+    if (el.firstElementChild) el.firstElementChild.className = "w-2.5 h-2.5 rounded-full bg-red-600 shrink-0";
+  };
+  const setPublishBar = (pct, countText = "", statusText = "", state = "running") => {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (barFill) {
+      barFill.style.width = `${clamped}%`;
+      barFill.className = state === "error"
+        ? "bg-red-600 h-3 rounded-full transition-all duration-300"
+        : (state === "done"
+          ? "bg-emerald-600 h-3 rounded-full transition-all duration-300"
+          : "bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 h-3 rounded-full transition-all duration-300");
+    }
+    if (barPct) {
+      barPct.textContent = state === "error" ? uiStr("त्रुटी", "Error", "त्रुटि") : `${clamped}%`;
+      barPct.className = state === "error"
+        ? "text-red-700 font-extrabold"
+        : (state === "done" ? "text-emerald-700 font-extrabold" : "text-indigo-700 font-extrabold");
+    }
+    if (countText && barCount) barCount.textContent = countText;
+    if (statusText && statusEl) statusEl.textContent = statusText;
   };
 
+  if (cardEl) cardEl.className = "bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-slate-100";
+  if (iconWrap) {
+    iconWrap.className = "w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow";
+    iconWrap.textContent = "🚀";
+  }
+  titleEl.textContent = uiStr("थेट GitHub वर पब्लिश करत आहे...", "Publishing Live to GitHub...", "सीधे GitHub पर पब्लिश हो रहा है...");
+  footerEl.classList.add("hidden");
+  [stepEnc, stepPushCal, stepVer, stepFin].forEach(setStepPending);
+  if (langBadgesEl) langBadgesEl.innerHTML = "";
+  setPublishBar(3, uiStr("सर्व्हर तपासत आहे...", "Checking server...", "सर्वर जांचा जा रहा है..."), uiStr("कृपया थांबा, डेटा तपासून एन्क्रिप्ट केला जात आहे...", "Please wait, verifying and encrypting data...", "कृपया प्रतीक्षा करें, डेटा एन्क्रिप्ट किया जा रहा है..."));
+
+  let currentActiveStepEl = stepEnc;
   try {
     saveActiveStateToBucket(activeLang);
     const existingV2VerFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${DATA_V2_PREFIX}version.json`).catch(() => null);
     const isInitialV2Seed = !existingV2VerFile;
 
     let remoteGlobalVersion = activeVersionConfig.version || 31;
+    let remoteVerObj = null;
     if (existingV2VerFile && existingV2VerFile.content) {
       try {
-        const remoteVerObj = JSON.parse(base64ToUtf8(existingV2VerFile.content));
+        remoteVerObj = JSON.parse(base64ToUtf8(existingV2VerFile.content));
         if (remoteVerObj && typeof remoteVerObj.version === "number") {
           remoteGlobalVersion = Math.max(remoteGlobalVersion, remoteVerObj.version);
+        }
+        if (remoteVerObj && remoteVerObj.languages && typeof remoteVerObj.languages === "object") {
+          if (!activeVersionConfig.languages) activeVersionConfig.languages = {};
+          for (const lCode of ["en", "hi"]) {
+            if (remoteVerObj.languages[lCode] && !activeVersionConfig.languages[lCode]) {
+              activeVersionConfig.languages[lCode] = JSON.parse(JSON.stringify(remoteVerObj.languages[lCode]));
+            }
+          }
         }
       } catch (_) {}
     }
 
+    // टप्पा १: सर्व भाषांचे बंडल एकत्र करून एन्क्रिप्ट करणे (5% -> 25%)
+    currentActiveStepEl = stepEnc;
+    setStepActive(stepEnc, uiStr("सर्व भाषांचा डेटा तपासून एन्क्रिप्ट करत आहे...", "Preparing and encrypting data for all languages...", "सभी भाषाओं का डेटा एन्क्रिप्ट किया जा रहा है..."));
+    const langBundles = [];
     const allPurgePaths = [`${DATA_V2_PREFIX}version.json`];
     const allFilesToDelete = [];
 
-    for (const lang of SUPPORTED_LANGS) {
-      setStepActive(stepEnc, `[${getLangMeta(lang).label}] डेटा AES-256 GCM ने एन्क्रिप्ट करत आहे...`);
+    for (let li = 0; li < SUPPORTED_LANGS.length; li++) {
+      const lang = SUPPORTED_LANGS[li];
+      const lbl = getLangMeta(lang).label;
+      setPublishBar(6 + Math.round(((li + 1) / SUPPORTED_LANGS.length) * 18), uiStr(`${lbl} तपासत आहे...`, `Preparing ${lbl}...`, `${lbl} तैयार हो रहा है...`), `[${lbl}] ${uiStr("डेटा तयार व एन्क्रिप्ट होत आहे...", "Preparing & encrypting data...", "डेटा तैयार व एन्क्रिप्ट हो रहा है...")}`);
       const bundle = await collectLanguageBundleOperations(lang, { isInitialV2Seed });
-      if (!bundle.touched) continue;
-      setStepDone(stepEnc);
-
-      for (const f of bundle.filesToSave) {
-        setStepActive(stepPushCal, `सर्व्हरवर ${f.relPath} पुश करत आहे...`);
-        await pushGitHubFileToRepo(LIVE_DATA_REPO, f.relPath, f.contentBase64, `Update ${f.relPath} via Admin Dashboard`);
-        try {
-          await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${f.relPath}`, f.contentBase64, `Update data/${f.relPath} via Admin Dashboard`);
-          if (f.jsonBackup) {
-            await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${f.jsonBackup.relPath}`, f.jsonBackup.contentBase64, `Update data/${f.jsonBackup.relPath} via Admin Dashboard`);
-          }
-        } catch (_) {}
+      if (bundle.touched) {
+        langBundles.push({ lang, label: lbl, bundle, status: "pending" });
+        bundle.filesToDelete.forEach(p => allFilesToDelete.push(p));
+        bundle.purgePaths.forEach(p => { if (!allPurgePaths.includes(p)) allPurgePaths.push(p); });
       }
-      bundle.filesToDelete.forEach(p => allFilesToDelete.push(p));
-      bundle.purgePaths.forEach(p => { if (!allPurgePaths.includes(p)) allPurgePaths.push(p); });
+    }
+    setStepDone(stepEnc);
+
+    const renderLangPills = () => {
+      if (!langBadgesEl) return;
+      langBadgesEl.innerHTML = langBundles.map(lb => {
+        const cls = lb.status === "done"
+          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+          : (lb.status === "active"
+            ? "bg-blue-100 text-blue-800 border-blue-300 animate-pulse"
+            : "bg-slate-100 text-slate-600 border-slate-200");
+        const ico = lb.status === "done" ? "✅" : (lb.status === "active" ? "⏳" : "•");
+        return `<span class="text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full border ${cls}">${ico} ${lb.label}</span>`;
+      }).join("");
+    };
+    renderLangPills();
+
+    // टप्पा २: सर्व भाषांच्या फाइल्स सर्व्हरवर अपलोड करणे (25% -> 82%)
+    currentActiveStepEl = stepPushCal;
+    const totalFiles = langBundles.reduce((acc, lb) => acc + lb.bundle.filesToSave.length, 0);
+    let doneFiles = 0;
+
+    if (totalFiles > 0) {
+      for (const lb of langBundles) {
+        lb.status = "active";
+        renderLangPills();
+        for (const f of lb.bundle.filesToSave) {
+          const pctBefore = 25 + Math.round((doneFiles / totalFiles) * 57);
+          const countLbl = uiStr(`${toMarathiDigits(doneFiles + 1)} / ${toMarathiDigits(totalFiles)} फाइल्स`, `${doneFiles + 1} / ${totalFiles} files`, `${toMarathiDigits(doneFiles + 1)} / ${toMarathiDigits(totalFiles)} फ़ाइलें`);
+          setStepActive(stepPushCal, `[${lb.label}] ${f.relPath} ${uiStr("अपलोड होत आहे...", "uploading...", "अपलोड हो रहा है...")}`);
+          setPublishBar(pctBefore, countLbl);
+
+          await pushGitHubFileToRepo(LIVE_DATA_REPO, f.relPath, f.contentBase64, `Update ${f.relPath} via Admin Dashboard`);
+          try {
+            await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${f.relPath}`, f.contentBase64, `Update data/${f.relPath} via Admin Dashboard`);
+            if (f.jsonBackup) {
+              await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${f.jsonBackup.relPath}`, f.jsonBackup.contentBase64, `Update data/${f.jsonBackup.relPath} via Admin Dashboard`);
+            }
+          } catch (_) {}
+          doneFiles++;
+          const pctAfter = 25 + Math.round((doneFiles / totalFiles) * 57);
+          setPublishBar(pctAfter, uiStr(`${toMarathiDigits(doneFiles)} / ${toMarathiDigits(totalFiles)} फाइल्स पूर्ण`, `${doneFiles} / ${totalFiles} files uploaded`, `${toMarathiDigits(doneFiles)} / ${toMarathiDigits(totalFiles)} फ़ाइलें पूर्ण`));
+        }
+        lb.status = "done";
+        renderLangPills();
+      }
     }
     setStepDone(stepPushCal);
 
-    setStepActive(stepVer, `${DATA_V2_PREFIX}version.json अपडेट करत आहे...`);
+    // टप्पा ३: version.json अपडेट आणि जुन्या फाइल्स डिलीट (82% -> 94%)
+    currentActiveStepEl = stepVer;
+    setStepActive(stepVer, uiStr(`${DATA_V2_PREFIX}version.json अपडेट करत आहे...`, `Updating ${DATA_V2_PREFIX}version.json...`, `${DATA_V2_PREFIX}version.json अपडेट हो रहा है...`));
+    setPublishBar(85, uiStr("व्हर्जन अपडेट होत आहे...", "Updating version...", "वर्ज़न अपडेट हो रहा है..."));
+
     activeVersionConfig.version = remoteGlobalVersion + 1;
     const today = new Date();
     activeVersionConfig.last_updated = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -3365,18 +3497,27 @@ async function publishToGitHubLive() {
       await pushGitHubFileToRepo(SOURCE_CODE_REPO, `data/${DATA_V2_PREFIX}version.json`, newVersionJsonBase64, `Auto-increment data/${DATA_V2_PREFIX}version.json to ${activeVersionConfig.version} via Admin Dashboard`);
     } catch (_) {}
 
-    for (const delPath of allFilesToDelete) {
-      try { await deleteGitHubFileFromRepo(LIVE_DATA_REPO, delPath, `Delete ${delPath}`); } catch (_) {}
-      try { await deleteGitHubFileFromRepo(SOURCE_CODE_REPO, `data/${delPath}`, `Delete data/${delPath}`); } catch (_) {}
+    if (allFilesToDelete.length > 0) {
+      setPublishBar(90, uiStr(`${toMarathiDigits(allFilesToDelete.length)} जुन्या फाइल्स काढत आहे...`, `Removing ${allFilesToDelete.length} old files...`, `${toMarathiDigits(allFilesToDelete.length)} पुरानी फ़ाइलें हटाई जा रही हैं...`));
+      for (const delPath of allFilesToDelete) {
+        try { await deleteGitHubFileFromRepo(LIVE_DATA_REPO, delPath, `Delete ${delPath}`); } catch (_) {}
+        try { await deleteGitHubFileFromRepo(SOURCE_CODE_REPO, `data/${delPath}`, `Delete data/${delPath}`); } catch (_) {}
+      }
     }
+    setStepDone(stepVer);
+
+    // टप्पा ४: CDN कॅश क्लिअर व फायनलायझेशन (94% -> 100%)
+    currentActiveStepEl = stepFin;
+    setStepActive(stepFin, uiStr("लाईव्ह युझर्ससाठी CDN कॅश रिफ्रेश करत आहे...", "Refreshing CDN cache for live users...", "लाइव उपयोगकर्ताओं के लिए CDN कैश रिफ्रेश हो रहा है..."));
+    setPublishBar(95, uiStr("कॅश क्लिअर होत आहे...", "Clearing cache...", "कैश क्लियर हो रहा है..."));
 
     try {
       const purgeUrls = allPurgePaths.map(p => `https://purge.jsdelivr.net/gh/${LIVE_DATA_REPO}@main/${p}`);
       await Promise.allSettled(purgeUrls.map(u => fetch(u, { method: "GET" })));
     } catch (_) {}
 
-    setStepDone(stepVer);
     setStepDone(stepFin);
+    setPublishBar(100, uiStr("सर्व बदल लाईव्ह झाले!", "All changes live!", "सभी बदलाव लाइव हो गए!"), "", "done");
 
     hasMasterConfigChanges = false;
     restoreBucketToActiveState(activeLang);
@@ -3385,10 +3526,15 @@ async function publishToGitHubLive() {
       localStorage.removeItem("ved_draft_version_config");
       localStorage.removeItem("ved_has_unsaved_master_flags");
     } catch (_) {}
-    setHasUnsavedChanges(false, activeLang);
+    SUPPORTED_LANGS.forEach(l => setHasUnsavedChanges(false, l));
     updateVersionAndFlagsUI();
     renderCalendarYearControls();
+    updateStatusPhotosBadges();
+    if (typeof renderSpManageGrid === "function") renderSpManageGrid();
+    if (selectedDayData && typeof renderStatusFestivalCheckboxes === "function") renderStatusFestivalCheckboxes();
 
+    if (cardEl) cardEl.className = "bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-emerald-200";
+    if (iconWrap) iconWrap.textContent = "✅";
     titleEl.textContent = uiStr("🎉 यशस्वीरित्या लाईव्ह पब्लिश झाले!", "🎉 Published Live Successfully!", "🎉 सफलतापूर्वक लाइव पब्लिश हुआ!");
     statusEl.innerHTML = uiStr(
       `ग्लोबल व्हर्जन नंबर आता <strong>${toMarathiDigits(activeVersionConfig.version)}</strong> झाला आहे.`,
@@ -3403,6 +3549,13 @@ async function publishToGitHubLive() {
     ), "green");
   } catch (err) {
     console.error("Publish error:", err);
+    setStepFailed(currentActiveStepEl);
+    setPublishBar(100, uiStr("पब्लिश अयशस्वी", "Publish failed", "पब्लिश विफल"), err.message, "error");
+    if (cardEl) cardEl.className = "bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-red-200";
+    if (iconWrap) {
+      iconWrap.className = "w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl shadow";
+      iconWrap.textContent = "❌";
+    }
     titleEl.textContent = uiStr("पब्लिश करताना त्रुटी आली", "Publish Failed", "पब्लिश करने में त्रुटि");
     statusEl.textContent = err.message;
     footerEl.classList.remove("hidden");
@@ -7291,7 +7444,7 @@ async function initApp() {
           githubTokenExpiredState = false;
           updateGitHubConnectionStatus();
           // जर आधीच अनलॉक असेल आणि न पब्लिश केलेले बदल नसतील तरच GitHub वरून ताजे बदल आणा
-          if (!getHasUnsavedChanges()) {
+          if (!getAnyUnsavedChanges()) {
             loadLiveDataFromGitHub().catch(e => console.warn(e));
           }
         }
@@ -7795,6 +7948,16 @@ async function loadStatusPhotosManifest(preferGitHub = false) {
 function saveStatusPhotosDraft() {
   try {
     localStorage.setItem(lsKey("draft_status_photos_manifest"), JSON.stringify(activeStatusPhotosManifest));
+    if (Object.keys(pendingStatusPhotoUploads || {}).length > 0) {
+      localStorage.setItem(lsKey("draft_sp_uploads"), JSON.stringify(pendingStatusPhotoUploads));
+    } else {
+      localStorage.removeItem(lsKey("draft_sp_uploads"));
+    }
+    if (pendingStatusPhotoDeletes && pendingStatusPhotoDeletes.size > 0) {
+      localStorage.setItem(lsKey("draft_sp_deletes"), JSON.stringify(Array.from(pendingStatusPhotoDeletes)));
+    } else {
+      localStorage.removeItem(lsKey("draft_sp_deletes"));
+    }
   } catch (_) {}
   hasStatusPhotosChanges = true;
   setHasUnsavedChanges(true);
@@ -9482,6 +9645,12 @@ async function saveStatusPhotoModalItem() {
       b.hasStatusPhotosChanges = true;
       try {
         localStorage.setItem(lsKey("draft_status_photos_manifest", target.lang), JSON.stringify(manifest));
+        if (Object.keys(uploadsMap || {}).length > 0) {
+          localStorage.setItem(lsKey("draft_sp_uploads", target.lang), JSON.stringify(uploadsMap));
+        }
+        if (deletesSet && deletesSet.size > 0) {
+          localStorage.setItem(lsKey("draft_sp_deletes", target.lang), JSON.stringify(Array.from(deletesSet)));
+        }
       } catch (_) {}
       setHasUnsavedChanges(true, target.lang);
     }

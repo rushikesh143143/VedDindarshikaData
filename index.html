@@ -1468,32 +1468,48 @@
 
   <!-- Publish Confirmation / Progress Modal -->
   <div id="publishProgressModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-slate-100">
+    <div id="publishProgressCard" class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-slate-100">
       <div id="publishIconWrapper" class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl shadow">
         🚀
       </div>
 
-      <h3 id="publishModalTitle" class="text-xl font-bold text-slate-800">थेट GitHub वर पब्लिश करत आहे...</h3>
-      <p id="publishModalStatus" class="text-sm text-slate-600">कृपया थांबा, डेटा एन्क्रिप्ट करून GitHub वर सुरक्षित पाठवला जात आहे.</p>
+      <div>
+        <h3 id="publishModalTitle" class="text-xl font-bold text-slate-800">थेट GitHub वर पब्लिश करत आहे...</h3>
+        <p id="publishModalStatus" class="text-xs sm:text-sm text-slate-600 mt-1">कृपया थांबा, डेटा एन्क्रिप्ट करून GitHub वर सुरक्षित पाठवला जात आहे.</p>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div class="space-y-1.5 text-left">
+        <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
+          <div id="publishProgressBarFill" class="bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+          <span id="publishProgressCount" class="text-slate-500">तयारी सुरू...</span>
+          <span id="publishProgressPercent" class="text-indigo-700 font-extrabold">0%</span>
+        </div>
+      </div>
+
+      <!-- Active Languages Status Pills -->
+      <div id="publishLangBadges" class="flex flex-wrap items-center justify-center gap-1.5"></div>
 
       <!-- Step List -->
       <div id="publishStepList" class="text-left text-xs space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
         <div id="stepEncrypt" class="flex items-center gap-2 text-slate-500">
-          <span class="w-2 h-2 rounded-full bg-slate-300"></span> <span data-i18n="pub_step1">१. AES-256 GCM एन्क्रिप्शन...</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span> <span data-i18n="pub_step1">१. सर्व भाषांचा डेटा तयार व एन्क्रिप्ट करणे...</span>
         </div>
         <div id="stepPushCalendar" class="flex items-center gap-2 text-slate-500">
-          <span class="w-2 h-2 rounded-full bg-slate-300"></span> <span data-i18n="pub_step2">२. GitHub वर .enc फाईल सेव्ह करणे...</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span> <span data-i18n="pub_step2">२. सर्व्हरवर फाइल्स व फोटो अपलोड करणे...</span>
         </div>
         <div id="stepUpdateVersion" class="flex items-center gap-2 text-slate-500">
-          <span class="w-2 h-2 rounded-full bg-slate-300"></span> <span data-i18n="pub_step3">३. version.json ऑटो-इन्क्रीमेंट करणे...</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span> <span data-i18n="pub_step3">३. version.json ऑटो-इन्क्रीमेंट करणे...</span>
         </div>
         <div id="stepFinalize" class="flex items-center gap-2 text-slate-500">
-          <span class="w-2 h-2 rounded-full bg-slate-300"></span> <span data-i18n="pub_step4">४. लाईव्ह युझर्ससाठी उपलब्ध करणे...</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-300 shrink-0"></span> <span data-i18n="pub_step4">४. लाईव्ह युझर्ससाठी कॅश क्लिअर व उपलब्ध करणे...</span>
         </div>
       </div>
 
       <div id="publishModalFooter" class="pt-2 hidden">
-        <button id="btnPublishDone" data-i18n="pub_btn_done" onclick="document.getElementById('publishProgressModal').classList.add('hidden')" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition">
+        <button id="btnPublishDone" data-i18n="pub_btn_done" onclick="document.getElementById('publishProgressModal').classList.add('hidden')" class="w-full py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition cursor-pointer">
           उत्कृष्ट! बंद करा
         </button>
       </div>
@@ -1832,6 +1848,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=161"></script>
+  <script src="app.js?v=162"></script>
 </body>
 </html>
