@@ -1,5 +1,5 @@
 {
-  "version": 147,
+  "version": 148,
   "last_updated": "2026-12-22",
   "active_years": [
     2026,
@@ -30,7 +30,7 @@
       "rashi_version": 3
     },
     "2027": {
-      "version": 40,
+      "version": 41,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
