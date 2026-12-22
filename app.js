@@ -2472,7 +2472,19 @@ function updateVersionAndFlagsUI() {
   if (elAiMitra) elAiMitra.checked = activeVersionConfig.enable_ai_mitra !== false;
 
   const homeGlobalVerEl = document.getElementById("homeGlobalVerVal");
-  if (homeGlobalVerEl) homeGlobalVerEl.textContent = toMarathiDigits(activeVersionConfig.version || 1);
+  if (homeGlobalVerEl) homeGlobalVerEl.textContent = `v${toMarathiDigits(activeVersionConfig.version || 1)}`;
+  const homeMetaEl = document.getElementById("homeMasterVerMeta");
+  if (homeMetaEl) {
+    const activeYrs = Array.isArray(activeVersionConfig.active_years) ? activeVersionConfig.active_years.map(toMarathiDigits).join(", ") : "-";
+    const lastUpd = activeVersionConfig.last_updated ? toMarathiDigits(activeVersionConfig.last_updated) : "-";
+    homeMetaEl.textContent = uiStr(
+      `शेवटचा अपडेट: ${lastUpd} • Active Years: ${activeYrs}`,
+      `Last Updated: ${activeVersionConfig.last_updated || "-"} • Active Years: ${(activeVersionConfig.active_years || []).join(", ")}`,
+      `अंतिम अपडेट: ${lastUpd} • Active Years: ${activeYrs}`
+    );
+  }
+  renderHomeMasterVersionMatrix();
+
   ["en", "hi"].forEach(code => {
     const node = getLangVersionNode(code, false);
     const enabled = !!node?.enabled;
@@ -2484,7 +2496,51 @@ function updateVersionAndFlagsUI() {
       lbl.className = enabled ? "text-[10px] font-extrabold text-emerald-700" : "text-[10px] font-extrabold text-slate-500";
     }
   });
+  const rawPre = document.getElementById("homeRawVersionJsonPre");
+  if (rawPre && !rawPre.classList.contains("hidden")) {
+    rawPre.textContent = JSON.stringify(activeVersionConfig, null, 2);
+  }
   renderLanguageTabsUI();
+}
+
+function renderHomeMasterVersionMatrix() {
+  const wrap = document.getElementById("homeMasterVersionMatrix");
+  if (!wrap) return;
+  const langs = [
+    { code: "mr", flag: "🇮🇳", title: "मराठी (Default)", isRoot: true },
+    { code: "en", flag: "🇬🇧", title: "English", isRoot: false },
+    { code: "hi", flag: "🇮🇳", title: "हिन्दी", isRoot: false }
+  ];
+  wrap.innerHTML = langs.map(l => {
+    const node = l.isRoot ? activeVersionConfig : (getLangVersionNode(l.code, false) || {});
+    const isEnabled = l.isRoot ? true : !!node.enabled;
+    const statusPill = isEnabled
+      ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${uiStr("सुरू (Live)", "Enabled", "सक्रिय")}</span>`
+      : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">${uiStr("बंद (Draft)", "Draft", "बंद")}</span>`;
+    const yearsObj = node.years || {};
+    const yrKeys = Object.keys(yearsObj).sort();
+    const yrsHtml = yrKeys.length > 0
+      ? yrKeys.map(y => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10.5px] font-bold text-slate-700">${toMarathiDigits(y)}: <strong class="text-[#800000]">v${toMarathiDigits(yearsObj[y]?.version || 1)}</strong></span>`).join(" ")
+      : `<span class="text-[10.5px] text-slate-400">-</span>`;
+
+    return `
+      <div class="p-3.5 rounded-2xl ${l.isRoot ? "bg-amber-50/50 border-amber-200" : "bg-slate-50 border-slate-200"} border space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+            <span>${l.flag}</span><span>${l.title}</span>
+          </div>
+          ${statusPill}
+        </div>
+        <div class="flex flex-wrap gap-1.5">${yrsHtml}</div>
+        <div class="grid grid-cols-2 gap-1.5 text-[10.5px] text-slate-600 pt-1 border-t border-slate-200/70">
+          <span>🌐 ${uiStr("भाषा व्हर्जन", "Lang Ver", "भाषा वर्ज़न")}: <strong class="text-slate-900">v${toMarathiDigits(node.version || 1)}</strong></span>
+          <span>🪔 ${uiStr("आरती", "Aarti", "आरती")}: <strong class="text-orange-700">v${toMarathiDigits(node.aarti_version || 1)}</strong></span>
+          <span>📸 ${uiStr("फोटो", "Photos", "फ़ोटो")}: <strong class="text-pink-700">v${toMarathiDigits(node.status_photos_version || 1)}</strong></span>
+          <span>🏷️ ${uiStr("शीर्षके", "Titles", "शीर्षक")}: <strong class="text-indigo-700">v${toMarathiDigits(node.status_titles_version || 1)}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 // १०. कॅलेंडर डेटा व व्हर्जन लोडिंग आणि कॅशिंग (प्रत्येक भाषेनुसार स्वतंत्र कॅश)
@@ -2930,10 +2986,56 @@ function isLocalDashboardHost() {
   }
 }
 
+function getPendingChangesSummaryList() {
+  const parts = [];
+  let hasFlags = hasMasterConfigChanges;
+  try {
+    if (localStorage.getItem("ved_has_unsaved_master_flags") === "true") hasFlags = true;
+  } catch (_) {}
+  if (hasFlags) parts.push(uiStr("🚩 Master Flags", "🚩 Master Flags", "🚩 Master Flags"));
+
+  SUPPORTED_LANGS.forEach(l => {
+    const b = (l === activeLang) ? saveActiveStateToBucket(l) : langBuckets[l];
+    const items = [];
+    if (b) {
+      if (Object.keys(b.calendarChangedYears || {}).some(y => b.calendarChangedYears[y])) items.push(uiStr("कॅलेंडर", "Calendar", "कैलेंडर"));
+      if (Object.keys(b.rashiChangedYears || {}).some(y => b.rashiChangedYears[y]) || b.hasRashiChanges) items.push(uiStr("राशी", "Rashi", "राशि"));
+      if (b.hasAartiChanges) items.push(uiStr("आरती", "Aarti", "आरती"));
+      if (Object.keys(b.panchangTableChangedYears || {}).some(y => b.panchangTableChangedYears[y])) items.push(uiStr("तक्ता", "Table", "तालिका"));
+      if (Object.keys(b.vivahChangedYears || {}).some(y => b.vivahChangedYears[y]) ||
+          Object.keys(b.chaturthiChangedYears || {}).some(y => b.chaturthiChangedYears[y]) ||
+          Object.keys(b.ekadashiChangedYears || {}).some(y => b.ekadashiChangedYears[y]) ||
+          Object.keys(b.govtHolidaysChangedYears || {}).some(y => b.govtHolidaysChangedYears[y])) items.push(uiStr("पंचांग विशेष", "Extras", "विशेष"));
+      if (b.hasStatusPhotosChanges || Object.keys(b.pendingStatusPhotoUploads || {}).length > 0 || (b.pendingStatusPhotoDeletes && b.pendingStatusPhotoDeletes.size > 0)) items.push(uiStr("स्टेटस फोटो", "Status Photos", "स्टेटस फ़ोटो"));
+      if (b.hasStatusTitlesChanges) items.push(uiStr("शीर्षके", "Titles", "शीर्षक"));
+    }
+    if (items.length > 0 || getHasUnsavedChanges(l)) {
+      const detail = items.length > 0 ? `: ${items.join(", ")}` : "";
+      parts.push(`[${getLangMeta(l).label}${detail}]`);
+    }
+  });
+  return parts;
+}
+
 function updatePublishButtonState() {
   const btn = document.getElementById("btnPublishGitHub");
   const badge = document.getElementById("publishBadge");
   const hasChanges = getAnyUnsavedChanges();
+
+  const summaryList = hasChanges ? getPendingChangesSummaryList() : [];
+  const headerUnsaved = document.getElementById("headerUnsavedSummary");
+  if (headerUnsaved) {
+    headerUnsaved.classList.toggle("hidden", !hasChanges);
+    if (hasChanges) headerUnsaved.textContent = `● ${uiStr("बदल बाकी", "Pending", "बदलाव शेष")}: ${summaryList.join(" • ") || "1"}`;
+  }
+  const homeBanner = document.getElementById("homeUnsavedBanner");
+  const homeBannerText = document.getElementById("homeUnsavedBannerText");
+  if (homeBanner) {
+    homeBanner.classList.toggle("hidden", !hasChanges);
+    if (hasChanges && homeBannerText) {
+      homeBannerText.textContent = `${uiStr("पब्लिश करायचे बाकी बदल:", "Pending changes to publish:", "पब्लिश करने के लिए शेष बदलाव:")} ${summaryList.join(" • ")}`;
+    }
+  }
 
   const btnLocal = document.getElementById("btnSaveLocalTest");
   const localBadge = document.getElementById("localTestBadge");
@@ -3335,10 +3437,12 @@ async function publishToGitHubLive() {
     return;
   }
 
+  const pendingSummary = getPendingChangesSummaryList();
+  const summaryLines = pendingSummary.length > 0 ? `\n\n${uiStr("पब्लिश होणारे बदल:", "Changes going live:", "पब्लिश होने वाले बदलाव:")}\n• ${pendingSummary.join("\n• ")}` : "";
   const confirmMsg = uiStr(
-    `तुम्हाला [${getLangMeta().label}] सह सर्व प्रलंबित बदल थेट ॲपमध्ये लाईव्ह पब्लिश करायचे आहेत का?\n\n• डेटा आपोआप AES-256 GCM ने एन्क्रिप्ट होईल.\n• Master version.json व्हर्जन आपोआप +१ ने वाढेल.`,
-    `Publish all pending changes (including [${getLangMeta().label}]) live to the app?\n\n• Data will be AES-256 GCM encrypted automatically.\n• Master version.json will increment by +1.`,
-    `क्या आप [${getLangMeta().label}] सहित सभी लंबित बदलाव ऐप में लाइव पब्लिश करना चाहते हैं?\n\n• डेटा स्वतः AES-256 GCM से एन्क्रिप्ट होगा।\n• Master version.json वर्ज़न +१ बढ़ेगा।`
+    `तुम्हाला खालील बदल थेट ॲपमध्ये लाईव्ह पब्लिश करायचे आहेत का?${summaryLines}\n\n• डेटा AES-256 GCM ने एन्क्रिप्ट होईल व Master version.json +१ ने वाढेल.`,
+    `Publish the following changes live to the app?${summaryLines}\n\n• Data will be AES-256 GCM encrypted and Master version.json will increment by +1.`,
+    `क्या आप निम्न बदलाव ऐप में लाइव पब्लिश करना चाहते हैं?${summaryLines}\n\n• डेटा AES-256 GCM से एन्क्रिप्ट होगा और Master version.json +१ बढ़ेगा।`
   );
   if (!confirm(confirmMsg)) return;
 
@@ -4046,8 +4150,38 @@ function showFeedbackPopup(type, title, message, options = {}) {
   }
 }
 
-// १३. पिन द्वारे अनलॉक करणे (Key-Independent PIN Login)
+// १३. पिन द्वारे अनलॉक करणे (Key-Independent PIN Login + Rate-Limit)
+let pinFailedAttempts = 0;
+let pinLockoutUntilMs = 0;
+let pinLockoutInterval = null;
+
+function updatePinRateLimitBanner() {
+  const rlEl = document.getElementById("pinRateLimitMsg");
+  const btn = document.getElementById("btnUnlockWithPin");
+  const remSec = Math.ceil((pinLockoutUntilMs - Date.now()) / 1000);
+  if (remSec > 0) {
+    if (rlEl) {
+      rlEl.textContent = uiStr(
+        `⏳ सलग चुकीच्या प्रयत्नांमुळे ${toMarathiDigits(remSec)} सेकंद थांबा...`,
+        `⏳ Too many wrong PIN attempts. Wait ${remSec}s...`,
+        `⏳ लगातार गलत प्रयासों के कारण ${toMarathiDigits(remSec)} सेकंड प्रतीक्षा करें...`
+      );
+      rlEl.classList.remove("hidden");
+    }
+    if (btn) { btn.disabled = true; btn.classList.add("opacity-50", "cursor-not-allowed"); }
+  } else {
+    if (rlEl) rlEl.classList.add("hidden");
+    if (btn) { btn.disabled = false; btn.classList.remove("opacity-50", "cursor-not-allowed"); }
+    if (pinLockoutInterval) { clearInterval(pinLockoutInterval); pinLockoutInterval = null; }
+  }
+}
+
 async function handleUnlockWithPin() {
+  if (Date.now() < pinLockoutUntilMs) {
+    updatePinRateLimitBanner();
+    return;
+  }
+
   const rawPin = document.getElementById("inputPinCode")?.value || "";
   const pinInput = normalizePinInput(rawPin);
   const errorMsg = document.getElementById("pinErrorMsg");
@@ -4105,6 +4239,13 @@ async function handleUnlockWithPin() {
   }
 
   if (!pinVerified) {
+    pinFailedAttempts++;
+    if (pinFailedAttempts >= 5) {
+      pinLockoutUntilMs = Date.now() + 30000;
+      pinFailedAttempts = 0;
+      updatePinRateLimitBanner();
+      if (!pinLockoutInterval) pinLockoutInterval = setInterval(updatePinRateLimitBanner, 1000);
+    }
     if (errorMsg) {
       errorMsg.textContent = uiStr("❌ चुकीचा पिन! कृपया पुन्हा प्रयत्न करा.", "❌ Incorrect PIN! Please try again.", "❌ गलत पिन! कृपया पुनः प्रयास करें।");
       errorMsg.classList.remove("hidden");
@@ -4121,6 +4262,11 @@ async function handleUnlockWithPin() {
     });
     return;
   }
+
+  pinFailedAttempts = 0;
+  pinLockoutUntilMs = 0;
+  updatePinRateLimitBanner();
+  if (typeof resetInactivityAutoLockTimer === "function") resetInactivityAutoLockTimer();
 
   sessionStorage.setItem("ved_admin_unlocked", "true");
   sessionStorage.setItem("ved_session_pin", pinInput);
@@ -5235,7 +5381,18 @@ function setupEventListeners() {
     }
   });
 
-  // मुख्य नेव्हिगेशन टॅब्स (डॅशबोर्ड होम vs कॅलेंडर vs राशीभविष्य vs आरती संग्रह vs पंचांग विशेष vs पंचांग तक्ता vs स्टेटस फोटो)
+  const btnToggleRawJson = document.getElementById("btnToggleRawVersionJson");
+  if (btnToggleRawJson) {
+    btnToggleRawJson.onclick = () => {
+      const pre = document.getElementById("homeRawVersionJsonPre");
+      if (!pre) return;
+      const nowHidden = pre.classList.toggle("hidden");
+      if (!nowHidden) pre.textContent = JSON.stringify(activeVersionConfig, null, 2);
+      btnToggleRawJson.textContent = nowHidden ? "🔍 Raw JSON पहा" : "✕ JSON लपवा";
+    };
+  }
+
+  // मुख्य नेव्हिगेशन टॅब्स (Level 1 Home vs Level 2 Language Workspace Tabs)
   const navTabHome = document.getElementById("navTabHome");
   const navTabCal = document.getElementById("navTabCalendar");
   const navTabRas = document.getElementById("navTabRashi");
@@ -5252,6 +5409,7 @@ function setupEventListeners() {
   const secPt = document.getElementById("sectionPanchangTable");
   const secSp = document.getElementById("sectionStatusPhotos");
   const langBar = document.getElementById("languageSwitcherBar");
+  const contentTabsBar = document.getElementById("mainContentTabsBar");
 
   const inactiveTabClass = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
 
@@ -5265,11 +5423,10 @@ function setupEventListeners() {
       if (secPt) secPt.classList.toggle("hidden", target !== "pt");
       if (secSp) secSp.classList.toggle("hidden", target !== "sp");
       if (langBar) langBar.classList.toggle("hidden", target === "home");
+      if (contentTabsBar) contentTabsBar.classList.toggle("hidden", target === "home");
 
       if (navTabHome) {
-        navTabHome.className = target === "home"
-          ? "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
-          : inactiveTabClass;
+        navTabHome.className = "px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-800 hover:bg-slate-900 text-white shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap";
       }
       navTabCal.className = target === "cal"
         ? "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
@@ -5297,11 +5454,20 @@ function setupEventListeners() {
       }
     };
 
-    window.openCalendarForLang = async function(lang) {
+    window.openLanguageTabSection = async function(lang, section = "cal") {
       if (lang && LANGUAGE_META[lang] && lang !== activeLang) {
         await switchDashboardLanguage(lang);
       }
-      showMainSection("cal");
+      if (section === "sp") {
+        showMainSection("sp");
+        initStatusPhotosSectionUI();
+      } else {
+        showMainSection("cal");
+      }
+    };
+
+    window.openCalendarForLang = async function(lang) {
+      await window.openLanguageTabSection(lang, "cal");
     };
 
     if (navTabHome) navTabHome.onclick = () => showMainSection("home");
@@ -7436,6 +7602,49 @@ async function syncPanchangMonthFromCalendar() {
   ), "green");
 }
 
+let inactivityAutoLockTimer = null;
+const INACTIVITY_AUTO_LOCK_MS = 30 * 60 * 1000;
+
+function resetInactivityAutoLockTimer() {
+  if (inactivityAutoLockTimer) clearTimeout(inactivityAutoLockTimer);
+  if (sessionStorage.getItem("ved_admin_unlocked") !== "true") return;
+  inactivityAutoLockTimer = setTimeout(() => {
+    if (sessionStorage.getItem("ved_admin_unlocked") !== "true") return;
+    sessionStorage.removeItem("ved_admin_unlocked");
+    sessionStorage.removeItem("ved_session_pin");
+    sessionStorage.removeItem("ved_github_token");
+    githubTokenExpiredState = false;
+    const pinModal = document.getElementById("pinLockModal");
+    if (pinModal) {
+      pinModal.style.display = "";
+      pinModal.classList.remove("hidden");
+    }
+    const pinInp = document.getElementById("inputPinCode");
+    if (pinInp) { pinInp.value = ""; pinInp.focus(); }
+    updateGitHubConnectionStatus();
+    showAlert(uiStr(
+      "🔒 सुरक्षेसाठी ३० मिनिटे निष्क्रिय राहिल्याने डॅशबोर्ड ऑटो-लॉक झाले (तुमचे ड्राफ्ट्स सुरक्षित आहेत).",
+      "🔒 Dashboard auto-locked after 30 minutes of inactivity (your drafts are safe).",
+      "🔒 सुरक्षा के लिए ३० मिनट निष्क्रिय रहने पर डैशबोर्ड ऑटो-लॉक हुआ (आपके ड्राफ्ट सुरक्षित हैं)।"
+    ), "amber");
+  }, INACTIVITY_AUTO_LOCK_MS);
+}
+
+let inactivityAutoLockBound = false;
+function initInactivityAutoLock() {
+  if (!inactivityAutoLockBound) {
+    inactivityAutoLockBound = true;
+    ["mousemove", "keydown", "click", "touchstart", "scroll"].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (sessionStorage.getItem("ved_admin_unlocked") === "true") {
+          resetInactivityAutoLockTimer();
+        }
+      }, { passive: true });
+    });
+  }
+  resetInactivityAutoLockTimer();
+}
+
 // १७. ॲप इनिशिअलायझेशन & व्हॉल्ट ऑटो-डिटेक्ट
 async function initApp() {
   try {
@@ -7458,6 +7667,7 @@ async function initApp() {
     setupEventListeners();
     initEventTitlesModalUI();
     initMarathiPhoneticTyping();
+    initInactivityAutoLock();
 
     const savedRepo = localStorage.getItem("ved_github_repo") || "rushikesh143143/VedDindarshika";
     const savedBranch = localStorage.getItem("ved_github_branch") || "main";
