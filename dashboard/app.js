@@ -202,6 +202,7 @@ const DASHBOARD_UI_I18N = {
       nav_extras: "Panchang Extras",
       nav_panchang_table: "Panchang Table",
       nav_status_photos: "Status Photos",
+      nav_whatsapp_photos: "WhatsApp Photos",
       cal_select_year: "Select Year:",
       cal_add_year: "Add Year",
       cal_del_year: "Delete Year",
@@ -550,6 +551,7 @@ const DASHBOARD_UI_I18N = {
       nav_extras: "पंचांग विशेष",
       nav_panchang_table: "पंचांग तालिका",
       nav_status_photos: "स्टेटस फ़ोटो",
+      nav_whatsapp_photos: "WhatsApp फ़ोटो",
       cal_select_year: "वर्ष चुनें:",
       cal_add_year: "नया वर्ष",
       cal_del_year: "वर्ष हटाएं",
@@ -1064,6 +1066,10 @@ function getLangBasePath(lang = activeLang) {
 function getLangDataPrefix(lang = activeLang) {
   return `${DATA_V2_PREFIX}${getLangBasePath(lang)}`;
 }
+function getWhatsappDataPrefix(lang = activeLang) {
+  const base = getLangBasePath(lang);
+  return base ? `${DATA_V2_PREFIX}${base}whatsappphoto/` : `${DATA_V2_PREFIX}marathi/whatsappphoto/`;
+}
 function getActiveMonths(lang = activeLang) {
   return getLangMeta(lang).months;
 }
@@ -1137,6 +1143,21 @@ let spModalLoadedImage = null;
 let spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
 let spActiveSubTab = "preview";
 const spCachedImageObjects = {};
+
+// WhatsApp फोटो व डायनॅमिक Categories व्यवस्थापन स्टेट (v2/{lang}/whatsappphoto/)
+const WP_TARGET_SIZE = 800;
+const WP_MAX_FILE_KB = 180;
+let activeWhatsappPhotosManifest = { version: 1, last_updated: "", categories: [], items: [] };
+let pendingWhatsappPhotoUploads = {}; // { fileName: base64 }
+let pendingWhatsappPhotoDeletes = new Set(); // fileName
+let hasWhatsappPhotosChanges = false;
+let wpActiveCategoryFilter = "all";
+let editingWpCategoryId = null;
+let editingWpPhotoId = null;
+let wpModalLoadedImage = null;
+let wpModalProcessedBase64 = null;
+let wpModalProcessedMeta = { width: WP_TARGET_SIZE, height: WP_TARGET_SIZE, size_kb: 0, ext: "webp" };
+let wpSectionListenersBound = false;
 
 // मुख्य शीर्षक मास्टर यादी व इव्हेंट-निहाय शीर्षक मॅपिंग स्टेट
 const DEFAULT_MASTER_TITLES = [
@@ -1251,7 +1272,38 @@ function createEmptyLangBucket(lang) {
       } catch (_) { return false; }
     })(),
     activeStatusTitlesConfig: { version: 1, last_updated: "", master_titles: [...getDefaultMasterTitles(lang)], event_titles: {} },
-    hasStatusTitlesChanges: false
+    hasStatusTitlesChanges: false,
+    activeWhatsappPhotosManifest: (() => {
+      try {
+        const raw = localStorage.getItem(lsKey("draft_whatsapp_photos_manifest", lang));
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.categories) && Array.isArray(p.items)) return p;
+        }
+      } catch (_) {}
+      return { version: 1, last_updated: "", categories: [], items: [] };
+    })(),
+    pendingWhatsappPhotoUploads: (() => {
+      try {
+        const raw = localStorage.getItem(lsKey("draft_wp_uploads", lang));
+        if (raw) return JSON.parse(raw) || {};
+      } catch (_) {}
+      return {};
+    })(),
+    pendingWhatsappPhotoDeletes: (() => {
+      try {
+        const raw = localStorage.getItem(lsKey("draft_wp_deletes", lang));
+        if (raw) return new Set(JSON.parse(raw) || []);
+      } catch (_) {}
+      return new Set();
+    })(),
+    hasWhatsappPhotosChanges: (() => {
+      try {
+        return !!(localStorage.getItem(lsKey("draft_whatsapp_photos_manifest", lang)) ||
+          localStorage.getItem(lsKey("draft_wp_uploads", lang)) ||
+          localStorage.getItem(lsKey("draft_wp_deletes", lang)));
+      } catch (_) { return false; }
+    })()
   };
 }
 function saveActiveStateToBucket(lang = activeLang) {
@@ -1287,6 +1339,10 @@ function saveActiveStateToBucket(lang = activeLang) {
   b.hasStatusPhotosChanges = hasStatusPhotosChanges;
   b.activeStatusTitlesConfig = activeStatusTitlesConfig;
   b.hasStatusTitlesChanges = hasStatusTitlesChanges;
+  b.activeWhatsappPhotosManifest = activeWhatsappPhotosManifest;
+  b.pendingWhatsappPhotoUploads = pendingWhatsappPhotoUploads;
+  b.pendingWhatsappPhotoDeletes = pendingWhatsappPhotoDeletes;
+  b.hasWhatsappPhotosChanges = hasWhatsappPhotosChanges;
   b.hasUnsavedChanges = getHasUnsavedChanges(lang);
   return b;
 }
@@ -1323,6 +1379,10 @@ function restoreBucketToActiveState(lang) {
   hasStatusPhotosChanges = b.hasStatusPhotosChanges;
   activeStatusTitlesConfig = b.activeStatusTitlesConfig;
   hasStatusTitlesChanges = b.hasStatusTitlesChanges;
+  activeWhatsappPhotosManifest = b.activeWhatsappPhotosManifest || { version: 1, last_updated: "", categories: [], items: [] };
+  pendingWhatsappPhotoUploads = b.pendingWhatsappPhotoUploads || {};
+  pendingWhatsappPhotoDeletes = b.pendingWhatsappPhotoDeletes || new Set();
+  hasWhatsappPhotosChanges = !!b.hasWhatsappPhotosChanges;
   return b;
 }
 
@@ -2527,6 +2587,9 @@ function renderHomeDynamicLanguagesUI() {
           <button type="button" onclick="openLanguageTabSection('${code}','sp')" class="py-2 px-3 rounded-xl bg-white hover:bg-pink-50 text-pink-800 border border-pink-200 font-bold text-xs transition cursor-pointer" title="${meta.label} Photos">
             📸
           </button>
+          <button type="button" onclick="openLanguageTabSection('${code}','wp')" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs transition cursor-pointer" title="${meta.label} WhatsApp Photos">
+            🖼️
+          </button>
         </div>
       </div>
     `;
@@ -3062,8 +3125,10 @@ async function loadBothYears(preferGitHub = false, skipVersionLoad = false) {
     renderPanchangTableSection();
     await loadStatusPhotosManifest(preferGitHub);
     await loadStatusTitlesConfig(preferGitHub);
+    await loadWhatsappPhotosManifest(preferGitHub);
     if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
     if (typeof renderSpManageGrid === "function" && spActiveSubTab === "manage") renderSpManageGrid();
+    if (typeof renderWhatsappPhotosSection === "function") renderWhatsappPhotosSection();
     if (langBuckets[activeLang]) langBuckets[activeLang].loaded = true;
     updateVersionAndFlagsUI();
 
@@ -3116,8 +3181,10 @@ async function switchDashboardLanguage(targetLang) {
     renderExtrasSection();
     renderPanchangTableSection();
     updateStatusPhotosBadges();
+    updateWhatsappPhotosBadges();
     if (typeof populateSpPreviewSelectors === "function") populateSpPreviewSelectors();
     if (typeof renderSpManageGrid === "function" && spActiveSubTab === "manage") renderSpManageGrid();
+    if (typeof renderWhatsappPhotosSection === "function") renderWhatsappPhotosSection();
   }
   updatePublishButtonState();
 }
@@ -3183,6 +3250,7 @@ function getPendingChangesSummaryList() {
           Object.keys(b.govtHolidaysChangedYears || {}).some(y => b.govtHolidaysChangedYears[y])) items.push(uiStr("पंचांग विशेष", "Extras", "विशेष"));
       if (b.hasStatusPhotosChanges || Object.keys(b.pendingStatusPhotoUploads || {}).length > 0 || (b.pendingStatusPhotoDeletes && b.pendingStatusPhotoDeletes.size > 0)) items.push(uiStr("स्टेटस फोटो", "Status Photos", "स्टेटस फ़ोटो"));
       if (b.hasStatusTitlesChanges) items.push(uiStr("शीर्षके", "Titles", "शीर्षक"));
+      if (b.hasWhatsappPhotosChanges || Object.keys(b.pendingWhatsappPhotoUploads || {}).length > 0 || (b.pendingWhatsappPhotoDeletes && b.pendingWhatsappPhotoDeletes.size > 0)) items.push(uiStr("WhatsApp फोटो", "WhatsApp Photos", "WhatsApp फ़ोटो"));
     }
     if (items.length > 0 || getHasUnsavedChanges(l)) {
       const detail = items.length > 0 ? `: ${items.join(", ")}` : "";
@@ -3270,6 +3338,9 @@ async function loadLiveDataFromGitHub() {
         localStorage.removeItem(lsKey("draft_sp_uploads", l));
         localStorage.removeItem(lsKey("draft_sp_deletes", l));
         localStorage.removeItem(lsKey("draft_status_titles", l));
+        localStorage.removeItem(lsKey("draft_whatsapp_photos_manifest", l));
+        localStorage.removeItem(lsKey("draft_wp_uploads", l));
+        localStorage.removeItem(lsKey("draft_wp_deletes", l));
         localStorage.removeItem(lsKey("has_unsaved_changes", l));
       } catch (_) {}
       langBuckets[l] = null;
@@ -3348,7 +3419,8 @@ async function collectLanguageBundleOperations(lang, { isInitialV2Seed = false }
   const hasGovt = Object.keys(b.govtHolidaysChangedYears || {}).some(y => b.govtHolidaysChangedYears[y]);
   const hasSp = b.hasStatusPhotosChanges || Object.keys(b.pendingStatusPhotoUploads || {}).length > 0 || (b.pendingStatusPhotoDeletes && b.pendingStatusPhotoDeletes.size > 0);
   const hasSt = !!b.hasStatusTitlesChanges;
-  const hasLangChanges = b.hasUnsavedChanges || hasCal || hasRashi || hasPt || hasVivah || hasChat || hasEkad || hasGovt || b.hasAartiChanges || hasSp || hasSt || deletedList.length > 0 || (isInitialV2Seed && lang === "mr");
+  const hasWp = b.hasWhatsappPhotosChanges || Object.keys(b.pendingWhatsappPhotoUploads || {}).length > 0 || (b.pendingWhatsappPhotoDeletes && b.pendingWhatsappPhotoDeletes.size > 0);
+  const hasLangChanges = b.hasUnsavedChanges || hasCal || hasRashi || hasPt || hasVivah || hasChat || hasEkad || hasGovt || b.hasAartiChanges || hasSp || hasSt || hasWp || deletedList.length > 0 || (isInitialV2Seed && lang === "mr");
 
   if (!hasLangChanges) return { filesToSave: [], filesToDelete: [], touched: false, purgePaths: [] };
 
@@ -3566,6 +3638,35 @@ async function collectLanguageBundleOperations(lang, { isInitialV2Seed = false }
     try {
       sessionStorage.setItem(ssKey("status_titles", lang), titlesJsonStr);
       localStorage.removeItem(lsKey("draft_status_titles", lang));
+    } catch (_) {}
+  }
+
+  if (hasWp) {
+    const wpPrefix = getWhatsappDataPrefix(lang);
+    for (const [fName, b64] of Object.entries(b.pendingWhatsappPhotoUploads || {})) {
+      filesToSave.push({ relPath: `${wpPrefix}${fName}`, contentBase64: b64, jsonBackup: null });
+      purgePaths.push(`${wpPrefix}${fName}`);
+    }
+    (b.pendingWhatsappPhotoDeletes || new Set()).forEach(delFile => {
+      filesToDelete.push(`${wpPrefix}${delFile}`);
+      purgePaths.push(`${wpPrefix}${delFile}`);
+    });
+    b.activeWhatsappPhotosManifest.version = Math.max(b.activeWhatsappPhotosManifest.version || 1, langNode.whatsapp_photos_version || 1) + 1;
+    const dNowWp = new Date();
+    b.activeWhatsappPhotosManifest.last_updated = `${dNowWp.getFullYear()}-${String(dNowWp.getMonth() + 1).padStart(2, "0")}-${String(dNowWp.getDate()).padStart(2, "0")}`;
+    const wpManifestJsonStr = JSON.stringify(b.activeWhatsappPhotosManifest, null, 2);
+    filesToSave.push({ relPath: `${wpPrefix}manifest.json`, contentBase64: utf8ToBase64(wpManifestJsonStr), jsonBackup: null });
+    purgePaths.push(`${wpPrefix}manifest.json`);
+    langNode.whatsapp_photos_version = b.activeWhatsappPhotosManifest.version;
+    langNode.whatsapp_photos_file = lang === "mr" ? "marathi/whatsappphoto/manifest.json" : "whatsappphoto/manifest.json";
+    b.pendingWhatsappPhotoUploads = {};
+    b.pendingWhatsappPhotoDeletes = new Set();
+    b.hasWhatsappPhotosChanges = false;
+    try {
+      sessionStorage.setItem(ssKey("whatsapp_photos_manifest", lang), wpManifestJsonStr);
+      localStorage.removeItem(lsKey("draft_whatsapp_photos_manifest", lang));
+      localStorage.removeItem(lsKey("draft_wp_uploads", lang));
+      localStorage.removeItem(lsKey("draft_wp_deletes", lang));
     } catch (_) {}
   }
 
@@ -5675,6 +5776,7 @@ function setupEventListeners() {
   const navTabExt = document.getElementById("navTabExtras");
   const navTabPt = document.getElementById("navTabPanchangTable");
   const navTabSp = document.getElementById("navTabStatusPhotos");
+  const navTabWp = document.getElementById("navTabWhatsappPhotos");
 
   const secHome = document.getElementById("sectionHome");
   const secCal = document.getElementById("sectionCalendar");
@@ -5683,6 +5785,7 @@ function setupEventListeners() {
   const secExt = document.getElementById("sectionExtras");
   const secPt = document.getElementById("sectionPanchangTable");
   const secSp = document.getElementById("sectionStatusPhotos");
+  const secWp = document.getElementById("sectionWhatsappPhotos");
   const langBar = document.getElementById("languageSwitcherBar");
   const contentTabsBar = document.getElementById("mainContentTabsBar");
 
@@ -5697,6 +5800,7 @@ function setupEventListeners() {
       if (secExt) secExt.classList.toggle("hidden", target !== "ext");
       if (secPt) secPt.classList.toggle("hidden", target !== "pt");
       if (secSp) secSp.classList.toggle("hidden", target !== "sp");
+      if (secWp) secWp.classList.toggle("hidden", target !== "wp");
       if (langBar) langBar.classList.toggle("hidden", target === "home");
       if (contentTabsBar) contentTabsBar.classList.toggle("hidden", target === "home");
 
@@ -5727,6 +5831,11 @@ function setupEventListeners() {
           ? "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
           : inactiveTabClass;
       }
+      if (navTabWp) {
+        navTabWp.className = target === "wp"
+          ? "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
+          : inactiveTabClass;
+      }
     };
 
     window.openLanguageTabSection = async function(lang, section = "cal") {
@@ -5736,6 +5845,9 @@ function setupEventListeners() {
       if (section === "sp") {
         showMainSection("sp");
         initStatusPhotosSectionUI();
+      } else if (section === "wp") {
+        showMainSection("wp");
+        initWhatsappPhotosSectionUI();
       } else {
         showMainSection("cal");
       }
@@ -5773,6 +5885,12 @@ function setupEventListeners() {
       navTabSp.onclick = () => {
         showMainSection("sp");
         initStatusPhotosSectionUI();
+      };
+    }
+    if (navTabWp) {
+      navTabWp.onclick = () => {
+        showMainSection("wp");
+        initWhatsappPhotosSectionUI();
       };
     }
     showMainSection("home");
@@ -10289,5 +10407,752 @@ function initStatusPhotosSectionUI() {
     bindSpCircleCropInteractions();
   }
   renderSpManageGrid();
+}
+
+// =========================================================================
+// २०. WhatsApp शुभेच्छा फोटो व डायनॅमिक Categories व्यवस्थापन (v2/{lang}/whatsappphoto/)
+// =========================================================================
+
+function updateWhatsappPhotosBadges() {
+  const count = (activeWhatsappPhotosManifest?.items || []).length;
+  const catCount = (activeWhatsappPhotosManifest?.categories || []).length;
+  const badge = document.getElementById("whatsappPhotosCountBadge");
+  if (badge) badge.textContent = toMarathiDigits(count);
+  const catsPill = document.getElementById("wpCatsCountPill");
+  if (catsPill) catsPill.textContent = toMarathiDigits(catCount);
+  const pathBadge = document.getElementById("wpLivePathBadge");
+  if (pathBadge) pathBadge.textContent = getWhatsappDataPrefix(activeLang);
+}
+
+function normalizeWhatsappManifest(raw) {
+  const m = (raw && typeof raw === "object") ? raw : {};
+  const categories = Array.isArray(m.categories)
+    ? m.categories.map((c, idx) => ({
+        id: String(c.id || `cat_${Date.now()}_${idx}`),
+        name: String(c.name || "").trim(),
+        order: Number.isFinite(Number(c.order)) ? Number(c.order) : (idx + 1),
+        enabled: c.enabled !== false
+      })).filter(c => c.name)
+    : [];
+  const items = Array.isArray(m.items)
+    ? m.items.map((it, idx) => ({
+        id: String(it.id || `wp_${Date.now()}_${idx}`),
+        category_id: String(it.category_id || ""),
+        title: String(it.title || "").trim(),
+        file_name: String(it.file_name || "").trim(),
+        width: Number(it.width) || WP_TARGET_SIZE,
+        height: Number(it.height) || WP_TARGET_SIZE,
+        size_kb: Number(it.size_kb) || 0,
+        enabled: it.enabled !== false,
+        updated_at: String(it.updated_at || "")
+      })).filter(it => it.file_name)
+    : [];
+  return {
+    version: Number(m.version) || 1,
+    last_updated: String(m.last_updated || ""),
+    categories,
+    items
+  };
+}
+
+async function loadWhatsappPhotosManifest(preferGitHub = false) {
+  try {
+    if (!preferGitHub) {
+      const draftRaw = localStorage.getItem(lsKey("draft_whatsapp_photos_manifest"));
+      if (draftRaw) {
+        activeWhatsappPhotosManifest = normalizeWhatsappManifest(JSON.parse(draftRaw));
+        updateWhatsappPhotosBadges();
+        return;
+      }
+    }
+  } catch (_) {}
+
+  const wpPrefix = getWhatsappDataPrefix(activeLang);
+  if (preferGitHub) {
+    try {
+      const ghFile = await fetchGitHubFileFromRepo(LIVE_DATA_REPO, `${wpPrefix}manifest.json`).catch(() => null);
+      if (ghFile && ghFile.content) {
+        activeWhatsappPhotosManifest = normalizeWhatsappManifest(JSON.parse(base64ToUtf8(ghFile.content)));
+        sessionStorage.setItem(ssKey("whatsapp_photos_manifest"), JSON.stringify(activeWhatsappPhotosManifest));
+        updateWhatsappPhotosBadges();
+        return;
+      }
+    } catch (_) {}
+  }
+
+  const isLocal = isLocalDashboardHost();
+  const candidates = isLocal
+    ? [`data/${wpPrefix}manifest.json`, `${wpPrefix}manifest.json`]
+    : [`${wpPrefix}manifest.json`, `https://veddindarshikadata.pages.dev/${wpPrefix}manifest.json`];
+
+  for (const baseUrl of candidates) {
+    try {
+      const res = await fetch(`${baseUrl}?t=${Date.now()}`);
+      if (!res.ok) continue;
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (contentType.includes("text/html")) continue;
+      const txt = await res.text();
+      if (!txt || txt.trimStart().startsWith("<")) continue;
+      activeWhatsappPhotosManifest = normalizeWhatsappManifest(JSON.parse(txt));
+      sessionStorage.setItem(ssKey("whatsapp_photos_manifest"), JSON.stringify(activeWhatsappPhotosManifest));
+      updateWhatsappPhotosBadges();
+      return;
+    } catch (_) {}
+  }
+
+  activeWhatsappPhotosManifest = { version: 1, last_updated: "", categories: [], items: [] };
+  updateWhatsappPhotosBadges();
+}
+
+function saveWhatsappPhotosDraft() {
+  try {
+    localStorage.setItem(lsKey("draft_whatsapp_photos_manifest"), JSON.stringify(activeWhatsappPhotosManifest));
+    if (Object.keys(pendingWhatsappPhotoUploads || {}).length > 0) {
+      localStorage.setItem(lsKey("draft_wp_uploads"), JSON.stringify(pendingWhatsappPhotoUploads));
+    } else {
+      localStorage.removeItem(lsKey("draft_wp_uploads"));
+    }
+    if (pendingWhatsappPhotoDeletes && pendingWhatsappPhotoDeletes.size > 0) {
+      localStorage.setItem(lsKey("draft_wp_deletes"), JSON.stringify(Array.from(pendingWhatsappPhotoDeletes)));
+    } else {
+      localStorage.removeItem(lsKey("draft_wp_deletes"));
+    }
+  } catch (_) {}
+  hasWhatsappPhotosChanges = true;
+  setHasUnsavedChanges(true);
+  updateWhatsappPhotosBadges();
+}
+
+function getWhatsappPhotoPreviewUrl(item, lang = activeLang) {
+  if (!item || !item.file_name) return "";
+  const fName = item.file_name;
+  const b = (lang === activeLang) ? null : langBuckets[lang];
+  const pending = b ? (b.pendingWhatsappPhotoUploads || {}) : pendingWhatsappPhotoUploads;
+  if (pending[fName]) {
+    const mime = fName.endsWith(".png") ? "image/png" : (fName.endsWith(".jpg") || fName.endsWith(".jpeg") ? "image/jpeg" : "image/webp");
+    return `data:${mime};base64,${pending[fName]}`;
+  }
+  const wpPrefix = getWhatsappDataPrefix(lang);
+  if (isLocalDashboardHost()) return `data/${wpPrefix}${fName}?t=${Date.now()}`;
+  return `https://veddindarshikadata.pages.dev/${wpPrefix}${fName}?t=${Date.now()}`;
+}
+
+function getSortedWpCategories() {
+  return [...(activeWhatsappPhotosManifest?.categories || [])].sort((a, b) => {
+    const od = (Number(a.order) || 999) - (Number(b.order) || 999);
+    return od !== 0 ? od : (a.name || "").localeCompare(b.name || "");
+  });
+}
+
+function renderWhatsappPhotosSection() {
+  updateWhatsappPhotosBadges();
+  const chipsEl = document.getElementById("wpCategoryFilterChips");
+  const grid = document.getElementById("wpPhotosGrid");
+  const searchInp = document.getElementById("wpSearchInput");
+  const statusFilter = document.getElementById("wpStatusFilter");
+  if (!chipsEl || !grid) return;
+
+  const cats = getSortedWpCategories();
+  const allItems = activeWhatsappPhotosManifest?.items || [];
+
+  // जर सक्रिय filter मधील category डिलीट झाली असेल तर "all" वर आणा
+  if (wpActiveCategoryFilter !== "all" && !cats.some(c => c.id === wpActiveCategoryFilter)) {
+    wpActiveCategoryFilter = "all";
+  }
+
+  const allCount = allItems.length;
+  const chipHtml = [
+    `<button type="button" onclick="setWpCategoryFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold border transition cursor-pointer ${wpActiveCategoryFilter === "all" ? "bg-emerald-700 text-white border-emerald-700 shadow-xs" : "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"}">
+      ${uiStr("सर्व", "All", "सभी")} (${toMarathiDigits(allCount)})
+    </button>`
+  ];
+  cats.forEach(cat => {
+    const cnt = allItems.filter(it => it.category_id === cat.id).length;
+    const isAct = wpActiveCategoryFilter === cat.id;
+    const disabledBadge = cat.enabled === false ? ` 🚫` : "";
+    chipHtml.push(
+      `<button type="button" onclick="setWpCategoryFilter('${cat.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${isAct ? "bg-emerald-700 text-white border-emerald-700 shadow-xs" : "bg-white hover:bg-emerald-50 text-slate-700 border-slate-300"}">
+        ${escapeHtml(cat.name)}${disabledBadge} (${toMarathiDigits(cnt)})
+      </button>`
+    );
+  });
+  chipsEl.innerHTML = chipHtml.join("");
+
+  const q = (searchInp?.value || "").trim().toLowerCase();
+  const fStatus = statusFilter?.value || "all";
+  const catNameById = Object.fromEntries(cats.map(c => [c.id, c.name]));
+
+  const filtered = allItems.filter(it => {
+    if (wpActiveCategoryFilter !== "all" && it.category_id !== wpActiveCategoryFilter) return false;
+    if (fStatus === "enabled" && it.enabled === false) return false;
+    if (fStatus === "disabled" && it.enabled !== false) return false;
+    if (q) {
+      const catName = (catNameById[it.category_id] || "").toLowerCase();
+      const title = (it.title || "").toLowerCase();
+      if (!title.includes(q) && !catName.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+
+  if (cats.length === 0 && allItems.length === 0) {
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-emerald-300 p-8 text-center space-y-3">
+      <div class="text-3xl">🗂️🖼️</div>
+      <p class="text-xs font-bold text-slate-600">${uiStr(
+        `या भाषेसाठी (${getLangMeta().label}) अजून कोणतीही Category किंवा WhatsApp फोटो जोडलेला नाही. वरती '🗂️ Categories मॅनेज करा' किंवा '➕ फोटो अपलोड करा' दाबून सुरुवात करा.`,
+        `No categories or WhatsApp photos added yet for ${getLangMeta().label}. Click 'Manage Categories' or 'Upload Photo' above to start.`,
+        `इस भाषा (${getLangMeta().label}) के लिए अभी कोई Category या WhatsApp फ़ोटो नहीं जोड़ा गया है। ऊपर 'Categories प्रबंधित करें' या 'फ़ोटो अपलोड करें' पर क्लिक करें।`
+      )}</p>
+    </div>`;
+    return;
+  }
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">${uiStr(
+      "निवडलेल्या फिल्टरमध्ये कोणताही फोटो सापडला नाही.",
+      "No photos found matching the selected filter.",
+      "चयनित फ़िल्टर में कोई फ़ोटो नहीं मिला।"
+    )}</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(it => {
+    const imgUrl = getWhatsappPhotoPreviewUrl(it);
+    const catName = catNameById[it.category_id] || uiStr("वर्ग नाही", "Uncategorized", "अवर्गीकृत");
+    const statusBadge = it.enabled !== false
+      ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ ${uiStr("सुरू", "Active", "सक्रिय")}</span>`
+      : `<span class="text-[10px] font-extrabold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">${uiStr("लपवलेला", "Hidden", "छिपा हुआ")}</span>`;
+    const kbText = it.size_kb ? `${toMarathiDigits(it.size_kb)} KB` : "WebP";
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+        <div class="relative aspect-square bg-slate-100 overflow-hidden">
+          <img src="${imgUrl}" alt="${escapeHtml(it.title || "")}" class="w-full h-full object-cover">
+          <span class="absolute top-2 left-2 text-[10px] font-extrabold bg-black/70 text-white px-2.5 py-1 rounded-full backdrop-blur-xs">${escapeHtml(catName)}</span>
+          <span class="absolute top-2 right-2">${statusBadge}</span>
+        </div>
+        <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-800 line-clamp-2">${escapeHtml(it.title || "—")}</h4>
+            <p class="text-[10px] text-slate-400 mt-1 font-mono truncate">${it.width || WP_TARGET_SIZE}×${it.height || WP_TARGET_SIZE} • ${kbText} • ${escapeHtml(it.file_name)}</p>
+          </div>
+          <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
+            <button type="button" onclick="openWpPhotoModalForEdit('${it.id}')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer">✏️ ${uiStr("एडिट", "Edit", "संपादित")}</button>
+            <button type="button" onclick="deleteWpPhotoItem('${it.id}')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 cursor-pointer">🗑️ ${uiStr("डिलीट", "Delete", "हटाएं")}</button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+window.setWpCategoryFilter = function(catId) {
+  wpActiveCategoryFilter = catId || "all";
+  renderWhatsappPhotosSection();
+};
+
+// --- Dynamic Category Manager Modal (Add / Edit / Delete) ---
+function resetWpCategoryForm() {
+  editingWpCategoryId = null;
+  const nameEl = document.getElementById("wpCatNameInput");
+  const orderEl = document.getElementById("wpCatOrderInput");
+  const chkEl = document.getElementById("wpCatEnabledChk");
+  const modeLbl = document.getElementById("wpCatFormModeLabel");
+  const cancelBtn = document.getElementById("btnWpCatCancelEdit");
+  const saveBtn = document.getElementById("btnWpCatSave");
+  if (nameEl) nameEl.value = "";
+  if (orderEl) orderEl.value = String((activeWhatsappPhotosManifest?.categories?.length || 0) + 1);
+  if (chkEl) chkEl.checked = true;
+  if (modeLbl) modeLbl.textContent = uiStr("➕ नवीन Category जोडा", "➕ Add New Category", "➕ नई Category जोड़ें");
+  if (cancelBtn) cancelBtn.classList.add("hidden");
+  if (saveBtn) saveBtn.textContent = uiStr("✓ Category जतन करा", "✓ Save Category", "✓ Category सेव करें");
+}
+
+function renderWpCategoriesModalList() {
+  const container = document.getElementById("wpCategoriesListContainer");
+  if (!container) return;
+  const cats = getSortedWpCategories();
+  const items = activeWhatsappPhotosManifest?.items || [];
+
+  if (cats.length === 0) {
+    container.innerHTML = `<div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-5 text-center text-slate-500 font-semibold">${uiStr(
+      "अजून एकही Category नाही. वरती नाव टाकून पहिली Category तयार करा.",
+      "No categories yet. Enter a name above to create your first category.",
+      "अभी तक कोई Category नहीं है। ऊपर नाम डालकर पहली Category बनाएं।"
+    )}</div>`;
+    return;
+  }
+
+  container.innerHTML = cats.map(cat => {
+    const cnt = items.filter(it => it.category_id === cat.id).length;
+    const statusPill = cat.enabled !== false
+      ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${uiStr("सुरू", "Enabled", "सक्रिय")}</span>`
+      : `<span class="text-[10px] font-extrabold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">${uiStr("बंद", "Hidden", "बंद")}</span>`;
+    return `
+      <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 shadow-2xs">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">#${toMarathiDigits(cat.order)}</span>
+            <span class="font-extrabold text-slate-800 truncate">${escapeHtml(cat.name)}</span>
+            ${statusPill}
+            <span class="text-[10.5px] text-slate-500 font-semibold">(${toMarathiDigits(cnt)} ${uiStr("फोटो", "photos", "फ़ोटो")})</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="editWpCategory('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] cursor-pointer">✏️ ${uiStr("एडिट", "Edit", "संपादित")}</button>
+          <button type="button" onclick="deleteWpCategory('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-[11px] cursor-pointer">🗑️ ${uiStr("डिलीट", "Delete", "हटाएं")}</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function openWpCategoryModal() {
+  const modal = document.getElementById("wpCategoryModal");
+  const sub = document.getElementById("wpCatModalLangSubtitle");
+  if (sub) sub.textContent = `${getLangMeta().label} (${getWhatsappDataPrefix(activeLang)})`;
+  resetWpCategoryForm();
+  renderWpCategoriesModalList();
+  modal?.classList.remove("hidden");
+}
+
+window.editWpCategory = function(catId) {
+  const cat = (activeWhatsappPhotosManifest?.categories || []).find(c => c.id === catId);
+  if (!cat) return;
+  editingWpCategoryId = cat.id;
+  document.getElementById("wpCatNameInput").value = cat.name || "";
+  document.getElementById("wpCatOrderInput").value = String(cat.order || 1);
+  document.getElementById("wpCatEnabledChk").checked = cat.enabled !== false;
+  document.getElementById("wpCatFormModeLabel").textContent = uiStr(`✏️ "${cat.name}" एडिट करा`, `✏️ Edit "${cat.name}"`, `✏️ "${cat.name}" संपादित करें`);
+  document.getElementById("btnWpCatCancelEdit")?.classList.remove("hidden");
+  document.getElementById("btnWpCatSave").textContent = uiStr("✓ बदल जतन करा", "✓ Update Category", "✓ बदलाव सेव करें");
+};
+
+window.deleteWpCategory = function(catId) {
+  const cats = activeWhatsappPhotosManifest?.categories || [];
+  const cat = cats.find(c => c.id === catId);
+  if (!cat) return;
+  const linkedPhotos = (activeWhatsappPhotosManifest?.items || []).filter(it => it.category_id === catId);
+  const msg = linkedPhotos.length > 0
+    ? uiStr(
+        `"${cat.name}" ही Category डिलीट करायची का?\n\n⚠️ या Category मध्ये ${toMarathiDigits(linkedPhotos.length)} फोटो आहेत — ते सर्व फोटो सुद्धा यादीतून डिलीट होतील.`,
+        `Delete category "${cat.name}"?\n\n⚠️ This category has ${linkedPhotos.length} photo(s) — those photos will also be deleted.`,
+        `क्या आप "${cat.name}" Category हटाना चाहते हैं?\n\n⚠️ इस Category में ${toMarathiDigits(linkedPhotos.length)} फ़ोटो हैं — वे सभी फ़ोटो भी हटा दिए जाएंगे।`
+      )
+    : uiStr(`"${cat.name}" ही Category डिलीट करायची का?`, `Delete category "${cat.name}"?`, `क्या आप "${cat.name}" Category हटाना चाहते हैं?`);
+  if (!confirm(msg)) return;
+
+  linkedPhotos.forEach(it => {
+    if (it.file_name) {
+      delete pendingWhatsappPhotoUploads[it.file_name];
+      pendingWhatsappPhotoDeletes.add(it.file_name);
+    }
+  });
+  activeWhatsappPhotosManifest.items = (activeWhatsappPhotosManifest.items || []).filter(it => it.category_id !== catId);
+  activeWhatsappPhotosManifest.categories = cats.filter(c => c.id !== catId);
+  if (editingWpCategoryId === catId) resetWpCategoryForm();
+  saveWhatsappPhotosDraft();
+  renderWpCategoriesModalList();
+  populateWpModalCategorySelect();
+  renderWhatsappPhotosSection();
+};
+
+function saveWpCategoryFromForm() {
+  const name = (document.getElementById("wpCatNameInput")?.value || "").trim();
+  const order = parseInt(document.getElementById("wpCatOrderInput")?.value || "1", 10) || 1;
+  const enabled = !!document.getElementById("wpCatEnabledChk")?.checked;
+  if (!name) {
+    showAlert(uiStr("कृपया Category चे नाव लिहा!", "Please enter a category name!", "कृपया Category का नाम लिखें!"), "red");
+    return;
+  }
+  const cats = activeWhatsappPhotosManifest.categories || (activeWhatsappPhotosManifest.categories = []);
+  const dup = cats.find(c => c.id !== editingWpCategoryId && (c.name || "").trim().toLowerCase() === name.toLowerCase());
+  if (dup) {
+    showAlert(uiStr("ही Category आधीच अस्तित्वात आहे!", "This category already exists!", "यह Category पहले से मौजूद है!"), "amber");
+    return;
+  }
+
+  let savedCatId = editingWpCategoryId;
+  if (editingWpCategoryId) {
+    const existing = cats.find(c => c.id === editingWpCategoryId);
+    if (existing) {
+      existing.name = name;
+      existing.order = order;
+      existing.enabled = enabled;
+    }
+  } else {
+    savedCatId = `cat_${Date.now()}`;
+    cats.push({ id: savedCatId, name, order, enabled });
+  }
+
+  saveWhatsappPhotosDraft();
+  resetWpCategoryForm();
+  renderWpCategoriesModalList();
+  populateWpModalCategorySelect(savedCatId);
+  renderWhatsappPhotosSection();
+}
+
+// --- Photo Upload / Edit Modal (Fixed 800x800 WebP Conversion + Live Card Preview) ---
+function populateWpModalCategorySelect(preferCatId = null) {
+  const sel = document.getElementById("wpModalCategorySelect");
+  if (!sel) return;
+  const cats = getSortedWpCategories();
+  if (cats.length === 0) {
+    sel.innerHTML = `<option value="">${uiStr("आधी Category तयार करा (+ नवी Category दाबा)", "Create a category first (+ New Category)", "पहले Category बनाएं (+ नई Category दबाएं)")}</option>`;
+    return;
+  }
+  const prev = preferCatId || sel.value;
+  sel.innerHTML = cats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}${c.enabled === false ? " (Hidden)" : ""}</option>`).join("");
+  if (prev && cats.some(c => c.id === prev)) sel.value = prev;
+}
+
+function encodeWpImageToFixedWebP(img, fitMode = "cover") {
+  const canvas = document.getElementById("wpModalTemplateCanvas");
+  if (!canvas || !img) return null;
+  const ctx = canvas.getContext("2d");
+  const size = WP_TARGET_SIZE;
+  canvas.width = size;
+  canvas.height = size;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, size, size);
+
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return null;
+
+  if (fitMode === "contain") {
+    const scale = Math.min(size / iw, size / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  } else {
+    const scale = Math.max(size / iw, size / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  }
+
+  let dataUrl = "";
+  let ext = "webp";
+  const qualities = [0.82, 0.74, 0.66, 0.58];
+  for (const q of qualities) {
+    const attempt = canvas.toDataURL("image/webp", q);
+    if (attempt.startsWith("data:image/webp")) {
+      dataUrl = attempt;
+      const kbCheck = Math.round((attempt.split(",")[1].length * 3) / 4 / 1024);
+      if (kbCheck <= 130) break;
+    } else {
+      dataUrl = canvas.toDataURL("image/jpeg", q);
+      ext = "jpg";
+      break;
+    }
+  }
+
+  const b64 = dataUrl.split(",")[1] || "";
+  const kb = Math.max(1, Math.round((b64.length * 3) / 4 / 1024));
+  return { b64, kb, width: size, height: size, ext, canvas };
+}
+
+function drawWpFinalPreviewCard(templateSource) {
+  const outCanvas = document.getElementById("wpModalFinalPreviewCanvas");
+  if (!outCanvas) return;
+  const ctx = outCanvas.getContext("2d");
+  const w = 800;
+  const h = 1000;
+  outCanvas.width = w;
+  outCanvas.height = h;
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+
+  // 1) Top 800x800 Template Image
+  if (templateSource) {
+    ctx.drawImage(templateSource, 0, 0, 800, 800);
+  } else {
+    ctx.fillStyle = "#FEF3C7";
+    ctx.fillRect(0, 0, 800, 800);
+    ctx.fillStyle = "#92400E";
+    ctx.font = "bold 28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(uiStr("येथे तुमचा 800×800 फोटो दिसेल", "Your 800×800 photo appears here", "यहाँ आपका 800×800 फ़ोटो दिखेगा"), 400, 400);
+  }
+
+  // 2) White User Strip (800..932)
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 800, w, 132);
+
+  // Overlapping Circular Avatar on bottom-left
+  const cx = 112;
+  const cy = 838;
+  const rad = 64;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.22)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad + 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+  ctx.fillStyle = "#1E40AF";
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 46px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("👤", cx, cy + 2);
+
+  // User Name
+  ctx.fillStyle = "#1F2937";
+  ctx.font = "bold 36px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(uiStr("तुमचे नाव येथे", "Your Name Here", "आपका नाम यहाँ"), 206, 868);
+
+  // 3) Bottom App Advertisement Strip (932..1000)
+  ctx.fillStyle = "#7F1D1D";
+  ctx.fillRect(0, 932, w, 68);
+  ctx.fillStyle = "#FCD34D";
+  ctx.fillRect(0, 932, w, 3);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("📅 Marathi Calendar App • Download Free on Play Store", 400, 968);
+}
+
+function refreshWpModalPreviewsFromImage() {
+  const fitMode = document.getElementById("wpModalFitMode")?.value || "cover";
+  const metaEl = document.getElementById("wpModalImageMeta");
+  if (!wpModalLoadedImage) {
+    const tCanvas = document.getElementById("wpModalTemplateCanvas");
+    if (tCanvas) {
+      const tCtx = tCanvas.getContext("2d");
+      tCtx.fillStyle = "#F8FAFC";
+      tCtx.fillRect(0, 0, WP_TARGET_SIZE, WP_TARGET_SIZE);
+    }
+    drawWpFinalPreviewCard(null);
+    return;
+  }
+
+  const encoded = encodeWpImageToFixedWebP(wpModalLoadedImage, fitMode);
+  if (!encoded) return;
+  wpModalProcessedBase64 = encoded.b64;
+  wpModalProcessedMeta = { width: encoded.width, height: encoded.height, size_kb: encoded.kb, ext: encoded.ext };
+  drawWpFinalPreviewCard(encoded.canvas);
+
+  if (metaEl) {
+    const origW = wpModalLoadedImage.naturalWidth || wpModalLoadedImage.width;
+    const origH = wpModalLoadedImage.naturalHeight || wpModalLoadedImage.height;
+    metaEl.textContent = encoded.kb > WP_MAX_FILE_KB
+      ? uiStr(
+          `⚠️ साईझ ${encoded.kb} KB झाली आहे (${WP_MAX_FILE_KB} KB पेक्षा कमी हवी) — कृपया थोडी साधी/लहान इमेज निवडा.`,
+          `⚠️ Size is ${encoded.kb} KB (should be under ${WP_MAX_FILE_KB} KB) — please choose a lighter image.`,
+          `⚠️ आकार ${encoded.kb} KB हो गया है (${WP_MAX_FILE_KB} KB से कम होना चाहिए)।`
+        )
+      : uiStr(
+          `✅ तयार: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB (मूळ: ${origW}×${origH})`,
+          `✅ Ready: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB (Original: ${origW}×${origH})`,
+          `✅ तैयार: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB (मूल: ${origW}×${origH})`
+        );
+    metaEl.className = encoded.kb > WP_MAX_FILE_KB ? "text-[11px] text-red-700 font-bold" : "text-[11px] text-emerald-700 font-bold";
+  }
+}
+
+function openWpPhotoModalForNew() {
+  editingWpPhotoId = null;
+  wpModalLoadedImage = null;
+  wpModalProcessedBase64 = null;
+  wpModalProcessedMeta = { width: WP_TARGET_SIZE, height: WP_TARGET_SIZE, size_kb: 0, ext: "webp" };
+
+  document.getElementById("wpPhotoModalTitle").textContent = uiStr("🖼️ नवीन WhatsApp फोटो अपलोड करा", "🖼️ Upload New WhatsApp Photo", "🖼️ नया WhatsApp फ़ोटो अपलोड करें");
+  document.getElementById("wpPhotoModalPathHint").textContent = `${uiStr("सेव्ह पाथ:", "Save Path:", "सेव पथ:")} ${getWhatsappDataPrefix(activeLang)}`;
+  populateWpModalCategorySelect(wpActiveCategoryFilter !== "all" ? wpActiveCategoryFilter : null);
+  document.getElementById("wpModalTitleInput").value = "";
+  document.getElementById("wpModalEnabledChk").checked = true;
+  document.getElementById("wpModalFitMode").value = "cover";
+  const fileInp = document.getElementById("wpModalFileInput");
+  if (fileInp) fileInp.value = "";
+  const metaEl = document.getElementById("wpModalImageMeta");
+  if (metaEl) {
+    metaEl.textContent = uiStr(
+      "टीप: कोणतीही इमेज निवडल्यास ती आपोआप 800×800 px हलक्या .webp फॉरमॅटमध्ये (~45–120 KB) रूपांतरित होईल.",
+      "Tip: Any selected image will automatically be optimized to 800×800 px lightweight .webp (~45–120 KB).",
+      "नोट: कोई भी इमेज चुनने पर वह अपने आप 800×800 px हल्के .webp (~45–120 KB) में बदल जाएगी।"
+    );
+    metaEl.className = "text-[11px] text-slate-600 font-semibold";
+  }
+  refreshWpModalPreviewsFromImage();
+  document.getElementById("wpPhotoModal")?.classList.remove("hidden");
+}
+
+window.openWpPhotoModalForEdit = async function(photoId) {
+  const item = (activeWhatsappPhotosManifest?.items || []).find(it => it.id === photoId);
+  if (!item) return;
+  editingWpPhotoId = item.id;
+  wpModalLoadedImage = null;
+  wpModalProcessedBase64 = null;
+  wpModalProcessedMeta = { width: item.width || WP_TARGET_SIZE, height: item.height || WP_TARGET_SIZE, size_kb: item.size_kb || 0, ext: "webp" };
+
+  document.getElementById("wpPhotoModalTitle").textContent = uiStr("✏️ WhatsApp फोटो एडिट करा", "✏️ Edit WhatsApp Photo", "✏️ WhatsApp फ़ोटो संपादित करें");
+  document.getElementById("wpPhotoModalPathHint").textContent = `${getWhatsappDataPrefix(activeLang)}${item.file_name}`;
+  populateWpModalCategorySelect(item.category_id);
+  document.getElementById("wpModalTitleInput").value = item.title || "";
+  document.getElementById("wpModalEnabledChk").checked = item.enabled !== false;
+  const fileInp = document.getElementById("wpModalFileInput");
+  if (fileInp) fileInp.value = "";
+  const metaEl = document.getElementById("wpModalImageMeta");
+  if (metaEl) {
+    metaEl.textContent = uiStr(
+      `सध्याचा फोटो: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB (बदलायचा असल्यास खाली नवीन फाईल निवडा)`,
+      `Current photo: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB (choose a new file below to replace)`,
+      `वर्तमान फ़ोटो: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB (बदलने के लिए नीचे नई फ़ाइल चुनें)`
+    );
+    metaEl.className = "text-[11px] text-slate-600 font-semibold";
+  }
+
+  document.getElementById("wpPhotoModal")?.classList.remove("hidden");
+  const url = getWhatsappPhotoPreviewUrl(item);
+  const loaded = await loadSpImageByUrl(url);
+  if (loaded) {
+    const tCanvas = document.getElementById("wpModalTemplateCanvas");
+    if (tCanvas) {
+      tCanvas.width = WP_TARGET_SIZE;
+      tCanvas.height = WP_TARGET_SIZE;
+      tCanvas.getContext("2d").drawImage(loaded, 0, 0, WP_TARGET_SIZE, WP_TARGET_SIZE);
+    }
+    drawWpFinalPreviewCard(loaded);
+  }
+};
+
+window.deleteWpPhotoItem = function(photoId) {
+  const items = activeWhatsappPhotosManifest?.items || [];
+  const item = items.find(it => it.id === photoId);
+  if (!item) return;
+  if (!confirm(uiStr(
+    `"${item.title || item.file_name}" हा फोटो डिलीट करायचा का?`,
+    `Delete "${item.title || item.file_name}"?`,
+    `क्या आप "${item.title || item.file_name}" फ़ोटो हटाना चाहते हैं?`
+  ))) return;
+
+  if (item.file_name) {
+    delete pendingWhatsappPhotoUploads[item.file_name];
+    pendingWhatsappPhotoDeletes.add(item.file_name);
+  }
+  activeWhatsappPhotosManifest.items = items.filter(it => it.id !== photoId);
+  saveWhatsappPhotosDraft();
+  renderWhatsappPhotosSection();
+};
+
+function saveWpPhotoFromModal() {
+  const catId = document.getElementById("wpModalCategorySelect")?.value || "";
+  const title = (document.getElementById("wpModalTitleInput")?.value || "").trim();
+  const enabled = !!document.getElementById("wpModalEnabledChk")?.checked;
+
+  if (!catId) {
+    showAlert(uiStr("कृपया आधी Category निवडा (किंवा '+ नवी Category' दाबून तयार करा)!", "Please select or create a category first!", "कृपया पहले Category चुनें या बनाएं!"), "red");
+    return;
+  }
+  if (!title) {
+    showAlert(uiStr("कृपया फोटोचे शीर्षक / नाव लिहा!", "Please enter a title for the photo!", "कृपया फ़ोटो का शीर्षक लिखें!"), "red");
+    return;
+  }
+
+  const items = activeWhatsappPhotosManifest.items || (activeWhatsappPhotosManifest.items = []);
+  const existing = editingWpPhotoId ? items.find(it => it.id === editingWpPhotoId) : null;
+
+  if (!existing && !wpModalProcessedBase64) {
+    showAlert(uiStr("कृपया अपलोड करण्यासाठी इमेज फाईल निवडा!", "Please choose an image file to upload!", "कृपया अपलोड करने के लिए एक इमेज फ़ाइल चुनें!"), "red");
+    return;
+  }
+  if (wpModalProcessedBase64 && wpModalProcessedMeta.size_kb > WP_MAX_FILE_KB) {
+    showAlert(uiStr(`इमेज साईझ ${WP_MAX_FILE_KB} KB पेक्षा कमी हवी!`, `Image size must be under ${WP_MAX_FILE_KB} KB!`, `इमेज का आकार ${WP_MAX_FILE_KB} KB से कम होना चाहिए!`), "red");
+    return;
+  }
+
+  const nowIso = new Date().toISOString().slice(0, 10);
+  const stamp = Date.now();
+  let fileName = existing ? existing.file_name : `wp_${stamp}.${wpModalProcessedMeta.ext || "webp"}`;
+
+  if (wpModalProcessedBase64) {
+    if (existing && existing.file_name) {
+      delete pendingWhatsappPhotoUploads[existing.file_name];
+      pendingWhatsappPhotoDeletes.add(existing.file_name);
+    }
+    fileName = `wp_${stamp}.${wpModalProcessedMeta.ext || "webp"}`;
+    pendingWhatsappPhotoDeletes.delete(fileName);
+    pendingWhatsappPhotoUploads[fileName] = wpModalProcessedBase64;
+  }
+
+  if (existing) {
+    existing.category_id = catId;
+    existing.title = title;
+    existing.file_name = fileName;
+    existing.enabled = enabled;
+    existing.updated_at = nowIso;
+    if (wpModalProcessedBase64) {
+      existing.width = wpModalProcessedMeta.width;
+      existing.height = wpModalProcessedMeta.height;
+      existing.size_kb = wpModalProcessedMeta.size_kb;
+    }
+  } else {
+    items.push({
+      id: `wp_${stamp}`,
+      category_id: catId,
+      title,
+      file_name: fileName,
+      width: wpModalProcessedMeta.width,
+      height: wpModalProcessedMeta.height,
+      size_kb: wpModalProcessedMeta.size_kb,
+      enabled,
+      updated_at: nowIso
+    });
+  }
+
+  saveWhatsappPhotosDraft();
+  document.getElementById("wpPhotoModal")?.classList.add("hidden");
+  renderWhatsappPhotosSection();
+  showAlert(uiStr(
+    `✅ WhatsApp फोटो जतन झाला! Git वर पाठवण्यासाठी वरून '🚀 लाईव्ह पब्लिश करा' दाबा.`,
+    `✅ WhatsApp photo saved! Click 'Publish Live' above to push to Git.`,
+    `✅ WhatsApp फ़ोटो सेव हुआ! Git पर भेजने के लिए ऊपर 'लाइव पब्लिश करें' दबाएं।`
+  ), "green");
+}
+
+function initWhatsappPhotosSectionUI() {
+  if (!wpSectionListenersBound) {
+    wpSectionListenersBound = true;
+    document.getElementById("btnWpManageCategories")?.addEventListener("click", openWpCategoryModal);
+    document.getElementById("btnCloseWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
+    document.getElementById("btnDoneWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
+    document.getElementById("btnWpCatCancelEdit")?.addEventListener("click", resetWpCategoryForm);
+    document.getElementById("btnWpCatSave")?.addEventListener("click", saveWpCategoryFromForm);
+
+    document.getElementById("btnWpOpenUploadModal")?.addEventListener("click", openWpPhotoModalForNew);
+    document.getElementById("btnWpQuickAddCatFromUpload")?.addEventListener("click", openWpCategoryModal);
+    document.getElementById("btnCloseWpPhotoModal")?.addEventListener("click", () => document.getElementById("wpPhotoModal")?.classList.add("hidden"));
+    document.getElementById("btnCancelWpPhotoModal")?.addEventListener("click", () => document.getElementById("wpPhotoModal")?.classList.add("hidden"));
+    document.getElementById("btnSaveWpPhotoModal")?.addEventListener("click", saveWpPhotoFromModal);
+
+    document.getElementById("wpSearchInput")?.addEventListener("input", renderWhatsappPhotosSection);
+    document.getElementById("wpStatusFilter")?.addEventListener("change", renderWhatsappPhotosSection);
+    document.getElementById("wpModalFitMode")?.addEventListener("change", refreshWpModalPreviewsFromImage);
+    document.getElementById("wpModalFileInput")?.addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          wpModalLoadedImage = img;
+          refreshWpModalPreviewsFromImage();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  renderWhatsappPhotosSection();
 }
 

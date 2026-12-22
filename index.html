@@ -212,6 +212,11 @@
           <span data-i18n="nav_status_photos">स्टेटस फोटो</span>
           <span id="statusPhotosCountBadge" class="bg-pink-600 text-white text-xs px-2 py-0.5 rounded-full font-extrabold shadow-sm">०</span>
         </button>
+        <button id="navTabWhatsappPhotos" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">🖼️</span>
+          <span data-i18n="nav_whatsapp_photos">WhatsApp फोटो</span>
+          <span id="whatsappPhotosCountBadge" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-extrabold shadow-sm">०</span>
+        </button>
       </div>
     </div>
 
@@ -282,6 +287,9 @@
               <button type="button" onclick="openLanguageTabSection('mr','sp')" class="py-2 px-3 rounded-xl bg-white hover:bg-pink-50 text-pink-800 border border-pink-200 font-bold text-xs transition cursor-pointer" title="मराठी स्टेटस फोटो">
                 📸
               </button>
+              <button type="button" onclick="openLanguageTabSection('mr','wp')" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs transition cursor-pointer" title="मराठी WhatsApp फोटो">
+                🖼️
+              </button>
             </div>
           </div>
 
@@ -304,6 +312,9 @@
               <button type="button" onclick="openLanguageTabSection('en','sp')" class="py-2 px-3 rounded-xl bg-white hover:bg-pink-50 text-pink-800 border border-pink-200 font-bold text-xs transition cursor-pointer" title="English Status Photos">
                 📸
               </button>
+              <button type="button" onclick="openLanguageTabSection('en','wp')" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs transition cursor-pointer" title="English WhatsApp Photos">
+                🖼️
+              </button>
             </div>
           </div>
 
@@ -325,6 +336,9 @@
               </button>
               <button type="button" onclick="openLanguageTabSection('hi','sp')" class="py-2 px-3 rounded-xl bg-white hover:bg-pink-50 text-pink-800 border border-pink-200 font-bold text-xs transition cursor-pointer" title="हिन्दी स्टेटस फोटो">
                 📸
+              </button>
+              <button type="button" onclick="openLanguageTabSection('hi','wp')" class="py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs transition cursor-pointer" title="हिन्दी WhatsApp फोटो">
+                🖼️
               </button>
             </div>
           </div>
@@ -860,6 +874,88 @@
         </div>
       </div>
     </div> <!-- END OF sectionStatusPhotos -->
+
+    <!-- WHATSAPP PHOTOS SECTION (डायनॅमिक Categories व WhatsApp शुभेच्छा बॅनर फोटो) -->
+    <div id="sectionWhatsappPhotos" class="space-y-5 hidden">
+      <!-- Header + Actions -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-2xl shadow-sm shrink-0">
+              🖼️
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 data-i18n="wp_heading" class="text-lg font-extrabold text-slate-800">WhatsApp शुभेच्छा फोटो व्यवस्थापन</h2>
+                <span id="wpLivePathBadge" class="text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full">v2/marathi/whatsappphoto/</span>
+              </div>
+              <p data-i18n="wp_subtitle" class="text-xs text-slate-500 mt-0.5">प्रत्येक भाषेसाठी डायनॅमिक Categories बनवा व तयार बॅनर फोटो अपलोड, एडिट किंवा डिलीट करा.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+            <button id="btnWpManageCategories" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-xs">
+              <span>🗂️</span>
+              <span data-i18n="wp_btn_manage_cats">Categories मॅनेज करा</span>
+              <span id="wpCatsCountPill" class="bg-indigo-700 text-white text-[10px] px-2 py-0.5 rounded-full font-extrabold">०</span>
+            </button>
+            <button id="btnWpOpenUploadModal" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow">
+              <span>➕</span>
+              <span data-i18n="wp_btn_upload_photo">फोटो अपलोड करा</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Photo Guidelines / Instructions Banner -->
+        <div class="bg-gradient-to-r from-amber-50 via-emerald-50/60 to-teal-50 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-emerald-950 flex items-center gap-1.5">
+              <span>📐</span>
+              <span data-i18n="wp_guide_title">फोटो अपलोड सूचना व फिक्स साईझ गाइडलाइन (Low Network Friendly):</span>
+            </span>
+            <span class="text-[10.5px] font-extrabold bg-white text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">Auto WebP • 800×800 px</span>
+          </div>
+          <ul class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] text-slate-700 pt-0.5">
+            <li class="bg-white/80 rounded-xl px-3 py-2 border border-emerald-100">
+              <strong class="text-emerald-900 block">१) फिक्स आकार (Fixed Ratio):</strong>
+              <span data-i18n="wp_guide_size">1:1 चौरस फोटो (1080×1080 px किंवा 800×800 px) बनवा. डॅशबोर्ड आपोआप 800×800 px मध्ये सेट करेल.</span>
+            </li>
+            <li class="bg-white/80 rounded-xl px-3 py-2 border border-emerald-100">
+              <strong class="text-emerald-900 block">२) वेगवान लोडिंग (Low Network):</strong>
+              <span data-i18n="wp_guide_net">सर्व फोटो आपोआप हलक्या .webp फॉरमॅटमध्ये (~45–120 KB) रूपांतरित होतील, ज्यामुळे कमी नेटवर्कवरही लगेच उघडतात.</span>
+            </li>
+            <li class="bg-white/80 rounded-xl px-3 py-2 border border-emerald-100">
+              <strong class="text-emerald-900 block">३) डिझाइन टीप (Bottom Space):</strong>
+              <span data-i18n="wp_guide_design">फोटोत युजरचे नाव/फोटो टाकू नका; ॲप खाली पांढरी पट्टी + गोल फोटो + नाव + ॲप जाहिरात आपोआप जोडेल.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips + Search Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="wpSearchInput" data-i18n-ph="wp_search_ph" placeholder="फोटोचे नाव किंवा Category शोधा..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium w-60 focus:outline-none focus:border-emerald-600">
+            <select id="wpStatusFilter" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="all">सर्व स्टेटस</option>
+              <option value="enabled">सुरू (Enabled)</option>
+              <option value="disabled">लपवलेले (Hidden)</option>
+            </select>
+          </div>
+          <span data-i18n="wp_sync_note" class="text-[11px] text-slate-500 font-semibold">टीप: बदल केल्यानंतर वरून '🚀 लाईव्ह पब्लिश करा' दाबा म्हणजेच Git वर v2/{lang}/whatsappphoto/ मध्ये सेव्ह होईल.</span>
+        </div>
+
+        <div id="wpCategoryFilterChips" class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+          <!-- Dynamic category filter pills rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Uploaded WhatsApp Photos Grid -->
+      <div id="wpPhotosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div> <!-- END OF sectionWhatsappPhotos -->
 
   </main>
 
@@ -2065,7 +2161,136 @@
     </div>
   </div>
 
+  <!-- WhatsApp Photo Category Manager Modal (Add / Edit / Delete Dynamic Categories) -->
+  <div id="wpCategoryModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[55] flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-100">
+      <div class="bg-gradient-to-r from-indigo-800 to-blue-700 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 data-i18n="wp_cat_modal_title" class="text-base sm:text-lg font-extrabold">🗂️ WhatsApp फोटो Categories मॅनेज करा</h3>
+          <p id="wpCatModalLangSubtitle" class="text-xs text-indigo-100 mt-0.5">नवीन Category जोडा, नाव बदला किंवा डिलीट करा — थेट अ‍ॅपमध्ये दिसतील.</p>
+        </div>
+        <button id="btnCloseWpCatModal" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 custom-scrollbar text-xs flex-1">
+        <!-- Add / Edit Category Form -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="wpCatFormModeLabel" class="font-extrabold text-indigo-950">➕ नवीन Category जोडा</span>
+            <button id="btnWpCatCancelEdit" type="button" class="hidden text-[11px] font-bold text-slate-600 hover:text-slate-900 underline cursor-pointer">एडिट रद्द करा</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-6">
+              <label class="block font-bold text-slate-700 mb-1" data-i18n="wp_cat_name_lbl">Category चे नाव*</label>
+              <input type="text" id="wpCatNameInput" placeholder="उदा. दिवाळी, दसरा, सुप्रभात..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:outline-none focus:border-indigo-600">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1" data-i18n="wp_cat_order_lbl">क्रम (Order)</label>
+              <input type="number" id="wpCatOrderInput" min="1" value="1" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold focus:outline-none focus:border-indigo-600">
+            </div>
+            <div class="sm:col-span-3 flex items-center gap-2 pb-1.5">
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="wpCatEnabledChk" checked class="w-4 h-4 accent-emerald-600 rounded">
+                <span class="font-bold text-slate-700" data-i18n="wp_cat_enabled_lbl">सुरू</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button id="btnWpCatSave" type="button" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold rounded-xl shadow-sm cursor-pointer">
+              ✓ Category जतन करा
+            </button>
+          </div>
+        </div>
+
+        <!-- Existing Categories List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-700" data-i18n="wp_cat_list_lbl">सध्याच्या Categories यादी:</span>
+            <span class="text-[11px] text-slate-500" data-i18n="wp_cat_order_hint">क्रमानुसार अ‍ॅपमध्ये दिसतील</span>
+          </div>
+          <div id="wpCategoriesListContainer" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-end">
+        <button id="btnDoneWpCatModal" type="button" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold rounded-xl cursor-pointer">बंद करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Photo Upload / Edit Modal -->
+  <div id="wpPhotoModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+      <div class="bg-gradient-to-r from-emerald-700 to-teal-700 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="wpPhotoModalTitle" class="text-base sm:text-lg font-extrabold">🖼️ WhatsApp फोटो अपलोड करा</h3>
+          <p id="wpPhotoModalPathHint" class="text-xs text-emerald-100 mt-0.5">सेव्ह पाथ: v2/marathi/whatsappphoto/</p>
+        </div>
+        <button id="btnCloseWpPhotoModal" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 custom-scrollbar text-xs flex-1">
+        <!-- Category & Title Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-700" data-i18n="wp_modal_cat_lbl">Category निवडा*</label>
+              <button id="btnWpQuickAddCatFromUpload" type="button" class="text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 underline cursor-pointer">+ नवी Category</button>
+            </div>
+            <select id="wpModalCategorySelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1" data-i18n="wp_modal_title_lbl">फोटोचे शीर्षक / नाव*</label>
+            <input type="text" id="wpModalTitleInput" placeholder="उदा. दीपावली हार्दिक शुभेच्छा" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-emerald-600">
+          </div>
+        </div>
+
+        <!-- Upload Box + Fit Mode + Enabled Toggle -->
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="font-extrabold text-emerald-950" data-i18n="wp_modal_file_lbl">इमेज फाईल निवडा (PNG / JPG / WebP)*</label>
+            <div class="flex items-center gap-3">
+              <select id="wpModalFitMode" class="bg-white border border-emerald-200 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                <option value="cover">Crop / Fill (800×800 पूर्ण भरा)</option>
+                <option value="contain">Fit Whole Image (संपूर्ण फोटो ठेवा)</option>
+              </select>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="wpModalEnabledChk" checked class="w-4 h-4 accent-emerald-600 rounded">
+                <span class="font-bold text-emerald-900">App मध्ये दाखवा</span>
+              </label>
+            </div>
+          </div>
+
+          <input type="file" id="wpModalFileInput" accept="image/png,image/jpeg,image/webp" class="w-full text-xs bg-white border border-emerald-200 rounded-xl p-2 cursor-pointer">
+          <p id="wpModalImageMeta" class="text-[11px] text-slate-600 font-semibold">टीप: कोणतीही इमेज निवडल्यास ती आपोआप 800×800 px हलक्या .webp फॉरमॅटमध्ये (~45–120 KB) रूपांतरित होईल.</p>
+        </div>
+
+        <!-- Dual Preview: Template WebP vs Final App Banner with User Strip & Ad Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-700">🖼️ सर्व्हरवर सेव्ह होणारे टेम्पलेट (800×800 WebP)</span>
+            <canvas id="wpModalTemplateCanvas" width="800" height="800" class="w-52 h-52 rounded-xl shadow border border-slate-300 bg-white"></canvas>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[11px] font-extrabold text-slate-700">📱 App मधील फायनल WhatsApp प्रिव्ह्यू</span>
+            <canvas id="wpModalFinalPreviewCanvas" width="800" height="1000" class="w-44 h-[220px] rounded-xl shadow-lg border border-slate-300 bg-white"></canvas>
+            <span class="text-[10px] text-slate-500 text-center">खालची पांढरी पट्टी (फोटो+नाव) व अ‍ॅप जाहिरात पट्टी App मध्ये आपोआप लागेल</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-end gap-2">
+        <button id="btnCancelWpPhotoModal" type="button" data-i18n="btn_cancel" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">रद्द करा</button>
+        <button id="btnSaveWpPhotoModal" type="button" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold rounded-xl shadow cursor-pointer">✓ फोटो जतन करा</button>
+      </div>
+    </div>
+  </div>
+
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=166"></script>
+  <script src="app.js?v=167"></script>
 </body>
 </html>
