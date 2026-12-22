@@ -98,6 +98,10 @@ const DASHBOARD_UI_I18N = {
       lang_bar_label: "🌐 Language:",
       lang_default_badge: "Default",
       lang_enabled_in_app: "Enabled in App",
+      nav_home: "Dashboard (Home)",
+      home_langs_title: "App Languages & Calendar Shortcuts",
+      home_langs_sub: "Enable/disable languages in the app or jump straight to a language calendar.",
+      home_quick_title: "Quick Overview & Shortcuts",
       nav_calendar: "Calendar Panchang",
       nav_rashi: "Rashibhavishya Manager",
       nav_aarti: "Aarti Collection",
@@ -442,6 +446,10 @@ const DASHBOARD_UI_I18N = {
       lang_bar_label: "🌐 भाषा (Language):",
       lang_default_badge: "डिफ़ॉल्ट",
       lang_enabled_in_app: "ऐप में सक्रिय (Enabled)",
+      nav_home: "डैशबोर्ड (Home)",
+      home_langs_title: "भाषा नियंत्रण व कैलेंडर शॉर्टकट (App Languages)",
+      home_langs_sub: "यहाँ से ऐप में भाषाएँ चालू/बंद करें या सीधे उस भाषा का कैलेंडर खोलें।",
+      home_quick_title: "त्वरित स्थिति व शॉर्टकट",
       nav_calendar: "कैलेंडर पंचांग",
       nav_rashi: "राशिफल प्रबंधन",
       nav_aarti: "आरती संग्रह",
@@ -2462,6 +2470,20 @@ function updateVersionAndFlagsUI() {
   if (elGoldSilver) elGoldSilver.checked = !!activeVersionConfig.enable_gold_silver;
   const elAiMitra = document.getElementById("cfgEnableAiMitra");
   if (elAiMitra) elAiMitra.checked = activeVersionConfig.enable_ai_mitra !== false;
+
+  const homeGlobalVerEl = document.getElementById("homeGlobalVerVal");
+  if (homeGlobalVerEl) homeGlobalVerEl.textContent = toMarathiDigits(activeVersionConfig.version || 1);
+  ["en", "hi"].forEach(code => {
+    const node = getLangVersionNode(code, false);
+    const enabled = !!node?.enabled;
+    const chk = document.getElementById(`homeLangEnabled_${code}`);
+    const lbl = document.getElementById(`homeLangStatus_${code}`);
+    if (chk) chk.checked = enabled;
+    if (lbl) {
+      lbl.textContent = enabled ? uiStr("Enabled", "Enabled", "सक्रिय") : uiStr("Draft", "Draft", "बंद");
+      lbl.className = enabled ? "text-[10px] font-extrabold text-emerald-700" : "text-[10px] font-extrabold text-slate-500";
+    }
+  });
   renderLanguageTabsUI();
 }
 
@@ -5179,8 +5201,25 @@ function setupEventListeners() {
     });
   }
 
+  ["en", "hi"].forEach(code => {
+    const homeChk = document.getElementById(`homeLangEnabled_${code}`);
+    if (homeChk) {
+      homeChk.addEventListener("change", () => {
+        const node = getLangVersionNode(code, true);
+        node.enabled = homeChk.checked;
+        hasMasterConfigChanges = true;
+        try {
+          localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
+          localStorage.setItem("ved_has_unsaved_master_flags", "true");
+        } catch (_) {}
+        setHasUnsavedChanges(true, code);
+        updateVersionAndFlagsUI();
+      });
+    }
+  });
+
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
-  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver"];
+  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver", "cfgEnableAiMitra"];
   adFlagIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -5196,7 +5235,8 @@ function setupEventListeners() {
     }
   });
 
-  // मुख्य नेव्हिगेशन टॅब्स (कॅलेंडर vs राशीभविष्य vs आरती संग्रह vs पंचांग विशेष vs पंचांग तक्ता)
+  // मुख्य नेव्हिगेशन टॅब्स (डॅशबोर्ड होम vs कॅलेंडर vs राशीभविष्य vs आरती संग्रह vs पंचांग विशेष vs पंचांग तक्ता vs स्टेटस फोटो)
+  const navTabHome = document.getElementById("navTabHome");
   const navTabCal = document.getElementById("navTabCalendar");
   const navTabRas = document.getElementById("navTabRashi");
   const navTabAar = document.getElementById("navTabAarti");
@@ -5204,24 +5244,33 @@ function setupEventListeners() {
   const navTabPt = document.getElementById("navTabPanchangTable");
   const navTabSp = document.getElementById("navTabStatusPhotos");
 
+  const secHome = document.getElementById("sectionHome");
   const secCal = document.getElementById("sectionCalendar");
   const secRas = document.getElementById("sectionRashi");
   const secAar = document.getElementById("sectionAarti");
   const secExt = document.getElementById("sectionExtras");
   const secPt = document.getElementById("sectionPanchangTable");
   const secSp = document.getElementById("sectionStatusPhotos");
+  const langBar = document.getElementById("languageSwitcherBar");
 
   const inactiveTabClass = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
 
   if (navTabCal && navTabRas && navTabAar && secCal && secRas && secAar) {
     const showMainSection = (target) => {
+      if (secHome) secHome.classList.toggle("hidden", target !== "home");
       secCal.classList.toggle("hidden", target !== "cal");
       secRas.classList.toggle("hidden", target !== "ras");
       secAar.classList.toggle("hidden", target !== "aar");
       if (secExt) secExt.classList.toggle("hidden", target !== "ext");
       if (secPt) secPt.classList.toggle("hidden", target !== "pt");
       if (secSp) secSp.classList.toggle("hidden", target !== "sp");
+      if (langBar) langBar.classList.toggle("hidden", target === "home");
 
+      if (navTabHome) {
+        navTabHome.className = target === "home"
+          ? "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
+          : inactiveTabClass;
+      }
       navTabCal.className = target === "cal"
         ? "px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
         : inactiveTabClass;
@@ -5248,6 +5297,14 @@ function setupEventListeners() {
       }
     };
 
+    window.openCalendarForLang = async function(lang) {
+      if (lang && LANGUAGE_META[lang] && lang !== activeLang) {
+        await switchDashboardLanguage(lang);
+      }
+      showMainSection("cal");
+    };
+
+    if (navTabHome) navTabHome.onclick = () => showMainSection("home");
     navTabCal.onclick = () => showMainSection("cal");
     navTabRas.onclick = async () => {
       showMainSection("ras");
@@ -5277,6 +5334,7 @@ function setupEventListeners() {
         initStatusPhotosSectionUI();
       };
     }
+    showMainSection("home");
   }
 
   // पंचांग तक्ता (Panchang Table) इवेंट लिसनर्स
@@ -7902,6 +7960,8 @@ function updateStatusPhotosBadges() {
   const count = (activeStatusPhotosManifest?.items || []).length;
   const badge = document.getElementById("statusPhotosCountBadge");
   if (badge) badge.textContent = toMarathiDigits(count);
+  const homeCount = document.getElementById("homePhotosCountVal");
+  if (homeCount) homeCount.textContent = toMarathiDigits(count);
   const lbl = document.getElementById("lblStatusPhotosVersion");
   if (lbl) lbl.textContent = toMarathiDigits(activeVersionConfig.status_photos_version || activeStatusPhotosManifest?.version || 1);
 }

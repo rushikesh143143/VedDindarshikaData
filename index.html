@@ -152,8 +152,8 @@
       </div>
     </div>
 
-    <!-- Language Switcher Bar (Marathi Default / English / Hindi) -->
-    <div id="languageSwitcherBar" class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+    <!-- Language Switcher Bar (Shown on Calendar & Content Tabs) -->
+    <div id="languageSwitcherBar" class="hidden bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
         <span data-i18n="lang_bar_label" class="text-xs font-extrabold text-slate-500 px-1.5">🌐 भाषा (Language):</span>
         <button id="langTab_mr" type="button" class="px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-1.5 transition cursor-pointer">
@@ -181,10 +181,14 @@
       </div>
     </div>
 
-    <!-- Main Section Tabs Switcher (Calendar vs Aarti vs Rashi) -->
+    <!-- Main Section Tabs Switcher (Home vs Calendar vs Content Tabs) -->
     <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
-        <button id="navTabCalendar" class="px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+        <button id="navTabHome" class="px-5 py-2.5 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
+          <span class="text-base">🏠</span>
+          <span data-i18n="nav_home">डॅशबोर्ड (Home)</span>
+        </button>
+        <button id="navTabCalendar" class="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap">
           <span class="text-base">📅</span>
           <span data-i18n="nav_calendar">कॅलेंडर पंचांग</span>
         </button>
@@ -214,79 +218,87 @@
       </div>
     </div>
 
-    <!-- CALENDAR SECTION -->
-    <div id="sectionCalendar" class="space-y-5">
-      <!-- Year & Month Selector Strip -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <!-- Year Selector -->
-        <div class="flex flex-wrap items-center gap-2">
-          <span data-i18n="cal_select_year" class="text-sm font-semibold text-slate-500">वर्ष निवडा:</span>
-          <div id="calendarYearButtonsContainer" class="flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
-            <button id="btnYear2026" class="px-4 py-1.5 text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition">२०२६</button>
-            <button id="btnYear2027" class="px-4 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">२०२७</button>
+    <!-- HOME DASHBOARD SECTION (Master Feature Flags + Language Overview) -->
+    <div id="sectionHome" class="space-y-5">
+      <!-- Quick Overview & Language Controls Strip -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- App Languages Quick Status & Jump -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+                <span>🌐</span>
+                <span data-i18n="home_langs_title">भाषा नियंत्रण व कॅलेंडर शॉर्टकट (App Languages)</span>
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="home_langs_sub">येथून ॲपमधील भाषा सुरू/बंद करा किंवा थेट त्या भाषेचे कॅलेंडर उघडा.</p>
+            </div>
           </div>
-          <button id="btnOpenAddYearModal" type="button" data-i18n-title="cal_add_year_title" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition flex items-center gap-1 cursor-pointer" title="नवीन वर्ष जोडा (उदा. २०२८)">
-            <span>+</span>
-            <span data-i18n="cal_add_year">नवीन वर्ष</span>
-          </button>
-          <button id="btnOpenDeleteYearModal" type="button" data-i18n-title="cal_del_year_title" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition flex items-center gap-1 cursor-pointer" title="जुने वर्ष हटवा (उदा. २०२६)">
-            <span>🗑️</span>
-            <span data-i18n="cal_del_year">वर्ष हटवा</span>
-          </button>
-        </div>
-
-        <!-- Month Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 md:pb-0 custom-scrollbar">
-          <div id="monthTabsContainer" class="flex gap-1.5">
-            <!-- Month buttons generated via JS -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <!-- Marathi -->
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-900">🇮🇳 मराठी</span>
+                <span class="text-[10px] font-extrabold bg-amber-300 text-slate-900 px-2 py-0.5 rounded-full">Default</span>
+              </div>
+              <button type="button" onclick="openCalendarForLang('mr')" class="w-full py-1.5 px-2.5 rounded-lg bg-[#800000] hover:bg-[#660000] text-white font-bold text-[11px] transition cursor-pointer">
+                📅 मराठी कॅलेंडर पहा →
+              </button>
+            </div>
+            <!-- English -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-900">🇬🇧 English</span>
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="homeLangEnabled_en" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer">
+                  <span id="homeLangStatus_en" class="text-[10px] font-extrabold text-emerald-800">Enabled</span>
+                </label>
+              </div>
+              <button type="button" onclick="openCalendarForLang('en')" class="w-full py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-[11px] transition cursor-pointer">
+                📅 Open English Calendar →
+              </button>
+            </div>
+            <!-- Hindi -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-slate-900">🇮🇳 हिन्दी</span>
+                <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                  <input type="checkbox" id="homeLangEnabled_hi" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer">
+                  <span id="homeLangStatus_hi" class="text-[10px] font-extrabold text-slate-600">Draft</span>
+                </label>
+              </div>
+              <button type="button" onclick="openCalendarForLang('hi')" class="w-full py-1.5 px-2.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-[11px] transition cursor-pointer">
+                📅 हिन्दी कैलेंडर देखें →
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Calendar Month Title & Badges Legend -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 id="currentMonthHeading" class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-            नोव्हेंबर २०२६
-            <span id="currentShakaText" class="text-sm font-normal text-slate-500">शके १९४८</span>
-          </h2>
-          <p data-i18n="cal_grid_hint" class="text-xs text-slate-500 mt-0.5">तारीख किंवा सण बदलण्यासाठी खालील सेलवर क्लिक करा. प्राथमिक की सुरक्षित लॉक आहेत.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-700 rounded-md font-semibold border border-red-200">
-            <span class="w-2 h-2 rounded-full bg-red-600"></span> <span data-i18n="legend_holiday">सुट्टी</span>
-          </span>
-          <span class="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-800 rounded-md font-semibold border border-amber-200">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span> <span data-i18n="legend_shubh">शुभ दिवस</span>
-          </span>
-          <span data-i18n="legend_ekadashi" class="px-2 py-1 bg-orange-50 text-orange-800 rounded-md font-semibold border border-orange-200">🚩 एकादशी</span>
-          <span data-i18n="legend_sankashti" class="px-2 py-1 bg-rose-50 text-rose-800 rounded-md font-semibold border border-rose-200">🕉️ संकष्टी</span>
-          <span data-i18n="legend_pournima" class="px-2 py-1 bg-yellow-50 text-yellow-800 rounded-md font-semibold border border-yellow-200">🌕 पौर्णिमा</span>
-          <span data-i18n="legend_amavasya" class="px-2 py-1 bg-slate-100 text-slate-800 rounded-md font-semibold border border-slate-300">🌑 अमावस्या</span>
-        </div>
-      </div>
-
-      <!-- Calendar Grid (Kalnirnay Style) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <!-- Weekday Header (Sunday to Saturday) -->
-        <div id="calWeekdayHeaderGrid" class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-xs sm:text-sm">
-          <div class="py-2.5 sm:py-3 text-red-600 border-r border-slate-200">रविवार</div>
-          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">सोमवार</div>
-          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">मंगळवार</div>
-          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">बुधवार</div>
-          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">गुरुवार</div>
-          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">शुक्रवार</div>
-          <div class="py-2.5 sm:py-3 text-slate-700">शनिवार</div>
-        </div>
-
-        <!-- Days Grid Container -->
-        <div id="calendarDaysGrid" class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-200 bg-slate-200/50">
-          <!-- Cells generated via JS -->
+        <!-- Quick Stats / Shortcuts -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+          <div class="space-y-1">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span>⚡</span>
+              <span data-i18n="home_quick_title">क्विक स्थिती व शॉर्टकट</span>
+            </h3>
+            <p class="text-[11px] text-slate-500">सर्व Master Flags खालीलप्रमाणे संपूर्ण ॲपसाठी (सर्व भाषांसाठी) लागू आहेत.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <span class="block text-[10px] font-bold text-indigo-700">ग्लोबल व्हर्जन</span>
+              <strong id="homeGlobalVerVal" class="text-base font-extrabold text-indigo-950">-</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-pink-50 border border-pink-200">
+              <span class="block text-[10px] font-bold text-pink-700">अपलोड केलेले फोटो</span>
+              <strong id="homePhotosCountVal" class="text-base font-extrabold text-pink-950">-</strong>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById('navTabStatusPhotos')?.click()" class="w-full py-2 px-3 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200 font-extrabold text-xs transition cursor-pointer">
+            📸 सर्व इव्हेंट फोटो मॅनेज करा →
+          </button>
         </div>
       </div>
 
-      <!-- Feature Flags Container Section Directly Below Calendar Grid -->
+      <!-- Master Feature Flags Container Section on Home Page -->
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -398,6 +410,79 @@
             </div>
             <input type="checkbox" id="cfgEnableAiMitra" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500">
           </label>
+        </div>
+      </div>
+    </div> <!-- END OF sectionHome -->
+
+    <!-- CALENDAR SECTION -->
+    <div id="sectionCalendar" class="space-y-5 hidden">
+      <!-- Year & Month Selector Strip -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Year Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-i18n="cal_select_year" class="text-sm font-semibold text-slate-500">वर्ष निवडा:</span>
+          <div id="calendarYearButtonsContainer" class="flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1">
+            <button id="btnYear2026" class="px-4 py-1.5 text-sm font-bold rounded-lg bg-[#800000] text-white shadow-sm transition">२०२६</button>
+            <button id="btnYear2027" class="px-4 py-1.5 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">२०२७</button>
+          </div>
+          <button id="btnOpenAddYearModal" type="button" data-i18n-title="cal_add_year_title" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition flex items-center gap-1 cursor-pointer" title="नवीन वर्ष जोडा (उदा. २०२८)">
+            <span>+</span>
+            <span data-i18n="cal_add_year">नवीन वर्ष</span>
+          </button>
+          <button id="btnOpenDeleteYearModal" type="button" data-i18n-title="cal_del_year_title" class="px-3 py-1.5 text-xs font-extrabold rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition flex items-center gap-1 cursor-pointer" title="जुने वर्ष हटवा (उदा. २०२६)">
+            <span>🗑️</span>
+            <span data-i18n="cal_del_year">वर्ष हटवा</span>
+          </button>
+        </div>
+
+        <!-- Month Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 md:pb-0 custom-scrollbar">
+          <div id="monthTabsContainer" class="flex gap-1.5">
+            <!-- Month buttons generated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar Month Title & Badges Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="currentMonthHeading" class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+            नोव्हेंबर २०२६
+            <span id="currentShakaText" class="text-sm font-normal text-slate-500">शके १९४८</span>
+          </h2>
+          <p data-i18n="cal_grid_hint" class="text-xs text-slate-500 mt-0.5">तारीख किंवा सण बदलण्यासाठी खालील सेलवर क्लिक करा. प्राथमिक की सुरक्षित लॉक आहेत.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-700 rounded-md font-semibold border border-red-200">
+            <span class="w-2 h-2 rounded-full bg-red-600"></span> <span data-i18n="legend_holiday">सुट्टी</span>
+          </span>
+          <span class="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-800 rounded-md font-semibold border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> <span data-i18n="legend_shubh">शुभ दिवस</span>
+          </span>
+          <span data-i18n="legend_ekadashi" class="px-2 py-1 bg-orange-50 text-orange-800 rounded-md font-semibold border border-orange-200">🚩 एकादशी</span>
+          <span data-i18n="legend_sankashti" class="px-2 py-1 bg-rose-50 text-rose-800 rounded-md font-semibold border border-rose-200">🕉️ संकष्टी</span>
+          <span data-i18n="legend_pournima" class="px-2 py-1 bg-yellow-50 text-yellow-800 rounded-md font-semibold border border-yellow-200">🌕 पौर्णिमा</span>
+          <span data-i18n="legend_amavasya" class="px-2 py-1 bg-slate-100 text-slate-800 rounded-md font-semibold border border-slate-300">🌑 अमावस्या</span>
+        </div>
+      </div>
+
+      <!-- Calendar Grid (Kalnirnay Style) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Weekday Header (Sunday to Saturday) -->
+        <div id="calWeekdayHeaderGrid" class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center font-bold text-xs sm:text-sm">
+          <div class="py-2.5 sm:py-3 text-red-600 border-r border-slate-200">रविवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">सोमवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">मंगळवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">बुधवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">गुरुवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700 border-r border-slate-200">शुक्रवार</div>
+          <div class="py-2.5 sm:py-3 text-slate-700">शनिवार</div>
+        </div>
+
+        <!-- Days Grid Container -->
+        <div id="calendarDaysGrid" class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-200 bg-slate-200/50">
+          <!-- Cells generated via JS -->
         </div>
       </div>
     </div> <!-- END OF sectionCalendar -->
@@ -1848,6 +1933,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=163"></script>
+  <script src="app.js?v=164"></script>
 </body>
 </html>
