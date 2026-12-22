@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "last_updated": "2026-12-22",
+  "categories": [
+    {
+      "id": "cat_1797949634406",
+      "name": "दिवाळी",
+      "order": 1,
+      "enabled": true
+    }
+  ],
+  "items": [
+    {
+      "id": "wp_1797949670178",
+      "category_id": "cat_1797949634406",
+      "title": "दिवाळीच्या शुभेच्छा",
+      "file_name": "wp_1797949670178.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 25,
+      "enabled": true,
+      "updated_at": "2026-12-22"
+    },
+    {
+      "id": "wp_1797949683072",
+      "category_id": "cat_1797949634406",
+      "title": "दिवाळीच्या शुभेच्छा",
+      "file_name": "wp_1797949683072.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 106,
+      "enabled": true,
+      "updated_at": "2026-12-22"
+    },
+    {
+      "id": "wp_1797949696572",
+      "category_id": "cat_1797949634406",
+      "title": "दिवाळीच्या शुभेच्छा",
+      "file_name": "wp_1797949696572.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 82,
+      "enabled": true,
+      "updated_at": "2026-12-22"
+    },
+    {
+      "id": "wp_1797949706851",
+      "category_id": "cat_1797949634406",
+      "title": "दिवाळीच्या शुभेच्छा",
+      "file_name": "wp_1797949706851.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 57,
+      "enabled": true,
+      "updated_at": "2026-12-22"
+    }
+  ]
+}
