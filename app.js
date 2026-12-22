@@ -8166,10 +8166,6 @@ function getHonorificDefaultsJS(eventName) {
   };
 }
 
-function findMatchingPhotoItemJS(dateStr, eventStr) {
-  const items = activeStatusPhotosManifest?.items || [];
-  const norm = s => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
-  const rawN = norm(eventStr);
 function findMatchingPhotoItemInManifest(manifest, dateStr, eventStr) {
   const items = manifest?.items || [];
   if (items.length === 0) return null;
@@ -8869,9 +8865,6 @@ function downloadSpMainCardPng() {
 }
 
 function switchSpSubTab(tab) {
-  spActiveSubTab = tab;
-  const previewWrap = document.getElementById("spSubTabPreview");
-function switchSpSubTab(tab) {
   spActiveSubTab = "manage";
   renderSpManageGrid();
 }
@@ -9094,62 +9087,6 @@ function processUploadedStatusPhotoFile(file) {
   reader.readAsDataURL(file);
 }
 
-function openStatusPhotoModalForAdd() {
-  editingStatusPhotoId = null;
-  spModalProcessedBase64 = null;
-  spModalLoadedImage = null;
-  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
-  syncSpModalCropControlsUI();
-  const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = uiStr("📸 नवीन स्टेटस फोटो अपलोड करा", "📸 Upload New Status Photo", "📸 नया स्टेटस फ़ोटो अपलोड करें");
-  const fileInp = document.getElementById("spModalFileInput");
-  if (fileInp) fileInp.value = "";
-  const metaEl = document.getElementById("spModalImageMeta");
-  if (metaEl) metaEl.textContent = "";
-  const chkRepeat = document.getElementById("spModalRepeatYearly");
-  if (chkRepeat) chkRepeat.checked = false;
-  populateSpModalYearDatesAndEvents();
-  const dtSel = document.getElementById("spModalDate");
-  const evSel = document.getElementById("spModalEvent");
-  updateSpModalContextBanner(dtSel?.value || "", evSel?.value || "", false);
-  document.getElementById("statusPhotoModal")?.classList.remove("hidden");
-}
-
-function openStatusPhotoModalForSelectedContext() {
-  const dtSel = document.getElementById("spPreviewDate");
-  const evHidden = document.getElementById("spPreviewEvent");
-  const dateStr = dtSel?.value || "";
-  const eventName = evHidden?.value || "";
-  if (!dateStr || !eventName) {
-    openStatusPhotoModalForAdd();
-    return;
-  }
-  const matched = findMatchingPhotoItemJS(dateStr, eventName);
-  if (matched && matched.date === dateStr) {
-    window.openStatusPhotoModalForEdit(matched.id);
-    return;
-  }
-  editingStatusPhotoId = null;
-  spModalProcessedBase64 = null;
-  spModalLoadedImage = null;
-  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
-  syncSpModalCropControlsUI();
-  const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = uiStr("📸 इव्हेंटसाठी फोटो अपलोड करा", "📸 Upload Photo for Event", "📸 प्रसंग के लिए फ़ोटो अपलोड करें");
-  const fileInp = document.getElementById("spModalFileInput");
-  if (fileInp) fileInp.value = "";
-  const metaEl = document.getElementById("spModalImageMeta");
-  if (metaEl) metaEl.textContent = "";
-  const chkRepeat = document.getElementById("spModalRepeatYearly");
-  if (chkRepeat) chkRepeat.checked = false;
-  populateSpModalYearDatesAndEvents(dateStr, eventName);
-  updateSpModalContextBanner(dateStr, eventName, true);
-  document.getElementById("statusPhotoModal")?.classList.remove("hidden");
-}
-
-window.openStatusPhotoModalForEdit = async function(itemId) {
-  const item = (activeStatusPhotosManifest?.items || []).find(it => it.id === itemId);
-  if (!item) return;
 async function ensureLangCalendarYearData(lang, year) {
   if (lang === activeLang) {
     return calendarDataCache[year] || [];
