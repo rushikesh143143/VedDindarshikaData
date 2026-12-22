@@ -1,6 +1,6 @@
 {
-  "version": 16,
-  "last_updated": "2026-12-17",
+  "version": 17,
+  "last_updated": "2026-12-22",
   "items": [
     {
       "id": "sp_1796647358399",
@@ -153,6 +153,22 @@
       "file_name": "eventphoto/status_photo_20270116_1797531301619.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-17"
+    },
+    {
+      "id": "sp_1797938665240_mr",
+      "date": "2027-10-09",
+      "event": "साईबाबा पुण्यतिथी उत्सव-शिर्डी",
+      "file_name": "eventphoto/status_photo_20271009_1797938665240.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-22"
+    },
+    {
+      "id": "sp_1797938761374_mr",
+      "date": "2027-10-09",
+      "event": "दसरा / विजयादशमी",
+      "file_name": "eventphoto/status_photo_20271009_1797938761374.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-22"
     }
   ]
 }
