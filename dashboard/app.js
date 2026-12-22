@@ -10413,6 +10413,15 @@ function initStatusPhotosSectionUI() {
 // २०. WhatsApp शुभेच्छा फोटो व डायनॅमिक Categories व्यवस्थापन (v2/{lang}/whatsappphoto/)
 // =========================================================================
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function updateWhatsappPhotosBadges() {
   const count = (activeWhatsappPhotosManifest?.items || []).length;
   const catCount = (activeWhatsappPhotosManifest?.categories || []).length;
@@ -10703,10 +10712,28 @@ function renderWpCategoriesModalList() {
   }).join("");
 }
 
+function setWpModalFeedback(elId, msg, type = "red") {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!msg) {
+    el.className = "hidden text-xs font-bold rounded-xl px-3 py-2";
+    el.textContent = "";
+    return;
+  }
+  const cls = type === "green"
+    ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
+    : (type === "amber"
+      ? "text-amber-900 bg-amber-50 border border-amber-200"
+      : "text-red-700 bg-red-50 border border-red-200");
+  el.className = `text-xs font-bold rounded-xl px-3 py-2 ${cls}`;
+  el.textContent = msg;
+}
+
 function openWpCategoryModal() {
   const modal = document.getElementById("wpCategoryModal");
   const sub = document.getElementById("wpCatModalLangSubtitle");
   if (sub) sub.textContent = `${getLangMeta().label} (${getWhatsappDataPrefix(activeLang)})`;
+  setWpModalFeedback("wpCatModalStatusMsg", "");
   resetWpCategoryForm();
   renderWpCategoriesModalList();
   modal?.classList.remove("hidden");
@@ -10716,6 +10743,7 @@ window.editWpCategory = function(catId) {
   const cat = (activeWhatsappPhotosManifest?.categories || []).find(c => c.id === catId);
   if (!cat) return;
   editingWpCategoryId = cat.id;
+  setWpModalFeedback("wpCatModalStatusMsg", "");
   document.getElementById("wpCatNameInput").value = cat.name || "";
   document.getElementById("wpCatOrderInput").value = String(cat.order || 1);
   document.getElementById("wpCatEnabledChk").checked = cat.enabled !== false;
@@ -10751,6 +10779,7 @@ window.deleteWpCategory = function(catId) {
   renderWpCategoriesModalList();
   populateWpModalCategorySelect();
   renderWhatsappPhotosSection();
+  setWpModalFeedback("wpCatModalStatusMsg", uiStr(`🗑️ "${cat.name}" Category डिलीट केली.`, `🗑️ Deleted "${cat.name}".`, `🗑️ "${cat.name}" Category हटा दी गई।`), "amber");
 };
 
 function saveWpCategoryFromForm() {
@@ -10758,17 +10787,22 @@ function saveWpCategoryFromForm() {
   const order = parseInt(document.getElementById("wpCatOrderInput")?.value || "1", 10) || 1;
   const enabled = !!document.getElementById("wpCatEnabledChk")?.checked;
   if (!name) {
-    showAlert(uiStr("कृपया Category चे नाव लिहा!", "Please enter a category name!", "कृपया Category का नाम लिखें!"), "red");
+    const m = uiStr("कृपया Category चे नाव लिहा!", "Please enter a category name!", "कृपया Category का नाम लिखें!");
+    setWpModalFeedback("wpCatModalStatusMsg", m, "red");
+    showAlert(m, "red");
     return;
   }
   const cats = activeWhatsappPhotosManifest.categories || (activeWhatsappPhotosManifest.categories = []);
   const dup = cats.find(c => c.id !== editingWpCategoryId && (c.name || "").trim().toLowerCase() === name.toLowerCase());
   if (dup) {
-    showAlert(uiStr("ही Category आधीच अस्तित्वात आहे!", "This category already exists!", "यह Category पहले से मौजूद है!"), "amber");
+    const m = uiStr("ही Category आधीच अस्तित्वात आहे!", "This category already exists!", "यह Category पहले से मौजूद है!");
+    setWpModalFeedback("wpCatModalStatusMsg", m, "amber");
+    showAlert(m, "amber");
     return;
   }
 
   let savedCatId = editingWpCategoryId;
+  const wasEdit = !!editingWpCategoryId;
   if (editingWpCategoryId) {
     const existing = cats.find(c => c.id === editingWpCategoryId);
     if (existing) {
@@ -10786,6 +10820,13 @@ function saveWpCategoryFromForm() {
   renderWpCategoriesModalList();
   populateWpModalCategorySelect(savedCatId);
   renderWhatsappPhotosSection();
+  setWpModalFeedback(
+    "wpCatModalStatusMsg",
+    wasEdit
+      ? uiStr(`✅ "${name}" Category अपडेट झाली!`, `✅ Updated category "${name}"!`, `✅ "${name}" Category अपडेट हुई!`)
+      : uiStr(`✅ "${name}" Category जोडली! वरून '🚀 लाईव्ह पब्लिश करा' दाबल्यावर Git वर सेव्ह होईल.`, `✅ Added category "${name}"! Click 'Publish Live' above to save to Git.`, `✅ "${name}" Category जोड़ी गई!`),
+    "green"
+  );
 }
 
 // --- Photo Upload / Edit Modal (Fixed 800x800 WebP Conversion + Live Card Preview) ---
@@ -10965,6 +11006,7 @@ function openWpPhotoModalForNew() {
   wpModalLoadedImage = null;
   wpModalProcessedBase64 = null;
   wpModalProcessedMeta = { width: WP_TARGET_SIZE, height: WP_TARGET_SIZE, size_kb: 0, ext: "webp" };
+  setWpModalFeedback("wpPhotoModalStatusMsg", "");
 
   document.getElementById("wpPhotoModalTitle").textContent = uiStr("🖼️ नवीन WhatsApp फोटो अपलोड करा", "🖼️ Upload New WhatsApp Photo", "🖼️ नया WhatsApp फ़ोटो अपलोड करें");
   document.getElementById("wpPhotoModalPathHint").textContent = `${uiStr("सेव्ह पाथ:", "Save Path:", "सेव पथ:")} ${getWhatsappDataPrefix(activeLang)}`;
@@ -10994,6 +11036,7 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   wpModalLoadedImage = null;
   wpModalProcessedBase64 = null;
   wpModalProcessedMeta = { width: item.width || WP_TARGET_SIZE, height: item.height || WP_TARGET_SIZE, size_kb: item.size_kb || 0, ext: "webp" };
+  setWpModalFeedback("wpPhotoModalStatusMsg", "");
 
   document.getElementById("wpPhotoModalTitle").textContent = uiStr("✏️ WhatsApp फोटो एडिट करा", "✏️ Edit WhatsApp Photo", "✏️ WhatsApp फ़ोटो संपादित करें");
   document.getElementById("wpPhotoModalPathHint").textContent = `${getWhatsappDataPrefix(activeLang)}${item.file_name}`;
@@ -11051,11 +11094,15 @@ function saveWpPhotoFromModal() {
   const enabled = !!document.getElementById("wpModalEnabledChk")?.checked;
 
   if (!catId) {
-    showAlert(uiStr("कृपया आधी Category निवडा (किंवा '+ नवी Category' दाबून तयार करा)!", "Please select or create a category first!", "कृपया पहले Category चुनें या बनाएं!"), "red");
+    const m = uiStr("कृपया आधी Category निवडा (किंवा '+ नवी Category' दाबून तयार करा)!", "Please select or create a category first!", "कृपया पहले Category चुनें या बनाएं!");
+    setWpModalFeedback("wpPhotoModalStatusMsg", m, "red");
+    showAlert(m, "red");
     return;
   }
   if (!title) {
-    showAlert(uiStr("कृपया फोटोचे शीर्षक / नाव लिहा!", "Please enter a title for the photo!", "कृपया फ़ोटो का शीर्षक लिखें!"), "red");
+    const m = uiStr("कृपया फोटोचे शीर्षक / नाव लिहा!", "Please enter a title for the photo!", "कृपया फ़ोटो का शीर्षक लिखें!");
+    setWpModalFeedback("wpPhotoModalStatusMsg", m, "red");
+    showAlert(m, "red");
     return;
   }
 
@@ -11063,11 +11110,15 @@ function saveWpPhotoFromModal() {
   const existing = editingWpPhotoId ? items.find(it => it.id === editingWpPhotoId) : null;
 
   if (!existing && !wpModalProcessedBase64) {
-    showAlert(uiStr("कृपया अपलोड करण्यासाठी इमेज फाईल निवडा!", "Please choose an image file to upload!", "कृपया अपलोड करने के लिए एक इमेज फ़ाइल चुनें!"), "red");
+    const m = uiStr("कृपया अपलोड करण्यासाठी इमेज फाईल निवडा!", "Please choose an image file to upload!", "कृपया अपलोड करने के लिए एक इमेज फ़ाइल चुनें!");
+    setWpModalFeedback("wpPhotoModalStatusMsg", m, "red");
+    showAlert(m, "red");
     return;
   }
   if (wpModalProcessedBase64 && wpModalProcessedMeta.size_kb > WP_MAX_FILE_KB) {
-    showAlert(uiStr(`इमेज साईझ ${WP_MAX_FILE_KB} KB पेक्षा कमी हवी!`, `Image size must be under ${WP_MAX_FILE_KB} KB!`, `इमेज का आकार ${WP_MAX_FILE_KB} KB से कम होना चाहिए!`), "red");
+    const m = uiStr(`इमेज साईझ ${WP_MAX_FILE_KB} KB पेक्षा कमी हवी!`, `Image size must be under ${WP_MAX_FILE_KB} KB!`, `इमेज का आकार ${WP_MAX_FILE_KB} KB से कम होना चाहिए!`);
+    setWpModalFeedback("wpPhotoModalStatusMsg", m, "red");
+    showAlert(m, "red");
     return;
   }
 
