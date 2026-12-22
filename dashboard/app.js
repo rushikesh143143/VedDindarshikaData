@@ -235,6 +235,8 @@ const DASHBOARD_UI_I18N = {
       flag_marquee_sub: "Scrolling ticker on Home screen",
       flag_gold_silver_title: "Gold-Silver & Commodities",
       flag_gold_silver_sub: "Home strip & More tab rates",
+      flag_status_photo_tab_title: "🖼️ Status Photo Bottom Tab (enable_status_photo_tab)",
+      flag_status_photo_tab_sub: "Show/hide the 2nd Status Photo tab in bottom bar",
       rashi_heading: "Daily & Monthly Rashibhavishya Manager",
       rashi_subtitle: "Edit daily & monthly horoscopes for all 12 zodiac signs. Changes sync live to app users.",
       rashi_save_btn: "Save Horoscope Changes",
@@ -584,6 +586,8 @@ const DASHBOARD_UI_I18N = {
       flag_marquee_sub: "होम स्क्रीन की स्क्रॉलिंग पट्टी",
       flag_gold_silver_title: "सोना-चांदी व बाज़ार भाव",
       flag_gold_silver_sub: "होम पट्टी व अधिक टैब कार्ड",
+      flag_status_photo_tab_title: "🖼️ स्टेटस फ़ोटो बॉटम टैब (enable_status_photo_tab)",
+      flag_status_photo_tab_sub: "बॉटम बार में दूसरा स्टेटस फ़ोटो टैब चालू/बंद करें",
       rashi_heading: "दैनिक व मासिक राशिफल प्रबंधन",
       rashi_subtitle: "सभी १२ राशियों का दैनिक व मासिक राशिफल यहां से बदलें। बदलाव ऐप में लाइव दिखेंगे।",
       rashi_save_btn: "राशिफल बदलाव सेव करें",
@@ -2703,6 +2707,8 @@ function updateVersionAndFlagsUI() {
   if (elGoldSilver) elGoldSilver.checked = !!activeVersionConfig.enable_gold_silver;
   const elAiMitra = document.getElementById("cfgEnableAiMitra");
   if (elAiMitra) elAiMitra.checked = activeVersionConfig.enable_ai_mitra !== false;
+  const elStatusPhotoTab = document.getElementById("cfgEnableStatusPhotoTab");
+  if (elStatusPhotoTab) elStatusPhotoTab.checked = activeVersionConfig.enable_status_photo_tab !== false;
 
   const homeGlobalVerEl = document.getElementById("homeGlobalVerVal");
   if (homeGlobalVerEl) homeGlobalVerEl.textContent = `v${toMarathiDigits(activeVersionConfig.version || 1)}`;
@@ -3384,6 +3390,7 @@ function syncMasterFlagsToConfig() {
   activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
   activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
   activeVersionConfig.enable_ai_mitra = document.getElementById("cfgEnableAiMitra")?.checked ?? true;
+  activeVersionConfig.enable_status_photo_tab = document.getElementById("cfgEnableStatusPhotoTab")?.checked ?? true;
 }
 
 function ensureYearVersionNodeOn(langNode, yStr) {
@@ -5741,7 +5748,7 @@ function setupEventListeners() {
   });
 
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
-  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver", "cfgEnableAiMitra"];
+  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver", "cfgEnableAiMitra", "cfgEnableStatusPhotoTab"];
   adFlagIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
