@@ -18,6 +18,8 @@ const LANGUAGE_META = {
   mr: {
     code: "mr",
     label: "मराठी",
+    badge: "🇮🇳",
+    subtitle: "मराठी (Default)",
     basePath: "",
     storagePrefix: "",
     useDevanagariDigits: true,
@@ -32,6 +34,8 @@ const LANGUAGE_META = {
   en: {
     code: "en",
     label: "English",
+    badge: "🇬🇧",
+    subtitle: "English • Default Global",
     basePath: "english/",
     storagePrefix: "en_",
     useDevanagariDigits: false,
@@ -46,6 +50,8 @@ const LANGUAGE_META = {
   hi: {
     code: "hi",
     label: "हिन्दी",
+    badge: "🇮🇳",
+    subtitle: "हिन्दी (Hindi)",
     basePath: "hindi/",
     storagePrefix: "hi_",
     useDevanagariDigits: true,
@@ -58,6 +64,94 @@ const LANGUAGE_META = {
     mumbaiNotice: "यह पंचांग मुंबई समय (IST) के अनुसार है"
   }
 };
+
+const CORE_LANGS = ["mr", "en", "hi"];
+const COMMON_LANGUAGE_PRESETS = {
+  gu: { name: "ગુજરાતી", badge: "🇮🇳", subtitle: "Gujarati • gu", base_path: "gujarati/" },
+  kn: { name: "ಕನ್ನಡ", badge: "🇮🇳", subtitle: "Kannada • kn", base_path: "kannada/" },
+  ta: { name: "தமிழ்", badge: "🇮🇳", subtitle: "Tamil • ta", base_path: "tamil/" },
+  te: { name: "తెలుగు", badge: "🇮🇳", subtitle: "Telugu • te", base_path: "telugu/" },
+  bn: { name: "বাংলা", badge: "🇮🇳", subtitle: "Bengali • bn", base_path: "bengali/" },
+  ml: { name: "മലയാളം", badge: "🇮🇳", subtitle: "Malayalam • ml", base_path: "malayalam/" },
+  pa: { name: "ਪੰਜਾਬੀ", badge: "🇮🇳", subtitle: "Punjabi • pa", base_path: "punjabi/" }
+};
+
+function buildDynamicLocaleArrays(code) {
+  const enMeta = LANGUAGE_META.en;
+  let weekdays = [...enMeta.weekdays];
+  let shortWeekdays = [...enMeta.shortWeekdays];
+  let months = [...enMeta.months];
+  try {
+    if (typeof Intl !== "undefined" && typeof Intl.DateTimeFormat === "function") {
+      const loc = `${code}-IN`;
+      const fmtW = new Intl.DateTimeFormat(loc, { weekday: "long" });
+      const fmtWs = new Intl.DateTimeFormat(loc, { weekday: "short" });
+      const fmtM = new Intl.DateTimeFormat(loc, { month: "long" });
+      // 2024-01-07 is Sunday
+      weekdays = Array.from({ length: 7 }, (_, i) => fmtW.format(new Date(Date.UTC(2024, 0, 7 + i))));
+      shortWeekdays = Array.from({ length: 7 }, (_, i) => fmtWs.format(new Date(Date.UTC(2024, 0, 7 + i))));
+      months = Array.from({ length: 12 }, (_, i) => fmtM.format(new Date(Date.UTC(2024, i, 15))));
+    }
+  } catch (_) {}
+  return { weekdays, shortWeekdays, months };
+}
+
+function registerDynamicLanguage(code, nodeCfg = {}) {
+  const clean = String(code || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!clean || clean === "mr") return null;
+  const preset = COMMON_LANGUAGE_PRESETS[clean] || {};
+  const rawBasePath = String(nodeCfg.base_path || preset.base_path || `${clean}/`).trim().replace(/^\/+/, "");
+  const basePath = rawBasePath.endsWith("/") ? rawBasePath : `${rawBasePath}/`;
+
+  if (CORE_LANGS.includes(clean)) {
+    const existing = LANGUAGE_META[clean];
+    if (nodeCfg.name) existing.label = String(nodeCfg.name);
+    if (nodeCfg.badge) existing.badge = String(nodeCfg.badge);
+    if (nodeCfg.subtitle) existing.subtitle = String(nodeCfg.subtitle);
+    return clean;
+  }
+
+  const locArrays = LANGUAGE_META[clean] ? {
+    weekdays: LANGUAGE_META[clean].weekdays,
+    shortWeekdays: LANGUAGE_META[clean].shortWeekdays,
+    months: LANGUAGE_META[clean].months
+  } : buildDynamicLocaleArrays(clean);
+
+  LANGUAGE_META[clean] = {
+    code: clean,
+    label: String(nodeCfg.name || preset.name || clean.toUpperCase()),
+    badge: String(nodeCfg.badge || preset.badge || "🌐"),
+    subtitle: String(nodeCfg.subtitle || preset.subtitle || `${clean.toUpperCase()}`),
+    basePath,
+    storagePrefix: `${clean}_`,
+    useDevanagariDigits: false,
+    weekdays: locArrays.weekdays,
+    shortWeekdays: locArrays.shortWeekdays,
+    months: locArrays.months,
+    defaultSunrise: "06:45",
+    defaultSunset: "18:30",
+    chaturmasTitle: "Chaturmas Period (No Vivah Muhurta)",
+    mumbaiNotice: "This calendar follows Mumbai (IST) time"
+  };
+
+  if (!SUPPORTED_LANGS.includes(clean)) {
+    SUPPORTED_LANGS.push(clean);
+  }
+  if (!langBuckets[clean]) {
+    langBuckets[clean] = createEmptyLangBucket(clean);
+  }
+  return clean;
+}
+
+function hydrateDynamicLanguagesFromVersionConfig() {
+  const langsObj = activeVersionConfig?.languages;
+  if (!langsObj || typeof langsObj !== "object") return;
+  Object.keys(langsObj).forEach(code => {
+    const clean = String(code || "").trim().toLowerCase();
+    if (!clean || CORE_LANGS.includes(clean)) return;
+    registerDynamicLanguage(clean, langsObj[code] || {});
+  });
+}
 
 let activeLang = "mr";
 let hasMasterConfigChanges = false;
@@ -2338,6 +2432,8 @@ function getLangVersionNode(lang = activeLang, createIfMissing = false) {
     activeVersionConfig.languages[lang] = {
       enabled: (lang === "en"),
       name: meta.label,
+      badge: meta.badge || "",
+      subtitle: meta.subtitle || "",
       base_path: meta.basePath,
       version: 1,
       last_updated: `${dNow.getFullYear()}-${String(dNow.getMonth() + 1).padStart(2, "0")}-${String(dNow.getDate()).padStart(2, "0")}`,
@@ -2381,7 +2477,80 @@ function getActiveYearsList(lang = activeLang) {
   return Array.from(set).sort((a, b) => a - b);
 }
 
+function renderDynamicLanguageSwitcherButtons() {
+  const dynWrap = document.getElementById("dynamicLangButtonsContainer");
+  if (!dynWrap) return;
+  const dynCodes = SUPPORTED_LANGS.filter(c => !CORE_LANGS.includes(c));
+  dynWrap.innerHTML = dynCodes.map(code => {
+    const meta = getLangMeta(code);
+    const badge = meta.badge || "🌐";
+    return `<button id="langTab_${code}" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-xs flex items-center gap-1.5 transition cursor-pointer"><span>${badge}</span><span>${meta.label}</span></button>`;
+  }).join("");
+  dynCodes.forEach(code => {
+    const btn = document.getElementById(`langTab_${code}`);
+    if (btn) btn.onclick = () => switchDashboardLanguage(code);
+  });
+}
+
+function renderHomeDynamicLanguagesUI() {
+  const grid = document.getElementById("homeDynamicLanguagesGrid");
+  if (!grid) return;
+  const dynCodes = SUPPORTED_LANGS.filter(c => !CORE_LANGS.includes(c));
+  if (dynCodes.length === 0) {
+    grid.classList.add("hidden");
+    grid.innerHTML = "";
+    return;
+  }
+  grid.classList.remove("hidden");
+  grid.innerHTML = dynCodes.map(code => {
+    const meta = getLangMeta(code);
+    const node = getLangVersionNode(code, false) || {};
+    const enabled = !!node.enabled;
+    const statusText = enabled ? uiStr("Enabled", "Enabled", "सक्रिय") : uiStr("Draft", "Draft", "बंद");
+    const statusCls = enabled ? "text-[10px] font-extrabold text-emerald-700" : "text-[10px] font-extrabold text-slate-500";
+    return `
+      <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-sm font-extrabold text-slate-900">${meta.badge || "🌐"} ${meta.label}</span>
+            <span class="block text-[10.5px] text-slate-500 mt-0.5">v2/${meta.basePath} • ${code}</span>
+          </div>
+          <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 cursor-pointer select-none">
+            <input type="checkbox" id="homeLangEnabled_${code}" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 cursor-pointer" ${enabled ? "checked" : ""}>
+            <span id="homeLangStatus_${code}" class="${statusCls}">${statusText}</span>
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="openCalendarForLang('${code}')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs transition cursor-pointer shadow-xs">
+            📅 ${meta.label} →
+          </button>
+          <button type="button" onclick="openLanguageTabSection('${code}','sp')" class="py-2 px-3 rounded-xl bg-white hover:bg-pink-50 text-pink-800 border border-pink-200 font-bold text-xs transition cursor-pointer" title="${meta.label} Photos">
+            📸
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  dynCodes.forEach(code => {
+    const chk = document.getElementById(`homeLangEnabled_${code}`);
+    if (chk) {
+      chk.addEventListener("change", () => {
+        const node = getLangVersionNode(code, true);
+        node.enabled = chk.checked;
+        hasMasterConfigChanges = true;
+        try {
+          localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
+          localStorage.setItem("ved_has_unsaved_master_flags", "true");
+        } catch (_) {}
+        setHasUnsavedChanges(true, code);
+        updateVersionAndFlagsUI();
+      });
+    }
+  });
+}
+
 function renderLanguageTabsUI() {
+  renderDynamicLanguageSwitcherButtons();
   const activeCls = "px-4 py-2 text-xs sm:text-sm font-extrabold rounded-xl bg-[#800000] text-white shadow flex items-center gap-1.5 transition cursor-pointer";
   const inactiveCls = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-xs flex items-center gap-1.5 transition cursor-pointer";
   SUPPORTED_LANGS.forEach(code => {
@@ -2435,6 +2604,7 @@ function syncRashiMonthOptions() {
 }
 
 function updateVersionAndFlagsUI() {
+  hydrateDynamicLanguagesFromVersionConfig();
   const langNode = getLangVersionNode(activeLang, false) || activeVersionConfig;
   document.getElementById("lblGlobalVersion").textContent = toMarathiDigits(langNode.version || 1);
   const dynVerEl = document.getElementById("lblDynamicYearVersions");
@@ -2484,6 +2654,7 @@ function updateVersionAndFlagsUI() {
     );
   }
   renderHomeMasterVersionMatrix();
+  renderHomeDynamicLanguagesUI();
 
   ["en", "hi"].forEach(code => {
     const node = getLangVersionNode(code, false);
@@ -2506,11 +2677,15 @@ function updateVersionAndFlagsUI() {
 function renderHomeMasterVersionMatrix() {
   const wrap = document.getElementById("homeMasterVersionMatrix");
   if (!wrap) return;
-  const langs = [
-    { code: "mr", flag: "🇮🇳", title: "मराठी (Default)", isRoot: true },
-    { code: "en", flag: "🇬🇧", title: "English", isRoot: false },
-    { code: "hi", flag: "🇮🇳", title: "हिन्दी", isRoot: false }
-  ];
+  const langs = SUPPORTED_LANGS.map(code => {
+    const meta = getLangMeta(code);
+    return {
+      code,
+      flag: meta.badge || "🌐",
+      title: code === "mr" ? "मराठी (Default)" : meta.label,
+      isRoot: code === "mr"
+    };
+  });
   wrap.innerHTML = langs.map(l => {
     const node = l.isRoot ? activeVersionConfig : (getLangVersionNode(l.code, false) || {});
     const isEnabled = l.isRoot ? true : !!node.enabled;
@@ -3532,11 +3707,13 @@ async function publishToGitHubLive() {
         }
         if (remoteVerObj && remoteVerObj.languages && typeof remoteVerObj.languages === "object") {
           if (!activeVersionConfig.languages) activeVersionConfig.languages = {};
-          for (const lCode of ["en", "hi"]) {
+          for (const lCode of Object.keys(remoteVerObj.languages)) {
+            if (lCode === "mr") continue;
             if (remoteVerObj.languages[lCode] && !activeVersionConfig.languages[lCode]) {
               activeVersionConfig.languages[lCode] = JSON.parse(JSON.stringify(remoteVerObj.languages[lCode]));
             }
           }
+          hydrateDynamicLanguagesFromVersionConfig();
         }
       } catch (_) {}
     }
@@ -5362,6 +5539,104 @@ function setupEventListeners() {
         updateVersionAndFlagsUI();
       });
     }
+  });
+
+  // नवीन भाषा जोडण्याचा मोडल (Dynamic Language Modal)
+  const addLangModal = document.getElementById("addLanguageModal");
+  const addLangErrEl = document.getElementById("addLangErrorMsg");
+  const addCodeInp = document.getElementById("addLangCodeInput");
+  const addNameInp = document.getElementById("addLangNameInput");
+  const addBadgeInp = document.getElementById("addLangBadgeInput");
+  const addSubInp = document.getElementById("addLangSubtitleInput");
+  const addBaseInp = document.getElementById("addLangBasePathInput");
+  const addEnChk = document.getElementById("addLangEnabledChk");
+  let basePathManuallyEdited = false;
+
+  const openAddLangModal = () => {
+    if (!addLangModal) return;
+    basePathManuallyEdited = false;
+    if (addCodeInp) addCodeInp.value = "";
+    if (addNameInp) addNameInp.value = "";
+    if (addBadgeInp) addBadgeInp.value = "🇮🇳";
+    if (addSubInp) addSubInp.value = "";
+    if (addBaseInp) addBaseInp.value = "";
+    if (addEnChk) addEnChk.checked = true;
+    if (addLangErrEl) { addLangErrEl.classList.add("hidden"); addLangErrEl.textContent = ""; }
+    addLangModal.classList.remove("hidden");
+    setTimeout(() => addCodeInp?.focus(), 60);
+  };
+  const closeAddLangModal = () => { if (addLangModal) addLangModal.classList.add("hidden"); };
+
+  document.getElementById("btnOpenAddLanguageModal")?.addEventListener("click", openAddLangModal);
+  document.getElementById("btnCloseAddLanguageModal")?.addEventListener("click", closeAddLangModal);
+  document.getElementById("btnCancelAddLanguageModal")?.addEventListener("click", closeAddLangModal);
+  addBaseInp?.addEventListener("input", () => { basePathManuallyEdited = true; });
+  addCodeInp?.addEventListener("input", () => {
+    const clean = String(addCodeInp.value || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!basePathManuallyEdited && addBaseInp) {
+      const preset = COMMON_LANGUAGE_PRESETS[clean];
+      addBaseInp.value = preset ? preset.base_path : (clean ? `${clean}/` : "");
+    }
+  });
+  document.querySelectorAll(".add-lang-preset").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (addCodeInp) addCodeInp.value = btn.dataset.code || "";
+      if (addNameInp) addNameInp.value = btn.dataset.name || "";
+      if (addBadgeInp) addBadgeInp.value = btn.dataset.badge || "🇮🇳";
+      if (addSubInp) addSubInp.value = btn.dataset.subtitle || "";
+      if (addBaseInp) addBaseInp.value = btn.dataset.path || "";
+      basePathManuallyEdited = false;
+      if (addLangErrEl) addLangErrEl.classList.add("hidden");
+    });
+  });
+  document.getElementById("btnSaveAddLanguageModal")?.addEventListener("click", async () => {
+    const rawCode = String(addCodeInp?.value || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const rawName = String(addNameInp?.value || "").trim();
+    const rawBadge = String(addBadgeInp?.value || "🌐").trim() || "🌐";
+    const rawSub = String(addSubInp?.value || "").trim();
+    let rawBase = String(addBaseInp?.value || `${rawCode}/`).trim().replace(/^\/+/, "");
+    if (rawBase && !rawBase.endsWith("/")) rawBase += "/";
+
+    const showErr = (msg) => {
+      if (!addLangErrEl) return;
+      addLangErrEl.textContent = msg;
+      addLangErrEl.classList.remove("hidden");
+    };
+    if (!rawCode || rawCode.length < 2) {
+      showErr("कृपया वैध 2-3 अक्षरी Language Code टाका (उदा. gu, kn, ta).");
+      return;
+    }
+    if (!rawName) {
+      showErr("कृपया मूळ भाषेतील नाव (Native Name) टाका (उदा. ગુજરાતી).");
+      return;
+    }
+    if (SUPPORTED_LANGS.includes(rawCode)) {
+      showErr(`"${rawCode}" ही भाषा आधीच जोडलेली आहे.`);
+      return;
+    }
+
+    registerDynamicLanguage(rawCode, {
+      name: rawName,
+      badge: rawBadge,
+      subtitle: rawSub || `${rawName} • ${rawCode}`,
+      base_path: rawBase
+    });
+    const node = getLangVersionNode(rawCode, true);
+    node.enabled = !!addEnChk?.checked;
+    node.name = rawName;
+    node.badge = rawBadge;
+    node.subtitle = rawSub || `${rawName} • ${rawCode}`;
+    node.base_path = rawBase;
+
+    hasMasterConfigChanges = true;
+    try {
+      localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
+      localStorage.setItem("ved_has_unsaved_master_flags", "true");
+    } catch (_) {}
+    setHasUnsavedChanges(true, rawCode);
+    updateVersionAndFlagsUI();
+    closeAddLangModal();
+    showAlert(`✅ "${rawName}" (${rawCode}) नवीन भाषा जोडली गेली! पब्लिश बटन दाबून App मध्ये लाईव्ह करा.`, "green");
   });
 
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
@@ -9591,11 +9866,10 @@ async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceL
 
   const seq = ++spModalLangRenderSeq;
   const year = parseInt((dateStr || "").split("-")[0], 10) || currentYear;
-  const langs = [
-    { code: "mr", label: "मराठी (Marathi)" },
-    { code: "hi", label: "हिंदी (Hindi)" },
-    { code: "en", label: "English" }
-  ];
+  const langs = SUPPORTED_LANGS.map(code => {
+    const meta = getLangMeta(code);
+    return { code, label: meta.label };
+  });
 
   if (loadingBadge) loadingBadge.classList.remove("hidden");
   container.innerHTML = langs.map(l => `

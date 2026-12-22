@@ -165,6 +165,7 @@
           <span>🇮🇳</span>
           <span>हिन्दी</span>
         </button>
+        <span id="dynamicLangButtonsContainer" class="contents"></span>
       </div>
       <div class="flex flex-wrap items-center gap-2.5 text-xs">
         <span id="langStatusPill" class="px-2.5 py-1 rounded-full font-bold bg-amber-50 text-[#800000] border border-amber-200">
@@ -254,9 +255,14 @@
             </h3>
             <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="home_langs_sub">ज्या भाषेचे कॅलेंडर, सण, राशी, आरती किंवा फोटो बदलायचे आहेत ती भाषा उघडा.</p>
           </div>
-          <button type="button" onclick="openLanguageTabSection('mr','sp')" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200 font-extrabold text-xs transition cursor-pointer">
-            📸 फोटो यादी (<strong id="homePhotosCountVal">-</strong>) →
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openLanguageTabSection('mr','sp')" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200 font-extrabold text-xs transition cursor-pointer">
+              📸 फोटो यादी (<strong id="homePhotosCountVal">-</strong>) →
+            </button>
+            <button id="btnOpenAddLanguageModal" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold text-xs transition cursor-pointer">
+              ➕ नवीन भाषा जोडा
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -323,6 +329,7 @@
             </div>
           </div>
         </div>
+        <div id="homeDynamicLanguagesGrid" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-3 border-t border-slate-100"></div>
       </div>
 
       <!-- Master Version Overview Card (v2/version.json) -->
@@ -1989,7 +1996,76 @@
     </div>
   </div>
 
+  <!-- Add Dynamic Language Modal -->
+  <div id="addLanguageModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-100">
+      <div class="bg-gradient-to-r from-indigo-800 to-purple-800 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">🌐 नवीन भाषा जोडा (Add New Language)</h3>
+          <p class="text-[11px] text-indigo-100 mt-0.5">नवीन भाषेचा कोड व माहिती जोडा — App मध्ये आणि v2/version.json मध्ये आपोआप दिसेल.</p>
+        </div>
+        <button id="btnCloseAddLanguageModal" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 custom-scrollbar text-xs flex-1">
+        <div>
+          <span class="block font-extrabold text-slate-700 mb-1.5">⚡ रेडीमेड भाषा निवडा (Quick Presets):</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="add-lang-preset px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold cursor-pointer" data-code="gu" data-name="ગુજરાતી" data-badge="🇮🇳" data-subtitle="Gujarati • gu" data-path="gujarati/">🇮🇳 ગુજરાતી (gu)</button>
+            <button type="button" class="add-lang-preset px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold cursor-pointer" data-code="kn" data-name="ಕನ್ನಡ" data-badge="🇮🇳" data-subtitle="Kannada • kn" data-path="kannada/">🇮🇳 ಕನ್ನಡ (kn)</button>
+            <button type="button" class="add-lang-preset px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold cursor-pointer" data-code="ta" data-name="தமிழ்" data-badge="🇮🇳" data-subtitle="Tamil • ta" data-path="tamil/">🇮🇳 தமிழ் (ta)</button>
+            <button type="button" class="add-lang-preset px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold cursor-pointer" data-code="te" data-name="తెలుగు" data-badge="🇮🇳" data-subtitle="Telugu • te" data-path="telugu/">🇮🇳 తెలుగు (te)</button>
+            <button type="button" class="add-lang-preset px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold cursor-pointer" data-code="bn" data-name="বাংলা" data-badge="🇮🇳" data-subtitle="Bengali • bn" data-path="bengali/">🇮🇳 বাংলা (bn)</button>
+            <button type="button" class="add-lang-preset px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold cursor-pointer" data-code="ml" data-name="മലയാളം" data-badge="🇮🇳" data-subtitle="Malayalam • ml" data-path="malayalam/">🇮🇳 മലയാളം (ml)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Language Code (ISO 2-3 अक्षरी)*</label>
+            <input type="text" id="addLangCodeInput" maxlength="8" placeholder="उदा. gu" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 lowercase focus:outline-none focus:border-indigo-600">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">मूळ भाषेतील नाव (Native Name)*</label>
+            <input type="text" id="addLangNameInput" placeholder="उदा. ગુજરાતી" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-900 focus:outline-none focus:border-indigo-600">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">बॅज / ध्वज (Badge)</label>
+            <input type="text" id="addLangBadgeInput" value="🇮🇳" maxlength="8" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-center text-base focus:outline-none focus:border-indigo-600">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">उपशीर्षक (App Dialog Subtitle)</label>
+            <input type="text" id="addLangSubtitleInput" placeholder="उदा. Gujarati • gu" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-indigo-600">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">सर्व्हर फोल्डर (Base Path inside v2/)</label>
+          <input type="text" id="addLangBasePathInput" placeholder="उदा. gujarati/" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono font-bold text-slate-800 focus:outline-none focus:border-indigo-600">
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none">
+          <input type="checkbox" id="addLangEnabledChk" checked class="w-4 h-4 accent-emerald-600 rounded">
+          <div>
+            <span class="font-extrabold text-emerald-950 block">App मध्ये ही भाषा सुरू ठेवा (Enable in App)</span>
+            <span class="text-[10.5px] text-emerald-800">टिक केल्यास युझर्सना भाषा निवडण्याच्या यादीत ही भाषा लगेच दिसेल.</span>
+          </div>
+        </label>
+
+        <p id="addLangErrorMsg" class="hidden text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 font-bold"></p>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-end gap-2">
+        <button id="btnCancelAddLanguageModal" type="button" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">रद्द करा</button>
+        <button id="btnSaveAddLanguageModal" type="button" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl shadow cursor-pointer">✓ भाषा जोडा</button>
+      </div>
+    </div>
+  </div>
+
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=165"></script>
+  <script src="app.js?v=166"></script>
 </body>
 </html>
