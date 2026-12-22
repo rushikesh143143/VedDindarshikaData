@@ -1,6 +1,6 @@
 {
-  "version": 144,
-  "last_updated": "2026-12-21",
+  "version": 145,
+  "last_updated": "2026-12-22",
   "active_years": [
     2026,
     2027
@@ -30,7 +30,7 @@
       "rashi_version": 3
     },
     "2027": {
-      "version": 37,
+      "version": 38,
       "calendar_file": "calendar_data_2027.enc",
       "vivah_file": "vivah_muhurt_2027.enc",
       "chaturthi_file": "chaturthi_2027.enc",
@@ -42,7 +42,7 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 16,
+  "status_photos_version": 17,
   "status_photos_file": "status_photos_manifest.json",
   "status_titles_version": 11,
   "status_titles_file": "status_titles.json",
@@ -131,5 +131,6 @@
         }
       }
     }
-  }
+  },
+  "enable_ai_mitra": true
 }
