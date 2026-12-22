@@ -2433,6 +2433,8 @@ function updateVersionAndFlagsUI() {
   if (elTodayMarquee) elTodayMarquee.checked = !!activeVersionConfig.enable_today_marquee;
   const elGoldSilver = document.getElementById("cfgEnableGoldSilver");
   if (elGoldSilver) elGoldSilver.checked = !!activeVersionConfig.enable_gold_silver;
+  const elAiMitra = document.getElementById("cfgEnableAiMitra");
+  if (elAiMitra) elAiMitra.checked = activeVersionConfig.enable_ai_mitra !== false;
   renderLanguageTabsUI();
 }
 
@@ -2982,6 +2984,7 @@ function syncMasterFlagsToConfig() {
   activeVersionConfig.enable_status_share = document.getElementById("cfgEnableStatusShare").checked;
   activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
   activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
+  activeVersionConfig.enable_ai_mitra = document.getElementById("cfgEnableAiMitra")?.checked ?? true;
 }
 
 function ensureYearVersionNodeOn(langNode, yStr) {
@@ -4425,12 +4428,28 @@ function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
       ? uiStr(`🏷️ शीर्षके (${toMarathiDigits(assignedTitles.length)})`, `🏷️ Titles (${assignedTitles.length})`, `🏷️ शीर्षक (${toMarathiDigits(assignedTitles.length)})`)
       : uiStr("🏷️ शीर्षके निवडा", "🏷️ Pick Titles", "🏷️ शीर्षक चुनें");
 
+    const dayDateStr = selectedDayData?.date || "";
+    const matchedPhoto = dayDateStr ? findMatchingPhotoItemJS(dayDateStr, fest) : null;
+    const hasExactPhoto = !!(matchedPhoto && matchedPhoto.date === dayDateStr);
+    const photoThumbHtml = hasExactPhoto
+      ? `<img src="${getStatusPhotoPreviewUrl(matchedPhoto)}" alt="" class="w-6 h-6 rounded-full object-cover border border-amber-400 shrink-0">`
+      : "";
+    const photoBtnText = hasExactPhoto
+      ? uiStr("✏️ फोटो बदला", "✏️ Change Photo", "✏️ फ़ोटो बदलें")
+      : uiStr("📸 फोटो अपलोड", "📸 Upload Photo", "📸 फ़ोटो अपलोड");
+
     wrapper.innerHTML = `
       <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
         <input type="checkbox" value="${fest.replace(/"/g, "&quot;")}" class="status-fest-checkbox w-4 h-4 text-orange-600 rounded focus:ring-orange-500 cursor-pointer shrink-0" ${isChecked ? "checked" : ""}>
         <span class="text-xs font-bold text-slate-800 truncate">${fest}</span>
       </label>
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+        ${photoThumbHtml}
+        <button type="button" class="btn-upload-event-photo text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+          hasExactPhoto
+            ? "bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 shadow-xs"
+            : "bg-pink-600 hover:bg-pink-700 text-white border-pink-600 shadow-xs"
+        }">${photoBtnText}</button>
         <button type="button" class="btn-pick-event-titles text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg border transition cursor-pointer ${
           isChecked
             ? "bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600 shadow-xs"
@@ -4452,6 +4471,18 @@ function renderStatusFestivalCheckboxes(existingShareFestivals = null) {
         openEventTitlesPickerModal(fest);
       }
     };
+    const photoBtn = wrapper.querySelector(".btn-upload-event-photo");
+    if (photoBtn) {
+      photoBtn.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!dayDateStr) {
+          showAlert(uiStr("कृपया आधी वैध तारीख निवडा.", "Please select a valid date first.", "कृपया पहले मान्य तिथि चुनें।"), "amber");
+          return;
+        }
+        openStatusPhotoModalForDayEvent(dayDateStr, fest);
+      };
+    }
     const pickBtn = wrapper.querySelector(".btn-pick-event-titles");
     if (pickBtn) {
       pickBtn.onclick = e => {
@@ -8139,6 +8170,11 @@ function findMatchingPhotoItemJS(dateStr, eventStr) {
   const items = activeStatusPhotosManifest?.items || [];
   const norm = s => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
   const rawN = norm(eventStr);
+function findMatchingPhotoItemInManifest(manifest, dateStr, eventStr) {
+  const items = manifest?.items || [];
+  if (items.length === 0) return null;
+  const norm = s => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const rawN = norm(eventStr);
   const cleanN = norm(cleanEventNameJS(eventStr));
   const sameEv = cand => {
     const cr = norm(cand);
@@ -8149,13 +8185,19 @@ function findMatchingPhotoItemJS(dateStr, eventStr) {
          items.find(it => !!it.repeat_yearly && sameEv(it.event)) || null;
 }
 
-function getStatusPhotoPreviewUrl(item) {
+function findMatchingPhotoItemJS(dateStr, eventStr) {
+  return findMatchingPhotoItemInManifest(activeStatusPhotosManifest, dateStr, eventStr);
+}
+
+function getStatusPhotoPreviewUrl(item, lang = activeLang) {
   if (!item) return null;
   const fName = item.file_name;
-  if (pendingStatusPhotoUploads[fName]) {
-    return `data:image/png;base64,${pendingStatusPhotoUploads[fName]}`;
+  const b = (lang === activeLang) ? null : langBuckets[lang];
+  const pending = b ? (b.pendingStatusPhotoUploads || {}) : pendingStatusPhotoUploads;
+  if (pending[fName]) {
+    return `data:image/png;base64,${pending[fName]}`;
   }
-  const dataPrefix = getLangDataPrefix();
+  const dataPrefix = getLangDataPrefix(lang);
   if (isLocalDashboardHost()) return `data/${dataPrefix}${fName}?t=${Date.now()}`;
   return `https://veddindarshikadata.pages.dev/${dataPrefix}${fName}?t=${Date.now()}`;
 }
@@ -8829,18 +8871,9 @@ function downloadSpMainCardPng() {
 function switchSpSubTab(tab) {
   spActiveSubTab = tab;
   const previewWrap = document.getElementById("spSubTabPreview");
-  const manageWrap = document.getElementById("spSubTabManage");
-  const btnPrev = document.getElementById("btnSpSubTabPreview");
-  const btnMng = document.getElementById("btnSpSubTabManage");
-  if (previewWrap) previewWrap.classList.toggle("hidden", tab !== "preview");
-  if (manageWrap) manageWrap.classList.toggle("hidden", tab !== "manage");
-  if (btnPrev) btnPrev.className = tab === "preview"
-    ? "px-4 py-2 text-xs font-extrabold rounded-xl bg-pink-700 text-white shadow-sm cursor-pointer"
-    : "px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer";
-  if (btnMng) btnMng.className = tab === "manage"
-    ? "px-4 py-2 text-xs font-extrabold rounded-xl bg-pink-700 text-white shadow-sm cursor-pointer"
-    : "px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer";
-  if (tab === "manage") renderSpManageGrid();
+function switchSpSubTab(tab) {
+  spActiveSubTab = "manage";
+  renderSpManageGrid();
 }
 
 function renderSpManageGrid() {
@@ -8866,9 +8899,9 @@ function renderSpManageGrid() {
 
   if (items.length === 0) {
     grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 text-xs font-semibold">${uiStr(
-      `अजून कोणताही स्टेटस फोटो अपलोड केलेला नाही. "🎨 कार्ड जनरेटर व लाइव प्रीव्ह्यू" टॅबमध्ये इव्हेंटखालील "📸 या इव्हेंटसाठी फोटो अपलोड करा" बटणावर क्लिक करा.`,
-      `No status photos uploaded yet. Click "📸 Upload Photo for This Event" below the event in the "🎨 Card Generator & Live Preview" tab.`,
-      `अभी तक कोई स्टेटस फ़ोटो अपलोड नहीं किया गया है। "🎨 कार्ड जनरेटर व लाइव प्रीव्यू" टैब में प्रसंग के नीचे "📸 इस प्रसंग के लिए फ़ोटो अपलोड करें" पर क्लिक करें।`
+      `अजून कोणताही स्टेटस फोटो अपलोड केलेला नाही. कॅलेंडरमध्ये दिवसावर क्लिक करून प्रत्येक इव्हेंटसमोरील "📸 फोटो अपलोड" बटणावर क्लिक करा.`,
+      `No status photos uploaded yet. Click any day in the calendar and use the "📸 Upload Photo" button next to any event.`,
+      `अभी तक कोई स्टेटस फ़ोटो अपलोड नहीं किया गया है। कैलेंडर में किसी भी दिन पर क्लिक करें और प्रसंग के सामने "📸 फ़ोटो अपलोड" बटन दबाएं।`
     )}</div>`;
     return;
   }
@@ -8902,12 +8935,15 @@ function renderSpManageGrid() {
   }).join("");
 }
 
-function updateSpModalContextBanner(dateStr, eventName, lockSelectors) {
+function updateSpModalContextBanner(dateStr, eventName, lockSelectors = true) {
   const banner = document.getElementById("spModalContextBanner");
   const fields = document.getElementById("spModalSelectorFields");
+  const yText = document.getElementById("spModalContextYearText");
   const dText = document.getElementById("spModalContextDateText");
   const eText = document.getElementById("spModalContextEventText");
-  if (dText) dText.textContent = uiStr(`📅 दिनांक: ${toMarathiDigits(dateStr || "")}`, `📅 Date: ${dateStr || ""}`, `📅 दिनांक: ${toMarathiDigits(dateStr || "")}`);
+  const yrPart = (dateStr || "").split("-")[0] || "";
+  if (yText) yText.textContent = yrPart ? toMarathiDigits(yrPart) : "-";
+  if (dText) dText.textContent = dateStr ? toMarathiDigits(dateStr) : "-";
   if (eText) eText.textContent = eventName || uiStr("दिनविशेष", "Special Day", "विशेष दिवस");
   if (banner) banner.classList.toggle("hidden", !lockSelectors);
   if (fields) fields.classList.toggle("hidden", !!lockSelectors);
@@ -9114,11 +9150,230 @@ function openStatusPhotoModalForSelectedContext() {
 window.openStatusPhotoModalForEdit = async function(itemId) {
   const item = (activeStatusPhotosManifest?.items || []).find(it => it.id === itemId);
   if (!item) return;
+async function ensureLangCalendarYearData(lang, year) {
+  if (lang === activeLang) {
+    return calendarDataCache[year] || [];
+  }
+  const b = langBuckets[lang] || (langBuckets[lang] = createEmptyLangBucket(lang));
+  if (Array.isArray(b.calendarDataCache[year]) && b.calendarDataCache[year].length > 0) {
+    return b.calendarDataCache[year];
+  }
+  try {
+    const draftRaw = localStorage.getItem(lsKey(`draft_calendar_${year}`, lang));
+    if (draftRaw) {
+      const parsed = JSON.parse(draftRaw);
+      if (Array.isArray(parsed)) {
+        b.calendarDataCache[year] = parsed;
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  const data = await fetchDashboardDataFile(`calendar_data_${year}.json`, "json", lang)
+    || await fetchDashboardDataFile(`calendar_data_${year}.enc`, "enc", lang)
+    || [];
+  if (Array.isArray(data)) b.calendarDataCache[year] = data;
+  return Array.isArray(data) ? data : [];
+}
+
+async function ensureLangStatusPhotosManifest(lang) {
+  if (lang === activeLang) {
+    return activeStatusPhotosManifest || { version: 1, last_updated: "", items: [] };
+  }
+  const b = langBuckets[lang] || (langBuckets[lang] = createEmptyLangBucket(lang));
+  if (b.activeStatusPhotosManifest && Array.isArray(b.activeStatusPhotosManifest.items) && (b.hasStatusPhotosChanges || b.activeStatusPhotosManifest.items.length > 0)) {
+    return b.activeStatusPhotosManifest;
+  }
+  try {
+    const draftRaw = localStorage.getItem(lsKey("draft_status_photos_manifest", lang));
+    if (draftRaw) {
+      const parsed = JSON.parse(draftRaw);
+      if (parsed && Array.isArray(parsed.items)) {
+        b.activeStatusPhotosManifest = parsed;
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  const loaded = await fetchDashboardDataFile("status_photos_manifest.json", "json", lang);
+  if (loaded && Array.isArray(loaded.items)) {
+    b.activeStatusPhotosManifest = loaded;
+    return loaded;
+  }
+  return b.activeStatusPhotosManifest || { version: 1, last_updated: "", items: [] };
+}
+
+function getAllFestivalsForDayObj(dayObj) {
+  if (!dayObj) return [];
+  const fests = Array.isArray(dayObj.festivals) ? dayObj.festivals : [];
+  const shareable = Array.isArray(dayObj.shareableFestivals) ? dayObj.shareableFestivals : [];
+  const combined = [];
+  [...fests, ...shareable].forEach(f => {
+    const s = (f || "").trim();
+    if (s && !combined.includes(s)) combined.push(s);
+  });
+  return combined;
+}
+
+let spModalLangRenderSeq = 0;
+async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceLang = activeLang) {
+  const container = document.getElementById("spModalLangCheckboxes");
+  const loadingBadge = document.getElementById("spModalLangLoadingBadge");
+  if (!container) return;
+
+  const seq = ++spModalLangRenderSeq;
+  const year = parseInt((dateStr || "").split("-")[0], 10) || currentYear;
+  const langs = [
+    { code: "mr", label: "मराठी (Marathi)" },
+    { code: "hi", label: "हिंदी (Hindi)" },
+    { code: "en", label: "English" }
+  ];
+
+  if (loadingBadge) loadingBadge.classList.remove("hidden");
+  container.innerHTML = langs.map(l => `
+    <div class="flex items-center justify-between gap-2 bg-white/80 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+      <label class="flex items-center gap-2 font-bold text-slate-700">
+        <input type="checkbox" class="w-4 h-4 accent-emerald-700 rounded" ${l.code === sourceLang ? "checked" : ""} disabled>
+        <span>${l.label}</span>
+      </label>
+      <span class="text-slate-400 text-[10px]">⏳ ...</span>
+    </div>
+  `).join("");
+
+  const sourceYearData = await ensureLangCalendarYearData(sourceLang, year);
+  const sourceDay = sourceYearData.find(d => d.date === dateStr);
+  const sourceFests = getAllFestivalsForDayObj(sourceDay);
+  const sourceIdx = Math.max(0, sourceFests.indexOf(sourceEventName));
+
+  const results = await Promise.all(langs.map(async l => {
+    const [yrData, manifest] = await Promise.all([
+      ensureLangCalendarYearData(l.code, year),
+      ensureLangStatusPhotosManifest(l.code)
+    ]);
+    const dayObj = yrData.find(d => d.date === dateStr);
+    const fests = l.code === sourceLang
+      ? [sourceEventName]
+      : getAllFestivalsForDayObj(dayObj);
+    let matchedItem = null;
+    let defaultEvent = fests[sourceIdx] || fests[0] || "";
+    for (const f of fests) {
+      const m = findMatchingPhotoItemInManifest(manifest, dateStr, f);
+      if (m && m.date === dateStr) {
+        matchedItem = m;
+        defaultEvent = f;
+        break;
+      }
+    }
+    return { ...l, fests, defaultEvent, matchedItem };
+  }));
+
+  if (seq !== spModalLangRenderSeq) return;
+  if (loadingBadge) loadingBadge.classList.add("hidden");
+
+  container.innerHTML = results.map(r => {
+    const isSource = r.code === sourceLang;
+    const hasEvents = r.fests.length > 0;
+    const hasExisting = !!(r.matchedItem && r.matchedItem.date === dateStr);
+    const checked = isSource || hasExisting;
+
+    if (!hasEvents) {
+      return `
+        <div class="flex items-center justify-between gap-2 bg-slate-100/80 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] opacity-75">
+          <label class="flex items-center gap-2 font-bold text-slate-500">
+            <input type="checkbox" data-sp-lang="${r.code}" class="sp-lang-checkbox w-4 h-4 rounded" disabled>
+            <span>${r.label}</span>
+          </label>
+          <span class="text-[10px] font-semibold text-slate-500">${uiStr("या तारखेला इव्हेंट नाही", "No event on this date", "इस तिथि पर प्रसंग नहीं")}</span>
+        </div>
+      `;
+    }
+
+    const eventControl = r.fests.length > 1 && !isSource
+      ? `<select data-sp-lang-event="${r.code}" class="sp-lang-event-select bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5 text-[10.5px] font-bold text-slate-800 max-w-[180px] truncate">
+          ${r.fests.map(f => `<option value="${f.replace(/"/g, "&quot;")}" ${f === r.defaultEvent ? "selected" : ""}>${f}</option>`).join("")}
+        </select>`
+      : `<input type="hidden" data-sp-lang-event="${r.code}" class="sp-lang-event-select" value="${r.defaultEvent.replace(/"/g, "&quot;")}">
+         <span class="text-[10.5px] font-bold text-slate-700 truncate max-w-[180px]" title="${r.defaultEvent.replace(/"/g, "&quot;")}">${r.defaultEvent}</span>`;
+
+    const existingBadge = hasExisting
+      ? `<span class="text-[9.5px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md shrink-0">🖼️ ${uiStr("फोटो आहे", "Has photo", "फ़ोटो है")}</span>`
+      : "";
+
+    return `
+      <div class="flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 text-[11px]">
+        <label class="flex items-center gap-2 font-extrabold text-slate-800 cursor-pointer shrink-0">
+          <input type="checkbox" data-sp-lang="${r.code}" class="sp-lang-checkbox w-4 h-4 accent-emerald-700 rounded cursor-pointer" ${checked ? "checked" : ""}>
+          <span>${r.label}</span>
+        </label>
+        <div class="flex items-center gap-1.5 min-w-0 justify-end">
+          ${existingBadge}
+          ${eventControl}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.openStatusPhotoModalForDayEvent = async function(dateStr, eventName) {
+  if (!dateStr || !eventName) return;
+  const matched = findMatchingPhotoItemJS(dateStr, eventName);
+  if (matched && matched.date === dateStr) {
+    await window.openStatusPhotoModalForEdit(matched.id);
+    return;
+  }
+  editingStatusPhotoId = null;
+  spModalProcessedBase64 = null;
+  spModalLoadedImage = null;
+  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  syncSpModalCropControlsUI();
+  const titleEl = document.getElementById("spModalTitle");
+  if (titleEl) titleEl.textContent = uiStr("📸 इव्हेंटसाठी फोटो अपलोड करा", "📸 Upload Photo for Event", "📸 प्रसंग के लिए फ़ोटो अपलोड करें");
+  const fileInp = document.getElementById("spModalFileInput");
+  if (fileInp) fileInp.value = "";
+  const metaEl = document.getElementById("spModalImageMeta");
+  if (metaEl) metaEl.textContent = "";
+  const chkRepeat = document.getElementById("spModalRepeatYearly");
+  if (chkRepeat) chkRepeat.checked = false;
+  populateSpModalYearDatesAndEvents(dateStr, eventName);
+  updateSpModalContextBanner(dateStr, eventName, true);
+  renderSpModalLanguageCheckboxes(dateStr, eventName, activeLang);
+  document.getElementById("statusPhotoModal")?.classList.remove("hidden");
+};
+
+function openStatusPhotoModalForAdd() {
+  const dtSel = document.getElementById("spModalDate");
+  const evSel = document.getElementById("spModalEvent");
+  const dateStr = selectedDayData?.date || dtSel?.value || "";
+  const eventName = evSel?.value || "";
+  if (dateStr && eventName) {
+    window.openStatusPhotoModalForDayEvent(dateStr, eventName);
+    return;
+  }
+  editingStatusPhotoId = null;
+  spModalProcessedBase64 = null;
+  spModalLoadedImage = null;
+  spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  syncSpModalCropControlsUI();
+  const titleEl = document.getElementById("spModalTitle");
+  if (titleEl) titleEl.textContent = uiStr("📸 नवीन स्टेटस फोटो अपलोड करा", "📸 Upload New Status Photo", "📸 नया स्टेटस फ़ोटो अपलोड करें");
+  const fileInp = document.getElementById("spModalFileInput");
+  if (fileInp) fileInp.value = "";
+  const metaEl = document.getElementById("spModalImageMeta");
+  if (metaEl) metaEl.textContent = "";
+  const chkRepeat = document.getElementById("spModalRepeatYearly");
+  if (chkRepeat) chkRepeat.checked = false;
+  populateSpModalYearDatesAndEvents();
+  updateSpModalContextBanner(dtSel?.value || "", evSel?.value || "", false);
+  renderSpModalLanguageCheckboxes(dtSel?.value || "", evSel?.value || "", activeLang);
+  document.getElementById("statusPhotoModal")?.classList.remove("hidden");
+}
+
+window.openStatusPhotoModalForEdit = async function(itemId) {
+  const item = (activeStatusPhotosManifest?.items || []).find(it => it.id === itemId);
+  if (!item) return;
   editingStatusPhotoId = item.id;
   spModalProcessedBase64 = null;
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
   const titleEl = document.getElementById("spModalTitle");
-  if (titleEl) titleEl.textContent = uiStr("✏️ स्टेटस फोटो एडिट / क्रॉप करा", "✏️ Edit / Crop Status Photo", "✏️ स्टेटस फ़ोटो संपादित / क्रॉप करें");
+  if (titleEl) titleEl.textContent = uiStr("✏️ स्टेटस फोटो एडिट / बदला", "✏️ Edit / Change Status Photo", "✏️ स्टेटस फ़ोटो संपादित / बदलें");
   const fileInp = document.getElementById("spModalFileInput");
   if (fileInp) fileInp.value = "";
   const chkRepeat = document.getElementById("spModalRepeatYearly");
@@ -9137,6 +9392,7 @@ window.openStatusPhotoModalForEdit = async function(itemId) {
   }
   populateSpModalYearDatesAndEvents(item.date, item.event);
   updateSpModalContextBanner(item.date, item.event, true);
+  renderSpModalLanguageCheckboxes(item.date, item.event, activeLang);
   document.getElementById("statusPhotoModal")?.classList.remove("hidden");
 };
 
@@ -9158,8 +9414,7 @@ window.deleteStatusPhotoItem = function(itemId) {
   items.splice(idx, 1);
   saveStatusPhotosDraft();
   renderSpManageGrid();
-  refreshSpMainCardPreview();
-  populateSpPreviewEventSelector();
+  if (selectedDayData) renderStatusFestivalCheckboxes();
   showAlert(uiStr(
     "🗑️ फोटो डिलीट यादीत जोडला! बदल लागू करण्यासाठी वरून लोकल टेस्ट सेव्ह किंवा लाईव्ह पब्लिश करा.",
     "🗑️ Photo marked for deletion! Run Local Test Save or Publish Live above to apply.",
@@ -9167,7 +9422,7 @@ window.deleteStatusPhotoItem = function(itemId) {
   ), "amber");
 };
 
-function saveStatusPhotoModalItem() {
+async function saveStatusPhotoModalItem() {
   const dtSel = document.getElementById("spModalDate");
   const customDateInp = document.getElementById("spModalCustomDate");
   const evSel = document.getElementById("spModalEvent");
@@ -9183,6 +9438,21 @@ function saveStatusPhotoModalItem() {
   const existing = editingStatusPhotoId ? items.find(it => it.id === editingStatusPhotoId) : null;
   if (!existing && !spModalLoadedImage && !spModalProcessedBase64) {
     showAlert(uiStr("कृपया अपलोडसाठी फोटो फाइल निवडा!", "Please choose a photo file to upload!", "कृपया अपलोड के लिए फ़ोटो फ़ाइल चुनें!"), "red");
+    return;
+  }
+
+  const selectedLangTargets = [];
+  document.querySelectorAll("#spModalLangCheckboxes input.sp-lang-checkbox:checked").forEach(cb => {
+    const langCode = cb.getAttribute("data-sp-lang");
+    if (!langCode) return;
+    const evEl = document.querySelector(`#spModalLangCheckboxes [data-sp-lang-event="${langCode}"]`);
+    const targetEv = (evEl?.value || (langCode === activeLang ? effectiveEvent : "")).trim();
+    if (targetEv) {
+      selectedLangTargets.push({ lang: langCode, event: targetEv });
+    }
+  });
+  if (selectedLangTargets.length === 0) {
+    showAlert(uiStr("कृपया किमान एक भाषा निवडा!", "Please select at least one language!", "कृपया कम से कम एक भाषा चुनें!"), "red");
     return;
   }
 
@@ -9210,46 +9480,84 @@ function saveStatusPhotoModalItem() {
     }
   }
 
+  // If copying an existing server photo to another language without re-cropping, extract base64 if needed
+  let sharedImageBase64 = spModalProcessedBase64;
+  if (!sharedImageBase64 && spModalLoadedImage && selectedLangTargets.some(t => t.lang !== activeLang)) {
+    try {
+      const baked = bakeCroppedStatusPhotoMeta(spModalLoadedImage, spModalCropState);
+      if (baked.kb <= SP_MAX_FILE_KB) sharedImageBase64 = baked.b64;
+    } catch (_) {}
+  }
+
   const nowIso = new Date().toISOString().slice(0, 10);
-  let fileName = existing ? existing.file_name : `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${Date.now()}.png`;
-  if (spModalProcessedBase64) {
-    if (existing && existing.file_name && existing.file_name !== fileName) {
-      pendingStatusPhotoDeletes.add(existing.file_name);
+  const stamp = Date.now();
+  const repeatYearlyVal = !!chkRepeat?.checked;
+
+  for (const target of selectedLangTargets) {
+    const isCurrent = target.lang === activeLang;
+    const manifest = isCurrent
+      ? activeStatusPhotosManifest
+      : await ensureLangStatusPhotosManifest(target.lang);
+    const targetItems = manifest.items || (manifest.items = []);
+    const b = isCurrent ? null : (langBuckets[target.lang] || (langBuckets[target.lang] = createEmptyLangBucket(target.lang)));
+    const uploadsMap = isCurrent ? pendingStatusPhotoUploads : (b.pendingStatusPhotoUploads || (b.pendingStatusPhotoUploads = {}));
+    const deletesSet = isCurrent ? pendingStatusPhotoDeletes : (b.pendingStatusPhotoDeletes || (b.pendingStatusPhotoDeletes = new Set()));
+
+    const targetExisting = (isCurrent && existing)
+      ? existing
+      : targetItems.find(it => (it.date || "").trim() === effectiveDate && (it.event || "").trim().toLowerCase() === target.event.toLowerCase());
+
+    let fileName = targetExisting
+      ? targetExisting.file_name
+      : `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${stamp}.png`;
+
+    if (sharedImageBase64) {
+      if (targetExisting && targetExisting.file_name) {
+        delete uploadsMap[targetExisting.file_name];
+        deletesSet.add(targetExisting.file_name);
+      }
+      fileName = `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${stamp}.png`;
+      deletesSet.delete(fileName);
+      uploadsMap[fileName] = sharedImageBase64;
     }
-    if (existing) {
-      pendingStatusPhotoDeletes.add(existing.file_name);
-      fileName = `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${Date.now()}.png`;
+
+    if (targetExisting) {
+      targetExisting.date = effectiveDate;
+      targetExisting.event = target.event;
+      targetExisting.file_name = fileName;
+      targetExisting.repeat_yearly = repeatYearlyVal;
+      targetExisting.updated_at = nowIso;
+    } else {
+      targetItems.push({
+        id: `sp_${stamp}_${target.lang}`,
+        date: effectiveDate,
+        event: target.event,
+        file_name: fileName,
+        repeat_yearly: repeatYearlyVal,
+        updated_at: nowIso
+      });
     }
-    pendingStatusPhotoDeletes.delete(fileName);
-    pendingStatusPhotoUploads[fileName] = spModalProcessedBase64;
+
+    if (isCurrent) {
+      saveStatusPhotosDraft();
+    } else {
+      b.activeStatusPhotosManifest = manifest;
+      b.hasStatusPhotosChanges = true;
+      try {
+        localStorage.setItem(lsKey("draft_status_photos_manifest", target.lang), JSON.stringify(manifest));
+      } catch (_) {}
+      setHasUnsavedChanges(true, target.lang);
+    }
   }
 
-  if (existing) {
-    existing.date = effectiveDate;
-    existing.event = effectiveEvent;
-    existing.file_name = fileName;
-    existing.repeat_yearly = !!chkRepeat?.checked;
-    existing.updated_at = nowIso;
-  } else {
-    items.push({
-      id: `sp_${Date.now()}`,
-      date: effectiveDate,
-      event: effectiveEvent,
-      file_name: fileName,
-      repeat_yearly: !!chkRepeat?.checked,
-      updated_at: nowIso
-    });
-  }
-
-  saveStatusPhotosDraft();
   document.getElementById("statusPhotoModal")?.classList.add("hidden");
   renderSpManageGrid();
-  populateSpPreviewEventSelector();
-  refreshSpMainCardPreview();
+  if (selectedDayData) renderStatusFestivalCheckboxes();
+  const savedLangLabels = selectedLangTargets.map(t => t.lang.toUpperCase()).join(", ");
   showAlert(uiStr(
-    "✅ स्टेटस फोटो जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.",
-    "✅ Status photo saved! Click Local Test Save or Publish Live above to sync to the app.",
-    "✅ स्टेटस फ़ोटो सेव हुआ! ऐप में भेजने के लिए ऊपर लोकल टेस्ट सेव या लाइव पब्लिश करें।"
+    `✅ स्टेटस फोटो (${savedLangLabels}) साठी जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.`,
+    `✅ Status photo saved for (${savedLangLabels})! Click Local Test Save or Publish Live above to sync to the app.`,
+    `✅ स्टेटस फ़ोटो (${savedLangLabels}) के लिए सेव हुआ! ऐप में भेजने के लिए ऊपर लोकल टेस्ट सेव या लाइव पब्लिश करें।`
   ), "green");
 }
 
@@ -9294,31 +9602,12 @@ function bindSpCircleCropInteractions() {
 
 let spUiListenersBound = false;
 function initStatusPhotosSectionUI() {
-  populateSpPreviewSelectors();
   if (!spUiListenersBound) {
     spUiListenersBound = true;
     initEventTitlesModalUI();
-    document.getElementById("btnSpManageEventTitles")?.addEventListener("click", () => {
-      openEventTitlesPickerModal(document.getElementById("spPreviewEvent")?.value || "");
-    });
-    document.getElementById("btnSpUploadForSelectedEvent")?.addEventListener("click", openStatusPhotoModalForSelectedContext);
-    document.getElementById("btnSpToggleSelectors")?.addEventListener("click", () => {
-      document.getElementById("spModalSelectorFields")?.classList.toggle("hidden");
-    });
     document.getElementById("btnCloseStatusPhotoModal")?.addEventListener("click", () => document.getElementById("statusPhotoModal")?.classList.add("hidden"));
     document.getElementById("btnCancelStatusPhotoModal")?.addEventListener("click", () => document.getElementById("statusPhotoModal")?.classList.add("hidden"));
     document.getElementById("btnSaveStatusPhotoModal")?.addEventListener("click", saveStatusPhotoModalItem);
-
-    document.getElementById("btnSpSubTabPreview")?.addEventListener("click", () => switchSpSubTab("preview"));
-    document.getElementById("btnSpSubTabManage")?.addEventListener("click", () => switchSpSubTab("manage"));
-
-    document.getElementById("spPreviewYear")?.addEventListener("change", populateSpPreviewSelectors);
-    document.getElementById("spPreviewDate")?.addEventListener("change", populateSpPreviewEventSelector);
-    document.getElementById("btnSpRefreshPreview")?.addEventListener("click", refreshSpMainCardPreview);
-    document.getElementById("btnSpDownloadFullCard")?.addEventListener("click", downloadSpMainCardPng);
-    ["spPreviewSalutation", "spPreviewGreeting", "spPreviewSenderName"].forEach(id => {
-      document.getElementById(id)?.addEventListener("input", refreshSpMainCardPreview);
-    });
 
     document.getElementById("spManageSearchInput")?.addEventListener("input", renderSpManageGrid);
     document.getElementById("spManageYearFilter")?.addEventListener("change", renderSpManageGrid);
@@ -9349,7 +9638,6 @@ function initStatusPhotosSectionUI() {
     });
     bindSpCircleCropInteractions();
   }
-  switchSpSubTab(spActiveSubTab);
-  refreshSpMainCardPreview();
+  renderSpManageGrid();
 }
 

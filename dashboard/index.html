@@ -389,6 +389,15 @@
             </div>
             <input type="checkbox" id="cfgEnableGoldSilver" class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500">
           </label>
+
+          <!-- Ved Panchang Mitra AI Assistant Tab Toggle -->
+          <label class="flex items-center justify-between p-3.5 bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200 rounded-xl cursor-pointer transition">
+            <div>
+              <span data-i18n="flag_ai_mitra_title" class="text-xs font-bold text-indigo-950 block">🤖 "वेद पंचांग मित्र" AI असिस्टंट टॅब (enable_ai_mitra)</span>
+              <span data-i18n="flag_ai_mitra_sub" class="text-[11px] text-indigo-700 block">बॉटम नॅव्हिगेशन बार मधील "वेद मित्र" AI टॅब</span>
+            </div>
+            <input type="checkbox" id="cfgEnableAiMitra" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500">
+          </label>
         </div>
       </div>
     </div> <!-- END OF sectionCalendar -->
@@ -678,100 +687,22 @@
 
     <!-- STATUS PHOTOS SECTION (स्टेटस फोटो व 1728x2466 कार्ड जनरेटर) -->
     <div id="sectionStatusPhotos" class="space-y-5 hidden">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-2">
         <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-pink-50 text-pink-700 border border-pink-200 flex items-center justify-center text-2xl shadow-sm">
               📸
             </div>
             <div>
-              <h2 data-i18n="sp_heading" class="text-lg font-extrabold text-slate-800">स्टेटस फोटो व्यवस्थापन व कार्ड जनरेटर (1728 × 2466)</h2>
-              <p data-i18n="sp_subtitle" class="text-xs text-slate-500">सर्व्हरवर उपलब्ध फोटोच ॲपमध्ये दिसतात; येथून डिलीट केल्यास ॲपमधूनही फोटो काढला जातो.</p>
+              <h2 data-i18n="sp_heading" class="text-lg font-extrabold text-slate-800">अपलोड केलेले इव्हेंट फोटो (Manage / Edit / Delete)</h2>
+              <p data-i18n="sp_subtitle" class="text-xs text-slate-500">सर्व्हरवर उपलब्ध फोटोच ॲपमध्ये दिसतात; नवीन फोटो अपलोड करण्यासाठी कॅलेंडरमधील दिवसावर क्लिक करून प्रत्येक इव्हेंटसमोरील '📸 फोटो अपलोड' बटण वापरा.</p>
             </div>
           </div>
-        </div>
-
-        <!-- Sub-tabs -->
-        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-          <button id="btnSpSubTabPreview" type="button" data-i18n="sp_subtab_preview" class="px-4 py-2 text-xs font-extrabold rounded-xl bg-pink-700 text-white shadow-sm cursor-pointer">
-            🎨 कार्ड जनरेटर व लाइव प्रीव्ह्यू
-          </button>
-          <button id="btnSpSubTabManage" type="button" data-i18n="sp_subtab_manage" class="px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer">
-            🗂️ सर्व तारखांचे फोटो मॅनेज करा (Edit / Delete)
-          </button>
         </div>
       </div>
 
-      <!-- Sub-tab 1: Card Generator & Live Preview -->
-      <div id="spSubTabPreview" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3 text-xs">
-          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5"><span>🎛️</span> <span data-i18n="sp_card_details_heading">प्रसंग व कार्ड तपशील निवडा</span></h3>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label data-i18n="sp_lbl_year" class="block font-bold text-slate-700 mb-1">वर्ष निवडा</label>
-              <select id="spPreviewYear" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
-            </div>
-            <div>
-              <label data-i18n="sp_lbl_date" class="block font-bold text-slate-700 mb-1">सण / विशेष तारीख</label>
-              <select id="spPreviewDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
-            </div>
-          </div>
-
-          <div>
-            <label data-i18n="sp_lbl_event" class="block font-bold text-slate-700 mb-1">इव्हेंट:</label>
-            <input type="hidden" id="spPreviewEvent" value="">
-            <div id="spPreviewEventText" class="w-full bg-pink-50/70 border border-pink-200 rounded-xl px-3 py-2 font-extrabold text-pink-950 text-xs leading-relaxed"></div>
-            <div id="spPreviewEventChips" class="hidden flex flex-wrap gap-1.5 mt-1.5"></div>
-            <button id="btnSpUploadForSelectedEvent" type="button" class="mt-2 w-full py-2 px-3 bg-pink-700 hover:bg-pink-800 text-white font-extrabold rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5 text-xs">
-              <span>📸</span>
-              <span id="btnSpUploadForSelectedEventLabel">या इव्हेंटसाठी फोटो अपलोड करा</span>
-            </button>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label data-i18n="sp_lbl_salutation" class="block font-bold text-slate-700">शीर्षक ओळ (सोनेरी हेडर)</label>
-              <button id="btnSpManageEventTitles" type="button" data-i18n="sp_btn_manage_titles" class="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-0.5 rounded-lg cursor-pointer">
-                🏷️ मास्टर / इव्हेंट शीर्षके
-              </button>
-            </div>
-            <input type="text" id="spPreviewSalutation" data-i18n-ph="sp_ph_salutation" placeholder="रिक्त ठेवल्यास कार्डवर ओळ दिसणार नाही" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
-            <div id="spPreviewTitleChips" class="flex flex-wrap gap-1.5 mt-1.5"></div>
-          </div>
-
-          <div>
-            <label data-i18n="sp_lbl_greeting" class="block font-bold text-slate-700 mb-1">संदेश मजकूर</label>
-            <textarea id="spPreviewGreeting" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5"></textarea>
-          </div>
-
-          <div>
-            <label data-i18n="sp_lbl_sender" class="block font-bold text-slate-700 mb-1">शुभेच्छुक / अभिवादक नाव</label>
-            <input type="text" id="spPreviewSenderName" data-i18n-ph="sp_ph_sender" placeholder="उदा. ऋषिकेश ठक व परिवार" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-
-          <div class="flex flex-wrap gap-2 pt-2">
-            <button id="btnSpRefreshPreview" type="button" data-i18n="sp_btn_refresh" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl border border-slate-300 cursor-pointer">
-              🔄 प्रीव्ह्यू रिफ्रेश
-            </button>
-            <button id="btnSpDownloadFullCard" type="button" data-i18n="sp_btn_download" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow cursor-pointer">
-              ⬇️ 1728×2466 PNG डाउनलोड
-            </button>
-          </div>
-          <p id="spPreviewPhotoStatus" class="text-[11px] font-semibold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></p>
-        </div>
-
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col items-center">
-          <div class="w-full flex items-center justify-between mb-3">
-            <span data-i18n="sp_live_preview_title" class="text-xs font-extrabold text-slate-700">📱 लाइव कार्ड प्रीव्ह्यू (1728 × 2466 px • 32-bit PNG)</span>
-            <span data-i18n="sp_live_preview_badge" class="text-[11px] font-bold text-pink-700 bg-pink-50 border border-pink-200 px-2.5 py-0.5 rounded-full">ॲप डिझाइन 1:1 मॅच</span>
-          </div>
-          <canvas id="spMainCardPreviewCanvas" width="1728" height="2466" class="w-full max-w-[360px] rounded-2xl shadow-xl border border-slate-300 bg-slate-900"></canvas>
-        </div>
-      </div>
-
-      <!-- Sub-tab 2: Manage All Dates Photos -->
-      <div id="spSubTabManage" class="hidden space-y-4">
+      <!-- Manage All Uploaded Event Photos -->
+      <div id="spSubTabManage" class="space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="spManageSearchInput" data-i18n-ph="sp_manage_search_ph" placeholder="तारीख किंवा इव्हेंटचे नाव शोधा..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium w-56 focus:outline-none focus:border-pink-600">
@@ -1747,16 +1678,36 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-6 space-y-3">
-            <!-- निवडलेल्या इव्हेंटचा सारांश (इव्हेंटखालील बटणावरून आल्यास पुन्हा निवडायची गरज नाही) -->
-            <div id="spModalContextBanner" class="hidden bg-pink-50 border border-pink-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p id="spModalContextDateText" class="text-[11px] font-bold text-pink-700"></p>
-                <p id="spModalContextEventText" class="text-xs font-extrabold text-slate-900 truncate"></p>
+            <!-- लॉक केलेले वर्ष, दिनांक व इव्हेंट (Non-Editable) -->
+            <div id="spModalContextBanner" class="bg-pink-50 border border-pink-200 rounded-2xl p-3 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-white/90 border border-pink-200/80 rounded-xl px-2.5 py-1.5">
+                  <span class="block text-[10px] font-bold text-pink-700" data-i18n="sp_lbl_year">वर्ष (Locked)</span>
+                  <span id="spModalContextYearText" class="text-xs font-extrabold text-slate-900"></span>
+                </div>
+                <div class="bg-white/90 border border-pink-200/80 rounded-xl px-2.5 py-1.5">
+                  <span class="block text-[10px] font-bold text-pink-700" data-i18n="sp_modal_lbl_date">दिनांक (Locked)</span>
+                  <span id="spModalContextDateText" class="text-xs font-extrabold text-slate-900"></span>
+                </div>
               </div>
-              <button id="btnSpToggleSelectors" type="button" data-i18n="sp_btn_change" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-pink-300 text-pink-700 hover:bg-pink-100 shrink-0 cursor-pointer">✏️ बदला</button>
+              <div class="bg-white/90 border border-pink-200/80 rounded-xl px-2.5 py-1.5">
+                <span class="block text-[10px] font-bold text-pink-700" data-i18n="sp_lbl_event">इव्हेंट (Locked)</span>
+                <p id="spModalContextEventText" class="text-xs font-extrabold text-slate-900"></p>
+              </div>
             </div>
 
-            <div id="spModalSelectorFields" class="space-y-3">
+            <!-- ३ भाषांचे चेकबॉक्स (मराठी / हिंदी / इंग्रजी) -->
+            <div id="spModalLangSyncBox" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="spModalLangSyncTitle" class="text-xs font-extrabold text-emerald-950">🌐 कोणत्या भाषांमध्ये हा फोटो दाखवायचा?</span>
+                <span id="spModalLangLoadingBadge" class="hidden text-[10px] font-bold text-emerald-700">⏳ तपासत आहे...</span>
+              </div>
+              <div id="spModalLangCheckboxes" class="space-y-1.5">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+            <div id="spModalSelectorFields" class="hidden space-y-3">
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label data-i18n="sp_lbl_year" class="block font-bold text-slate-700 mb-1">वर्ष निवडा</label>
