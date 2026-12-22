@@ -1,5 +1,5 @@
 {
-  "version": 150,
+  "version": 151,
   "last_updated": "2026-12-22",
   "active_years": [
     2026,
@@ -134,5 +134,6 @@
   },
   "enable_ai_mitra": false,
   "whatsapp_photos_version": 2,
-  "whatsapp_photos_file": "marathi/whatsappphoto/manifest.json"
+  "whatsapp_photos_file": "marathi/whatsappphoto/manifest.json",
+  "enable_status_photo_tab": false
 }
