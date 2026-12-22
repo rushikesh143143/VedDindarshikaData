@@ -1,11 +1,17 @@
 {
-  "version": 3,
+  "version": 4,
   "last_updated": "2026-12-22",
   "categories": [
     {
       "id": "cat_1797949634406",
       "name": "दिवाळी",
       "order": 1,
+      "enabled": true
+    },
+    {
+      "id": "cat_1797963426701",
+      "name": "धार्मिक",
+      "order": 2,
       "enabled": true
     }
   ],
@@ -18,6 +24,17 @@
       "width": 800,
       "height": 800,
       "size_kb": 25,
+      "enabled": true,
+      "updated_at": "2026-12-22"
+    },
+    {
+      "id": "wp_1797963744591",
+      "category_id": "cat_1797963426701",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1797963744591.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 108,
       "enabled": true,
       "updated_at": "2026-12-22"
     }
