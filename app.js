@@ -10661,6 +10661,9 @@ function renderWhatsappPhotosSection() {
       ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✓ ${uiStr("सुरू", "Active", "सक्रिय")}</span>`
       : `<span class="text-[10px] font-extrabold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">${uiStr("लपवलेला", "Hidden", "छिपा हुआ")}</span>`;
     const kbText = it.size_kb ? `${toMarathiDigits(it.size_kb)} KB` : "WebP";
+    const tagsHtml = Array.isArray(it.event_tags) && it.event_tags.length > 0
+      ? `<div class="flex flex-wrap gap-1 mt-1.5">${it.event_tags.slice(0, 4).map(t => `<span class="text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded-full">📅 ${escapeHtml(t)}</span>`).join("")}</div>`
+      : "";
     return `
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
         <div class="relative aspect-square bg-slate-100 overflow-hidden">
@@ -10671,6 +10674,7 @@ function renderWhatsappPhotosSection() {
         <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
           <div>
             <h4 class="text-xs font-extrabold text-slate-800 line-clamp-2">${escapeHtml(it.title || "—")}</h4>
+            ${tagsHtml}
             <p class="text-[10px] text-slate-400 mt-1 font-mono truncate">${it.width || WP_TARGET_SIZE}×${it.height || WP_TARGET_SIZE} • ${kbText} • ${escapeHtml(it.file_name)}</p>
           </div>
           <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-2">
@@ -11078,6 +11082,52 @@ function refreshWpModalPreviewsFromImage() {
   }
 }
 
+const WP_QUICK_EVENT_TAGS = {
+  mr: ["एकादशी", "संकष्टी", "पौर्णिमा", "अमावास्या", "दत्त जयंती", "दिवाळी", "दसरा", "गुढीपाडवा", "महाशिवरात्री", "होळी", "मकर संक्रांत", "गणेशोत्सव"],
+  en: ["Ekadashi", "Sankashti", "Purnima", "Amavasya", "Datta Jayanti", "Diwali", "Dussehra", "Gudhi Padwa", "Mahashivratri", "Holi", "Makar Sankranti", "Ganeshotsav"],
+  hi: ["एकादशी", "संकष्टी", "पूर्णिमा", "अमावस्या", "दत्त जयंती", "दिवाली", "दशहरा", "गुड़ी पड़वा", "महाशिवरात्रि", "होली", "मकर संक्रांति", "गणेशोत्सव"]
+};
+
+function parseWpEventTags(raw) {
+  const seen = new Set();
+  const out = [];
+  String(raw || "").split(",").forEach(part => {
+    const t = part.trim();
+    const key = t.toLowerCase();
+    if (t && !seen.has(key)) {
+      seen.add(key);
+      out.push(t);
+    }
+  });
+  return out;
+}
+
+function renderWpModalEventTagChips() {
+  const wrap = document.getElementById("wpModalEventTagChips");
+  const input = document.getElementById("wpModalEventTagsInput");
+  if (!wrap || !input) return;
+  const currentSet = new Set(parseWpEventTags(input.value).map(t => t.toLowerCase()));
+  const preset = WP_QUICK_EVENT_TAGS[activeLang] || WP_QUICK_EVENT_TAGS.mr;
+  wrap.innerHTML = preset.map(tag => {
+    const isActive = currentSet.has(tag.toLowerCase());
+    const cls = isActive
+      ? "bg-amber-700 text-white border-amber-800"
+      : "bg-white text-amber-900 border-amber-200 hover:bg-amber-100";
+    return `<button type="button" onclick="toggleWpQuickEventTag('${escapeHtml(tag)}')" class="px-2 py-1 text-[10px] font-bold rounded-full border transition cursor-pointer ${cls}">${isActive ? "✓ " : "+ "}${escapeHtml(tag)}</button>`;
+  }).join("");
+}
+
+window.toggleWpQuickEventTag = function(tag) {
+  const input = document.getElementById("wpModalEventTagsInput");
+  if (!input) return;
+  const tags = parseWpEventTags(input.value);
+  const idx = tags.findIndex(t => t.toLowerCase() === String(tag).toLowerCase());
+  if (idx >= 0) tags.splice(idx, 1);
+  else tags.push(tag);
+  input.value = tags.join(", ");
+  renderWpModalEventTagChips();
+};
+
 function openWpPhotoModalForNew(preferCatId = null) {
   editingWpPhotoId = null;
   wpModalLoadedImage = null;
@@ -11090,6 +11140,9 @@ function openWpPhotoModalForNew(preferCatId = null) {
   const targetCat = preferCatId || (wpActiveCategoryFilter !== "all" ? wpActiveCategoryFilter : null);
   populateWpModalCategorySelect(targetCat);
   document.getElementById("wpModalTitleInput").value = "";
+  const tagsEl = document.getElementById("wpModalEventTagsInput");
+  if (tagsEl) tagsEl.value = "";
+  renderWpModalEventTagChips();
   document.getElementById("wpModalEnabledChk").checked = true;
   document.getElementById("wpModalFitMode").value = "cover";
   const fileInp = document.getElementById("wpModalFileInput");
@@ -11120,6 +11173,9 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   document.getElementById("wpPhotoModalPathHint").textContent = `${getWhatsappDataPrefix(activeLang)}${item.file_name}`;
   populateWpModalCategorySelect(item.category_id);
   document.getElementById("wpModalTitleInput").value = item.title || "";
+  const tagsEl = document.getElementById("wpModalEventTagsInput");
+  if (tagsEl) tagsEl.value = Array.isArray(item.event_tags) ? item.event_tags.join(", ") : "";
+  renderWpModalEventTagChips();
   document.getElementById("wpModalEnabledChk").checked = item.enabled !== false;
   const fileInp = document.getElementById("wpModalFileInput");
   if (fileInp) fileInp.value = "";
@@ -11169,6 +11225,7 @@ window.deleteWpPhotoItem = function(photoId) {
 function saveWpPhotoFromModal(keepOpenForNext = false) {
   const catId = document.getElementById("wpModalCategorySelect")?.value || "";
   const title = (document.getElementById("wpModalTitleInput")?.value || "").trim();
+  const eventTags = parseWpEventTags(document.getElementById("wpModalEventTagsInput")?.value || "");
   const enabled = !!document.getElementById("wpModalEnabledChk")?.checked;
 
   if (!catId) {
@@ -11220,13 +11277,15 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
     existing.file_name = fileName;
     existing.enabled = enabled;
     existing.updated_at = nowIso;
+    if (eventTags.length > 0) existing.event_tags = eventTags;
+    else delete existing.event_tags;
     if (wpModalProcessedBase64) {
       existing.width = wpModalProcessedMeta.width;
       existing.height = wpModalProcessedMeta.height;
       existing.size_kb = wpModalProcessedMeta.size_kb;
     }
   } else {
-    items.push({
+    const newItem = {
       id: `wp_${stamp}`,
       category_id: catId,
       title,
@@ -11236,7 +11295,9 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
       size_kb: wpModalProcessedMeta.size_kb,
       enabled,
       updated_at: nowIso
-    });
+    };
+    if (eventTags.length > 0) newItem.event_tags = eventTags;
+    items.push(newItem);
   }
 
   wpActiveCategoryFilter = catId;
@@ -11248,6 +11309,9 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
     wpModalLoadedImage = null;
     wpModalProcessedBase64 = null;
     document.getElementById("wpModalTitleInput").value = "";
+    const tagsEl = document.getElementById("wpModalEventTagsInput");
+    if (tagsEl) tagsEl.value = "";
+    renderWpModalEventTagChips();
     const fileInp = document.getElementById("wpModalFileInput");
     if (fileInp) fileInp.value = "";
     refreshWpModalPreviewsFromImage();
@@ -11300,6 +11364,7 @@ function initWhatsappPhotosSectionUI() {
 
     document.getElementById("wpSearchInput")?.addEventListener("input", renderWhatsappPhotosSection);
     document.getElementById("wpStatusFilter")?.addEventListener("change", renderWhatsappPhotosSection);
+    document.getElementById("wpModalEventTagsInput")?.addEventListener("input", renderWpModalEventTagChips);
     document.getElementById("wpModalFitMode")?.addEventListener("change", refreshWpModalPreviewsFromImage);
     document.getElementById("wpModalFileInput")?.addEventListener("change", e => {
       const file = e.target.files?.[0];

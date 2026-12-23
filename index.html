@@ -2269,6 +2269,16 @@
           </div>
         </div>
 
+        <!-- Optional Event Tags for Smart Today/Upcoming Sorting in App -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label class="font-extrabold text-amber-950" for="wpModalEventTagsInput">📅 इव्हेंट टॅग्स (ऐच्छिक — सणानुसार फोटो आपोआप वर दिसतील)</label>
+            <span class="text-[10px] font-semibold text-amber-800">कॉमा (,) देऊन अनेक टॅग लिहा किंवा खाली क्लिक करा</span>
+          </div>
+          <input type="text" id="wpModalEventTagsInput" placeholder="उदा. एकादशी, संकष्टी, दत्त जयंती" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-amber-600">
+          <div id="wpModalEventTagChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
         <!-- Upload Box + Fit Mode + Enabled Toggle -->
         <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2313,6 +2323,6 @@
   </div>
 
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=170"></script>
+  <script src="app.js?v=171"></script>
 </body>
 </html>
