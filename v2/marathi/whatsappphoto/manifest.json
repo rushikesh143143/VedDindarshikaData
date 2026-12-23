@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "last_updated": "2026-12-23",
   "categories": [
     {
@@ -12,6 +12,12 @@
       "id": "cat_1797963426701",
       "name": "धार्मिक",
       "order": 2,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798040210447",
+      "name": "दत्त जयंती",
+      "order": 3,
       "enabled": true
     }
   ],
@@ -48,6 +54,104 @@
       "size_kb": 120,
       "enabled": true,
       "updated_at": "2026-12-23"
+    },
+    {
+      "id": "wp_1798040456454",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040456454.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 84,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798040484419",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040484419.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 46,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798040507652",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040507652.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 19,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798040519186",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040519186.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 123,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798040531719",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040531719.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 75,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798040616340",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040616340.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 92,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798040713725",
+      "category_id": "cat_1798040210447",
+      "title": "दत्त जयंती",
+      "file_name": "wp_1798040713725.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 33,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "दत्त जयंती"
+      ]
     }
   ]
 }
