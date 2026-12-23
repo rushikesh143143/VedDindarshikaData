@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "last_updated": "2026-12-23",
   "categories": [
     {
@@ -36,7 +36,7 @@
   "items": [
     {
       "id": "wp_1797991335431",
-      "category_id": "cat_1797963426701",
+      "category_id": "cat_1798040210447",
       "title": "दत्तजयंती",
       "file_name": "wp_1797991335431.webp",
       "width": 800,
@@ -131,10 +131,7 @@
       "height": 800,
       "size_kb": 87,
       "enabled": true,
-      "updated_at": "2026-12-23",
-      "event_tags": [
-        "मार्गशीष गुरुवार"
-      ]
+      "updated_at": "2026-12-23"
     },
     {
       "id": "wp_1798041396533",
@@ -145,10 +142,7 @@
       "height": 800,
       "size_kb": 98,
       "enabled": true,
-      "updated_at": "2026-12-23",
-      "event_tags": [
-        "गुरुवार"
-      ]
+      "updated_at": "2026-12-23"
     },
     {
       "id": "wp_1798041431025",
@@ -159,10 +153,40 @@
       "height": 800,
       "size_kb": 71,
       "enabled": true,
-      "updated_at": "2026-12-23",
-      "event_tags": [
-        "गुरुवार"
-      ]
+      "updated_at": "2026-12-23"
+    },
+    {
+      "id": "wp_1798048855738",
+      "category_id": "cat_1798041234359",
+      "title": "मार्गशीष तिसरा गुरुवार",
+      "file_name": "wp_1798048855738.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 89,
+      "enabled": true,
+      "updated_at": "2026-12-23"
+    },
+    {
+      "id": "wp_1798048864692",
+      "category_id": "cat_1798041234359",
+      "title": "मार्गशीष तिसरा गुरुवार",
+      "file_name": "wp_1798048864692.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 124,
+      "enabled": true,
+      "updated_at": "2026-12-23"
+    },
+    {
+      "id": "wp_1798048875719",
+      "category_id": "cat_1798041234359",
+      "title": "मार्गशीष तिसरा गुरुवार",
+      "file_name": "wp_1798048875719.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 105,
+      "enabled": true,
+      "updated_at": "2026-12-23"
     }
   ]
 }
