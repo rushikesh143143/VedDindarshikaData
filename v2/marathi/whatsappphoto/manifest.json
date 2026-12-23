@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "last_updated": "2026-12-23",
   "categories": [
     {
@@ -18,6 +18,18 @@
       "id": "cat_1798040210447",
       "name": "दत्त जयंती",
       "order": 3,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798041234359",
+      "name": "मार्गशीष गुरुवार",
+      "order": 4,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798041340165",
+      "name": "गुरुवार",
+      "order": 5,
       "enabled": true
     }
   ],
@@ -109,6 +121,48 @@
       "size_kb": 33,
       "enabled": true,
       "updated_at": "2026-12-23"
+    },
+    {
+      "id": "wp_1798041278309",
+      "category_id": "cat_1798041234359",
+      "title": "मार्गशीष गुरुवार",
+      "file_name": "wp_1798041278309.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 87,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "मार्गशीष गुरुवार"
+      ]
+    },
+    {
+      "id": "wp_1798041396533",
+      "category_id": "cat_1798041340165",
+      "title": "गुरुवार",
+      "file_name": "wp_1798041396533.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 98,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "गुरुवार"
+      ]
+    },
+    {
+      "id": "wp_1798041431025",
+      "category_id": "cat_1798041340165",
+      "title": "गुरुवार",
+      "file_name": "wp_1798041431025.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 71,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "गुरुवार"
+      ]
     }
   ]
 }
