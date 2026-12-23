@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "last_updated": "2026-12-23",
   "categories": [
     {
@@ -119,17 +119,6 @@
       "width": 800,
       "height": 800,
       "size_kb": 33,
-      "enabled": true,
-      "updated_at": "2026-12-23"
-    },
-    {
-      "id": "wp_1798041278309",
-      "category_id": "cat_1798041234359",
-      "title": "मार्गशीष गुरुवार",
-      "file_name": "wp_1798041278309.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 87,
       "enabled": true,
       "updated_at": "2026-12-23"
     },
