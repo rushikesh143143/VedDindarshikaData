@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "last_updated": "2026-12-23",
   "categories": [
     {
@@ -30,6 +30,12 @@
       "id": "cat_1798041340165",
       "name": "गुरुवार",
       "order": 5,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798049114957",
+      "name": "महापुरुष",
+      "order": 6,
       "enabled": true
     }
   ],
@@ -176,6 +182,48 @@
       "size_kb": 105,
       "enabled": true,
       "updated_at": "2026-12-23"
+    },
+    {
+      "id": "wp_1798049225733",
+      "category_id": "cat_1798049114957",
+      "title": "साने गुरुजी जयंती",
+      "file_name": "wp_1798049225733.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 78,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "साने गुरुजी जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798049261028",
+      "category_id": "cat_1798049114957",
+      "title": "साने गुरुजी जयंती",
+      "file_name": "wp_1798049261028.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 78,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "साने गुरुजी जयंती"
+      ]
+    },
+    {
+      "id": "wp_1798049305108",
+      "category_id": "cat_1798049114957",
+      "title": "साने गुरुजी जयंती",
+      "file_name": "wp_1798049305108.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 97,
+      "enabled": true,
+      "updated_at": "2026-12-23",
+      "event_tags": [
+        "साने गुरुजी जयंती"
+      ]
     }
   ]
 }
