@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "last_updated": "2026-12-22",
+  "version": 5,
+  "last_updated": "2026-12-23",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -37,6 +37,17 @@
       "size_kb": 108,
       "enabled": true,
       "updated_at": "2026-12-22"
+    },
+    {
+      "id": "wp_1797991335431",
+      "category_id": "cat_1797963426701",
+      "title": "दत्तजयंती",
+      "file_name": "wp_1797991335431.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 120,
+      "enabled": true,
+      "updated_at": "2026-12-23"
     }
   ]
 }
