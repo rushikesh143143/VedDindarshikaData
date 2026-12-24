@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "last_updated": "2026-12-24",
+  "categories": [
+    {
+      "id": "cat_1798111188639",
+      "name": "Christmas",
+      "order": 1,
+      "enabled": true
+    }
+  ],
+  "items": [
+    {
+      "id": "wp_1798111224646",
+      "category_id": "cat_1798111188639",
+      "title": "Christmas",
+      "file_name": "wp_1798111224646.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 102,
+      "enabled": true,
+      "updated_at": "2026-12-24",
+      "event_tags": [
+        "Christmas"
+      ]
+    },
+    {
+      "id": "wp_1798111348031",
+      "category_id": "cat_1798111188639",
+      "title": "Christmas",
+      "file_name": "wp_1798111348031.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 85,
+      "enabled": true,
+      "updated_at": "2026-12-24",
+      "event_tags": [
+        "Christmas"
+      ]
+    },
+    {
+      "id": "wp_1798111381891",
+      "category_id": "cat_1798111188639",
+      "title": "Christmas",
+      "file_name": "wp_1798111381891.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 109,
+      "enabled": true,
+      "updated_at": "2026-12-24",
+      "event_tags": [
+        "Christmas"
+      ]
+    }
+  ]
+}
