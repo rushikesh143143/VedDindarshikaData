@@ -11626,3 +11626,537 @@ function initWhatsappPhotosSectionUI() {
   renderWpUpcomingChecklist();
 }
 
+// ===================================================================
+// 📷 PANCHANG PHOTO IMPORT (Marathi Photo → Marathi / English / Hindi) — v173
+// ===================================================================
+const PT_GEMINI_KEY_LS = "ved_gemini_api_key";
+let ptImportPreviewLang = "mr";
+let ptImportDraftByLang = { mr: null, en: null, hi: null };
+let ptImportListenersBound = false;
+
+const PT_MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const PT_MONTH_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+const PT_MONTH_MR = ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"];
+
+const PT_WEEKDAY_TO_EN = {
+  "रवि": "Sun", "रविवार": "Sun",
+  "सोम": "Mon", "सोमवार": "Mon",
+  "मंगळ": "Tue", "मंगल": "Tue", "मंगळवार": "Tue",
+  "बुध": "Wed", "बुधवार": "Wed",
+  "गुरु": "Thu", "गुरू": "Thu", "गुरुवार": "Thu",
+  "शुक्र": "Fri", "शुक्रवार": "Fri",
+  "शनि": "Sat", "शनिवार": "Sat"
+};
+
+const PT_WEEKDAY_TO_HI = {
+  "रवि": "रवि", "रविवार": "रवि",
+  "सोम": "सोम", "सोमवार": "सोम",
+  "मंगळ": "मंगल", "मंगळवार": "मंगल",
+  "बुध": "बुध", "बुधवार": "बुध",
+  "गुरु": "गुरु", "गुरू": "गुरु", "गुरुवार": "गुरु",
+  "शुक्र": "शुक्र", "शुक्रवार": "शुक्र",
+  "शनि": "शनि", "शनिवार": "शनि"
+};
+
+const PT_TERMS_MR_TO_EN = {
+  // नक्षत्रे (२७)
+  "अश्विनी": "Ashwini", "भरणी": "Bharani", "कृत्तिका": "Krittika", "रोहिणी": "Rohini",
+  "मृग": "Mrigashira", "मृगशिरा": "Mrigashira", "मृगशीर्ष": "Mrigashira",
+  "आर्द्रा": "Ardra", "पुनर्वसू": "Punarvasu", "पुनर्वसु": "Punarvasu",
+  "पुष्य": "Pushya", "आश्लेषा": "Ashlesha", "मघा": "Magha",
+  "पूर्वा": "Purva Phalguni", "पूर्वा फाल्गुनी": "Purva Phalguni", "उत्तरा": "Uttara Phalguni", "उत्तरा फाल्गुनी": "Uttara Phalguni",
+  "हस्त": "Hasta", "चित्रा": "Chitra", "स्वाती": "Swati", "विशाखा": "Vishakha",
+  "अनुराधा": "Anuradha", "ज्येष्ठा": "Jyeshtha", "मूळ": "Mula", "मूल": "Mula",
+  "पूर्वाषाढा": "Purva Ashadha", "उत्तराषाढा": "Uttara Ashadha", "श्रवण": "Shravana",
+  "धनिष्ठा": "Dhanishta", "शततारका": "Shatabhisha", "शतभिषा": "Shatabhisha",
+  "पूर्वाभाद्रपदा": "Purva Bhadrapada", "उत्तराभाद्रपदा": "Uttara Bhadrapada", "रेवती": "Revati",
+  // योग (२७)
+  "विष्कंभ": "Vishkambha", "प्रीती": "Priti", "प्रीति": "Priti", "आयुष्मान": "Ayushman",
+  "सौभाग्य": "Saubhagya", "शोभन": "Shobhana", "अतिगंड": "Atiganda", "सुकर्मा": "Sukarma",
+  "धृती": "Dhriti", "धृति": "Dhriti", "शूल": "Shula", "गंड": "Ganda",
+  "वृद्धी": "Vriddhi", "वृद्धि": "Vriddhi", "ध्रुव": "Dhruva", "व्याघात": "Vyaghata",
+  "हर्षण": "Harshana", "वज्र": "Vajra", "सिद्धी": "Siddhi", "सिद्धि": "Siddhi",
+  "व्यतिपात": "Vyatipata", "वरीयान": "Variyan", "परिघ": "Parigha", "शिव": "Shiva",
+  "सिद्ध": "Siddha", "साध्य": "Sadhya", "शुभ": "Shubha", "शुक्ल": "Shukla",
+  "ब्रह्म": "Brahma", "ऐंद्र": "Indra", "इंद्र": "Indra", "वैधृती": "Vaidhriti", "वैधृति": "Vaidhriti",
+  // करण (११)
+  "बव": "Bava", "बालव": "Balava", "कौलव": "Kaulava", "तैतिल": "Taitila",
+  "गर": "Garaja", "गरज": "Garaja", "वणिज": "Vanija", "विष्टी": "Vishti", "विष्टि": "Vishti",
+  "शकुनी": "Shakuni", "शकुनि": "Shakuni", "चतुष्पाद": "Chatushpada", "नाग": "Naga", "किंस्तुघ्न": "Kimstughna",
+  // राशी (१२)
+  "मेष": "Aries", "वृषभ": "Taurus", "मिथुन": "Gemini", "कर्क": "Cancer",
+  "सिंह": "Leo", "कन्या": "Virgo", "तूळ": "Libra", "तुला": "Libra",
+  "वृश्चिक": "Scorpio", "धनू": "Sagittarius", "धनु": "Sagittarius",
+  "मकर": "Capricorn", "कुंभ": "Aquarius", "मीन": "Pisces",
+  // महिने (हिंदू व इंग्रजी)
+  "चैत्र": "Chaitra", "वैशाख": "Vaishakha", "ज्येष्ठ": "Jyeshtha", "आषाढ": "Ashadha",
+  "श्रावण": "Shravana", "भाद्रपद": "Bhadrapada", "आश्विन": "Ashwin", "कार्तिक": "Kartika",
+  "मार्गशीर्ष": "Margashirsha", "पौष": "Pausha", "माघ": "Magha", "फाल्गुन": "Phalguna",
+  // ग्रह
+  "रवि": "Sun", "सूर्य": "Sun", "चंद्र": "Moon", "मंगळ": "Mars", "मंगल": "Mars",
+  "बुध": "Mercury", "गुरु": "Jupiter", "गुरू": "Jupiter", "शुक्र": "Venus",
+  "शनि": "Saturn", "राहु": "Rahu", "केतु": "Ketu",
+  // तिथी / सामान्य
+  "पौर्णिमा": "Purnima", "पूर्णिमा": "Purnima", "अमावास्या": "Amavasya", "अमावस्या": "Amavasya",
+  "प्रातः": "Morning", "सकाळी": "Morning", "दुपारी": "Afternoon", "सायं": "Evening", "रात्री": "Night",
+  "शु.": "Shukla ", "कृ.": "Krishna ", "व.": "Krishna "
+};
+
+const PT_TERMS_MR_TO_HI = {
+  "मंगळ": "मंगल", "मूळ": "मूल", "तूळ": "तुला", "धनू": "धनु",
+  "पौर्णिमा": "पूर्णिमा", "अमावास्या": "अमावस्या", "प्रीती": "प्रीति",
+  "धृती": "धृति", "वृद्धी": "वृद्धि", "सिद्धी": "सिद्धि", "वैधृती": "वैधृति",
+  "पुनर्वसू": "पुनर्वसु", "विष्टी": "विष्टि", "शकुनी": "शकुनि",
+  "व.": "कृ.", "मास": "मास", "शके": "शक", "विक्रम संवत्": "विक्रम संवत",
+  "जानेवारी": "जनवरी", "फेब्रुवारी": "फ़रवरी", "एप्रिल": "अप्रैल", "मे": "मई",
+  "जुलै": "जुलाई", "ऑगस्ट": "अगस्त", "सप्टेंबर": "सितंबर", "ऑक्टोबर": "अक्टूबर",
+  "नोव्हेंबर": "नवंबर", "डिसेंबर": "दिसंबर"
+};
+
+function ptDevanagariToAsciiDigits(str) {
+  return String(str || "").replace(/[०-९]/g, d => String("०१२३४५६७८९".indexOf(d)));
+}
+
+function ptTranslateTextByMap(text, dict, toAsciiDigits = false) {
+  let out = String(text || "").trim();
+  if (!out) return "";
+  const keys = Object.keys(dict).sort((a, b) => b.length - a.length);
+  keys.forEach(k => {
+    if (out.includes(k)) {
+      out = out.split(k).join(dict[k]);
+    }
+  });
+  out = out.replace(/\s{2,}/g, " ").trim();
+  return toAsciiDigits ? ptDevanagariToAsciiDigits(out) : out;
+}
+
+function convertPtMonthMrToTarget(mrMonth, year, monthNum, targetLang) {
+  if (targetLang === "mr") {
+    return JSON.parse(JSON.stringify(mrMonth));
+  }
+  const isEn = targetLang === "en";
+  const dict = isEn ? PT_TERMS_MR_TO_EN : PT_TERMS_MR_TO_HI;
+  const wdDict = isEn ? PT_WEEKDAY_TO_EN : PT_WEEKDAY_TO_HI;
+  const mName = isEn ? `${PT_MONTH_EN[monthNum - 1]} ${year}` : `${PT_MONTH_HI[monthNum - 1]} ${toMarathiDigits(year)}`;
+  const tr = (s) => ptTranslateTextByMap(s, dict, isEn);
+
+  return {
+    month: monthNum,
+    monthName: mName,
+    shakaInfo: tr(mrMonth.shakaInfo || ""),
+    notes: (mrMonth.notes || []).map(tr),
+    grahasthiti: (mrMonth.grahasthiti || []).map(tr),
+    grahaBadal: (mrMonth.grahaBadal || []).map(tr),
+    days: (mrMonth.days || []).map(d => {
+      const dayNum = Number(d.day) || 1;
+      const wdRaw = String(d.dayOfWeek || "").trim();
+      const wdOut = wdDict[wdRaw] || tr(wdRaw);
+      return {
+        date: d.date || `${year}-${String(monthNum).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`,
+        day: dayNum,
+        dayMarathi: isEn ? String(dayNum).padStart(2, "0") : toMarathiDigits(String(dayNum).padStart(2, "0")),
+        dayOfWeek: wdOut,
+        tithi: tr(d.tithi || ""),
+        tithiTime: isEn ? ptDevanagariToAsciiDigits(d.tithiTime || "") : (d.tithiTime || ""),
+        nakshatra: tr(d.nakshatra || ""),
+        nakshatraTime: isEn ? ptDevanagariToAsciiDigits(d.nakshatraTime || "") : (d.nakshatraTime || ""),
+        yoga: tr(d.yoga || ""),
+        yogaTime: isEn ? ptDevanagariToAsciiDigits(d.yogaTime || "") : (d.yogaTime || ""),
+        karana: tr(d.karana || ""),
+        karanaTime: isEn ? ptDevanagariToAsciiDigits(d.karanaTime || "") : (d.karanaTime || ""),
+        rashi: tr(d.rashi || ""),
+        sunrise: isEn ? ptDevanagariToAsciiDigits(d.sunrise || "") : (d.sunrise || ""),
+        sunset: isEn ? ptDevanagariToAsciiDigits(d.sunset || "") : (d.sunset || ""),
+        saurDate: tr(d.saurDate || ""),
+        moonrise: isEn ? ptDevanagariToAsciiDigits(d.moonrise || "") : (d.moonrise || ""),
+        moonset: isEn ? ptDevanagariToAsciiDigits(d.moonset || "") : (d.moonset || ""),
+        festivals: Array.isArray(d.festivals) ? d.festivals.map(tr) : [],
+        isShubh: !!d.isShubh,
+        isEkadashi: !!d.isEkadashi,
+        isSankashti: !!d.isSankashti,
+        isPurnima: !!d.isPurnima,
+        isAmavasya: !!d.isAmavasya
+      };
+    })
+  };
+}
+
+function buildPtAiPrompt(year, monthNum) {
+  const mName = PT_MONTH_MR[monthNum - 1] || String(monthNum);
+  const daysInMonth = new Date(year, monthNum, 0).getDate();
+  return `Extract this Marathi printed Panchang table photo for ${mName} ${year} (${daysInMonth} days) into STRICT valid JSON only (no markdown fences, no explanation).
+Use this exact schema:
+{
+  "month": ${monthNum},
+  "monthName": "${mName} ${year}",
+  "shakaInfo": "श्री शालिवाहन शके ... | ... | विक्रम संवत् ...",
+  "notes": ["..."],
+  "grahasthiti": ["..."],
+  "grahaBadal": ["..."],
+  "days": [
+    {
+      "date": "${year}-${String(monthNum).padStart(2, "0")}-01",
+      "day": 1,
+      "dayOfWeek": "गुरु",
+      "tithi": "शु.१३",
+      "tithiTime": "",
+      "nakshatra": "अश्विनी",
+      "nakshatraTime": "",
+      "yoga": "विष्कंभ",
+      "yogaTime": "",
+      "karana": "बव",
+      "karanaTime": "",
+      "rashi": "मेष",
+      "sunrise": "०६:४५",
+      "sunset": "१८:३०",
+      "saurDate": "पौष ११",
+      "moonrise": "",
+      "moonset": "",
+      "festivals": [],
+      "isShubh": false,
+      "isEkadashi": false,
+      "isSankashti": false,
+      "isPurnima": false,
+      "isAmavasya": false
+    }
+  ]
+}
+Include ALL ${daysInMonth} days (1 to ${daysInMonth}). Keep Marathi Devanagari spellings clean.`;
+}
+
+function setPtImportStatus(msg, tone = "blue") {
+  const el = document.getElementById("ptImportStatusMsg");
+  if (!el) return;
+  if (!msg) {
+    el.className = "hidden";
+    el.textContent = "";
+    return;
+  }
+  const palette = {
+    green: "bg-emerald-50 text-emerald-900 border border-emerald-200",
+    red: "bg-red-50 text-red-900 border border-red-200",
+    amber: "bg-amber-50 text-amber-950 border border-amber-200",
+    blue: "bg-indigo-50 text-indigo-950 border border-indigo-200"
+  };
+  el.className = `text-xs font-bold rounded-xl px-3.5 py-2 ${palette[tone] || palette.blue}`;
+  el.textContent = msg;
+}
+
+function applyParsedMrMonthToThreeLangs(rawObj, year, monthNum) {
+  const daysInMonth = new Date(year, monthNum, 0).getDate();
+  const srcDays = Array.isArray(rawObj.days) ? rawObj.days : [];
+  const normDays = [];
+  for (let dNum = 1; dNum <= daysInMonth; dNum++) {
+    const match = srcDays.find(x => Number(x.day) === dNum || (String(x.date || "").endsWith(`-${String(dNum).padStart(2, "0")}`)));
+    const dateStr = `${year}-${String(monthNum).padStart(2, "0")}-${String(dNum).padStart(2, "0")}`;
+    normDays.push({
+      date: dateStr,
+      day: dNum,
+      dayMarathi: toMarathiDigits(String(dNum).padStart(2, "0")),
+      dayOfWeek: match?.dayOfWeek || "",
+      tithi: match?.tithi || "",
+      tithiTime: match?.tithiTime || "",
+      nakshatra: match?.nakshatra || "",
+      nakshatraTime: match?.nakshatraTime || "",
+      yoga: match?.yoga || "",
+      yogaTime: match?.yogaTime || "",
+      karana: match?.karana || "",
+      karanaTime: match?.karanaTime || "",
+      rashi: match?.rashi || "",
+      sunrise: match?.sunrise || "",
+      sunset: match?.sunset || "",
+      saurDate: match?.saurDate || "",
+      moonrise: match?.moonrise || "",
+      moonset: match?.moonset || "",
+      festivals: Array.isArray(match?.festivals) ? match.festivals : [],
+      isShubh: !!match?.isShubh,
+      isEkadashi: !!match?.isEkadashi,
+      isSankashti: !!match?.isSankashti,
+      isPurnima: !!match?.isPurnima,
+      isAmavasya: !!match?.isAmavasya
+    });
+  }
+
+  const mrMonth = {
+    month: monthNum,
+    monthName: rawObj.monthName || `${PT_MONTH_MR[monthNum - 1]} ${toMarathiDigits(year)}`,
+    shakaInfo: rawObj.shakaInfo || "",
+    notes: Array.isArray(rawObj.notes) ? rawObj.notes : [],
+    grahasthiti: Array.isArray(rawObj.grahasthiti) ? rawObj.grahasthiti : [],
+    grahaBadal: Array.isArray(rawObj.grahaBadal) ? rawObj.grahaBadal : [],
+    days: normDays
+  };
+
+  ptImportDraftByLang = {
+    mr: mrMonth,
+    en: convertPtMonthMrToTarget(mrMonth, year, monthNum, "en"),
+    hi: convertPtMonthMrToTarget(mrMonth, year, monthNum, "hi")
+  };
+  ptImportPreviewLang = "mr";
+  document.getElementById("ptImportPreviewWrap")?.classList.remove("hidden");
+  const saveBtn = document.getElementById("btnSavePtImportAllLangs");
+  if (saveBtn) saveBtn.disabled = false;
+  renderPtImportPreviewTable();
+}
+
+window.switchPtImportPreviewLang = function(lang) {
+  syncPtPreviewMetaEditsIntoDraft();
+  ptImportPreviewLang = lang;
+  ["mr", "en", "hi"].forEach(l => {
+    const btn = document.getElementById(`btnPtPrevLang${l === "mr" ? "Mr" : l === "en" ? "En" : "Hi"}`);
+    if (!btn) return;
+    if (l === lang) {
+      btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#800000] text-white cursor-pointer";
+    } else {
+      btn.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer";
+    }
+  });
+  renderPtImportPreviewTable();
+};
+
+function syncPtPreviewMetaEditsIntoDraft() {
+  const doc = ptImportDraftByLang[ptImportPreviewLang];
+  if (!doc) return;
+  const shakaEl = document.getElementById("ptPrevShakaInput");
+  const notesEl = document.getElementById("ptPrevNotesInput");
+  if (shakaEl) doc.shakaInfo = shakaEl.value.trim();
+  if (notesEl) doc.notes = notesEl.value.split("\n").map(s => s.trim()).filter(Boolean);
+}
+
+window.updatePtImportCell = function(dayIdx, field, val) {
+  const doc = ptImportDraftByLang[ptImportPreviewLang];
+  if (!doc || !doc.days[dayIdx]) return;
+  if (field === "festivals") {
+    doc.days[dayIdx].festivals = String(val || "").split(",").map(s => s.trim()).filter(Boolean);
+  } else {
+    doc.days[dayIdx][field] = val;
+  }
+  updatePtImportValidationBadge();
+};
+
+function updatePtImportValidationBadge() {
+  const doc = ptImportDraftByLang[ptImportPreviewLang];
+  const badge = document.getElementById("ptImportValidationBadge");
+  if (!doc || !badge) return;
+  let missingCount = 0;
+  doc.days.forEach(d => {
+    if (!d.tithi || !d.nakshatra || !d.sunrise || !d.sunset) missingCount++;
+  });
+  if (missingCount === 0) {
+    badge.className = "text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+    badge.textContent = `✓ सर्व ${toMarathiDigits(doc.days.length)} दिवस पूर्ण!`;
+  } else {
+    badge.className = "text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900";
+    badge.textContent = `⚠️ ${toMarathiDigits(missingCount)} दिवसांत काही रकाने रिकामे`;
+  }
+}
+
+function renderPtImportPreviewTable() {
+  const doc = ptImportDraftByLang[ptImportPreviewLang];
+  const tbody = document.getElementById("ptImportPreviewTbody");
+  if (!doc || !tbody) return;
+  const shakaEl = document.getElementById("ptPrevShakaInput");
+  const notesEl = document.getElementById("ptPrevNotesInput");
+  if (shakaEl) shakaEl.value = doc.shakaInfo || "";
+  if (notesEl) notesEl.value = (doc.notes || []).join("\n");
+
+  const cellCls = val => val ? "bg-white" : "bg-amber-50 border border-amber-300";
+  tbody.innerHTML = doc.days.map((d, idx) => `
+    <tr>
+      <td class="px-2 py-1 font-extrabold text-indigo-900">${escapeHtml(d.dayMarathi || String(d.day))}</td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.dayOfWeek)}" oninput="updatePtImportCell(${idx},'dayOfWeek',this.value)" class="w-12 px-1 py-0.5 rounded text-[11px] ${cellCls(d.dayOfWeek)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.tithi)}" oninput="updatePtImportCell(${idx},'tithi',this.value)" class="w-16 px-1 py-0.5 rounded text-[11px] ${cellCls(d.tithi)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.nakshatra)}" oninput="updatePtImportCell(${idx},'nakshatra',this.value)" class="w-20 px-1 py-0.5 rounded text-[11px] ${cellCls(d.nakshatra)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.yoga)}" oninput="updatePtImportCell(${idx},'yoga',this.value)" class="w-20 px-1 py-0.5 rounded text-[11px] ${cellCls(d.yoga)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.karana)}" oninput="updatePtImportCell(${idx},'karana',this.value)" class="w-16 px-1 py-0.5 rounded text-[11px] ${cellCls(d.karana)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.rashi)}" oninput="updatePtImportCell(${idx},'rashi',this.value)" class="w-16 px-1 py-0.5 rounded text-[11px] ${cellCls(d.rashi)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.sunrise)}" oninput="updatePtImportCell(${idx},'sunrise',this.value)" class="w-14 px-1 py-0.5 rounded text-[11px] ${cellCls(d.sunrise)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml(d.sunset)}" oninput="updatePtImportCell(${idx},'sunset',this.value)" class="w-14 px-1 py-0.5 rounded text-[11px] ${cellCls(d.sunset)}"></td>
+      <td class="px-1 py-1"><input value="${escapeHtml((d.festivals || []).join(', '))}" oninput="updatePtImportCell(${idx},'festivals',this.value)" class="w-28 px-1 py-0.5 rounded text-[11px] bg-white"></td>
+    </tr>
+  `).join("");
+  updatePtImportValidationBadge();
+}
+
+async function extractPanchangFromPhotoWithGemini() {
+  const year = parseInt(document.getElementById("ptImportYearInput")?.value || "2028", 10);
+  const monthNum = parseInt(document.getElementById("ptImportMonthSelect")?.value || "1", 10);
+  const file = document.getElementById("ptImportPhotoInput")?.files?.[0];
+  const keyInput = document.getElementById("ptGeminiKeyInput");
+  const apiKey = (keyInput?.value || localStorage.getItem(PT_GEMINI_KEY_LS) || "").trim();
+
+  if (!apiKey) {
+    setPtImportStatus("कृपया आधी Gemini API Key टाकून 'की सेव्ह करा' दाबा (किंवा खालील मोफत JSON पेस्ट पर्याय वापरा).", "amber");
+    return;
+  }
+  if (!file) {
+    setPtImportStatus("कृपया मराठी पंचांग टेबलचा फोटो निवडा!", "red");
+    return;
+  }
+
+  localStorage.setItem(PT_GEMINI_KEY_LS, apiKey);
+  setPtImportStatus("⏳ फोटो वाचून मराठी, English व हिन्दी तिन्ही टेबल तयार होत आहेत...", "blue");
+  const btn = document.getElementById("btnPtExtractFromPhoto");
+  if (btn) btn.disabled = true;
+
+  try {
+    const base64Data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    const prompt = buildPtAiPrompt(year, monthNum);
+    const body = {
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inlineData: { mimeType: file.type || "image/jpeg", data: base64Data } }
+        ]
+      }],
+      generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+    };
+
+    let resp = null;
+    for (const model of ["gemini-2.5-flash", "gemini-2.0-flash"]) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) { resp = await r.json(); break; }
+    }
+    if (!resp) throw new Error("Gemini API प्रतिसाद देऊ शकले नाही (API Key किंवा इंटरनेट तपासा).");
+
+    const text = resp?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const cleaned = text.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/, "").trim();
+    const parsed = JSON.parse(cleaned);
+    applyParsedMrMonthToThreeLangs(parsed, year, monthNum);
+    setPtImportStatus(`✅ ${PT_MONTH_MR[monthNum - 1]} ${toMarathiDigits(year)} चे मराठी, English आणि हिन्दी तिन्ही टेबल तयार! तपासून खाली सेव्ह करा.`, "green");
+  } catch (e) {
+    setPtImportStatus(`❌ अडचण: ${e.message || e}`, "red");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function savePtImportAllThreeLangs() {
+  syncPtPreviewMetaEditsIntoDraft();
+  const year = parseInt(document.getElementById("ptImportYearInput")?.value || "2028", 10);
+  const monthNum = parseInt(document.getElementById("ptImportMonthSelect")?.value || "1", 10);
+  if (!ptImportDraftByLang.mr) return;
+
+  for (const lang of ["mr", "en", "hi"]) {
+    const b = langBuckets[lang] || (langBuckets[lang] = createEmptyLangBucket(lang));
+    if (!b.panchangTableCache) b.panchangTableCache = {};
+    if (!b.panchangTableChangedYears) b.panchangTableChangedYears = {};
+
+    let doc = b.panchangTableCache[year];
+    if (!doc) {
+      try {
+        const draftRaw = localStorage.getItem(lsKey(`draft_panchang_table_${year}`, lang));
+        if (draftRaw) doc = normalizePanchangTableDoc(JSON.parse(draftRaw), year);
+      } catch (_) {}
+    }
+    if (!doc) {
+      try {
+        const ssRaw = sessionStorage.getItem(ssKey(`panchang_table_${year}`, lang));
+        if (ssRaw) doc = normalizePanchangTableDoc(JSON.parse(ssRaw), year);
+      } catch (_) {}
+    }
+    if (!doc && typeof fetchDashboardDataFile === "function") {
+      try {
+        const remoteRaw = await fetchDashboardDataFile(`panchang_data_${year}.enc`, "enc", lang);
+        if (remoteRaw) doc = normalizePanchangTableDoc(remoteRaw, year);
+      } catch (_) {}
+    }
+    if (!doc) {
+      doc = generateBlankPanchangTableForYear(year, lang);
+    }
+    if (!doc.months) doc.months = {};
+    doc.months[String(monthNum)] = JSON.parse(JSON.stringify(ptImportDraftByLang[lang]));
+    b.panchangTableCache[year] = doc;
+    b.panchangTableChangedYears[year] = true;
+    b.hasUnsavedChanges = true;
+    try {
+      const jsonStr = JSON.stringify(doc);
+      localStorage.setItem(lsKey(`draft_panchang_table_${year}`, lang), jsonStr);
+      sessionStorage.setItem(ssKey(`panchang_table_${year}`, lang), jsonStr);
+    } catch (_) {}
+
+    if (lang === activeLang) {
+      panchangTableCache[year] = doc;
+      panchangTableChangedYears[year] = true;
+      ptCurrentYear = year;
+      ptCurrentMonth = monthNum;
+      setHasUnsavedChanges(true);
+    }
+  }
+
+  if (typeof renderPanchangTableSection === "function" && !document.getElementById("sectionPanchangTable")?.classList.contains("hidden")) {
+    renderPanchangTableSection();
+  }
+  document.getElementById("ptPhotoImportModal")?.classList.add("hidden");
+  showAlert(`✅ ${PT_MONTH_MR[monthNum - 1]} ${toMarathiDigits(year)} चा पंचांग डेटा मराठी, English व हिन्दी तिन्हीमध्ये जतन झाला! वरून '🚀 लाईव्ह पब्लिश करा' दाबा.`, "green");
+}
+
+window.openPanchangPhotoImportModal = function() {
+  initPanchangPhotoImportListeners();
+  const yrInp = document.getElementById("ptImportYearInput");
+  if (yrInp && ptCurrentYear) yrInp.value = String(ptCurrentYear >= 2026 ? ptCurrentYear : 2028);
+  const mSel = document.getElementById("ptImportMonthSelect");
+  if (mSel && ptCurrentMonth) mSel.value = String(ptCurrentMonth);
+  const keyInp = document.getElementById("ptGeminiKeyInput");
+  if (keyInp) keyInp.value = localStorage.getItem(PT_GEMINI_KEY_LS) || "";
+  setPtImportStatus("");
+  document.getElementById("ptImportPreviewWrap")?.classList.add("hidden");
+  const saveBtn = document.getElementById("btnSavePtImportAllLangs");
+  if (saveBtn) saveBtn.disabled = true;
+  ptImportDraftByLang = { mr: null, en: null, hi: null };
+  document.getElementById("ptPhotoImportModal")?.classList.remove("hidden");
+};
+
+function initPanchangPhotoImportListeners() {
+  if (ptImportListenersBound) return;
+  ptImportListenersBound = true;
+  document.getElementById("btnClosePtImportModal")?.addEventListener("click", () => document.getElementById("ptPhotoImportModal")?.classList.add("hidden"));
+  document.getElementById("btnCancelPtImportModal")?.addEventListener("click", () => document.getElementById("ptPhotoImportModal")?.classList.add("hidden"));
+  document.getElementById("btnPtSaveGeminiKey")?.addEventListener("click", () => {
+    const val = (document.getElementById("ptGeminiKeyInput")?.value || "").trim();
+    if (val) {
+      localStorage.setItem(PT_GEMINI_KEY_LS, val);
+      setPtImportStatus("✅ Gemini API Key तुमच्या ब्राउझरमध्ये सुरक्षित सेव्ह झाली!", "green");
+    } else {
+      localStorage.removeItem(PT_GEMINI_KEY_LS);
+      setPtImportStatus("API Key काढून टाकली.", "amber");
+    }
+  });
+  document.getElementById("btnPtExtractFromPhoto")?.addEventListener("click", extractPanchangFromPhotoWithGemini);
+  document.getElementById("btnPtCopyAiPrompt")?.addEventListener("click", () => {
+    const year = parseInt(document.getElementById("ptImportYearInput")?.value || "2028", 10);
+    const monthNum = parseInt(document.getElementById("ptImportMonthSelect")?.value || "1", 10);
+    navigator.clipboard?.writeText(buildPtAiPrompt(year, monthNum));
+    setPtImportStatus("📋 AI Prompt कॉपी झाला! ChatGPT/Gemini मध्ये फोटोसोबत पेस्ट करा.", "green");
+  });
+  document.getElementById("btnPtParseJsonText")?.addEventListener("click", () => {
+    const year = parseInt(document.getElementById("ptImportYearInput")?.value || "2028", 10);
+    const monthNum = parseInt(document.getElementById("ptImportMonthSelect")?.value || "1", 10);
+    const raw = (document.getElementById("ptImportJsonTextarea")?.value || "").trim();
+    if (!raw) {
+      setPtImportStatus("कृपया आधी JSON पेस्ट करा!", "red");
+      return;
+    }
+    try {
+      const cleaned = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/, "").trim();
+      const parsed = JSON.parse(cleaned);
+      applyParsedMrMonthToThreeLangs(parsed, year, monthNum);
+      setPtImportStatus(`✅ JSON मधून ${PT_MONTH_MR[monthNum - 1]} ${toMarathiDigits(year)} चे तिन्ही टेबल तयार! तपासून सेव्ह करा.`, "green");
+    } catch (e) {
+      setPtImportStatus(`❌ JSON फॉरमॅट चुकीचा आहे: ${e.message}`, "red");
+    }
+  });
+  document.getElementById("btnSavePtImportAllLangs")?.addEventListener("click", savePtImportAllThreeLangs);
+}
+
+

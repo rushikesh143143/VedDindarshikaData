@@ -261,6 +261,9 @@
             <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="home_langs_sub">ज्या भाषेचे कॅलेंडर, सण, राशी, आरती किंवा फोटो बदलायचे आहेत ती भाषा उघडा.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openPanchangPhotoImportModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs transition cursor-pointer shadow-xs">
+              📷 पंचांग डेटा भरा
+            </button>
             <button type="button" onclick="openLanguageTabSection('mr','sp')" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200 font-extrabold text-xs transition cursor-pointer">
               📸 फोटो यादी (<strong id="homePhotosCountVal">-</strong>) →
             </button>
@@ -781,6 +784,10 @@
               <option value="2027">वर्ष २०२७</option>
             </select>
             <input type="text" id="panchangTableSearchInput" data-i18n-ph="pt_search_ph" placeholder="तिथी, नक्षत्र, सण किंवा तारीख शोधा..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium w-48 sm:w-56 focus:outline-none focus:border-indigo-700">
+            <button type="button" onclick="openPanchangPhotoImportModal()" class="px-3.5 py-2 text-xs font-extrabold rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5">
+              <span>📷</span>
+              <span>फोटोमधून भरा</span>
+            </button>
             <button id="btnSyncPanchangFromCalendar" type="button" class="px-3.5 py-2 text-xs font-extrabold rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5">
               <span>✨</span>
               <span data-i18n="pt_sync_btn">कॅलेंडरमधून ऑटो-भरा</span>
@@ -2351,7 +2358,129 @@
     </div>
   </div>
 
+  <!-- Panchang Photo Import Modal (Marathi Photo -> Marathi / English / Hindi Tables) -->
+  <div id="ptPhotoImportModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden border border-slate-100">
+      <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-amber-700 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">📷 पंचांग डेटा भरा (मराठी फोटो → मराठी / English / हिन्दी)</h3>
+          <p class="text-[11px] text-indigo-100 mt-0.5">फक्त मराठी पंचांग टेबलचा फोटो अपलोड करा — मराठी, इंग्रजी आणि हिंदी तिन्ही टेबल आपोआप तयार होतील.</p>
+        </div>
+        <button id="btnClosePtImportModal" type="button" class="text-white/80 hover:text-white text-2xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 custom-scrollbar text-xs flex-1">
+        <!-- Step 1: Year / Month + Photo Upload + Local API Key -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3.5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">वर्ष (उदा. 2028)</label>
+              <input type="number" id="ptImportYearInput" min="2025" max="2040" value="2028" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 font-extrabold text-slate-800 focus:outline-none focus:border-indigo-700">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-slate-700 mb-1">महिना निवडा</label>
+              <select id="ptImportMonthSelect" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 font-bold text-slate-800 focus:outline-none focus:border-indigo-700">
+                <option value="1">जानेवारी</option>
+                <option value="2">फेब्रुवारी</option>
+                <option value="3">मार्च</option>
+                <option value="4">एप्रिल</option>
+                <option value="5">मे</option>
+                <option value="6">जून</option>
+                <option value="7">जुलै</option>
+                <option value="8">ऑगस्ट</option>
+                <option value="9">सप्टेंबर</option>
+                <option value="10">ऑक्टोबर</option>
+                <option value="11">नोव्हेंबर</option>
+                <option value="12">डिसेंबर</option>
+              </select>
+            </div>
+            <div class="sm:col-span-6">
+              <label class="block font-bold text-slate-700 mb-1">मराठी पंचांग फोटो (JPG / PNG / WebP)</label>
+              <input type="file" id="ptImportPhotoInput" accept="image/png,image/jpeg,image/webp" class="w-full bg-white border border-indigo-200 rounded-xl px-2.5 py-1.5 cursor-pointer">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-200/70">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+              <input type="password" id="ptGeminiKeyInput" placeholder="Gemini API Key (फक्त तुमच्या ब्राउझरमध्ये सेव्ह राहते)" class="flex-1 min-w-[200px] bg-white border border-indigo-200 rounded-xl px-3 py-1.5 text-[11px] font-semibold focus:outline-none focus:border-indigo-700">
+              <button id="btnPtSaveGeminiKey" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold text-[11px] cursor-pointer">🔑 की सेव्ह करा</button>
+            </div>
+            <button id="btnPtExtractFromPhoto" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-800 hover:to-blue-800 text-white font-extrabold text-xs shadow cursor-pointer flex items-center gap-1.5">
+              <span>✨</span>
+              <span>फोटो वाचून ३ टेबल भरा</span>
+            </button>
+          </div>
+
+          <details class="bg-white/80 rounded-xl border border-indigo-100 p-2.5">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none">💡 API Key नाही? (ChatGPT / Gemini Web मधून मोफत JSON पेस्ट करा)</summary>
+            <div class="pt-2.5 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnPtCopyAiPrompt" type="button" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold cursor-pointer">📋 AI Prompt कॉपी करा</button>
+                <span class="text-[10.5px] text-slate-500">फोटोसोबत हा Prompt AI मध्ये टाका आणि मिळालेला JSON खाली पेस्ट करा.</span>
+              </div>
+              <textarea id="ptImportJsonTextarea" rows="4" placeholder='{"shakaInfo":"...","notes":[],"grahasthiti":[],"grahaBadal":[],"days":[...]}' class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono text-[11px] focus:outline-none focus:border-indigo-700"></textarea>
+              <div class="flex justify-end">
+                <button id="btnPtParseJsonText" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">📥 JSON मधून ३ टेबल भरा</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <p id="ptImportStatusMsg" class="hidden text-xs font-bold rounded-xl px-3.5 py-2"></p>
+
+        <!-- Step 2: 3-Language Preview (Marathi / English / Hindi) -->
+        <div id="ptImportPreviewWrap" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="switchPtImportPreviewLang('mr')" id="btnPtPrevLangMr" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#800000] text-white cursor-pointer">🇮🇳 मराठी</button>
+              <button type="button" onclick="switchPtImportPreviewLang('en')" id="btnPtPrevLangEn" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">🇬🇧 English</button>
+              <button type="button" onclick="switchPtImportPreviewLang('hi')" id="btnPtPrevLangHi" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">🇮🇳 हिन्दी</button>
+            </div>
+            <span id="ptImportValidationBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div>
+              <label class="text-[10.5px] font-bold text-slate-600 block mb-0.5">शके व महिना माहिती</label>
+              <input type="text" id="ptPrevShakaInput" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] font-semibold">
+            </div>
+            <div>
+              <label class="text-[10.5px] font-bold text-slate-600 block mb-0.5">महिन्याच्या टिपा (प्रत्येक ओळ वेगळी)</label>
+              <textarea id="ptPrevNotesInput" rows="2" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-[11px]"></textarea>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-72 overflow-y-auto">
+            <table class="w-full text-[11px] text-left border-collapse">
+              <thead class="bg-indigo-900 text-white sticky top-0">
+                <tr>
+                  <th class="px-2 py-2">दि.</th>
+                  <th class="px-2 py-2">वार</th>
+                  <th class="px-2 py-2">तिथी</th>
+                  <th class="px-2 py-2">नक्षत्र</th>
+                  <th class="px-2 py-2">योग</th>
+                  <th class="px-2 py-2">करण</th>
+                  <th class="px-2 py-2">राशी</th>
+                  <th class="px-2 py-2">सूर्योदय</th>
+                  <th class="px-2 py-2">सूर्यास्त</th>
+                  <th class="px-2 py-2">सण / विशेष</th>
+                </tr>
+              </thead>
+              <tbody id="ptImportPreviewTbody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+          <p class="text-[10.5px] text-slate-500">टीप: कोणत्याही रकान्यावर थेट क्लिक करून चूक असल्यास दुरुस्त करू शकता. पिवळे/लाल रकाने अपूर्ण किंवा रिकामी माहिती दर्शवतात.</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-wrap items-center justify-end gap-2">
+        <button id="btnCancelPtImportModal" type="button" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">रद्द करा</button>
+        <button id="btnSavePtImportAllLangs" type="button" disabled class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-extrabold rounded-xl shadow cursor-pointer">✓ मराठी + English + हिन्दी तिन्हीमध्ये जतन करा</button>
+      </div>
+    </div>
+  </div>
+
   <!-- JavaScript Application Logic -->
-  <script src="app.js?v=172"></script>
+  <script src="app.js?v=173"></script>
 </body>
 </html>
