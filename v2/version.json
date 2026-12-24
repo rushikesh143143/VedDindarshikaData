@@ -1,6 +1,6 @@
 {
-  "version": 164,
-  "last_updated": "2026-12-23",
+  "version": 165,
+  "last_updated": "2026-12-24",
   "active_years": [
     2026,
     2027
@@ -133,7 +133,7 @@
     }
   },
   "enable_ai_mitra": false,
-  "whatsapp_photos_version": 12,
+  "whatsapp_photos_version": 13,
   "whatsapp_photos_file": "marathi/whatsappphoto/manifest.json",
   "enable_status_photo_tab": true
 }
