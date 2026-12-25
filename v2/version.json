@@ -1,5 +1,5 @@
 {
-  "version": 171,
+  "version": 172,
   "last_updated": "2026-12-25",
   "active_years": [
     2026,
@@ -141,7 +141,7 @@
   "language_flags": {
     "mr": {
       "photo_status_tab": false,
-      "panchang_tab": false,
+      "panchang_tab": true,
       "special_tab": true,
       "special_sections": {
         "rashi_bhavishya": true,
