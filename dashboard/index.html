@@ -220,6 +220,95 @@
       </div>
     </div>
 
+    <!-- Level 2: Per-Language App Control Flags Card (Shown ONLY when a specific language is selected; hidden on Home) -->
+    <div id="langAppControlFlagsCard" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🎛️</span>
+            <span>App Control Flags — <strong id="langControlFlagsLangName" class="text-[#800000]">मराठी</strong></span>
+            <span id="langControlFlagsCodeBadge" class="text-[10.5px] bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded-full font-extrabold">mr</span>
+          </h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">फक्त निवडलेल्या भाषेसाठी Bottom Bar व Special मधील मेनू आणि AI पंचांग मित्रातील संबंधित ऑप्शन कंट्रोल करा (बदल केल्यावर '🚀 लाईव्ह पब्लिश करा' दाबा).</p>
+        </div>
+        <button id="btnToggleLangControlFlagsBody" type="button" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold cursor-pointer">
+          ▾ लपवा
+        </button>
+      </div>
+
+      <div id="langControlFlagsBody" class="space-y-3">
+        <!-- Bottom Bar Tab Flags -->
+        <div>
+          <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-2">Bottom Navigation Bar Tabs</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label class="flex items-center justify-between p-3 bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 rounded-xl cursor-pointer transition">
+              <div>
+                <span class="text-xs font-bold text-emerald-950 block">🖼️ Photo Status Tab</span>
+                <span class="text-[10.5px] text-emerald-700 block">photo_status_tab</span>
+              </div>
+              <input type="checkbox" id="cfgLangFlagPhotoStatusTab" checked class="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500">
+            </label>
+
+            <label class="flex items-center justify-between p-3 bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 rounded-xl cursor-pointer transition">
+              <div>
+                <span class="text-xs font-bold text-blue-950 block">📊 Panchang Table Tab</span>
+                <span class="text-[10.5px] text-blue-700 block">panchang_tab</span>
+              </div>
+              <input type="checkbox" id="cfgLangFlagPanchangTab" checked class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500">
+            </label>
+
+            <label class="flex items-center justify-between p-3 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl cursor-pointer transition">
+              <div>
+                <span class="text-xs font-bold text-amber-950 block">📜 Special Tab</span>
+                <span class="text-[10.5px] text-amber-700 block">special_tab (मुख्य स्विच)</span>
+              </div>
+              <input type="checkbox" id="cfgLangFlagSpecialTab" checked class="w-5 h-5 text-amber-600 rounded focus:ring-amber-500">
+            </label>
+          </div>
+        </div>
+
+        <!-- Special Sub-Flags -->
+        <div id="langSpecialSubFlagsWrap" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide">Special Tab Sub-Flags (व AI पंचांग मित्र मेनू)</p>
+            <span id="langSpecialDisabledHint" class="hidden text-[10.5px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">⚠️ Special Tab बंद आहे — हे सर्व लपवले जातील</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-white hover:bg-purple-50 border border-slate-200 rounded-xl cursor-pointer transition">
+              <span class="text-[11px] font-bold text-slate-800">🔮 राशीभविष्य</span>
+              <input type="checkbox" id="cfgLangFlagRashi" checked class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500">
+            </label>
+
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-white hover:bg-pink-50 border border-slate-200 rounded-xl cursor-pointer transition">
+              <span class="text-[11px] font-bold text-slate-800">💍 विवाह मुहूर्त</span>
+              <input type="checkbox" id="cfgLangFlagVivah" checked class="w-4 h-4 text-pink-600 rounded focus:ring-pink-500">
+            </label>
+
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-white hover:bg-indigo-50 border border-slate-200 rounded-xl cursor-pointer transition">
+              <span class="text-[11px] font-bold text-slate-800">🌙 संकष्टी</span>
+              <input type="checkbox" id="cfgLangFlagChaturthi" checked class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500">
+            </label>
+
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-white hover:bg-amber-50 border border-slate-200 rounded-xl cursor-pointer transition">
+              <span class="text-[11px] font-bold text-slate-800">🙏 एकादशी</span>
+              <input type="checkbox" id="cfgLangFlagEkadashi" checked class="w-4 h-4 text-amber-600 rounded focus:ring-amber-500">
+            </label>
+
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-white hover:bg-emerald-50 border border-slate-200 rounded-xl cursor-pointer transition">
+              <span class="text-[11px] font-bold text-slate-800">🏛️ शासकीय सुट्टी</span>
+              <input type="checkbox" id="cfgLangFlagGovtHolidays" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+            </label>
+
+            <label class="flex items-center justify-between gap-2 p-2.5 bg-white hover:bg-orange-50 border border-slate-200 rounded-xl cursor-pointer transition">
+              <span class="text-[11px] font-bold text-slate-800">🪔 आरती संग्रह</span>
+              <input type="checkbox" id="cfgLangFlagAarti" checked class="w-4 h-4 text-orange-600 rounded focus:ring-orange-500">
+            </label>
+          </div>
+          <p class="text-[10.5px] text-slate-500">नोंद: <strong>🪙 Gold &amp; Silver</strong> आणि <strong>🤖 AI Panchang Mitra</strong> हे Home पेजवरील Master Flags वरून सर्व भाषांसाठी नियंत्रित होतात.</p>
+        </div>
+      </div>
+    </div>
+
     <!-- HOME DASHBOARD SECTION (Level 1: Global Master Control + Version Overview + Language Workspaces) -->
     <div id="sectionHome" class="space-y-5">
       <!-- 3-Step New User Guide + Pending Changes Warning -->
@@ -483,15 +572,6 @@
               <span data-i18n="flag_ai_mitra_sub" class="text-[11px] text-indigo-700 block">बॉटम नॅव्हिगेशन बार मधील "वेद मित्र" AI टॅब</span>
             </div>
             <input type="checkbox" id="cfgEnableAiMitra" class="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500">
-          </label>
-
-          <!-- WhatsApp Status Photo Bottom Tab Toggle -->
-          <label class="flex items-center justify-between p-3.5 bg-emerald-50/70 hover:bg-emerald-100/70 border border-emerald-200 rounded-xl cursor-pointer transition">
-            <div>
-              <span data-i18n="flag_status_photo_tab_title" class="text-xs font-bold text-emerald-950 block">🖼️ "स्टेटस फोटो" बॉटम टॅब (enable_status_photo_tab)</span>
-              <span data-i18n="flag_status_photo_tab_sub" class="text-[11px] text-emerald-700 block">बॉटम बारमधील दुसरा WhatsApp स्टेटस फोटो टॅब ऑन/ऑफ</span>
-            </div>
-            <input type="checkbox" id="cfgEnableStatusPhotoTab" class="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500">
           </label>
         </div>
       </div>

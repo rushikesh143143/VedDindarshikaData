@@ -2650,6 +2650,99 @@ function renderLanguageTabsUI() {
     if (wrap) wrap.classList.remove("hidden");
     if (chk) chk.checked = enabled;
   }
+  renderLanguageControlFlagsUI();
+}
+
+function getDefaultLanguageControlFlags(code) {
+  const legacyPhotoTab = (activeVersionConfig.enable_status_photo_tab !== false);
+  return {
+    photo_status_tab: legacyPhotoTab,
+    panchang_tab: true,
+    special_tab: true,
+    special_sections: {
+      rashi_bhavishya: true,
+      vivah_muhurt: true,
+      chaturthi: true,
+      ekadashi: true,
+      govt_holidays: true,
+      aarti: code !== "en"
+    }
+  };
+}
+
+function ensureLanguageControlFlagsNode(code) {
+  if (!activeVersionConfig.language_flags || typeof activeVersionConfig.language_flags !== "object") {
+    activeVersionConfig.language_flags = {};
+  }
+  if (!activeVersionConfig.language_flags[code] || typeof activeVersionConfig.language_flags[code] !== "object") {
+    activeVersionConfig.language_flags[code] = getDefaultLanguageControlFlags(code);
+  }
+  const node = activeVersionConfig.language_flags[code];
+  const defs = getDefaultLanguageControlFlags(code);
+  if (typeof node.photo_status_tab !== "boolean") node.photo_status_tab = defs.photo_status_tab;
+  if (typeof node.panchang_tab !== "boolean") node.panchang_tab = defs.panchang_tab;
+  if (typeof node.special_tab !== "boolean") node.special_tab = defs.special_tab;
+  if (!node.special_sections || typeof node.special_sections !== "object") {
+    node.special_sections = { ...defs.special_sections };
+  }
+  const ss = node.special_sections;
+  ["rashi_bhavishya", "vivah_muhurt", "chaturthi", "ekadashi", "govt_holidays", "aarti"].forEach(k => {
+    if (typeof ss[k] !== "boolean") ss[k] = defs.special_sections[k];
+  });
+  return node;
+}
+
+function renderLanguageControlFlagsUI() {
+  const nameEl = document.getElementById("langControlFlagsLangName");
+  const codeBadge = document.getElementById("langControlFlagsCodeBadge");
+  const meta = getLangMeta(activeLang);
+  if (nameEl) nameEl.textContent = meta?.label || activeLang;
+  if (codeBadge) codeBadge.textContent = activeLang;
+
+  const node = ensureLanguageControlFlagsNode(activeLang);
+  const ss = node.special_sections;
+  const setChk = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!val;
+  };
+  setChk("cfgLangFlagPhotoStatusTab", node.photo_status_tab);
+  setChk("cfgLangFlagPanchangTab", node.panchang_tab);
+  setChk("cfgLangFlagSpecialTab", node.special_tab);
+  setChk("cfgLangFlagRashi", ss.rashi_bhavishya);
+  setChk("cfgLangFlagVivah", ss.vivah_muhurt);
+  setChk("cfgLangFlagChaturthi", ss.chaturthi);
+  setChk("cfgLangFlagEkadashi", ss.ekadashi);
+  setChk("cfgLangFlagGovtHolidays", ss.govt_holidays);
+  setChk("cfgLangFlagAarti", ss.aarti);
+
+  const subWrap = document.getElementById("langSpecialSubFlagsWrap");
+  const hint = document.getElementById("langSpecialDisabledHint");
+  const specialOn = !!node.special_tab;
+  if (subWrap) subWrap.classList.toggle("opacity-55", !specialOn);
+  if (hint) hint.classList.toggle("hidden", specialOn);
+}
+
+function syncActiveLanguageControlFlagsFromUI() {
+  const node = ensureLanguageControlFlagsNode(activeLang);
+  const getChk = (id, fallback) => {
+    const el = document.getElementById(id);
+    return el ? !!el.checked : fallback;
+  };
+  node.photo_status_tab = getChk("cfgLangFlagPhotoStatusTab", node.photo_status_tab);
+  node.panchang_tab = getChk("cfgLangFlagPanchangTab", node.panchang_tab);
+  node.special_tab = getChk("cfgLangFlagSpecialTab", node.special_tab);
+  node.special_sections = {
+    rashi_bhavishya: getChk("cfgLangFlagRashi", node.special_sections.rashi_bhavishya),
+    vivah_muhurt: getChk("cfgLangFlagVivah", node.special_sections.vivah_muhurt),
+    chaturthi: getChk("cfgLangFlagChaturthi", node.special_sections.chaturthi),
+    ekadashi: getChk("cfgLangFlagEkadashi", node.special_sections.ekadashi),
+    govt_holidays: getChk("cfgLangFlagGovtHolidays", node.special_sections.govt_holidays),
+    aarti: getChk("cfgLangFlagAarti", node.special_sections.aarti)
+  };
+  // Legacy fallback sync for older app builds (uses Marathi photo_status_tab)
+  if (activeLang === "mr") {
+    activeVersionConfig.enable_status_photo_tab = node.photo_status_tab;
+  }
 }
 
 function renderCalendarWeekdayHeaders() {
@@ -2707,8 +2800,7 @@ function updateVersionAndFlagsUI() {
   if (elGoldSilver) elGoldSilver.checked = !!activeVersionConfig.enable_gold_silver;
   const elAiMitra = document.getElementById("cfgEnableAiMitra");
   if (elAiMitra) elAiMitra.checked = activeVersionConfig.enable_ai_mitra !== false;
-  const elStatusPhotoTab = document.getElementById("cfgEnableStatusPhotoTab");
-  if (elStatusPhotoTab) elStatusPhotoTab.checked = activeVersionConfig.enable_status_photo_tab !== false;
+  renderLanguageControlFlagsUI();
 
   const homeGlobalVerEl = document.getElementById("homeGlobalVerVal");
   if (homeGlobalVerEl) homeGlobalVerEl.textContent = `v${toMarathiDigits(activeVersionConfig.version || 1)}`;
@@ -3390,7 +3482,12 @@ function syncMasterFlagsToConfig() {
   activeVersionConfig.enable_today_marquee = !!document.getElementById("cfgEnableTodayMarquee")?.checked;
   activeVersionConfig.enable_gold_silver = !!document.getElementById("cfgEnableGoldSilver")?.checked;
   activeVersionConfig.enable_ai_mitra = document.getElementById("cfgEnableAiMitra")?.checked ?? true;
-  activeVersionConfig.enable_status_photo_tab = document.getElementById("cfgEnableStatusPhotoTab")?.checked ?? true;
+  // Ensure every supported language has a language_flags entry; sync legacy fallback from Marathi
+  if (!activeVersionConfig.language_flags || typeof activeVersionConfig.language_flags !== "object") {
+    activeVersionConfig.language_flags = {};
+  }
+  SUPPORTED_LANGS.forEach(code => ensureLanguageControlFlagsNode(code));
+  activeVersionConfig.enable_status_photo_tab = !!activeVersionConfig.language_flags.mr?.photo_status_tab;
 }
 
 function ensureYearVersionNodeOn(langNode, yStr) {
@@ -5748,7 +5845,7 @@ function setupEventListeners() {
   });
 
   // जाहिरात व सेटिंग्ज बदलांवरही पब्लिश बटन सक्रिय करणे
-  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver", "cfgEnableAiMitra", "cfgEnableStatusPhotoTab"];
+  const adFlagIds = ["cfgEnableAds", "cfgEnableNativeAds", "cfgEnableBanner", "cfgEnableInterstitial", "cfgEnableRewardedAds", "cfgInterstitialInterval", "cfgForceTestAds", "cfgEnableStatusShare", "cfgEnableTodayMarquee", "cfgEnableGoldSilver", "cfgEnableAiMitra"];
   adFlagIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -5763,6 +5860,48 @@ function setupEventListeners() {
       });
     }
   });
+
+  // Per-language App Control Flags listeners
+  const langControlFlagIds = [
+    "cfgLangFlagPhotoStatusTab",
+    "cfgLangFlagPanchangTab",
+    "cfgLangFlagSpecialTab",
+    "cfgLangFlagRashi",
+    "cfgLangFlagVivah",
+    "cfgLangFlagChaturthi",
+    "cfgLangFlagEkadashi",
+    "cfgLangFlagGovtHolidays",
+    "cfgLangFlagAarti"
+  ];
+  langControlFlagIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", () => {
+        syncActiveLanguageControlFlagsFromUI();
+        renderLanguageControlFlagsUI();
+        hasMasterConfigChanges = true;
+        try {
+          localStorage.setItem("ved_draft_version_config", JSON.stringify(activeVersionConfig));
+          localStorage.setItem("ved_has_unsaved_master_flags", "true");
+        } catch (_) {}
+        const rawPre = document.getElementById("homeRawVersionJsonPre");
+        if (rawPre && !rawPre.classList.contains("hidden")) {
+          rawPre.textContent = JSON.stringify(activeVersionConfig, null, 2);
+        }
+        updatePublishButtonState();
+      });
+    }
+  });
+
+  const btnToggleLangFlagsBody = document.getElementById("btnToggleLangControlFlagsBody");
+  if (btnToggleLangFlagsBody) {
+    btnToggleLangFlagsBody.onclick = () => {
+      const body = document.getElementById("langControlFlagsBody");
+      if (!body) return;
+      const nowHidden = body.classList.toggle("hidden");
+      btnToggleLangFlagsBody.textContent = nowHidden ? "▸ दाखवा" : "▾ लपवा";
+    };
+  }
 
   const btnToggleRawJson = document.getElementById("btnToggleRawVersionJson");
   if (btnToggleRawJson) {
@@ -5795,6 +5934,7 @@ function setupEventListeners() {
   const secWp = document.getElementById("sectionWhatsappPhotos");
   const langBar = document.getElementById("languageSwitcherBar");
   const contentTabsBar = document.getElementById("mainContentTabsBar");
+  const langFlagsCard = document.getElementById("langAppControlFlagsCard");
 
   const inactiveTabClass = "px-5 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shadow-sm flex items-center gap-2 transition cursor-pointer whitespace-nowrap";
 
@@ -5810,6 +5950,10 @@ function setupEventListeners() {
       if (secWp) secWp.classList.toggle("hidden", target !== "wp");
       if (langBar) langBar.classList.toggle("hidden", target === "home");
       if (contentTabsBar) contentTabsBar.classList.toggle("hidden", target === "home");
+      if (langFlagsCard) {
+        langFlagsCard.classList.toggle("hidden", target === "home");
+        if (target !== "home") renderLanguageControlFlagsUI();
+      }
 
       if (navTabHome) {
         navTabHome.className = "px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-800 hover:bg-slate-900 text-white shadow-sm flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap";
