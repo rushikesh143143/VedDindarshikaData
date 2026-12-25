@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "last_updated": "2026-12-22",
+  "version": 18,
+  "last_updated": "2026-12-25",
   "items": [
     {
       "id": "sp_1796647358399",
@@ -169,6 +169,14 @@
       "file_name": "eventphoto/status_photo_20271009_1797938761374.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-22"
+    },
+    {
+      "id": "sp_1798183549960_mr",
+      "date": "2026-12-26",
+      "event": "संकष्टी चतुर्थी",
+      "file_name": "eventphoto/status_photo_20261226_1798183549960.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-25"
     }
   ]
 }
