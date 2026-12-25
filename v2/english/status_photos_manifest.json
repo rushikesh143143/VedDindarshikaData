@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "last_updated": "2026-12-15",
+  "version": 5,
+  "last_updated": "2026-12-25",
   "items": [
     {
       "id": "sp_1797339834430",
@@ -97,6 +97,14 @@
       "file_name": "eventphoto/status_photo_20270101_1797342896985.png",
       "repeat_yearly": false,
       "updated_at": "2026-12-15"
+    },
+    {
+      "id": "sp_1798183549960_en",
+      "date": "2026-12-26",
+      "event": "Sankashti Chaturthi",
+      "file_name": "eventphoto/status_photo_20261226_1798183549960.png",
+      "repeat_yearly": false,
+      "updated_at": "2026-12-25"
     }
   ]
 }
