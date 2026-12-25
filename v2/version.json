@@ -1,13 +1,13 @@
 {
-  "version": 167,
-  "last_updated": "2026-12-24",
+  "version": 168,
+  "last_updated": "2026-12-25",
   "active_years": [
     2026,
     2027
   ],
   "aarti_version": 1,
   "aarti_file": "aarti_data.enc",
-  "enable_status_share": true,
+  "enable_status_share": false,
   "enable_today_marquee": true,
   "enable_gold_silver": true,
   "enable_ads": true,
