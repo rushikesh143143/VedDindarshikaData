@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "last_updated": "2026-12-24",
+  "version": 14,
+  "last_updated": "2026-12-25",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -42,6 +42,12 @@
       "id": "cat_1798111008586",
       "name": "ख्रिसमस",
       "order": 7,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798181715299",
+      "name": "संकष्टी चतुर्थी",
+      "order": 8,
       "enabled": true
     }
   ],
@@ -231,10 +237,7 @@
       "height": 800,
       "size_kb": 79,
       "enabled": true,
-      "updated_at": "2026-12-24",
-      "event_tags": [
-        "नाताळ"
-      ]
+      "updated_at": "2026-12-24"
     },
     {
       "id": "wp_1798111112503",
@@ -245,10 +248,7 @@
       "height": 800,
       "size_kb": 95,
       "enabled": true,
-      "updated_at": "2026-12-24",
-      "event_tags": [
-        "नाताळ"
-      ]
+      "updated_at": "2026-12-24"
     },
     {
       "id": "wp_1798111142345",
@@ -259,10 +259,73 @@
       "height": 800,
       "size_kb": 106,
       "enabled": true,
-      "updated_at": "2026-12-24",
-      "event_tags": [
-        "नाताळ"
-      ]
+      "updated_at": "2026-12-24"
+    },
+    {
+      "id": "wp_1798181732394",
+      "category_id": "cat_1798181715299",
+      "title": "संकष्टी चतुर्थी",
+      "file_name": "wp_1798181732394.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 105,
+      "enabled": true,
+      "updated_at": "2026-12-25"
+    },
+    {
+      "id": "wp_1798181746094",
+      "category_id": "cat_1798181715299",
+      "title": "संकष्टी चतुर्थी",
+      "file_name": "wp_1798181746094.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 90,
+      "enabled": true,
+      "updated_at": "2026-12-25"
+    },
+    {
+      "id": "wp_1798181761362",
+      "category_id": "cat_1798181715299",
+      "title": "संकष्टी चतुर्थी",
+      "file_name": "wp_1798181761362.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 63,
+      "enabled": true,
+      "updated_at": "2026-12-25"
+    },
+    {
+      "id": "wp_1798181773872",
+      "category_id": "cat_1798181715299",
+      "title": "संकष्टी चतुर्थी",
+      "file_name": "wp_1798181773872.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 78,
+      "enabled": true,
+      "updated_at": "2026-12-25"
+    },
+    {
+      "id": "wp_1798181784202",
+      "category_id": "cat_1798181715299",
+      "title": "संकष्टी चतुर्थी",
+      "file_name": "wp_1798181784202.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 60,
+      "enabled": true,
+      "updated_at": "2026-12-25"
+    },
+    {
+      "id": "wp_1798181812523",
+      "category_id": "cat_1798181715299",
+      "title": "संकष्टी चतुर्थी",
+      "file_name": "wp_1798181812523.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 59,
+      "enabled": true,
+      "updated_at": "2026-12-25"
     }
   ]
 }
