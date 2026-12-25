@@ -9830,7 +9830,7 @@ function populateSpModalEventsForCurrentDate(preEvent = null) {
   const dayObj = (calendarDataCache[selY] || []).find(d => d.date === effectiveDate);
   const fests = getShareableDayFestivalsList(dayObj);
 
-  evSel.innerHTML = fests.map(f => `<option value="${f.replace(/"/g, "&quot;")}">${f}</option>`).join("") +
+  evSel.innerHTML = fests.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("") +
     `<option value="__custom__">${uiStr("✏️ कस्टम इव्हेंटचे नाव लिहा...", "✏️ Enter custom event name...", "✏️ कस्टम प्रसंग नाम लिखें...")}</option>`;
 
   if (preEvent && fests.includes(preEvent)) {
@@ -9903,18 +9903,81 @@ function updateSpModalImageMetaFromCrop() {
   } catch (_) {}
 }
 
+function setSpModalFeedback(msg, type = "red") {
+  const el = document.getElementById("spModalStatusMsg");
+  if (!el) return;
+  if (!msg) {
+    el.className = "hidden";
+    el.textContent = "";
+    return;
+  }
+  const cls = type === "green"
+    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+    : (type === "amber"
+        ? "bg-amber-50 text-amber-900 border border-amber-200"
+        : "bg-red-50 text-red-700 border border-red-200");
+  el.className = `text-xs font-bold rounded-xl px-3 py-2 mb-2 ${cls}`;
+  el.textContent = msg;
+}
+
+function closeStatusPhotoModal() {
+  spModalLangRenderSeq++;
+  setSpModalFeedback("");
+  document.getElementById("statusPhotoModal")?.classList.add("hidden");
+}
+
 function processUploadedStatusPhotoFile(file) {
   const metaEl = document.getElementById("spModalImageMeta");
   if (!file) return;
+  setSpModalFeedback("");
+  const isImageMime = /^image\/(png|jpeg|jpg|webp|gif|bmp)$/i.test(file.type || "");
+  const isImageExt = /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || "");
+  if (!isImageMime && !isImageExt) {
+    const errTxt = uiStr(
+      "कृपया फक्त PNG, JPG किंवा WebP इमेज फाइल निवडा!",
+      "Please select a valid PNG, JPG, or WebP image file!",
+      "कृपया केवल PNG, JPG या WebP इमेज फ़ाइल चुनें!"
+    );
+    if (metaEl) {
+      metaEl.textContent = `❌ ${errTxt}`;
+      metaEl.className = "text-[11px] text-red-700 mt-1.5 font-bold";
+    }
+    setSpModalFeedback(errTxt, "red");
+    return;
+  }
+
+  spModalProcessedBase64 = null;
+  if (metaEl) {
+    metaEl.textContent = uiStr("⏳ फोटो लोड व प्रोसेस होत आहे...", "⏳ Loading & processing photo...", "⏳ फ़ोटो लोड व प्रोसेस हो रहा है...");
+    metaEl.className = "text-[11px] text-slate-600 mt-1.5 font-semibold";
+  }
+
   const reader = new FileReader();
+  reader.onerror = () => {
+    const errTxt = uiStr("फाइल वाचताना त्रुटी आली. कृपया पुन्हा निवडा.", "Could not read the selected file. Please try again.", "फ़ाइल पढ़ने में त्रुटि हुई। कृपया पुनः चुनें।");
+    if (metaEl) {
+      metaEl.textContent = `❌ ${errTxt}`;
+      metaEl.className = "text-[11px] text-red-700 mt-1.5 font-bold";
+    }
+    setSpModalFeedback(errTxt, "red");
+  };
   reader.onload = ev => {
     const img = new Image();
+    img.onerror = () => {
+      const errTxt = uiStr("ही इमेज फाइल उघडता आली नाही (corrupted/unsupported). कृपया दुसरी PNG/JPG/WebP फाइल निवडा.", "Could not decode this image file. Please choose another PNG/JPG/WebP file.", "यह इमेज फ़ाइल खुल नहीं सकी। कृपया दूसरी PNG/JPG/WebP फ़ाइल चुनें।");
+      if (metaEl) {
+        metaEl.textContent = `❌ ${errTxt}`;
+        metaEl.className = "text-[11px] text-red-700 mt-1.5 font-bold";
+      }
+      setSpModalFeedback(errTxt, "red");
+    };
     img.onload = () => {
       spModalLoadedImage = img;
       spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: true };
       syncSpModalCropControlsUI();
       updateSpModalImageMetaFromCrop();
       refreshSpModalDualPreviews();
+      setSpModalFeedback("");
     };
     img.src = ev.target.result;
   };
@@ -10001,26 +10064,35 @@ async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceL
   container.innerHTML = langs.map(l => `
     <div class="flex items-center justify-between gap-2 bg-white/80 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-[11px]">
       <label class="flex items-center gap-2 font-bold text-slate-700">
-        <input type="checkbox" class="w-4 h-4 accent-emerald-700 rounded" ${l.code === sourceLang ? "checked" : ""} disabled>
-        <span>${l.label}</span>
+        <input type="checkbox" data-sp-lang="${l.code}" class="sp-lang-checkbox w-4 h-4 accent-emerald-700 rounded" ${l.code === sourceLang ? "checked" : ""} disabled>
+        <span>${escapeHtml(l.label)}</span>
       </label>
       <span class="text-slate-400 text-[10px]">⏳ ...</span>
     </div>
   `).join("");
 
-  const sourceYearData = await ensureLangCalendarYearData(sourceLang, year);
+  let sourceYearData = [];
+  try {
+    sourceYearData = await ensureLangCalendarYearData(sourceLang, year);
+  } catch (_) {
+    sourceYearData = [];
+  }
   const sourceDay = sourceYearData.find(d => d.date === dateStr);
   const sourceFests = getAllFestivalsForDayObj(sourceDay);
   const sourceIdx = Math.max(0, sourceFests.indexOf(sourceEventName));
 
   const results = await Promise.all(langs.map(async l => {
-    const [yrData, manifest] = await Promise.all([
-      ensureLangCalendarYearData(l.code, year),
-      ensureLangStatusPhotosManifest(l.code)
-    ]);
-    const dayObj = yrData.find(d => d.date === dateStr);
+    let yrData = [];
+    let manifest = { version: 1, last_updated: "", items: [] };
+    try {
+      [yrData, manifest] = await Promise.all([
+        ensureLangCalendarYearData(l.code, year).catch(() => []),
+        ensureLangStatusPhotosManifest(l.code).catch(() => ({ version: 1, last_updated: "", items: [] }))
+      ]);
+    } catch (_) {}
+    const dayObj = Array.isArray(yrData) ? yrData.find(d => d.date === dateStr) : null;
     const fests = l.code === sourceLang
-      ? [sourceEventName]
+      ? (sourceEventName ? [sourceEventName] : [])
       : getAllFestivalsForDayObj(dayObj);
     let matchedItem = null;
     let defaultEvent = fests[sourceIdx] || fests[0] || "";
@@ -10049,7 +10121,7 @@ async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceL
         <div class="flex items-center justify-between gap-2 bg-slate-100/80 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] opacity-75">
           <label class="flex items-center gap-2 font-bold text-slate-500">
             <input type="checkbox" data-sp-lang="${r.code}" class="sp-lang-checkbox w-4 h-4 rounded" disabled>
-            <span>${r.label}</span>
+            <span>${escapeHtml(r.label)}</span>
           </label>
           <span class="text-[10px] font-semibold text-slate-500">${uiStr("या तारखेला इव्हेंट नाही", "No event on this date", "इस तिथि पर प्रसंग नहीं")}</span>
         </div>
@@ -10058,10 +10130,10 @@ async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceL
 
     const eventControl = r.fests.length > 1 && !isSource
       ? `<select data-sp-lang-event="${r.code}" class="sp-lang-event-select bg-slate-50 border border-slate-300 rounded-lg px-2 py-0.5 text-[10.5px] font-bold text-slate-800 max-w-[180px] truncate">
-          ${r.fests.map(f => `<option value="${f.replace(/"/g, "&quot;")}" ${f === r.defaultEvent ? "selected" : ""}>${f}</option>`).join("")}
+          ${r.fests.map(f => `<option value="${escapeHtml(f)}" ${f === r.defaultEvent ? "selected" : ""}>${escapeHtml(f)}</option>`).join("")}
         </select>`
-      : `<input type="hidden" data-sp-lang-event="${r.code}" class="sp-lang-event-select" value="${r.defaultEvent.replace(/"/g, "&quot;")}">
-         <span class="text-[10.5px] font-bold text-slate-700 truncate max-w-[180px]" title="${r.defaultEvent.replace(/"/g, "&quot;")}">${r.defaultEvent}</span>`;
+      : `<input type="hidden" data-sp-lang-event="${r.code}" class="sp-lang-event-select" value="${escapeHtml(r.defaultEvent)}">
+         <span class="text-[10.5px] font-bold text-slate-700 truncate max-w-[180px]" title="${escapeHtml(r.defaultEvent)}">${escapeHtml(r.defaultEvent)}</span>`;
 
     const existingBadge = hasExisting
       ? `<span class="text-[9.5px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-md shrink-0">🖼️ ${uiStr("फोटो आहे", "Has photo", "फ़ोटो है")}</span>`
@@ -10071,7 +10143,7 @@ async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceL
       <div class="flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-xl px-2.5 py-1.5 text-[11px]">
         <label class="flex items-center gap-2 font-extrabold text-slate-800 cursor-pointer shrink-0">
           <input type="checkbox" data-sp-lang="${r.code}" class="sp-lang-checkbox w-4 h-4 accent-emerald-700 rounded cursor-pointer" ${checked ? "checked" : ""}>
-          <span>${r.label}</span>
+          <span>${escapeHtml(r.label)}</span>
         </label>
         <div class="flex items-center gap-1.5 min-w-0 justify-end">
           ${existingBadge}
@@ -10082,7 +10154,10 @@ async function renderSpModalLanguageCheckboxes(dateStr, sourceEventName, sourceL
   }).join("");
 }
 
+let spModalLockedContext = { active: false, date: "", event: "" };
+
 window.openStatusPhotoModalForDayEvent = async function(dateStr, eventName) {
+  ensureStatusPhotoListenersBound();
   if (!dateStr || !eventName) return;
   const matched = findMatchingPhotoItemJS(dateStr, eventName);
   if (matched && matched.date === dateStr) {
@@ -10090,9 +10165,11 @@ window.openStatusPhotoModalForDayEvent = async function(dateStr, eventName) {
     return;
   }
   editingStatusPhotoId = null;
+  spModalLockedContext = { active: true, date: String(dateStr).trim(), event: String(eventName).trim() };
   spModalProcessedBase64 = null;
   spModalLoadedImage = null;
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  setSpModalFeedback("");
   syncSpModalCropControlsUI();
   const titleEl = document.getElementById("spModalTitle");
   if (titleEl) titleEl.textContent = uiStr("📸 इव्हेंटसाठी फोटो अपलोड करा", "📸 Upload Photo for Event", "📸 प्रसंग के लिए फ़ोटो अपलोड करें");
@@ -10104,23 +10181,18 @@ window.openStatusPhotoModalForDayEvent = async function(dateStr, eventName) {
   if (chkRepeat) chkRepeat.checked = false;
   populateSpModalYearDatesAndEvents(dateStr, eventName);
   updateSpModalContextBanner(dateStr, eventName, true);
-  renderSpModalLanguageCheckboxes(dateStr, eventName, activeLang);
   document.getElementById("statusPhotoModal")?.classList.remove("hidden");
+  renderSpModalLanguageCheckboxes(dateStr, eventName, activeLang);
 };
 
 function openStatusPhotoModalForAdd() {
-  const dtSel = document.getElementById("spModalDate");
-  const evSel = document.getElementById("spModalEvent");
-  const dateStr = selectedDayData?.date || dtSel?.value || "";
-  const eventName = evSel?.value || "";
-  if (dateStr && eventName) {
-    window.openStatusPhotoModalForDayEvent(dateStr, eventName);
-    return;
-  }
+  ensureStatusPhotoListenersBound();
   editingStatusPhotoId = null;
+  spModalLockedContext = { active: false, date: "", event: "" };
   spModalProcessedBase64 = null;
   spModalLoadedImage = null;
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  setSpModalFeedback("");
   syncSpModalCropControlsUI();
   const titleEl = document.getElementById("spModalTitle");
   if (titleEl) titleEl.textContent = uiStr("📸 नवीन स्टेटस फोटो अपलोड करा", "📸 Upload New Status Photo", "📸 नया स्टेटस फ़ोटो अपलोड करें");
@@ -10130,18 +10202,24 @@ function openStatusPhotoModalForAdd() {
   if (metaEl) metaEl.textContent = "";
   const chkRepeat = document.getElementById("spModalRepeatYearly");
   if (chkRepeat) chkRepeat.checked = false;
-  populateSpModalYearDatesAndEvents();
+  populateSpModalYearDatesAndEvents(selectedDayData?.date || null, null);
+  const dtSel = document.getElementById("spModalDate");
+  const evSel = document.getElementById("spModalEvent");
   updateSpModalContextBanner(dtSel?.value || "", evSel?.value || "", false);
-  renderSpModalLanguageCheckboxes(dtSel?.value || "", evSel?.value || "", activeLang);
   document.getElementById("statusPhotoModal")?.classList.remove("hidden");
+  renderSpModalLanguageCheckboxes(dtSel?.value || "", evSel?.value || "", activeLang);
 }
 
 window.openStatusPhotoModalForEdit = async function(itemId) {
+  ensureStatusPhotoListenersBound();
   const item = (activeStatusPhotosManifest?.items || []).find(it => it.id === itemId);
   if (!item) return;
   editingStatusPhotoId = item.id;
+  spModalLockedContext = { active: true, date: String(item.date || "").trim(), event: String(item.event || "").trim() };
   spModalProcessedBase64 = null;
+  spModalLoadedImage = null;
   spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: false };
+  setSpModalFeedback("");
   const titleEl = document.getElementById("spModalTitle");
   if (titleEl) titleEl.textContent = uiStr("✏️ स्टेटस फोटो एडिट / बदला", "✏️ Edit / Change Status Photo", "✏️ स्टेटस फ़ोटो संपादित / बदलें");
   const fileInp = document.getElementById("spModalFileInput");
@@ -10149,21 +10227,36 @@ window.openStatusPhotoModalForEdit = async function(itemId) {
   const chkRepeat = document.getElementById("spModalRepeatYearly");
   if (chkRepeat) chkRepeat.checked = !!item.repeat_yearly;
 
-  spModalLoadedImage = await loadSpImageByUrl(getStatusPhotoPreviewUrl(item));
-  syncSpModalCropControlsUI();
   const metaEl = document.getElementById("spModalImageMeta");
   if (metaEl) {
-    metaEl.textContent = uiStr(
-      `सध्याची फाइल: ${item.file_name} (वरच्या सर्कलमध्ये हलवून पुन्हा सेव्ह किंवा नवीन फाइल निवडू शकता)`,
-      `Current file: ${item.file_name} (drag inside circle above to adjust or pick a new file)`,
-      `वर्तमान फ़ाइल: ${item.file_name} (ऊपर सर्कल में खींचकर पुनः सेव करें या नई फ़ाइल चुनें)`
-    );
+    metaEl.textContent = uiStr("⏳ सध्याचा फोटो लोड होत आहे...", "⏳ Loading current photo...", "⏳ वर्तमान फ़ोटो लोड हो रहा है...");
     metaEl.className = "text-[11px] text-slate-600 mt-1.5 font-semibold";
   }
+  syncSpModalCropControlsUI();
   populateSpModalYearDatesAndEvents(item.date, item.event);
   updateSpModalContextBanner(item.date, item.event, true);
-  renderSpModalLanguageCheckboxes(item.date, item.event, activeLang);
   document.getElementById("statusPhotoModal")?.classList.remove("hidden");
+  renderSpModalLanguageCheckboxes(item.date, item.event, activeLang);
+
+  const loaded = await loadSpImageByUrl(getStatusPhotoPreviewUrl(item));
+  if (editingStatusPhotoId !== item.id) return;
+  spModalLoadedImage = loaded;
+  syncSpModalCropControlsUI();
+  refreshSpModalDualPreviews();
+  if (metaEl) {
+    metaEl.textContent = loaded
+      ? uiStr(
+          `सध्याची फाइल: ${item.file_name} (वरच्या सर्कलमध्ये हलवून पुन्हा सेव्ह किंवा नवीन फाइल निवडू शकता)`,
+          `Current file: ${item.file_name} (drag inside circle above to adjust or pick a new file)`,
+          `वर्तमान फ़ाइल: ${item.file_name} (ऊपर सर्कल में खींचकर पुनः सेव करें या नई फ़ाइल चुनें)`
+        )
+      : uiStr(
+          `सध्याची फाइल: ${item.file_name} (प्रीव्ह्यू लोड झाला नाही — बदलायचा असल्यास खाली नवीन फाइल निवडा)`,
+          `Current file: ${item.file_name} (preview unavailable — choose a new file below to replace)`,
+          `वर्तमान फ़ाइल: ${item.file_name} (प्रीव्यू लोड नहीं हुआ — बदलने के लिए नीचे नई फ़ाइल चुनें)`
+        );
+    metaEl.className = "text-[11px] text-slate-600 mt-1.5 font-semibold";
+  }
 };
 
 window.deleteStatusPhotoItem = function(itemId) {
@@ -10193,36 +10286,65 @@ window.deleteStatusPhotoItem = function(itemId) {
 };
 
 async function saveStatusPhotoModalItem() {
+  setSpModalFeedback("");
   const dtSel = document.getElementById("spModalDate");
   const customDateInp = document.getElementById("spModalCustomDate");
   const evSel = document.getElementById("spModalEvent");
   const customEvInp = document.getElementById("spModalCustomEvent");
   const chkRepeat = document.getElementById("spModalRepeatYearly");
+  const saveBtn = document.getElementById("btnSaveStatusPhotoModal");
 
-  const effectiveDate = ((dtSel?.value === "__custom__" ? customDateInp?.value : dtSel?.value) || "").trim();
-  const effectiveEvent = ((evSel?.value === "__custom__" ? customEvInp?.value : evSel?.value) || "").trim();
-  if (!effectiveDate) { showAlert(uiStr("कृपया वैध तारीख निवडा!", "Please select a valid date!", "कृपया मान्य तिथि चुनें!"), "red"); return; }
-  if (!effectiveEvent) { showAlert(uiStr("कृपया इव्हेंटचे नाव निवडा किंवा लिहा!", "Please select or enter an event name!", "कृपया प्रसंग का नाम चुनें या लिखें!"), "red"); return; }
+  const effectiveDate = spModalLockedContext.active && spModalLockedContext.date
+    ? spModalLockedContext.date
+    : ((dtSel?.value === "__custom__" ? customDateInp?.value : dtSel?.value) || "").trim();
+  const effectiveEvent = spModalLockedContext.active && spModalLockedContext.event
+    ? spModalLockedContext.event
+    : ((evSel?.value === "__custom__" ? customEvInp?.value : evSel?.value) || "").trim();
+
+  if (!effectiveDate) {
+    const m = uiStr("कृपया वैध तारीख निवडा!", "Please select a valid date!", "कृपया मान्य तिथि चुनें!");
+    setSpModalFeedback(m, "red");
+    showAlert(m, "red");
+    return;
+  }
+  if (!effectiveEvent) {
+    const m = uiStr("कृपया इव्हेंटचे नाव निवडा किंवा लिहा!", "Please select or enter an event name!", "कृपया प्रसंग का नाम चुनें या लिखें!");
+    setSpModalFeedback(m, "red");
+    showAlert(m, "red");
+    return;
+  }
 
   const items = activeStatusPhotosManifest.items || (activeStatusPhotosManifest.items = []);
   const existing = editingStatusPhotoId ? items.find(it => it.id === editingStatusPhotoId) : null;
   if (!existing && !spModalLoadedImage && !spModalProcessedBase64) {
-    showAlert(uiStr("कृपया अपलोडसाठी फोटो फाइल निवडा!", "Please choose a photo file to upload!", "कृपया अपलोड के लिए फ़ोटो फ़ाइल चुनें!"), "red");
+    const m = uiStr("कृपया अपलोडसाठी फोटो फाइल निवडा!", "Please choose a photo file to upload!", "कृपया अपलोड के लिए फ़ोटो फ़ाइल चुनें!");
+    setSpModalFeedback(m, "red");
+    showAlert(m, "red");
     return;
   }
 
   const selectedLangTargets = [];
-  document.querySelectorAll("#spModalLangCheckboxes input.sp-lang-checkbox:checked").forEach(cb => {
-    const langCode = cb.getAttribute("data-sp-lang");
-    if (!langCode) return;
-    const evEl = document.querySelector(`#spModalLangCheckboxes [data-sp-lang-event="${langCode}"]`);
-    const targetEv = (evEl?.value || (langCode === activeLang ? effectiveEvent : "")).trim();
-    if (targetEv) {
-      selectedLangTargets.push({ lang: langCode, event: targetEv });
-    }
-  });
+  const allLangChecks = Array.from(document.querySelectorAll("#spModalLangCheckboxes input.sp-lang-checkbox"));
+  const anyEnabledCheckbox = allLangChecks.some(cb => !cb.disabled);
+  if (anyEnabledCheckbox) {
+    allLangChecks.forEach(cb => {
+      if (!cb.checked) return;
+      const langCode = cb.getAttribute("data-sp-lang");
+      if (!langCode) return;
+      const evEl = document.querySelector(`#spModalLangCheckboxes [data-sp-lang-event="${langCode}"]`);
+      const targetEv = (evEl?.value || (langCode === activeLang ? effectiveEvent : "")).trim();
+      if (targetEv) {
+        selectedLangTargets.push({ lang: langCode, event: targetEv });
+      }
+    });
+  } else {
+    // Fallback if language checkboxes were still loading or failed to fetch other locales
+    selectedLangTargets.push({ lang: activeLang, event: effectiveEvent });
+  }
   if (selectedLangTargets.length === 0) {
-    showAlert(uiStr("कृपया किमान एक भाषा निवडा!", "Please select at least one language!", "कृपया कम से कम एक भाषा चुनें!"), "red");
+    const m = uiStr("कृपया किमान एक भाषा निवडा!", "Please select at least one language!", "कृपया कम से कम एक भाषा चुनें!");
+    setSpModalFeedback(m, "red");
+    showAlert(m, "red");
     return;
   }
 
@@ -10230,21 +10352,27 @@ async function saveStatusPhotoModalItem() {
     try {
       const baked = bakeCroppedStatusPhotoMeta(spModalLoadedImage, spModalCropState);
       if (baked.kb > SP_MAX_FILE_KB) {
-        showAlert(uiStr(
+        const m = uiStr(
           `⚠️ फोटो साईज ${baked.kb} KB आहे! कृपया 1 MB (${SP_MAX_FILE_KB} KB) पेक्षा लहान फोटो निवडा.`,
           `⚠️ Photo size is ${baked.kb} KB! Please choose a photo smaller than 1 MB (${SP_MAX_FILE_KB} KB).`,
           `⚠️ फ़ोटो आकार ${baked.kb} KB है! कृपया 1 MB (${SP_MAX_FILE_KB} KB) से छोटा फ़ोटो चुनें।`
-        ), "red");
+        );
+        setSpModalFeedback(m, "red");
+        showAlert(m, "red");
         return;
       }
       spModalProcessedBase64 = baked.b64;
     } catch (e) {
       if (!existing) {
-        showAlert(uiStr("फोटो प्रोसेस करताना त्रुटी आली, कृपया फाइल पुन्हा निवडा.", "Error processing photo, please select the file again.", "फ़ोटो प्रोसेस करने में त्रुटि, कृपया फ़ाइल पुनः चुनें।"), "red");
+        const m = uiStr("फोटो प्रोसेस करताना त्रुटी आली, कृपया फाइल पुन्हा निवडा.", "Error processing photo, please select the file again.", "फ़ोटो प्रोसेस करने में त्रुटि, कृपया फ़ाइल पुनः चुनें।");
+        setSpModalFeedback(m, "red");
+        showAlert(m, "red");
         return;
       }
       if (spModalCropState.dirty) {
-        showAlert(uiStr("जुना फोटो सर्व्हरवरून क्रॉप करता आला नाही — कृपया फाइल पुन्हा निवडा.", "Could not crop existing server photo — please choose the file again.", "सर्वर से पुराना फ़ोटो क्रॉप नहीं हो सका — कृपया फ़ाइल पुनः चुनें।"), "amber");
+        const m = uiStr("जुना फोटो सर्व्हरवरून क्रॉप करता आला नाही — कृपया फाइल पुन्हा निवडा.", "Could not crop existing server photo — please choose the file again.", "सर्वर से पुराना फ़ोटो क्रॉप नहीं हो सका — कृपया फ़ाइल पुनः चुनें।");
+        setSpModalFeedback(m, "amber");
+        showAlert(m, "amber");
         return;
       }
     }
@@ -10259,82 +10387,92 @@ async function saveStatusPhotoModalItem() {
     } catch (_) {}
   }
 
-  const nowIso = new Date().toISOString().slice(0, 10);
-  const stamp = Date.now();
-  const repeatYearlyVal = !!chkRepeat?.checked;
+  if (saveBtn) saveBtn.disabled = true;
+  try {
+    const nowIso = new Date().toISOString().slice(0, 10);
+    const stamp = Date.now();
+    const repeatYearlyVal = !!chkRepeat?.checked;
 
-  for (const target of selectedLangTargets) {
-    const isCurrent = target.lang === activeLang;
-    const manifest = isCurrent
-      ? activeStatusPhotosManifest
-      : await ensureLangStatusPhotosManifest(target.lang);
-    const targetItems = manifest.items || (manifest.items = []);
-    const b = isCurrent ? null : (langBuckets[target.lang] || (langBuckets[target.lang] = createEmptyLangBucket(target.lang)));
-    const uploadsMap = isCurrent ? pendingStatusPhotoUploads : (b.pendingStatusPhotoUploads || (b.pendingStatusPhotoUploads = {}));
-    const deletesSet = isCurrent ? pendingStatusPhotoDeletes : (b.pendingStatusPhotoDeletes || (b.pendingStatusPhotoDeletes = new Set()));
+    for (const target of selectedLangTargets) {
+      const isCurrent = target.lang === activeLang;
+      const manifest = isCurrent
+        ? activeStatusPhotosManifest
+        : await ensureLangStatusPhotosManifest(target.lang).catch(() => ({ version: 1, last_updated: "", items: [] }));
+      const targetItems = manifest.items || (manifest.items = []);
+      const b = isCurrent ? null : (langBuckets[target.lang] || (langBuckets[target.lang] = createEmptyLangBucket(target.lang)));
+      const uploadsMap = isCurrent ? pendingStatusPhotoUploads : (b.pendingStatusPhotoUploads || (b.pendingStatusPhotoUploads = {}));
+      const deletesSet = isCurrent ? pendingStatusPhotoDeletes : (b.pendingStatusPhotoDeletes || (b.pendingStatusPhotoDeletes = new Set()));
 
-    const targetExisting = (isCurrent && existing)
-      ? existing
-      : targetItems.find(it => (it.date || "").trim() === effectiveDate && (it.event || "").trim().toLowerCase() === target.event.toLowerCase());
+      const targetExisting = (isCurrent && existing)
+        ? existing
+        : targetItems.find(it => (it.date || "").trim() === effectiveDate && (it.event || "").trim().toLowerCase() === target.event.toLowerCase());
 
-    let fileName = targetExisting
-      ? targetExisting.file_name
-      : `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${stamp}.png`;
+      let fileName = targetExisting
+        ? targetExisting.file_name
+        : `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${stamp}.png`;
 
-    if (sharedImageBase64) {
-      if (targetExisting && targetExisting.file_name) {
-        delete uploadsMap[targetExisting.file_name];
-        deletesSet.add(targetExisting.file_name);
+      if (sharedImageBase64) {
+        if (targetExisting && targetExisting.file_name) {
+          delete uploadsMap[targetExisting.file_name];
+          deletesSet.add(targetExisting.file_name);
+        }
+        fileName = `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${stamp}.png`;
+        deletesSet.delete(fileName);
+        uploadsMap[fileName] = sharedImageBase64;
       }
-      fileName = `${SP_PHOTO_SUBDIR}status_photo_${effectiveDate.replace(/-/g, "")}_${stamp}.png`;
-      deletesSet.delete(fileName);
-      uploadsMap[fileName] = sharedImageBase64;
+
+      if (targetExisting) {
+        targetExisting.date = effectiveDate;
+        targetExisting.event = target.event;
+        targetExisting.file_name = fileName;
+        targetExisting.repeat_yearly = repeatYearlyVal;
+        targetExisting.updated_at = nowIso;
+      } else {
+        targetItems.push({
+          id: `sp_${stamp}_${target.lang}`,
+          date: effectiveDate,
+          event: target.event,
+          file_name: fileName,
+          repeat_yearly: repeatYearlyVal,
+          updated_at: nowIso
+        });
+      }
+
+      if (isCurrent) {
+        saveStatusPhotosDraft();
+      } else {
+        b.activeStatusPhotosManifest = manifest;
+        b.hasStatusPhotosChanges = true;
+        try {
+          localStorage.setItem(lsKey("draft_status_photos_manifest", target.lang), JSON.stringify(manifest));
+          if (Object.keys(uploadsMap || {}).length > 0) {
+            localStorage.setItem(lsKey("draft_sp_uploads", target.lang), JSON.stringify(uploadsMap));
+          }
+          if (deletesSet && deletesSet.size > 0) {
+            localStorage.setItem(lsKey("draft_sp_deletes", target.lang), JSON.stringify(Array.from(deletesSet)));
+          }
+        } catch (_) {}
+        setHasUnsavedChanges(true, target.lang);
+      }
     }
 
-    if (targetExisting) {
-      targetExisting.date = effectiveDate;
-      targetExisting.event = target.event;
-      targetExisting.file_name = fileName;
-      targetExisting.repeat_yearly = repeatYearlyVal;
-      targetExisting.updated_at = nowIso;
-    } else {
-      targetItems.push({
-        id: `sp_${stamp}_${target.lang}`,
-        date: effectiveDate,
-        event: target.event,
-        file_name: fileName,
-        repeat_yearly: repeatYearlyVal,
-        updated_at: nowIso
-      });
-    }
-
-    if (isCurrent) {
-      saveStatusPhotosDraft();
-    } else {
-      b.activeStatusPhotosManifest = manifest;
-      b.hasStatusPhotosChanges = true;
-      try {
-        localStorage.setItem(lsKey("draft_status_photos_manifest", target.lang), JSON.stringify(manifest));
-        if (Object.keys(uploadsMap || {}).length > 0) {
-          localStorage.setItem(lsKey("draft_sp_uploads", target.lang), JSON.stringify(uploadsMap));
-        }
-        if (deletesSet && deletesSet.size > 0) {
-          localStorage.setItem(lsKey("draft_sp_deletes", target.lang), JSON.stringify(Array.from(deletesSet)));
-        }
-      } catch (_) {}
-      setHasUnsavedChanges(true, target.lang);
-    }
+    closeStatusPhotoModal();
+    renderSpManageGrid();
+    if (selectedDayData) renderStatusFestivalCheckboxes();
+    const savedLangLabels = selectedLangTargets.map(t => t.lang.toUpperCase()).join(", ");
+    showAlert(uiStr(
+      `✅ स्टेटस फोटो (${savedLangLabels}) साठी जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.`,
+      `✅ Status photo saved for (${savedLangLabels})! Click Local Test Save or Publish Live above to sync to the app.`,
+      `✅ स्टेटस फ़ोटो (${savedLangLabels}) के लिए सेव हुआ! ऐप में भेजने के लिए ऊपर लोकल टेस्ट सेव या लाइव पब्लिश करें।`
+    ), "green");
+  } catch (err) {
+    console.error("saveStatusPhotoModalItem error:", err);
+    const m = uiStr("फोटो जतन करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.", "Error saving status photo. Please try again.", "फ़ोटो सेव करने में त्रुटि। कृपया पुनः प्रयास करें।");
+    setSpModalFeedback(m, "red");
+    showAlert(m, "red");
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
   }
-
-  document.getElementById("statusPhotoModal")?.classList.add("hidden");
-  renderSpManageGrid();
-  if (selectedDayData) renderStatusFestivalCheckboxes();
-  const savedLangLabels = selectedLangTargets.map(t => t.lang.toUpperCase()).join(", ");
-  showAlert(uiStr(
-    `✅ स्टेटस फोटो (${savedLangLabels}) साठी जतन झाला! ॲपमध्ये पाठवण्यासाठी वरून लोकल टेस्ट सेव्ह / लाईव्ह पब्लिश करा.`,
-    `✅ Status photo saved for (${savedLangLabels})! Click Local Test Save or Publish Live above to sync to the app.`,
-    `✅ स्टेटस फ़ोटो (${savedLangLabels}) के लिए सेव हुआ! ऐप में भेजने के लिए ऊपर लोकल टेस्ट सेव या लाइव पब्लिश करें।`
-  ), "green");
 }
 
 function bindSpCircleCropInteractions() {
@@ -10377,43 +10515,83 @@ function bindSpCircleCropInteractions() {
 }
 
 let spUiListenersBound = false;
+function ensureStatusPhotoListenersBound() {
+  if (spUiListenersBound) return;
+  spUiListenersBound = true;
+  initEventTitlesModalUI();
+  const spModal = document.getElementById("statusPhotoModal");
+  document.getElementById("btnCloseStatusPhotoModal")?.addEventListener("click", closeStatusPhotoModal);
+  document.getElementById("btnCancelStatusPhotoModal")?.addEventListener("click", closeStatusPhotoModal);
+  document.getElementById("btnSaveStatusPhotoModal")?.addEventListener("click", saveStatusPhotoModalItem);
+  spModal?.addEventListener("click", e => {
+    if (e.target === spModal) closeStatusPhotoModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      const titlesOpen = !document.getElementById("eventTitlesPickerModal")?.classList.contains("hidden");
+      if (!titlesOpen && !spModal?.classList.contains("hidden")) {
+        closeStatusPhotoModal();
+      }
+      const wpModal = document.getElementById("wpPhotoModal");
+      if (wpModal && !wpModal.classList.contains("hidden")) {
+        wpModal.classList.add("hidden");
+      }
+    }
+  });
+
+  document.getElementById("spManageSearchInput")?.addEventListener("input", renderSpManageGrid);
+  document.getElementById("spManageYearFilter")?.addEventListener("change", renderSpManageGrid);
+
+  document.getElementById("spModalYear")?.addEventListener("change", () => {
+    populateSpModalYearDatesAndEvents();
+    const dtSel = document.getElementById("spModalDate");
+    const evSel = document.getElementById("spModalEvent");
+    renderSpModalLanguageCheckboxes(dtSel?.value || "", evSel?.value || "", activeLang);
+  });
+  document.getElementById("spModalDate")?.addEventListener("change", () => {
+    populateSpModalEventsForCurrentDate();
+    if (!spModalLockedContext.active) {
+      const dtSel = document.getElementById("spModalDate");
+      const customDateInp = document.getElementById("spModalCustomDate");
+      const evSel = document.getElementById("spModalEvent");
+      const effDate = dtSel?.value === "__custom__" ? (customDateInp?.value || "") : (dtSel?.value || "");
+      renderSpModalLanguageCheckboxes(effDate, evSel?.value === "__custom__" ? (document.getElementById("spModalCustomEvent")?.value || "") : (evSel?.value || ""), activeLang);
+    }
+  });
+  document.getElementById("spModalCustomDate")?.addEventListener("change", () => {
+    populateSpModalEventsForCurrentDate();
+    if (!spModalLockedContext.active) {
+      const effDate = document.getElementById("spModalCustomDate")?.value || "";
+      const evSel = document.getElementById("spModalEvent");
+      renderSpModalLanguageCheckboxes(effDate, evSel?.value === "__custom__" ? (document.getElementById("spModalCustomEvent")?.value || "") : (evSel?.value || ""), activeLang);
+    }
+  });
+  document.getElementById("spModalEvent")?.addEventListener("change", e => {
+    document.getElementById("spModalCustomEventWrap")?.classList.toggle("hidden", e.target.value !== "__custom__");
+    refreshSpModalDualPreviews();
+  });
+  document.getElementById("spModalCustomEvent")?.addEventListener("input", refreshSpModalDualPreviews);
+  document.getElementById("spModalFileInput")?.addEventListener("change", e => processUploadedStatusPhotoFile(e.target.files?.[0]));
+
+  document.getElementById("spModalZoomRange")?.addEventListener("input", e => {
+    spModalCropState.zoom = parseFloat(e.target.value) || 1;
+    spModalCropState.dirty = true;
+    const zoomLbl = document.getElementById("spModalZoomLabel");
+    if (zoomLbl) zoomLbl.textContent = `${spModalCropState.zoom.toFixed(2)}×`;
+    refreshSpModalDualPreviews();
+  });
+  document.getElementById("spModalZoomRange")?.addEventListener("change", updateSpModalImageMetaFromCrop);
+  document.getElementById("btnSpModalResetCrop")?.addEventListener("click", () => {
+    spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: true };
+    syncSpModalCropControlsUI();
+    updateSpModalImageMetaFromCrop();
+    refreshSpModalDualPreviews();
+  });
+  bindSpCircleCropInteractions();
+}
+
 function initStatusPhotosSectionUI() {
-  if (!spUiListenersBound) {
-    spUiListenersBound = true;
-    initEventTitlesModalUI();
-    document.getElementById("btnCloseStatusPhotoModal")?.addEventListener("click", () => document.getElementById("statusPhotoModal")?.classList.add("hidden"));
-    document.getElementById("btnCancelStatusPhotoModal")?.addEventListener("click", () => document.getElementById("statusPhotoModal")?.classList.add("hidden"));
-    document.getElementById("btnSaveStatusPhotoModal")?.addEventListener("click", saveStatusPhotoModalItem);
-
-    document.getElementById("spManageSearchInput")?.addEventListener("input", renderSpManageGrid);
-    document.getElementById("spManageYearFilter")?.addEventListener("change", renderSpManageGrid);
-
-    document.getElementById("spModalYear")?.addEventListener("change", () => populateSpModalYearDatesAndEvents());
-    document.getElementById("spModalDate")?.addEventListener("change", () => populateSpModalEventsForCurrentDate());
-    document.getElementById("spModalCustomDate")?.addEventListener("change", () => populateSpModalEventsForCurrentDate());
-    document.getElementById("spModalEvent")?.addEventListener("change", e => {
-      document.getElementById("spModalCustomEventWrap")?.classList.toggle("hidden", e.target.value !== "__custom__");
-      refreshSpModalDualPreviews();
-    });
-    document.getElementById("spModalCustomEvent")?.addEventListener("input", refreshSpModalDualPreviews);
-    document.getElementById("spModalFileInput")?.addEventListener("change", e => processUploadedStatusPhotoFile(e.target.files?.[0]));
-
-    document.getElementById("spModalZoomRange")?.addEventListener("input", e => {
-      spModalCropState.zoom = parseFloat(e.target.value) || 1;
-      spModalCropState.dirty = true;
-      const zoomLbl = document.getElementById("spModalZoomLabel");
-      if (zoomLbl) zoomLbl.textContent = `${spModalCropState.zoom.toFixed(2)}×`;
-      refreshSpModalDualPreviews();
-    });
-    document.getElementById("spModalZoomRange")?.addEventListener("change", updateSpModalImageMetaFromCrop);
-    document.getElementById("btnSpModalResetCrop")?.addEventListener("click", () => {
-      spModalCropState = { zoom: 1, panX: 0, panY: 0, dirty: true };
-      syncSpModalCropControlsUI();
-      updateSpModalImageMetaFromCrop();
-      refreshSpModalDualPreviews();
-    });
-    bindSpCircleCropInteractions();
-  }
+  ensureStatusPhotoListenersBound();
   renderSpManageGrid();
 }
 
@@ -11336,6 +11514,7 @@ function addWpFixedDateFromPicker() {
 }
 
 function openWpPhotoModalForNew(preferCatId = null) {
+  ensureWhatsappPhotoListenersBound();
   editingWpPhotoId = null;
   wpModalLoadedImage = null;
   wpModalProcessedBase64 = null;
@@ -11373,6 +11552,7 @@ function openWpPhotoModalForNew(preferCatId = null) {
 }
 
 window.openWpPhotoModalForEdit = async function(photoId) {
+  ensureWhatsappPhotoListenersBound();
   const item = (activeWhatsappPhotosManifest?.items || []).find(it => it.id === photoId);
   if (!item) return;
   editingWpPhotoId = item.id;
@@ -11551,77 +11731,84 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
   }
 }
 
-function initWhatsappPhotosSectionUI() {
-  if (!wpSectionListenersBound) {
-    wpSectionListenersBound = true;
-    document.getElementById("btnWpQuickCatAdd")?.addEventListener("click", addWpQuickCategory);
-    document.getElementById("wpQuickCatNameInput")?.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
+function ensureWhatsappPhotoListenersBound() {
+  if (wpSectionListenersBound) return;
+  wpSectionListenersBound = true;
+  document.getElementById("btnWpQuickCatAdd")?.addEventListener("click", addWpQuickCategory);
+  document.getElementById("wpQuickCatNameInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
+      e.preventDefault();
+      addWpQuickCategory();
+    }
+  });
+  document.getElementById("wpCatNameInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
+      e.preventDefault();
+      saveWpCategoryFromForm();
+    }
+  });
+
+  document.getElementById("btnWpManageCategories")?.addEventListener("click", openWpCategoryModal);
+  document.getElementById("btnCloseWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
+  document.getElementById("btnDoneWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
+  document.getElementById("btnWpCatCancelEdit")?.addEventListener("click", resetWpCategoryForm);
+  document.getElementById("btnWpCatSave")?.addEventListener("click", saveWpCategoryFromForm);
+
+  document.getElementById("btnWpOpenUploadModal")?.addEventListener("click", () => openWpPhotoModalForNew());
+  document.getElementById("btnWpQuickAddCatFromUpload")?.addEventListener("click", openWpCategoryModal);
+  const wpModal = document.getElementById("wpPhotoModal");
+  document.getElementById("btnCloseWpPhotoModal")?.addEventListener("click", () => wpModal?.classList.add("hidden"));
+  document.getElementById("btnCancelWpPhotoModal")?.addEventListener("click", () => wpModal?.classList.add("hidden"));
+  wpModal?.addEventListener("click", e => {
+    if (e.target === wpModal) wpModal.classList.add("hidden");
+  });
+  document.getElementById("btnSaveWpPhotoModal")?.addEventListener("click", () => saveWpPhotoFromModal(false));
+  document.getElementById("btnSaveWpPhotoAndNext")?.addEventListener("click", () => saveWpPhotoFromModal(true));
+
+  document.getElementById("btnWpAddFixedDate")?.addEventListener("click", addWpFixedDateFromPicker);
+  document.getElementById("wpModalEventSearchInput")?.addEventListener("focus", updateWpEventSuggestions);
+  document.getElementById("wpModalEventSearchInput")?.addEventListener("input", updateWpEventSuggestions);
+  document.getElementById("wpModalEventSearchInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
+      const val = e.target.value.trim();
+      if (val) {
         e.preventDefault();
-        addWpQuickCategory();
+        selectWpModalEventSuggestion(val);
       }
-    });
-    document.getElementById("wpCatNameInput")?.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
-        e.preventDefault();
-        saveWpCategoryFromForm();
-      }
-    });
+    }
+  });
+  document.addEventListener("click", e => {
+    const box = document.getElementById("wpModalEventSuggestions");
+    const inp = document.getElementById("wpModalEventSearchInput");
+    if (box && inp && !box.contains(e.target) && e.target !== inp) {
+      box.classList.add("hidden");
+    }
+  });
 
-    document.getElementById("btnWpManageCategories")?.addEventListener("click", openWpCategoryModal);
-    document.getElementById("btnCloseWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
-    document.getElementById("btnDoneWpCatModal")?.addEventListener("click", () => document.getElementById("wpCategoryModal")?.classList.add("hidden"));
-    document.getElementById("btnWpCatCancelEdit")?.addEventListener("click", resetWpCategoryForm);
-    document.getElementById("btnWpCatSave")?.addEventListener("click", saveWpCategoryFromForm);
-
-    document.getElementById("btnWpOpenUploadModal")?.addEventListener("click", () => openWpPhotoModalForNew());
-    document.getElementById("btnWpQuickAddCatFromUpload")?.addEventListener("click", openWpCategoryModal);
-    document.getElementById("btnCloseWpPhotoModal")?.addEventListener("click", () => document.getElementById("wpPhotoModal")?.classList.add("hidden"));
-    document.getElementById("btnCancelWpPhotoModal")?.addEventListener("click", () => document.getElementById("wpPhotoModal")?.classList.add("hidden"));
-    document.getElementById("btnSaveWpPhotoModal")?.addEventListener("click", () => saveWpPhotoFromModal(false));
-    document.getElementById("btnSaveWpPhotoAndNext")?.addEventListener("click", () => saveWpPhotoFromModal(true));
-
-    document.getElementById("btnWpAddFixedDate")?.addEventListener("click", addWpFixedDateFromPicker);
-    document.getElementById("wpModalEventSearchInput")?.addEventListener("focus", updateWpEventSuggestions);
-    document.getElementById("wpModalEventSearchInput")?.addEventListener("input", updateWpEventSuggestions);
-    document.getElementById("wpModalEventSearchInput")?.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        if (marathiTypingEnabled && marathiTypingState?.word && marathiTypingState?.suggestions?.length > 0 && document.activeElement === e.target) return;
-        const val = e.target.value.trim();
-        if (val) {
-          e.preventDefault();
-          selectWpModalEventSuggestion(val);
-        }
-      }
-    });
-    document.addEventListener("click", e => {
-      const box = document.getElementById("wpModalEventSuggestions");
-      const inp = document.getElementById("wpModalEventSearchInput");
-      if (box && inp && !box.contains(e.target) && e.target !== inp) {
-        box.classList.add("hidden");
-      }
-    });
-
-    document.getElementById("wpSearchInput")?.addEventListener("input", renderWhatsappPhotosSection);
-    document.getElementById("wpStatusFilter")?.addEventListener("change", renderWhatsappPhotosSection);
-    document.getElementById("wpModalFitMode")?.addEventListener("change", refreshWpModalPreviewsFromImage);
-    document.getElementById("wpModalFileInput")?.addEventListener("change", e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          wpModalLoadedImage = img;
-          refreshWpModalPreviewsFromImage();
-        };
-        img.src = ev.target.result;
+  document.getElementById("wpSearchInput")?.addEventListener("input", renderWhatsappPhotosSection);
+  document.getElementById("wpStatusFilter")?.addEventListener("change", renderWhatsappPhotosSection);
+  document.getElementById("wpModalFitMode")?.addEventListener("change", refreshWpModalPreviewsFromImage);
+  document.getElementById("wpModalFileInput")?.addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        wpModalLoadedImage = img;
+        refreshWpModalPreviewsFromImage();
       };
-      reader.readAsDataURL(file);
-    });
-  }
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function initWhatsappPhotosSectionUI() {
+  ensureWhatsappPhotoListenersBound();
   renderWhatsappPhotosSection();
   renderWpUpcomingChecklist();
 }
