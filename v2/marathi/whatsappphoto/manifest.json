@@ -1,5 +1,5 @@
 {
-  "version": 14,
+  "version": 15,
   "last_updated": "2026-12-25",
   "categories": [
     {
@@ -313,17 +313,6 @@
       "width": 800,
       "height": 800,
       "size_kb": 60,
-      "enabled": true,
-      "updated_at": "2026-12-25"
-    },
-    {
-      "id": "wp_1798181812523",
-      "category_id": "cat_1798181715299",
-      "title": "संकष्टी चतुर्थी",
-      "file_name": "wp_1798181812523.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 59,
       "enabled": true,
       "updated_at": "2026-12-25"
     }
