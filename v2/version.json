@@ -1,5 +1,5 @@
 {
-  "version": 169,
+  "version": 170,
   "last_updated": "2026-12-25",
   "active_years": [
     2026,
@@ -19,7 +19,7 @@
   "interstitial_interval": 3,
   "years": {
     "2026": {
-      "version": 73,
+      "version": 74,
       "calendar_file": "calendar_data_2026.enc",
       "vivah_file": "vivah_muhurt_2026.enc",
       "chaturthi_file": "chaturthi_2026.enc",
@@ -42,7 +42,7 @@
     }
   },
   "rashi_version": 4,
-  "status_photos_version": 17,
+  "status_photos_version": 18,
   "status_photos_file": "status_photos_manifest.json",
   "status_titles_version": 11,
   "status_titles_file": "status_titles.json",
@@ -51,8 +51,8 @@
       "enabled": true,
       "name": "English",
       "base_path": "english/",
-      "version": 11,
-      "last_updated": "2026-12-24",
+      "version": 12,
+      "last_updated": "2026-12-25",
       "active_years": [
         2026,
         2027
@@ -60,7 +60,7 @@
       "aarti_version": 1,
       "aarti_file": "aarti_data.enc",
       "rashi_version": 1,
-      "status_photos_version": 4,
+      "status_photos_version": 5,
       "status_photos_file": "status_photos_manifest.json",
       "status_titles_version": 2,
       "status_titles_file": "status_titles.json",
@@ -135,7 +135,7 @@
     }
   },
   "enable_ai_mitra": true,
-  "whatsapp_photos_version": 14,
+  "whatsapp_photos_version": 15,
   "whatsapp_photos_file": "marathi/whatsappphoto/manifest.json",
   "enable_status_photo_tab": true
 }
