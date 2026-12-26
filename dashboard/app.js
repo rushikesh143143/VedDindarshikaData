@@ -1812,7 +1812,9 @@ function normalizeRashiPayload(parsed, lang = activeLang) {
     });
   });
 
-  return { daily, monthly };
+  const dailyDate = String(parsed?.daily_date || parsed?.dailyDate || "").trim();
+  const moonRashi = String(parsed?.moon_rashi || parsed?.moonRashi || "").trim();
+  return { daily, monthly, dailyDate, moonRashi };
 }
 
 function buildFullRashiJson(year, lang = activeLang) {
@@ -1867,6 +1869,29 @@ function renderRashiSection() {
   const monthlySel = document.getElementById("rashiMonthlySelectorContainer");
   if (!grid) return;
   grid.innerHTML = "";
+
+  const statusBanner = document.getElementById("rashiAutoStatusBanner");
+  if (statusBanner) {
+    const langNode = activeLang === "mr" ? activeVersionConfig : activeVersionConfig?.languages?.[activeLang];
+    const yrNode = langNode?.years?.[String(currentYear)];
+    const rVer = yrNode?.rashi_version || langNode?.rashi_version || 1;
+    const dDate = String(activeRashiData?.dailyDate || "").trim();
+    const mRashi = String(activeRashiData?.moonRashi || "").trim();
+    if (dDate) {
+      statusBanner.textContent = uiStr(
+        `🤖 ऑटो/दैनिक अपडेट: ${dDate}${mRashi ? ` • चंद्र: ${mRashi}` : ""} (v${rVer})`,
+        `🤖 Daily Update: ${dDate}${mRashi ? ` • Moon: ${mRashi}` : ""} (v${rVer})`,
+        `🤖 दैनिक अपडेट: ${dDate}${mRashi ? ` • चंद्रमा: ${mRashi}` : ""} (v${rVer})`
+      );
+    } else {
+      statusBanner.textContent = uiStr(
+        `✏️ मॅन्युअल / डिफॉल्ट डेटा (rashi_version: v${rVer})`,
+        `✏️ Manual / Default Data (rashi_version: v${rVer})`,
+        `✏️ मैन्युअल / डिफ़ॉल्ट डेटा (rashi_version: v${rVer})`
+      );
+    }
+    statusBanner.classList.remove("hidden");
+  }
 
   if (monthlySel) {
     if (activeRashiMode === "monthly") {
@@ -6272,6 +6297,7 @@ function setupEventListeners() {
 
       if (activeRashiMode === "daily") {
         if (!activeRashiData.daily) activeRashiData.daily = {};
+        activeRashiData.dailyDate = "";
         RASHI_LIST.forEach(r => {
           const meta = getRashiDisplayMeta(r);
           const rKey = meta.key;
