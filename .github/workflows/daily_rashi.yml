@@ -34,7 +34,7 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add v2/ data/ dashboard/data/
+            git add -u
             git commit -m "chore: auto-update daily rashibhavishya"
             git push
           else
