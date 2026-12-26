@@ -1,0 +1,42 @@
+﻿name: Daily Rashibhavishya Auto Update
+
+on:
+  schedule:
+    # 23:30 UTC = 05:00 AM IST every day
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-daily-rashi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout VedDindarshikaData
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install cryptography
+
+      - name: Generate and encrypt daily Rashibhavishya
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/update_daily_rashi.py --repo-root .
+
+      - name: Commit and push updated Rashi files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add v2/ data/ dashboard/data/
+            git commit -m "chore: auto-update daily rashibhavishya"
+            git push
+          else
+            echo "No Rashi changes to commit."
+          fi
