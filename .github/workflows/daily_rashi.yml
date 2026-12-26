@@ -1,4 +1,4 @@
-﻿name: Daily Rashibhavishya Auto Update
+name: Daily Rashibhavishya Auto Update
 
 on:
   schedule:
@@ -12,6 +12,8 @@ permissions:
 jobs:
   update-daily-rashi:
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
       - name: Checkout VedDindarshikaData
         uses: actions/checkout@v4
@@ -27,7 +29,7 @@ jobs:
       - name: Generate and encrypt daily Rashibhavishya
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python tools/update_daily_rashi.py --repo-root .
+        run: python -u tools/update_daily_rashi.py --repo-root .
 
       - name: Commit and push updated Rashi files
         run: |

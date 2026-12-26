@@ -208,7 +208,13 @@ def build_prompt(lang_cfg: dict, target_date: str, day_entry: dict, moon_idx: in
 
 
 def discover_flash_models(api_key: str) -> list[str]:
-    preferred = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+    preferred = [
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-2.5-flash",
+        "gemini-2.0-flash-lite",
+    ]
+    excluded_tokens = ("image", "audio", "tts", "live", "thinking", "computer", "robotics")
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
         with urllib.request.urlopen(url, timeout=20) as resp:
@@ -217,35 +223,41 @@ def discover_flash_models(api_key: str) -> list[str]:
         for m in data.get("models", []):
             methods = m.get("supportedGenerationMethods") or []
             name = (m.get("name") or "").replace("models/", "")
-            if "generateContent" in methods and "flash" in name.lower() and "image" not in name.lower() and "audio" not in name.lower() and "tts" not in name.lower():
+            lower = name.lower()
+            if "generateContent" in methods and "flash" in lower and not any(tok in lower for tok in excluded_tokens):
                 discovered.append(name)
         ordered = [m for m in preferred if m in discovered] + [m for m in discovered if m not in preferred]
         if ordered:
             return ordered[:6]
     except urllib.error.HTTPError as err:
         body = err.read().decode("utf-8", errors="replace") if err.fp else ""
-        print(f"Warning: model discovery failed ({err.code}): {body}", file=sys.stderr)
+        print(f"Warning: model discovery failed ({err.code}): {body}", file=sys.stderr, flush=True)
     except Exception as err:
-        print(f"Warning: model discovery error: {err}", file=sys.stderr)
+        print(f"Warning: model discovery error: {err}", file=sys.stderr, flush=True)
     return preferred
 
 
-def call_gemini(api_key: str, prompt: str, models: list[str] | None = None) -> dict:
-    model_candidates = models or ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.7,
-            "responseMimeType": "application/json",
-        },
-    }
-    data_bytes = json.dumps(payload).encode("utf-8")
+def call_gemini(api_key: str, prompt: str, models: list[str] | None = None, lang_cfg: dict | None = None) -> dict:
+    model_candidates = models or ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.5-flash"]
     errors = []
     for model in model_candidates:
+        gen_config: dict = {
+            "temperature": 0.7,
+            "responseMimeType": "application/json",
+        }
+        if "2.5" in model.lower():
+            # Disable extended thinking on 2.5 Flash models so daily batch JSON completes in seconds.
+            gen_config["thinkingConfig"] = {"thinkingBudget": 0}
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": gen_config,
+        }
+        data_bytes = json.dumps(payload).encode("utf-8")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=data_bytes, headers={"Content-Type": "application/json"})
+        print(f"  -> Calling {model}...", flush=True)
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=35) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
             if text.startswith("```"):
@@ -257,13 +269,19 @@ def call_gemini(api_key: str, prompt: str, models: list[str] | None = None) -> d
                 text = "\n".join(lines).strip()
             parsed = json.loads(text)
             if isinstance(parsed, dict) and len(parsed) >= 12:
-                return parsed
-            errors.append(f"{model}: incomplete JSON keys ({len(parsed) if isinstance(parsed, dict) else type(parsed).__name__})")
+                return validate_daily_map(lang_cfg, parsed) if lang_cfg is not None else parsed
+            err_msg = f"{model}: incomplete JSON keys ({len(parsed) if isinstance(parsed, dict) else type(parsed).__name__})"
+            print(f"  ! {err_msg}", file=sys.stderr, flush=True)
+            errors.append(err_msg)
         except urllib.error.HTTPError as err:
             detail = err.read().decode("utf-8", errors="replace") if err.fp else str(err)
-            errors.append(f"{model}: HTTP {err.code} {detail[:300]}")
-        except (urllib.error.URLError, KeyError, IndexError, ValueError, json.JSONDecodeError) as err:
-            errors.append(f"{model}: {err}")
+            err_msg = f"{model}: HTTP {err.code} {detail[:300]}"
+            print(f"  ! {err_msg}", file=sys.stderr, flush=True)
+            errors.append(err_msg)
+        except Exception as err:
+            err_msg = f"{model}: {type(err).__name__}: {err}"
+            print(f"  ! {err_msg}", file=sys.stderr, flush=True)
+            errors.append(err_msg)
     raise RuntimeError("Gemini generation failed:\n  " + "\n  ".join(errors))
 
 
@@ -340,7 +358,7 @@ def main() -> int:
 
     models = discover_flash_models(api_key) if not args.dry_run else []
     if models:
-        print("Gemini candidate models:", ", ".join(models))
+        print("Gemini candidate models:", ", ".join(models), flush=True)
 
     updated_any = False
     for lang_cfg in LANG_CONFIGS:
@@ -348,25 +366,24 @@ def main() -> int:
         cal_rel = f"{prefix}calendar_data_{target_year}.enc"
         cal_path = find_existing_path(repo_root, cal_rel)
         if not cal_path:
-            print(f"[{lang_cfg['code']}] Skipping: {cal_rel} not found.")
+            print(f"[{lang_cfg['code']}] Skipping: {cal_rel} not found.", flush=True)
             continue
 
         cal_list = json.loads(decrypt_enc_file(cal_path))
         day_entry = next((d for d in cal_list if d.get("date") == target_date), None)
         if not day_entry:
-            print(f"[{lang_cfg['code']}] Skipping: date {target_date} not in {cal_rel}.")
+            print(f"[{lang_cfg['code']}] Skipping: date {target_date} not in {cal_rel}.", flush=True)
             continue
 
         moon_idx = resolve_moon_rashi_index(day_entry)
         moon_name = RASHI_ORDER[moon_idx][lang_cfg["key_index"]]
-        print(f"[{lang_cfg['code']}] {target_date}: Tithi='{day_entry.get('tithi','')}', Moon='{moon_name}' (idx={moon_idx})")
+        print(f"[{lang_cfg['code']}] {target_date}: Tithi='{day_entry.get('tithi','')}', Moon='{moon_name}' (idx={moon_idx})", flush=True)
 
         if args.dry_run:
             continue
 
         prompt = build_prompt(lang_cfg, target_date, day_entry, moon_idx)
-        generated = call_gemini(api_key, prompt, models)
-        daily_map = validate_daily_map(lang_cfg, generated)
+        daily_map = call_gemini(api_key, prompt, models, lang_cfg=lang_cfg)
 
         rashi_rel = f"{prefix}rashi_bhavishya_{target_year}.enc"
         existing_rashi_path = find_existing_path(repo_root, rashi_rel)
