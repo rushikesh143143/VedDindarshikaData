@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 17,
   "last_updated": "2026-12-26",
   "categories": [
     {
@@ -54,6 +54,18 @@
       "id": "cat_1798260136950",
       "name": "शनिवार",
       "order": 9,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798305737802",
+      "name": "इतर",
+      "order": 10,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798305866071",
+      "name": "मराठी स्टेटस",
+      "order": 11,
       "enabled": true
     }
   ],
@@ -331,10 +343,7 @@
       "height": 800,
       "size_kb": 127,
       "enabled": true,
-      "updated_at": "2026-12-26",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-26"
     },
     {
       "id": "wp_1798260187647",
@@ -345,10 +354,7 @@
       "height": 800,
       "size_kb": 120,
       "enabled": true,
-      "updated_at": "2026-12-26",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-26"
     },
     {
       "id": "wp_1798260202442",
@@ -359,10 +365,7 @@
       "height": 800,
       "size_kb": 107,
       "enabled": true,
-      "updated_at": "2026-12-26",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-26"
     },
     {
       "id": "wp_1798260221342",
@@ -373,10 +376,7 @@
       "height": 800,
       "size_kb": 61,
       "enabled": true,
-      "updated_at": "2026-12-26",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-26"
     },
     {
       "id": "wp_1798260235138",
@@ -387,10 +387,62 @@
       "height": 800,
       "size_kb": 49,
       "enabled": true,
-      "updated_at": "2026-12-26",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-26"
+    },
+    {
+      "id": "wp_1798305812255",
+      "category_id": "cat_1797963426701",
+      "title": "वेद दिनदर्शिका",
+      "file_name": "wp_1798305812255.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 87,
+      "enabled": true,
+      "updated_at": "2026-12-26"
+    },
+    {
+      "id": "wp_1798305903040",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798305903040.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 42,
+      "enabled": true,
+      "updated_at": "2026-12-26"
+    },
+    {
+      "id": "wp_1798305929176",
+      "category_id": "cat_1797963426701",
+      "title": "धार्मिक",
+      "file_name": "wp_1798305929176.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 42,
+      "enabled": true,
+      "updated_at": "2026-12-26"
+    },
+    {
+      "id": "wp_1798305960015",
+      "category_id": "cat_1797963426701",
+      "title": "धार्मिक",
+      "file_name": "wp_1798305960015.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 113,
+      "enabled": true,
+      "updated_at": "2026-12-26"
+    },
+    {
+      "id": "wp_1798305984499",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798305984499.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 94,
+      "enabled": true,
+      "updated_at": "2026-12-26"
     }
   ]
 }
