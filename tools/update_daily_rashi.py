@@ -207,8 +207,31 @@ def build_prompt(lang_cfg: dict, target_date: str, day_entry: dict, moon_idx: in
     )
 
 
-def call_gemini(api_key: str, prompt: str) -> dict:
-    models = ("gemini-2.5-flash", "gemini-2.0-flash")
+def discover_flash_models(api_key: str) -> list[str]:
+    preferred = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+        with urllib.request.urlopen(url, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        discovered = []
+        for m in data.get("models", []):
+            methods = m.get("supportedGenerationMethods") or []
+            name = (m.get("name") or "").replace("models/", "")
+            if "generateContent" in methods and "flash" in name.lower() and "image" not in name.lower() and "audio" not in name.lower() and "tts" not in name.lower():
+                discovered.append(name)
+        ordered = [m for m in preferred if m in discovered] + [m for m in discovered if m not in preferred]
+        if ordered:
+            return ordered[:6]
+    except urllib.error.HTTPError as err:
+        body = err.read().decode("utf-8", errors="replace") if err.fp else ""
+        print(f"Warning: model discovery failed ({err.code}): {body}", file=sys.stderr)
+    except Exception as err:
+        print(f"Warning: model discovery error: {err}", file=sys.stderr)
+    return preferred
+
+
+def call_gemini(api_key: str, prompt: str, models: list[str] | None = None) -> dict:
+    model_candidates = models or ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -217,8 +240,8 @@ def call_gemini(api_key: str, prompt: str) -> dict:
         },
     }
     data_bytes = json.dumps(payload).encode("utf-8")
-    last_err = None
-    for model in models:
+    errors = []
+    for model in model_candidates:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=data_bytes, headers={"Content-Type": "application/json"})
         try:
@@ -226,13 +249,22 @@ def call_gemini(api_key: str, prompt: str) -> dict:
                 body = json.loads(resp.read().decode("utf-8"))
             text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
             if text.startswith("```"):
-                text = text.strip("`").lstrip("json").strip()
+                lines = text.splitlines()
+                if lines and lines[0].startswith("```"):
+                    lines = lines[1:]
+                if lines and lines[-1].strip() == "```":
+                    lines = lines[:-1]
+                text = "\n".join(lines).strip()
             parsed = json.loads(text)
             if isinstance(parsed, dict) and len(parsed) >= 12:
                 return parsed
+            errors.append(f"{model}: incomplete JSON keys ({len(parsed) if isinstance(parsed, dict) else type(parsed).__name__})")
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", errors="replace") if err.fp else str(err)
+            errors.append(f"{model}: HTTP {err.code} {detail[:300]}")
         except (urllib.error.URLError, KeyError, IndexError, ValueError, json.JSONDecodeError) as err:
-            last_err = err
-    raise RuntimeError(f"Gemini generation failed: {last_err}")
+            errors.append(f"{model}: {err}")
+    raise RuntimeError("Gemini generation failed:\n  " + "\n  ".join(errors))
 
 
 def validate_daily_map(lang_cfg: dict, generated: dict) -> dict:
@@ -303,8 +335,12 @@ def main() -> int:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
     if not args.dry_run and not api_key:
-        print("ERROR: GEMINI_API_KEY environment variable is required.", file=sys.stderr)
+        print("ERROR: GEMINI_API_KEY environment variable is required. Add it under Repo Settings -> Secrets and variables -> Actions -> New repository secret.", file=sys.stderr)
         return 1
+
+    models = discover_flash_models(api_key) if not args.dry_run else []
+    if models:
+        print("Gemini candidate models:", ", ".join(models))
 
     updated_any = False
     for lang_cfg in LANG_CONFIGS:
@@ -329,7 +365,7 @@ def main() -> int:
             continue
 
         prompt = build_prompt(lang_cfg, target_date, day_entry, moon_idx)
-        generated = call_gemini(api_key, prompt)
+        generated = call_gemini(api_key, prompt, models)
         daily_map = validate_daily_map(lang_cfg, generated)
 
         rashi_rel = f"{prefix}rashi_bhavishya_{target_year}.enc"
