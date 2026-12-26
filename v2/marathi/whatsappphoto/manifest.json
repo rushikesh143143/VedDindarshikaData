@@ -1,6 +1,6 @@
 {
-  "version": 15,
-  "last_updated": "2026-12-25",
+  "version": 16,
+  "last_updated": "2026-12-26",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -48,6 +48,12 @@
       "id": "cat_1798181715299",
       "name": "संकष्टी चतुर्थी",
       "order": 8,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798260136950",
+      "name": "शनिवार",
+      "order": 9,
       "enabled": true
     }
   ],
@@ -315,6 +321,76 @@
       "size_kb": 60,
       "enabled": true,
       "updated_at": "2026-12-25"
+    },
+    {
+      "id": "wp_1798260169473",
+      "category_id": "cat_1798260136950",
+      "title": "शुभ शनिवार",
+      "file_name": "wp_1798260169473.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 127,
+      "enabled": true,
+      "updated_at": "2026-12-26",
+      "weekdays": [
+        7
+      ]
+    },
+    {
+      "id": "wp_1798260187647",
+      "category_id": "cat_1798260136950",
+      "title": "शुभ शनिवार",
+      "file_name": "wp_1798260187647.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 120,
+      "enabled": true,
+      "updated_at": "2026-12-26",
+      "weekdays": [
+        7
+      ]
+    },
+    {
+      "id": "wp_1798260202442",
+      "category_id": "cat_1798260136950",
+      "title": "शुभ शनिवार",
+      "file_name": "wp_1798260202442.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 107,
+      "enabled": true,
+      "updated_at": "2026-12-26",
+      "weekdays": [
+        7
+      ]
+    },
+    {
+      "id": "wp_1798260221342",
+      "category_id": "cat_1798260136950",
+      "title": "शुभ शनिवार",
+      "file_name": "wp_1798260221342.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 61,
+      "enabled": true,
+      "updated_at": "2026-12-26",
+      "weekdays": [
+        7
+      ]
+    },
+    {
+      "id": "wp_1798260235138",
+      "category_id": "cat_1798260136950",
+      "title": "शुभ शनिवार",
+      "file_name": "wp_1798260235138.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 49,
+      "enabled": true,
+      "updated_at": "2026-12-26",
+      "weekdays": [
+        7
+      ]
     }
   ]
 }
