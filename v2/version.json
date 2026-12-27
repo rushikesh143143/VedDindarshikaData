@@ -1,5 +1,5 @@
 {
-  "version": 179,
+  "version": 180,
   "last_updated": "2026-12-27",
   "active_years": [
     2026,
@@ -92,11 +92,11 @@
       "whatsapp_photos_file": "whatsappphoto/manifest.json"
     },
     "hi": {
-      "enabled": false,
+      "enabled": true,
       "name": "हिन्दी",
       "base_path": "hindi/",
-      "version": 15,
-      "last_updated": "2026-12-25",
+      "version": 16,
+      "last_updated": "2026-12-27",
       "active_years": [
         2026,
         2027
