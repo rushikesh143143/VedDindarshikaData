@@ -11297,7 +11297,20 @@ function populateWpModalCategorySelect(preferCatId = null) {
   if (prev && cats.some(c => c.id === prev)) sel.value = prev;
 }
 
-function encodeWpImageToFixedWebP(img, fitMode = "cover") {
+let wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+let wpModalCropDirty = false;
+let wpCropDragBound = false;
+
+function syncWpModalCropControlsUI() {
+  const wrap = document.getElementById("wpModalCropControls");
+  const range = document.getElementById("wpModalZoomRange");
+  const lbl = document.getElementById("wpModalZoomLabel");
+  if (wrap) wrap.classList.toggle("hidden", !wpModalLoadedImage);
+  if (range) range.value = String(wpModalCropState.zoom);
+  if (lbl) lbl.textContent = `${Number(wpModalCropState.zoom || 1).toFixed(2)}×`;
+}
+
+function drawWpTransformedTemplate(img, fitMode = "cover") {
   const canvas = document.getElementById("wpModalTemplateCanvas");
   if (!canvas || !img) return null;
   const ctx = canvas.getContext("2d");
@@ -11313,17 +11326,27 @@ function encodeWpImageToFixedWebP(img, fitMode = "cover") {
   const ih = img.naturalHeight || img.height;
   if (!iw || !ih) return null;
 
-  if (fitMode === "contain") {
-    const scale = Math.min(size / iw, size / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-  } else {
-    const scale = Math.max(size / iw, size / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-  }
+  const baseScale = fitMode === "contain"
+    ? Math.min(size / iw, size / ih)
+    : Math.max(size / iw, size / ih);
+  const zoom = Math.min(3.5, Math.max(0.5, Number(wpModalCropState.zoom) || 1));
+  const dw = iw * baseScale * zoom;
+  const dh = ih * baseScale * zoom;
+
+  const maxPanX = Math.abs(dw - size) / 2;
+  const maxPanY = Math.abs(dh - size) / 2;
+  wpModalCropState.panX = Math.max(-maxPanX, Math.min(maxPanX, Number(wpModalCropState.panX) || 0));
+  wpModalCropState.panY = Math.max(-maxPanY, Math.min(maxPanY, Number(wpModalCropState.panY) || 0));
+
+  const dx = (size - dw) / 2 + wpModalCropState.panX;
+  const dy = (size - dh) / 2 + wpModalCropState.panY;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  return canvas;
+}
+
+function encodeWpImageToFixedWebP(img, fitMode = "cover") {
+  const canvas = drawWpTransformedTemplate(img, fitMode);
+  if (!canvas) return null;
 
   let dataUrl = "";
   let ext = "webp";
@@ -11343,7 +11366,7 @@ function encodeWpImageToFixedWebP(img, fitMode = "cover") {
 
   const b64 = dataUrl.split(",")[1] || "";
   const kb = Math.max(1, Math.round((b64.length * 3) / 4 / 1024));
-  return { b64, kb, width: size, height: size, ext, canvas };
+  return { b64, kb, width: WP_TARGET_SIZE, height: WP_TARGET_SIZE, ext, canvas };
 }
 
 function drawWpFinalPreviewCard(templateSource) {
@@ -11417,9 +11440,18 @@ function drawWpFinalPreviewCard(templateSource) {
   ctx.fillText("📅 Marathi Calendar App • Download Free on Play Store", 400, 968);
 }
 
-function refreshWpModalPreviewsFromImage() {
+function refreshWpModalPreviewsFastOnly() {
+  const fitMode = document.getElementById("wpModalFitMode")?.value || "cover";
+  if (!wpModalLoadedImage) return;
+  const canvas = drawWpTransformedTemplate(wpModalLoadedImage, fitMode);
+  if (canvas) drawWpFinalPreviewCard(canvas);
+}
+
+function refreshWpModalPreviewsFromImage(forceEncode = true) {
   const fitMode = document.getElementById("wpModalFitMode")?.value || "cover";
   const metaEl = document.getElementById("wpModalImageMeta");
+  syncWpModalCropControlsUI();
+
   if (!wpModalLoadedImage) {
     const tCanvas = document.getElementById("wpModalTemplateCanvas");
     if (tCanvas) {
@@ -11431,28 +11463,90 @@ function refreshWpModalPreviewsFromImage() {
     return;
   }
 
-  const encoded = encodeWpImageToFixedWebP(wpModalLoadedImage, fitMode);
-  if (!encoded) return;
-  wpModalProcessedBase64 = encoded.b64;
-  wpModalProcessedMeta = { width: encoded.width, height: encoded.height, size_kb: encoded.kb, ext: encoded.ext };
-  drawWpFinalPreviewCard(encoded.canvas);
-
-  if (metaEl) {
-    const origW = wpModalLoadedImage.naturalWidth || wpModalLoadedImage.width;
-    const origH = wpModalLoadedImage.naturalHeight || wpModalLoadedImage.height;
-    metaEl.textContent = encoded.kb > WP_MAX_FILE_KB
-      ? uiStr(
-          `⚠️ साईझ ${encoded.kb} KB झाली आहे (${WP_MAX_FILE_KB} KB पेक्षा कमी हवी) — कृपया थोडी साधी/लहान इमेज निवडा.`,
-          `⚠️ Size is ${encoded.kb} KB (should be under ${WP_MAX_FILE_KB} KB) — please choose a lighter image.`,
-          `⚠️ आकार ${encoded.kb} KB हो गया है (${WP_MAX_FILE_KB} KB से कम होना चाहिए)।`
-        )
-      : uiStr(
-          `✅ तयार: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB (मूळ: ${origW}×${origH})`,
-          `✅ Ready: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB (Original: ${origW}×${origH})`,
-          `✅ तैयार: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB (मूल: ${origW}×${origH})`
-        );
-    metaEl.className = encoded.kb > WP_MAX_FILE_KB ? "text-[11px] text-red-700 font-bold" : "text-[11px] text-emerald-700 font-bold";
+  if (!forceEncode) {
+    refreshWpModalPreviewsFastOnly();
+    return;
   }
+
+  try {
+    const encoded = encodeWpImageToFixedWebP(wpModalLoadedImage, fitMode);
+    if (!encoded) return;
+    wpModalProcessedBase64 = encoded.b64;
+    wpModalProcessedMeta = { width: encoded.width, height: encoded.height, size_kb: encoded.kb, ext: encoded.ext };
+    wpModalCropDirty = false;
+    drawWpFinalPreviewCard(encoded.canvas);
+
+    if (metaEl) {
+      const origW = wpModalLoadedImage.naturalWidth || wpModalLoadedImage.width;
+      const origH = wpModalLoadedImage.naturalHeight || wpModalLoadedImage.height;
+      metaEl.textContent = encoded.kb > WP_MAX_FILE_KB
+        ? uiStr(
+            `⚠️ साईझ ${encoded.kb} KB झाली आहे (${WP_MAX_FILE_KB} KB पेक्षा कमी हवी) — कृपया थोडी साधी/लहान इमेज निवडा.`,
+            `⚠️ Size is ${encoded.kb} KB (should be under ${WP_MAX_FILE_KB} KB) — please choose a lighter image.`,
+            `⚠️ आकार ${encoded.kb} KB हो गया है (${WP_MAX_FILE_KB} KB से कम होना चाहिए)।`
+          )
+        : uiStr(
+            `✅ तयार: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB • Zoom ${Number(wpModalCropState.zoom).toFixed(2)}× (मूळ: ${origW}×${origH})`,
+            `✅ Ready: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB • Zoom ${Number(wpModalCropState.zoom).toFixed(2)}× (Original: ${origW}×${origH})`,
+            `✅ तैयार: ${encoded.width}×${encoded.height} px (${encoded.ext.toUpperCase()}) • ${encoded.kb} KB • Zoom ${Number(wpModalCropState.zoom).toFixed(2)}×`
+          );
+      metaEl.className = encoded.kb > WP_MAX_FILE_KB ? "text-[11px] text-red-700 font-bold" : "text-[11px] text-emerald-700 font-bold";
+    }
+  } catch (err) {
+    console.warn("wpModal encode warning:", err);
+  }
+}
+
+function bindWpTemplateCropInteractions() {
+  if (wpCropDragBound) return;
+  const canvas = document.getElementById("wpModalTemplateCanvas");
+  if (!canvas) return;
+  wpCropDragBound = true;
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  canvas.addEventListener("pointerdown", e => {
+    if (!wpModalLoadedImage) return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging || !wpModalLoadedImage) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleFactor = rect.width > 0 ? (WP_TARGET_SIZE / rect.width) : 1;
+    wpModalCropState.panX += (e.clientX - lastX) * scaleFactor;
+    wpModalCropState.panY += (e.clientY - lastY) * scaleFactor;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    wpModalCropDirty = true;
+    refreshWpModalPreviewsFastOnly();
+  });
+
+  const stopDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (wpModalLoadedImage && wpModalCropDirty) {
+      refreshWpModalPreviewsFromImage(true);
+    }
+  };
+  canvas.addEventListener("pointerup", stopDrag);
+  canvas.addEventListener("pointercancel", stopDrag);
+
+  canvas.addEventListener("wheel", e => {
+    if (!wpModalLoadedImage) return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.08 : -0.08;
+    wpModalCropState.zoom = Math.min(3.5, Math.max(0.5, Number((wpModalCropState.zoom + step).toFixed(2))));
+    wpModalCropDirty = true;
+    syncWpModalCropControlsUI();
+    refreshWpModalPreviewsFromImage(true);
+  }, { passive: false });
 }
 
 // --- Simple 1-Click Schedule Mapping State (Weekdays / Calendar Events / Fixed Dates) ---
@@ -11806,6 +11900,8 @@ function openWpPhotoModalForNew(preferCatId = null) {
   wpModalSelectedEvents = [];
   wpModalSelectedWeekdays = [];
   wpModalSelectedFixedDates = [];
+  wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+  wpModalCropDirty = false;
   setWpModalFeedback("wpPhotoModalStatusMsg", "");
 
   document.getElementById("wpPhotoModalTitle").textContent = uiStr("🖼️ नवीन WhatsApp फोटो अपलोड करा", "🖼️ Upload New WhatsApp Photo", "🖼️ नया WhatsApp फ़ोटो अपलोड करें");
@@ -11832,7 +11928,7 @@ function openWpPhotoModalForNew(preferCatId = null) {
     );
     metaEl.className = "text-[11px] text-slate-600 font-semibold";
   }
-  refreshWpModalPreviewsFromImage();
+  refreshWpModalPreviewsFromImage(false);
   document.getElementById("wpPhotoModal")?.classList.remove("hidden");
 }
 
@@ -11843,7 +11939,10 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   editingWpPhotoId = item.id;
   wpModalLoadedImage = null;
   wpModalProcessedBase64 = null;
+  wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+  wpModalCropDirty = false;
   wpModalProcessedMeta = { width: item.width || WP_TARGET_SIZE, height: item.height || WP_TARGET_SIZE, size_kb: item.size_kb || 0, ext: "webp" };
+  syncWpModalCropControlsUI();
   wpModalSelectedEvents = Array.isArray(item.event_tags) ? [...item.event_tags] : [];
   wpModalSelectedWeekdays = Array.isArray(item.weekdays) ? [...item.weekdays] : [];
   wpModalSelectedFixedDates = Array.isArray(item.fixed_dates) ? [...item.fixed_dates] : [];
@@ -11876,13 +11975,11 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   const url = getWhatsappPhotoPreviewUrl(item);
   const loaded = await loadSpImageByUrl(url);
   if (loaded) {
-    const tCanvas = document.getElementById("wpModalTemplateCanvas");
-    if (tCanvas) {
-      tCanvas.width = WP_TARGET_SIZE;
-      tCanvas.height = WP_TARGET_SIZE;
-      tCanvas.getContext("2d").drawImage(loaded, 0, 0, WP_TARGET_SIZE, WP_TARGET_SIZE);
-    }
-    drawWpFinalPreviewCard(loaded);
+    wpModalLoadedImage = loaded;
+    wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+    wpModalCropDirty = false;
+    syncWpModalCropControlsUI();
+    refreshWpModalPreviewsFastOnly();
   }
 };
 
@@ -11907,6 +12004,9 @@ window.deleteWpPhotoItem = function(photoId) {
 };
 
 function saveWpPhotoFromModal(keepOpenForNext = false) {
+  if (wpModalLoadedImage && wpModalCropDirty) {
+    refreshWpModalPreviewsFromImage(true);
+  }
   const catId = document.getElementById("wpModalCategorySelect")?.value || "";
   const title = (document.getElementById("wpModalTitleInput")?.value || "").trim();
   const eventTags = [...wpModalSelectedEvents];
@@ -11998,10 +12098,12 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
     editingWpPhotoId = null;
     wpModalLoadedImage = null;
     wpModalProcessedBase64 = null;
+    wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+    wpModalCropDirty = false;
     document.getElementById("wpModalTitleInput").value = "";
     const fileInp = document.getElementById("wpModalFileInput");
     if (fileInp) fileInp.value = "";
-    refreshWpModalPreviewsFromImage();
+    refreshWpModalPreviewsFromImage(false);
     setWpModalFeedback("wpPhotoModalStatusMsg", uiStr(
       `✅ "${title}" फोटो जतन झाला! आता पुढचा फोटो निवडा (निवडलेले सण/वार तसेचे ठेवले आहेत).`,
       `✅ "${title}" saved! Now choose the next photo (same event/weekday kept for speed).`,
@@ -12089,7 +12191,30 @@ function ensureWhatsappPhotoListenersBound() {
 
   document.getElementById("wpSearchInput")?.addEventListener("input", renderWhatsappPhotosSection);
   document.getElementById("wpStatusFilter")?.addEventListener("change", renderWhatsappPhotosSection);
-  document.getElementById("wpModalFitMode")?.addEventListener("change", refreshWpModalPreviewsFromImage);
+  document.getElementById("wpModalFitMode")?.addEventListener("change", () => {
+    wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+    if (wpModalLoadedImage) wpModalCropDirty = true;
+    refreshWpModalPreviewsFromImage(true);
+  });
+  document.getElementById("wpModalZoomRange")?.addEventListener("input", e => {
+    if (!wpModalLoadedImage) return;
+    wpModalCropState.zoom = parseFloat(e.target.value) || 1;
+    wpModalCropDirty = true;
+    const lbl = document.getElementById("wpModalZoomLabel");
+    if (lbl) lbl.textContent = `${wpModalCropState.zoom.toFixed(2)}×`;
+    refreshWpModalPreviewsFastOnly();
+  });
+  document.getElementById("wpModalZoomRange")?.addEventListener("change", () => {
+    if (wpModalLoadedImage) refreshWpModalPreviewsFromImage(true);
+  });
+  document.getElementById("btnWpModalResetCrop")?.addEventListener("click", () => {
+    if (!wpModalLoadedImage) return;
+    wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+    wpModalCropDirty = true;
+    syncWpModalCropControlsUI();
+    refreshWpModalPreviewsFromImage(true);
+  });
+  bindWpTemplateCropInteractions();
   document.getElementById("wpModalFileInput")?.addEventListener("change", e => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -12098,7 +12223,9 @@ function ensureWhatsappPhotoListenersBound() {
       const img = new Image();
       img.onload = () => {
         wpModalLoadedImage = img;
-        refreshWpModalPreviewsFromImage();
+        wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
+        wpModalCropDirty = true;
+        refreshWpModalPreviewsFromImage(true);
       };
       img.src = ev.target.result;
     };

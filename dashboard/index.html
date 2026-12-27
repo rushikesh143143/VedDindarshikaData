@@ -2447,11 +2447,25 @@
           <p id="wpModalImageMeta" class="text-[11px] text-slate-600 font-semibold">टीप: कोणतीही इमेज निवडल्यास ती आपोआप 800×800 px हलक्या .webp फॉरमॅटमध्ये (~45–120 KB) रूपांतरित होईल.</p>
         </div>
 
-        <!-- Dual Preview: Template WebP vs Final App Banner with User Strip & Ad Strip -->
+        <!-- Dual Preview: Interactive Zoom & Move Template WebP vs Final App Banner -->
+        <div id="wpModalCropControls" class="hidden bg-slate-100 border border-slate-200 rounded-2xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-700">🔍 झूम व पोझिशन (खालील 800×800 फोटोवर ड्रॅग करून सरकवा)</span>
+            <button id="btnWpModalResetCrop" type="button" class="px-2.5 py-1 text-[10.5px] font-bold bg-white border border-slate-300 hover:bg-slate-50 rounded-lg text-slate-700 cursor-pointer">↺ मध्यभागी (Reset)</button>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-[10px] font-bold text-slate-500">−</span>
+            <input id="wpModalZoomRange" type="range" min="0.5" max="3.5" step="0.02" value="1" class="flex-1 accent-emerald-700 cursor-pointer">
+            <span class="text-[10px] font-bold text-slate-500">+</span>
+            <span id="wpModalZoomLabel" class="text-[11px] font-extrabold text-emerald-800 w-12 text-right">1.00×</span>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
           <div class="flex flex-col items-center gap-1.5">
-            <span class="text-[11px] font-extrabold text-slate-700">🖼️ सर्व्हरवर सेव्ह होणारे टेम्पलेट (800×800 WebP)</span>
-            <canvas id="wpModalTemplateCanvas" width="800" height="800" class="w-52 h-52 rounded-xl shadow border border-slate-300 bg-white"></canvas>
+            <span class="text-[11px] font-extrabold text-slate-700">🖼️ टेम्पलेट (800×800 WebP — ड्रॅग करा)</span>
+            <canvas id="wpModalTemplateCanvas" width="800" height="800" class="w-56 h-56 rounded-xl shadow border-2 border-emerald-400 bg-white cursor-grab active:cursor-grabbing touch-none select-none"></canvas>
+            <span class="text-[10px] text-slate-500 text-center">बोटाने/माऊसने फोटो हलवा • Scroll ने Zoom करा</span>
           </div>
           <div class="flex flex-col items-center gap-1.5">
             <span class="text-[11px] font-extrabold text-slate-700">📱 App मधील फायनल WhatsApp प्रिव्ह्यू</span>
