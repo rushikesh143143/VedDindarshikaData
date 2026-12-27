@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "last_updated": "2026-12-27",
+  "categories": [
+    {
+      "id": "cat_1798339709820",
+      "name": "रविवार",
+      "order": 1,
+      "enabled": true
+    }
+  ],
+  "items": [
+    {
+      "id": "wp_1798339767624",
+      "category_id": "cat_1798339709820",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798339767624.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 41,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.02,
+      "crop_pan_x": -5,
+      "crop_pan_y": -143,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339790311",
+      "category_id": "cat_1798339709820",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798339790311.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 72,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 100,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339812765",
+      "category_id": "cat_1798339709820",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798339812765.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 82,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 88,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339839279",
+      "category_id": "cat_1798339709820",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798339839279.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 84,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 177,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339874960",
+      "category_id": "cat_1798339709820",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798339874960.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 98,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 274,
+      "weekdays": [
+        1
+      ]
+    }
+  ]
+}
