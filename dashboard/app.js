@@ -11300,6 +11300,7 @@ function populateWpModalCategorySelect(preferCatId = null) {
 let wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
 let wpModalCropDirty = false;
 let wpCropDragBound = false;
+const wpModalOriginalSourceCache = {};
 
 function syncWpModalCropControlsUI() {
   const wrap = document.getElementById("wpModalCropControls");
@@ -11954,26 +11955,55 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   document.getElementById("wpModalTitleInput").value = item.title || "";
   const searchEl = document.getElementById("wpModalEventSearchInput");
   if (searchEl) searchEl.value = "";
+  const pickerEl = document.getElementById("wpModalFixedDatePicker");
+  if (pickerEl) pickerEl.value = "";
   const repeatChk = document.getElementById("wpModalDateRepeatYearlyChk");
-  if (repeatChk) repeatChk.checked = true;
+  if (repeatChk) {
+    const onlyOneTime = wpModalSelectedFixedDates.length > 0 &&
+      wpModalSelectedFixedDates.every(d => String(d || "").trim().length === 10);
+    repeatChk.checked = !onlyOneTime;
+  }
+  const savedFitMode = item.fit_mode === "contain" ? "contain" : "cover";
+  const fitSel = document.getElementById("wpModalFitMode");
+  if (fitSel) fitSel.value = savedFitMode;
   renderWpModalScheduleUI();
   renderWpEventBrowseList();
   document.getElementById("wpModalEnabledChk").checked = item.enabled !== false;
   const fileInp = document.getElementById("wpModalFileInput");
   if (fileInp) fileInp.value = "";
   const metaEl = document.getElementById("wpModalImageMeta");
+  const savedZoomTxt = item.crop_zoom ? ` • Zoom ${Number(item.crop_zoom).toFixed(2)}×` : "";
+  const fitLabel = savedFitMode === "contain" ? "Fit" : "Fill";
   if (metaEl) {
     metaEl.textContent = uiStr(
-      `सध्याचा फोटो: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB (बदलायचा असल्यास खाली नवीन फाईल निवडा)`,
-      `Current photo: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB (choose a new file below to replace)`,
-      `वर्तमान फ़ोटो: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB (बदलने के लिए नीचे नई फ़ाइल चुनें)`
+      `सध्याचा फोटो: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB • ${fitLabel}${savedZoomTxt} (खाली ड्रॅग/झूम करून बदला किंवा नवीन फाईल निवडा)`,
+      `Current photo: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB • ${fitLabel}${savedZoomTxt} (drag/zoom below or choose a new file)`,
+      `वर्तमान फ़ोटो: ${item.width || WP_TARGET_SIZE}×${item.height || WP_TARGET_SIZE} • ${item.size_kb || "-"} KB • ${fitLabel}${savedZoomTxt}`
     );
     metaEl.className = "text-[11px] text-slate-600 font-semibold";
   }
 
   document.getElementById("wpPhotoModal")?.classList.remove("hidden");
+
+  // याच सेशनमध्ये सेव्ह केला असेल तर मूळ फोटो + अचूक zoom/pan जसेच्या तसे परत आणा
+  const cached = wpModalOriginalSourceCache[item.id];
+  if (cached && cached.img) {
+    wpModalLoadedImage = cached.img;
+    wpModalCropState = {
+      zoom: Number(cached.cropState?.zoom) || 1,
+      panX: Number(cached.cropState?.panX) || 0,
+      panY: Number(cached.cropState?.panY) || 0
+    };
+    if (fitSel) fitSel.value = cached.fitMode === "contain" ? "contain" : "cover";
+    wpModalCropDirty = false;
+    syncWpModalCropControlsUI();
+    refreshWpModalPreviewsFastOnly();
+    return;
+  }
+
   const url = getWhatsappPhotoPreviewUrl(item);
   const loaded = await loadSpImageByUrl(url);
+  if (editingWpPhotoId !== item.id) return;
   if (loaded) {
     wpModalLoadedImage = loaded;
     wpModalCropState = { zoom: 1, panX: 0, panY: 0 };
@@ -11997,6 +12027,7 @@ window.deleteWpPhotoItem = function(photoId) {
     delete pendingWhatsappPhotoUploads[item.file_name];
     pendingWhatsappPhotoDeletes.add(item.file_name);
   }
+  delete wpModalOriginalSourceCache[photoId];
   activeWhatsappPhotosManifest.items = items.filter(it => it.id !== photoId);
   saveWhatsappPhotosDraft();
   renderWhatsappPhotosSection();
@@ -12004,18 +12035,24 @@ window.deleteWpPhotoItem = function(photoId) {
 };
 
 function saveWpPhotoFromModal(keepOpenForNext = false) {
+  // जर युझरने '+ तारीख जोडा' न दाबताच तारीख निवडून थेट Save दाबले असेल तर ती तारीख आपोआप समाविष्ट करा
+  const pendingPicker = document.getElementById("wpModalFixedDatePicker");
+  if (pendingPicker && pendingPicker.value) {
+    addWpFixedDateFromPicker();
+  }
   if (wpModalLoadedImage && wpModalCropDirty) {
     refreshWpModalPreviewsFromImage(true);
   }
   const catId = document.getElementById("wpModalCategorySelect")?.value || "";
   const title = (document.getElementById("wpModalTitleInput")?.value || "").trim();
-  const eventTags = [...wpModalSelectedEvents];
-  const weekdays = [...wpModalSelectedWeekdays];
-  const fixedDates = [...wpModalSelectedFixedDates];
+  const fitMode = document.getElementById("wpModalFitMode")?.value === "contain" ? "contain" : "cover";
+  const eventTags = Array.from(new Set(wpModalSelectedEvents.map(t => String(t || "").trim()).filter(Boolean)));
+  const weekdays = Array.from(new Set(wpModalSelectedWeekdays.filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b);
+  const fixedDates = Array.from(new Set(wpModalSelectedFixedDates.map(d => String(d || "").trim()).filter(Boolean))).sort();
   const enabled = !!document.getElementById("wpModalEnabledChk")?.checked;
 
   if (!catId) {
-    const m = uiStr("कृपया आधी Category निवडा (किंवा '+ नवी Category' दाबून तयार करा)!", "Please select or create a category first!", "कृपया पहले Category चुनें या बनाएं!");
+    const m = uiStr("कृपया आधी Category निवडा (किंवा '+ Add Category' दाबून तयार करा)!", "Please select or create a category first!", "कृपया पहले Category चुनें या बनाएं!");
     setWpModalFeedback("wpPhotoModalStatusMsg", m, "red");
     showAlert(m, "red");
     return;
@@ -12057,7 +12094,9 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
     pendingWhatsappPhotoUploads[fileName] = wpModalProcessedBase64;
   }
 
+  let savedId = "";
   if (existing) {
+    savedId = existing.id;
     existing.category_id = catId;
     existing.title = title;
     existing.file_name = fileName;
@@ -12070,10 +12109,15 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
       existing.width = wpModalProcessedMeta.width;
       existing.height = wpModalProcessedMeta.height;
       existing.size_kb = wpModalProcessedMeta.size_kb;
+      existing.fit_mode = fitMode;
+      existing.crop_zoom = Number((Number(wpModalCropState.zoom) || 1).toFixed(2));
+      existing.crop_pan_x = Math.round(Number(wpModalCropState.panX) || 0);
+      existing.crop_pan_y = Math.round(Number(wpModalCropState.panY) || 0);
     }
   } else {
+    savedId = `wp_${stamp}`;
     const newItem = {
-      id: `wp_${stamp}`,
+      id: savedId,
       category_id: catId,
       title,
       file_name: fileName,
@@ -12081,12 +12125,25 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
       height: wpModalProcessedMeta.height,
       size_kb: wpModalProcessedMeta.size_kb,
       enabled,
-      updated_at: nowIso
+      updated_at: nowIso,
+      fit_mode: fitMode,
+      crop_zoom: Number((Number(wpModalCropState.zoom) || 1).toFixed(2)),
+      crop_pan_x: Math.round(Number(wpModalCropState.panX) || 0),
+      crop_pan_y: Math.round(Number(wpModalCropState.panY) || 0)
     };
     if (eventTags.length > 0) newItem.event_tags = eventTags;
     if (weekdays.length > 0) newItem.weekdays = weekdays;
     if (fixedDates.length > 0) newItem.fixed_dates = fixedDates;
     items.push(newItem);
+  }
+
+  // याच सेशनमध्ये पुन्हा Edit दाबल्यास मूळ फोटो व अचूक zoom/move जतन ठेवा
+  if (wpModalLoadedImage && wpModalProcessedBase64 && savedId) {
+    wpModalOriginalSourceCache[savedId] = {
+      img: wpModalLoadedImage,
+      fitMode,
+      cropState: { ...wpModalCropState }
+    };
   }
 
   wpActiveCategoryFilter = catId;
