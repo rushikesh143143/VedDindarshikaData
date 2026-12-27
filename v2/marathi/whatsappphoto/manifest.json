@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "last_updated": "2026-12-26",
+  "version": 18,
+  "last_updated": "2026-12-27",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -66,6 +66,12 @@
       "id": "cat_1798305866071",
       "name": "मराठी स्टेटस",
       "order": 11,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798337023096",
+      "name": "रविवार",
+      "order": 12,
       "enabled": true
     }
   ],
@@ -443,6 +449,48 @@
       "size_kb": 94,
       "enabled": true,
       "updated_at": "2026-12-26"
+    },
+    {
+      "id": "wp_1798337061363",
+      "category_id": "cat_1798337023096",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798337061363.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 75,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798337072270",
+      "category_id": "cat_1798337023096",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798337072270.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 77,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798337089778",
+      "category_id": "cat_1798337023096",
+      "title": "शुभ रविवार",
+      "file_name": "wp_1798337089778.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 93,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ]
     }
   ]
 }
