@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "last_updated": "2026-12-27",
   "categories": [
     {
@@ -349,7 +349,10 @@
       "height": 800,
       "size_kb": 127,
       "enabled": true,
-      "updated_at": "2026-12-26"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ]
     },
     {
       "id": "wp_1798260187647",
@@ -360,7 +363,10 @@
       "height": 800,
       "size_kb": 120,
       "enabled": true,
-      "updated_at": "2026-12-26"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ]
     },
     {
       "id": "wp_1798260202442",
@@ -371,7 +377,10 @@
       "height": 800,
       "size_kb": 107,
       "enabled": true,
-      "updated_at": "2026-12-26"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ]
     },
     {
       "id": "wp_1798260221342",
@@ -382,18 +391,10 @@
       "height": 800,
       "size_kb": 61,
       "enabled": true,
-      "updated_at": "2026-12-26"
-    },
-    {
-      "id": "wp_1798260235138",
-      "category_id": "cat_1798260136950",
-      "title": "शुभ शनिवार",
-      "file_name": "wp_1798260235138.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 49,
-      "enabled": true,
-      "updated_at": "2026-12-26"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ]
     },
     {
       "id": "wp_1798305812255",
