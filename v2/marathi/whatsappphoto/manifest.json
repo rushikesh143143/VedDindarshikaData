@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "last_updated": "2026-12-27",
   "categories": [
     {
@@ -72,6 +72,12 @@
       "id": "cat_1798337023096",
       "name": "रविवार",
       "order": 12,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798340350496",
+      "name": "सोमवार",
+      "order": 13,
       "enabled": true
     }
   ],
@@ -349,10 +355,7 @@
       "height": 800,
       "size_kb": 127,
       "enabled": true,
-      "updated_at": "2026-12-27",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-27"
     },
     {
       "id": "wp_1798260187647",
@@ -363,10 +366,7 @@
       "height": 800,
       "size_kb": 120,
       "enabled": true,
-      "updated_at": "2026-12-27",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-27"
     },
     {
       "id": "wp_1798260202442",
@@ -377,10 +377,7 @@
       "height": 800,
       "size_kb": 107,
       "enabled": true,
-      "updated_at": "2026-12-27",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-27"
     },
     {
       "id": "wp_1798260221342",
@@ -391,10 +388,7 @@
       "height": 800,
       "size_kb": 61,
       "enabled": true,
-      "updated_at": "2026-12-27",
-      "weekdays": [
-        7
-      ]
+      "updated_at": "2026-12-27"
     },
     {
       "id": "wp_1798305812255",
@@ -460,10 +454,7 @@
       "height": 800,
       "size_kb": 75,
       "enabled": true,
-      "updated_at": "2026-12-27",
-      "weekdays": [
-        1
-      ]
+      "updated_at": "2026-12-27"
     },
     {
       "id": "wp_1798337072270",
@@ -474,10 +465,7 @@
       "height": 800,
       "size_kb": 77,
       "enabled": true,
-      "updated_at": "2026-12-27",
-      "weekdays": [
-        1
-      ]
+      "updated_at": "2026-12-27"
     },
     {
       "id": "wp_1798337089778",
@@ -488,9 +476,114 @@
       "height": 800,
       "size_kb": 93,
       "enabled": true,
+      "updated_at": "2026-12-27"
+    },
+    {
+      "id": "wp_1798340380261",
+      "category_id": "cat_1798340350496",
+      "title": "शुभ सोमवार",
+      "file_name": "wp_1798340380261.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 76,
+      "enabled": true,
       "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 139,
       "weekdays": [
-        1
+        2
+      ]
+    },
+    {
+      "id": "wp_1798340407173",
+      "category_id": "cat_1798340350496",
+      "title": "शुभ सोमवार",
+      "file_name": "wp_1798340407173.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 88,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 58,
+      "weekdays": [
+        2
+      ]
+    },
+    {
+      "id": "wp_1798340431174",
+      "category_id": "cat_1798340350496",
+      "title": "शुभ सोमवार",
+      "file_name": "wp_1798340431174.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 87,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 39,
+      "weekdays": [
+        2
+      ]
+    },
+    {
+      "id": "wp_1798340447595",
+      "category_id": "cat_1798340350496",
+      "title": "शुभ सोमवार",
+      "file_name": "wp_1798340447595.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 76,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 43,
+      "weekdays": [
+        2
+      ]
+    },
+    {
+      "id": "wp_1798340465874",
+      "category_id": "cat_1798340350496",
+      "title": "शुभ सोमवार",
+      "file_name": "wp_1798340465874.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 72,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 35,
+      "weekdays": [
+        2
+      ]
+    },
+    {
+      "id": "wp_1798340486653",
+      "category_id": "cat_1798340350496",
+      "title": "शुभ सोमवार",
+      "file_name": "wp_1798340486653.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 49,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 130,
+      "weekdays": [
+        2
       ]
     }
   ]
