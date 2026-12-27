@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "last_updated": "2026-12-27",
   "categories": [
     {
@@ -84,6 +84,12 @@
       "id": "cat_1798377035991",
       "name": "मंगळवार",
       "order": 14,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798390061116",
+      "name": "बुधवार",
+      "order": 15,
       "enabled": true
     }
   ],
@@ -636,14 +642,14 @@
       "size_kb": 126,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
       "weekdays": [
         3
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798377081383",
@@ -655,14 +661,14 @@
       "size_kb": 124,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
       "weekdays": [
         3
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798377094943",
@@ -674,12 +680,31 @@
       "size_kb": 108,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        3
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798390170212",
+      "category_id": "cat_1798390061116",
+      "title": "शुभ बुधवार",
+      "file_name": "wp_1798390170212.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 116,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.16,
+      "crop_pan_x": -3,
+      "crop_pan_y": 374,
       "weekdays": [
-        3
+        4
       ],
       "weekdays_repeat": true
     }
