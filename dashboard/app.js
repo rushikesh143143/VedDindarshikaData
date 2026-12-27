@@ -10800,17 +10800,53 @@ function normalizeWhatsappManifest(raw) {
       })).filter(c => c.name)
     : [];
   const items = Array.isArray(m.items)
-    ? m.items.map((it, idx) => ({
-        id: String(it.id || `wp_${Date.now()}_${idx}`),
-        category_id: String(it.category_id || ""),
-        title: String(it.title || "").trim(),
-        file_name: String(it.file_name || "").trim(),
-        width: Number(it.width) || WP_TARGET_SIZE,
-        height: Number(it.height) || WP_TARGET_SIZE,
-        size_kb: Number(it.size_kb) || 0,
-        enabled: it.enabled !== false,
-        updated_at: String(it.updated_at || "")
-      })).filter(it => it.file_name)
+    ? m.items.map((it, idx) => {
+        const normalizedItem = {
+          id: String(it.id || `wp_${Date.now()}_${idx}`),
+          category_id: String(it.category_id || ""),
+          title: String(it.title || "").trim(),
+          file_name: String(it.file_name || "").trim(),
+          width: Number(it.width) || WP_TARGET_SIZE,
+          height: Number(it.height) || WP_TARGET_SIZE,
+          size_kb: Number(it.size_kb) || 0,
+          enabled: it.enabled !== false,
+          updated_at: String(it.updated_at || "")
+        };
+        if (Array.isArray(it.event_tags) && it.event_tags.length > 0) {
+          normalizedItem.event_tags = Array.from(new Set(it.event_tags.map(t => String(t || "").trim()).filter(Boolean)));
+        }
+        if (Array.isArray(it.weekdays) && it.weekdays.length > 0) {
+          const validWd = Array.from(new Set(it.weekdays.map(w => Number(w)).filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b);
+          if (validWd.length > 0) {
+            normalizedItem.weekdays = validWd;
+            if (it.weekdays_repeat === false) {
+              normalizedItem.weekdays_repeat = false;
+              if (it.weekdays_anchor_date) {
+                normalizedItem.weekdays_anchor_date = String(it.weekdays_anchor_date).trim();
+              }
+            } else {
+              normalizedItem.weekdays_repeat = true;
+            }
+          }
+        }
+        if (Array.isArray(it.fixed_dates) && it.fixed_dates.length > 0) {
+          const validFd = Array.from(new Set(it.fixed_dates.map(d => String(d || "").trim()).filter(d => d.length === 5 || d.length === 10))).sort();
+          if (validFd.length > 0) normalizedItem.fixed_dates = validFd;
+        }
+        if (it.fit_mode === "contain" || it.fit_mode === "cover") {
+          normalizedItem.fit_mode = it.fit_mode;
+        }
+        if (Number.isFinite(Number(it.crop_zoom)) && Number(it.crop_zoom) > 0) {
+          normalizedItem.crop_zoom = Number(Number(it.crop_zoom).toFixed(2));
+        }
+        if (Number.isFinite(Number(it.crop_pan_x))) {
+          normalizedItem.crop_pan_x = Math.round(Number(it.crop_pan_x));
+        }
+        if (Number.isFinite(Number(it.crop_pan_y))) {
+          normalizedItem.crop_pan_y = Math.round(Number(it.crop_pan_y));
+        }
+        return normalizedItem;
+      }).filter(it => it.file_name)
     : [];
   return {
     version: Number(m.version) || 1,
@@ -11012,12 +11048,15 @@ function renderWhatsappPhotosSection() {
     const wdLabels = getWpWeekdayShortLabels();
     const pills = [];
     if (Array.isArray(it.weekdays) && it.weekdays.length > 0) {
-      const uniqueWd = Array.from(new Set(it.weekdays.filter(w => w >= 1 && w <= 7)));
+      const uniqueWd = Array.from(new Set(it.weekdays.filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b);
+      const isRepeat = it.weekdays_repeat !== false;
+      const icon = isRepeat ? "🔁" : "📌";
+      const suffix = isRepeat ? "" : ` (${uiStr("१ आठवडा", "1 wk", "1 सप्ताह")})`;
       if (uniqueWd.length >= 7) {
-        pills.push(`<span class="text-[9px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-full">🔁 ${uiStr("दररोज", "Daily", "रोज़ाना")}</span>`);
+        pills.push(`<span class="text-[9px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-full">${icon} ${uiStr("दररोज", "Daily", "रोज़ाना")}${suffix}</span>`);
       } else {
         uniqueWd.forEach(w => {
-          pills.push(`<span class="text-[9px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-full">🔁 ${escapeHtml(wdLabels[w - 1])}</span>`);
+          pills.push(`<span class="text-[9px] font-bold bg-blue-50 text-blue-800 border border-blue-200 px-1.5 py-0.5 rounded-full">${icon} ${escapeHtml(wdLabels[w - 1])}${suffix}</span>`);
         });
       }
     }
@@ -11733,6 +11772,37 @@ function renderWpModalScheduleUI() {
       : "px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-extrabold cursor-pointer";
   }
 
+  // Live weekday day-count calculation hint (Every Week vs One-Time)
+  const calcHint = document.getElementById("wpModalWeekdayCalcHint");
+  if (calcHint) {
+    const uniqueWd = Array.from(new Set(wpModalSelectedWeekdays.filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b);
+    if (uniqueWd.length === 0) {
+      calcHint.classList.add("hidden");
+    } else {
+      const labels = getWpWeekdayShortLabels();
+      const todayDow = new Date().getDay() + 1; // 1=Sun .. 7=Sat
+      const repeatChk = document.getElementById("wpModalWeekdayRepeatChk");
+      const isRepeat = repeatChk ? !!repeatChk.checked : true;
+      const upcomingList = uniqueWd
+        .map(w => ({ w, diff: (w - todayDow + 7) % 7 }))
+        .sort((a, b) => a.diff - b.diff)
+        .map(x => {
+          const dayLbl = labels[x.w - 1];
+          const whenLbl = x.diff === 0
+            ? uiStr("आज", "Today", "आज")
+            : x.diff === 1
+              ? uiStr("उद्या", "Tomorrow", "कल")
+              : uiStr(`${x.diff} दिवसांत`, `in ${x.diff}d`, `${x.diff} दिन में`);
+          return `${dayLbl} (${whenLbl})`;
+        });
+      const prefix = isRepeat
+        ? uiStr(`🔁 दर आठवड्याला ${uniqueWd.length} दिवसांसाठी दिसेल:`, `🔁 Every week (${uniqueWd.length} day${uniqueWd.length > 1 ? "s" : ""}):`, `🔁 हर सप्ताह ${uniqueWd.length} दिन दिखेगा:`)
+        : uiStr(`📌 फक्त येत्या १ आठवड्यासाठी (${uniqueWd.length} दिवस):`, `📌 One week only (${uniqueWd.length} day${uniqueWd.length > 1 ? "s" : ""}):`, `📌 सिर्फ आने वाले 1 सप्ताह (${uniqueWd.length} दिन):`);
+      calcHint.textContent = `${prefix} ${upcomingList.join(", ")}`;
+      calcHint.classList.remove("hidden");
+    }
+  }
+
   // Selected Festival / Jayanti Chips (Always repeat yearly by festival name)
   const evWrap = document.getElementById("wpModalSelectedEventChips");
   if (evWrap) {
@@ -11912,6 +11982,8 @@ function openWpPhotoModalForNew(preferCatId = null) {
   document.getElementById("wpModalTitleInput").value = "";
   const searchEl = document.getElementById("wpModalEventSearchInput");
   if (searchEl) searchEl.value = "";
+  const wdRepeatChk = document.getElementById("wpModalWeekdayRepeatChk");
+  if (wdRepeatChk) wdRepeatChk.checked = true;
   const repeatChk = document.getElementById("wpModalDateRepeatYearlyChk");
   if (repeatChk) repeatChk.checked = true;
   renderWpModalScheduleUI();
@@ -11957,6 +12029,8 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   if (searchEl) searchEl.value = "";
   const pickerEl = document.getElementById("wpModalFixedDatePicker");
   if (pickerEl) pickerEl.value = "";
+  const wdRepeatChk = document.getElementById("wpModalWeekdayRepeatChk");
+  if (wdRepeatChk) wdRepeatChk.checked = item.weekdays_repeat !== false;
   const repeatChk = document.getElementById("wpModalDateRepeatYearlyChk");
   if (repeatChk) {
     const onlyOneTime = wpModalSelectedFixedDates.length > 0 &&
@@ -12048,6 +12122,7 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
   const fitMode = document.getElementById("wpModalFitMode")?.value === "contain" ? "contain" : "cover";
   const eventTags = Array.from(new Set(wpModalSelectedEvents.map(t => String(t || "").trim()).filter(Boolean)));
   const weekdays = Array.from(new Set(wpModalSelectedWeekdays.filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b);
+  const weekdaysRepeat = document.getElementById("wpModalWeekdayRepeatChk") ? !!document.getElementById("wpModalWeekdayRepeatChk").checked : true;
   const fixedDates = Array.from(new Set(wpModalSelectedFixedDates.map(d => String(d || "").trim()).filter(Boolean))).sort();
   const enabled = !!document.getElementById("wpModalEnabledChk")?.checked;
 
@@ -12103,7 +12178,15 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
     existing.enabled = enabled;
     existing.updated_at = nowIso;
     if (eventTags.length > 0) existing.event_tags = eventTags; else delete existing.event_tags;
-    if (weekdays.length > 0) existing.weekdays = weekdays; else delete existing.weekdays;
+    if (weekdays.length > 0) {
+      existing.weekdays = weekdays;
+      existing.weekdays_repeat = weekdaysRepeat;
+      if (!weekdaysRepeat) existing.weekdays_anchor_date = nowIso; else delete existing.weekdays_anchor_date;
+    } else {
+      delete existing.weekdays;
+      delete existing.weekdays_repeat;
+      delete existing.weekdays_anchor_date;
+    }
     if (fixedDates.length > 0) existing.fixed_dates = fixedDates; else delete existing.fixed_dates;
     if (wpModalProcessedBase64) {
       existing.width = wpModalProcessedMeta.width;
@@ -12132,7 +12215,11 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
       crop_pan_y: Math.round(Number(wpModalCropState.panY) || 0)
     };
     if (eventTags.length > 0) newItem.event_tags = eventTags;
-    if (weekdays.length > 0) newItem.weekdays = weekdays;
+    if (weekdays.length > 0) {
+      newItem.weekdays = weekdays;
+      newItem.weekdays_repeat = weekdaysRepeat;
+      if (!weekdaysRepeat) newItem.weekdays_anchor_date = nowIso;
+    }
     if (fixedDates.length > 0) newItem.fixed_dates = fixedDates;
     items.push(newItem);
   }
@@ -12229,6 +12316,7 @@ function ensureWhatsappPhotoListenersBound() {
   document.getElementById("btnSaveWpPhotoAndNext")?.addEventListener("click", () => saveWpPhotoFromModal(true));
 
   document.getElementById("btnWpToggleAllWeekdays")?.addEventListener("click", toggleAllWpModalWeekdays);
+  document.getElementById("wpModalWeekdayRepeatChk")?.addEventListener("change", renderWpModalScheduleUI);
   document.getElementById("btnWpAddFixedDate")?.addEventListener("click", addWpFixedDateFromPicker);
   document.getElementById("btnWpAddCustomEvent")?.addEventListener("click", () => {
     const val = (document.getElementById("wpModalEventSearchInput")?.value || "").trim();
