@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "last_updated": "2026-12-27",
+  "version": 4,
+  "last_updated": "2026-12-28",
   "categories": [
     {
       "id": "cat_1798111188639",
@@ -9,15 +9,51 @@
       "enabled": true
     },
     {
-      "id": "cat_1798339007792",
-      "name": "Motivational Quotes",
-      "order": 2,
-      "enabled": true
-    },
-    {
       "id": "cat_1798339093397",
       "name": "Sunday ☺️",
       "order": 3,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798393910722",
+      "name": "Daily Quotes",
+      "order": 4,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798395903155",
+      "name": "Monday",
+      "order": 5,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798395911377",
+      "name": "Tuesday",
+      "order": 6,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798395916252",
+      "name": "Wednesday",
+      "order": 7,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798395921634",
+      "name": "Thursday",
+      "order": 8,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798395925304",
+      "name": "Friday",
+      "order": 9,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798395930146",
+      "name": "Saturday",
+      "order": 10,
       "enabled": true
     }
   ],
@@ -65,13 +101,14 @@
       "size_kb": 52,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798339173256",
@@ -83,13 +120,14 @@
       "size_kb": 61,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798339186775",
@@ -101,13 +139,14 @@
       "size_kb": 60,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798339206499",
@@ -119,13 +158,14 @@
       "size_kb": 77,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798339239128",
@@ -137,13 +177,1276 @@
       "size_kb": 56,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 310,
+      "crop_pan_y": 310
+    },
+    {
+      "id": "wp_1798394004810",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394004810.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 37,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.02,
+      "crop_pan_x": 0,
+      "crop_pan_y": -9
+    },
+    {
+      "id": "wp_1798394051084",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394051084.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 69,
+      "enabled": true,
+      "updated_at": "2026-12-27",
       "weekdays": [
         1
-      ]
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 67
+    },
+    {
+      "id": "wp_1798394157193",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394157193.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 54,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.02,
+      "crop_pan_x": 3,
+      "crop_pan_y": 76
+    },
+    {
+      "id": "wp_1798394189890",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394189890.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 31,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.04,
+      "crop_pan_x": 8,
+      "crop_pan_y": -22
+    },
+    {
+      "id": "wp_1798394206215",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394206215.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 79,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 132
+    },
+    {
+      "id": "wp_1798394231580",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394231580.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 79,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -55
+    },
+    {
+      "id": "wp_1798394251778",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394251778.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 39,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 105
+    },
+    {
+      "id": "wp_1798394271931",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394271931.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 41,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 47
+    },
+    {
+      "id": "wp_1798394291256",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394291256.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 66,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -99
+    },
+    {
+      "id": "wp_1798394312557",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394312557.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 41,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -10
+    },
+    {
+      "id": "wp_1798394335236",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394335236.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 48,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798394352321",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394352321.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 122,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -39
+    },
+    {
+      "id": "wp_1798394373998",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394373998.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 35,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798394393815",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394393815.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 60,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 134
+    },
+    {
+      "id": "wp_1798394408284",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394408284.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 24,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 65
+    },
+    {
+      "id": "wp_1798394425037",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394425037.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 29,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -18
+    },
+    {
+      "id": "wp_1798394446151",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394446151.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 31,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 42
+    },
+    {
+      "id": "wp_1798394469631",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394469631.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 27,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 122
+    },
+    {
+      "id": "wp_1798394507777",
+      "category_id": "cat_1798393910722",
+      "title": "Daily Quotes",
+      "file_name": "wp_1798394507777.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 28,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "weekdays_repeat": false,
+      "weekdays_anchor_date": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -17
+    },
+    {
+      "id": "wp_1798395674642",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395674642.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 58,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798395692977",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395692977.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 51,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 60
+    },
+    {
+      "id": "wp_1798395739164",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395739164.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 65,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.04,
+      "crop_pan_x": 1,
+      "crop_pan_y": 138
+    },
+    {
+      "id": "wp_1798395763355",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395763355.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 60,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798395776318",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395776318.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 119,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798395789613",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395789613.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 36,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 71
+    },
+    {
+      "id": "wp_1798395813550",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395813550.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 61,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -61
+    },
+    {
+      "id": "wp_1798395874317",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday",
+      "file_name": "wp_1798395874317.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 71,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798395997152",
+      "category_id": "cat_1798395930146",
+      "title": "Happy Saturday",
+      "file_name": "wp_1798395997152.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 86,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 155
+    },
+    {
+      "id": "wp_1798396017623",
+      "category_id": "cat_1798395930146",
+      "title": "Happy Saturday",
+      "file_name": "wp_1798396017623.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 60,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 130
+    },
+    {
+      "id": "wp_1798396031051",
+      "category_id": "cat_1798395930146",
+      "title": "Happy Saturday",
+      "file_name": "wp_1798396031051.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 80,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798396049183",
+      "category_id": "cat_1798395930146",
+      "title": "Happy Saturday",
+      "file_name": "wp_1798396049183.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 45,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 134
+    },
+    {
+      "id": "wp_1798396062642",
+      "category_id": "cat_1798395930146",
+      "title": "Happy Saturday",
+      "file_name": "wp_1798396062642.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 53,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 104
+    },
+    {
+      "id": "wp_1798396078131",
+      "category_id": "cat_1798395930146",
+      "title": "Happy Saturday",
+      "file_name": "wp_1798396078131.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 62,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 71
+    },
+    {
+      "id": "wp_1798396381871",
+      "category_id": "cat_1798395925304",
+      "title": "Happy Friday",
+      "file_name": "wp_1798396381871.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 70,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        6
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 107
+    },
+    {
+      "id": "wp_1798396408828",
+      "category_id": "cat_1798395925304",
+      "title": "Happy Friday",
+      "file_name": "wp_1798396408828.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 61,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        6
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 100
+    },
+    {
+      "id": "wp_1798396433719",
+      "category_id": "cat_1798395925304",
+      "title": "Happy Friday",
+      "file_name": "wp_1798396433719.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 68,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        6
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 200
+    },
+    {
+      "id": "wp_1798396492998",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396492998.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 85,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -11
+    },
+    {
+      "id": "wp_1798396509720",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396509720.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 54,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -47
+    },
+    {
+      "id": "wp_1798396527185",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396527185.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 56,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798396539589",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396539589.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 68,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 122
+    },
+    {
+      "id": "wp_1798396556240",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396556240.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 108,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 100
+    },
+    {
+      "id": "wp_1798396574143",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396574143.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 84,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 43
+    },
+    {
+      "id": "wp_1798396605066",
+      "category_id": "cat_1798395921634",
+      "title": "Happy Thursday",
+      "file_name": "wp_1798396605066.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 103,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1.08,
+      "crop_pan_x": 1,
+      "crop_pan_y": 233
+    },
+    {
+      "id": "wp_1798396653731",
+      "category_id": "cat_1798395916252",
+      "title": "Happy Wednesday",
+      "file_name": "wp_1798396653731.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 67,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        4
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 140
+    },
+    {
+      "id": "wp_1798396673874",
+      "category_id": "cat_1798395916252",
+      "title": "Happy Wednesday",
+      "file_name": "wp_1798396673874.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 99,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        4
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798396709997",
+      "category_id": "cat_1798395916252",
+      "title": "Happy Wednesday",
+      "file_name": "wp_1798396709997.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 42,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        4
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 65
+    },
+    {
+      "id": "wp_1798396727031",
+      "category_id": "cat_1798395916252",
+      "title": "Happy Wednesday",
+      "file_name": "wp_1798396727031.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 81,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        4
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798396847970",
+      "category_id": "cat_1798395911377",
+      "title": "Happy Tuesday",
+      "file_name": "wp_1798396847970.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 65,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        3
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 71
+    },
+    {
+      "id": "wp_1798396866967",
+      "category_id": "cat_1798395911377",
+      "title": "Happy Tuesday",
+      "file_name": "wp_1798396866967.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 100,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        3
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798396901187",
+      "category_id": "cat_1798395911377",
+      "title": "Happy Tuesday",
+      "file_name": "wp_1798396901187.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 41,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        3
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1.16,
+      "crop_pan_x": 0,
+      "crop_pan_y": 397
+    },
+    {
+      "id": "wp_1798396931160",
+      "category_id": "cat_1798395911377",
+      "title": "Happy Tuesday",
+      "file_name": "wp_1798396931160.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 54,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        3
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 116
+    },
+    {
+      "id": "wp_1798396968633",
+      "category_id": "cat_1798395911377",
+      "title": "Happy Tuesday",
+      "file_name": "wp_1798396968633.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 80,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        3
+      ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 235
+    },
+    {
+      "id": "wp_1798397059675",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397059675.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 42,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 9,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397087160",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397087160.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 56,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 8,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397116071",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397116071.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 62,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 86,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397147902",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397147902.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 59,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 191,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397176859",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397176859.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 57,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 64,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397212458",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397212458.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 45,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 47,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397235682",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397235682.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 72,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 125,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798397263263",
+      "category_id": "cat_1798395903155",
+      "title": "Happy Monday",
+      "file_name": "wp_1798397263263.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 76,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1.34,
+      "crop_pan_x": 90,
+      "crop_pan_y": 129,
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true
     }
   ]
 }
