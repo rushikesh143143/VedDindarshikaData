@@ -1,5 +1,5 @@
 {
-  "version": 178,
+  "version": 179,
   "last_updated": "2026-12-27",
   "active_years": [
     2026,
@@ -27,7 +27,7 @@
       "govt_holidays_file": "govt_holidays_2026.enc",
       "rashi_file": "rashi_bhavishya_2026.enc",
       "panchang_table_file": "panchang_data_2026.enc",
-      "rashi_version": 5
+      "rashi_version": 4
     },
     "2027": {
       "version": 41,
@@ -41,7 +41,7 @@
       "rashi_version": 3
     }
   },
-  "rashi_version": 6,
+  "rashi_version": 5,
   "status_photos_version": 18,
   "status_photos_file": "status_photos_manifest.json",
   "status_titles_version": 11,
@@ -59,7 +59,7 @@
       ],
       "aarti_version": 1,
       "aarti_file": "aarti_data.enc",
-      "rashi_version": 3,
+      "rashi_version": 2,
       "status_photos_version": 5,
       "status_photos_file": "status_photos_manifest.json",
       "status_titles_version": 2,
@@ -74,7 +74,7 @@
           "govt_holidays_file": "govt_holidays_2026.enc",
           "rashi_file": "rashi_bhavishya_2026.enc",
           "panchang_table_file": "panchang_data_2026.enc",
-          "rashi_version": 3
+          "rashi_version": 2
         },
         "2027": {
           "version": 2,
@@ -103,7 +103,7 @@
       ],
       "aarti_version": 1,
       "aarti_file": "aarti_data.enc",
-      "rashi_version": 3,
+      "rashi_version": 2,
       "status_photos_version": 1,
       "status_photos_file": "status_photos_manifest.json",
       "status_titles_version": 1,
@@ -118,7 +118,7 @@
           "govt_holidays_file": "govt_holidays_2026.enc",
           "rashi_file": "rashi_bhavishya_2026.enc",
           "panchang_table_file": "panchang_data_2026.enc",
-          "rashi_version": 3
+          "rashi_version": 2
         },
         "2027": {
           "version": 1,
@@ -135,7 +135,7 @@
     }
   },
   "enable_ai_mitra": true,
-  "whatsapp_photos_version": 18,
+  "whatsapp_photos_version": 19,
   "whatsapp_photos_file": "marathi/whatsappphoto/manifest.json",
   "enable_status_photo_tab": true,
   "language_flags": {
@@ -179,5 +179,5 @@
       }
     }
   },
-  "rashi_last_updated": "2026-12-27"
+  "rashi_last_updated": "2026-12-26"
 }
