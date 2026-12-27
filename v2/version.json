@@ -1,5 +1,5 @@
 {
-  "version": 181,
+  "version": 182,
   "last_updated": "2026-12-27",
   "active_years": [
     2026,
@@ -95,7 +95,7 @@
       "enabled": true,
       "name": "हिन्दी",
       "base_path": "hindi/",
-      "version": 16,
+      "version": 17,
       "last_updated": "2026-12-27",
       "active_years": [
         2026,
@@ -131,7 +131,9 @@
           "panchang_table_file": "panchang_data_2027.enc",
           "rashi_version": 1
         }
-      }
+      },
+      "whatsapp_photos_version": 2,
+      "whatsapp_photos_file": "whatsappphoto/manifest.json"
     }
   },
   "enable_ai_mitra": true,
