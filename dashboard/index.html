@@ -2352,50 +2352,78 @@
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 custom-scrollbar text-xs flex-1">
-        <!-- Category & Title Inputs -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 1. Category + Special Add Category Button -->
+        <div class="space-y-3">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="font-bold text-slate-700" data-i18n="wp_modal_cat_lbl">Category निवडा*</label>
-              <button id="btnWpQuickAddCatFromUpload" type="button" class="text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 underline cursor-pointer">+ नवी Category</button>
+            <label class="block font-extrabold text-slate-700 mb-1" data-i18n="wp_modal_cat_lbl">१) Category निवडा*</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="wpModalCategorySelect" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                <!-- Populated dynamically -->
+              </select>
+              <button id="btnWpQuickAddCatFromUpload" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold whitespace-nowrap shadow-sm cursor-pointer">
+                + Add Category
+              </button>
             </div>
-            <select id="wpModalCategorySelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-              <!-- Populated dynamically -->
-            </select>
           </div>
+
+          <!-- 2. Title (App madhe disnare naav) -->
           <div>
-            <label class="block font-bold text-slate-700 mb-1" data-i18n="wp_modal_title_lbl">फोटोचे शीर्षक / नाव*</label>
-            <input type="text" id="wpModalTitleInput" placeholder="उदा. दीपावली हार्दिक शुभेच्छा" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-emerald-600">
+            <label class="block font-extrabold text-slate-700 mb-1" data-i18n="wp_modal_title_lbl">२) Title / शीर्षक (अ‍ॅपमध्ये दिसणारे नाव)*</label>
+            <input type="text" id="wpModalTitleInput" placeholder="उदा. होळीच्या हार्दिक शुभेच्छा" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-emerald-600">
           </div>
         </div>
 
-        <!-- Simple 1-Click Schedule Card (Optional: Weekday / Festival / Jayanti / Date) -->
-        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-3">
+        <!-- 3. Schedule Card: Weekdays / Date (+ Every Year tick) / Calendar Events (Yearly Smart Match) -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-1">
             <span class="font-extrabold text-amber-950">📅 हा फोटो कधी दाखवायचा? <span class="font-semibold text-amber-700">(ऐच्छिक)</span></span>
-            <span class="text-[10px] font-semibold text-amber-800">रिकामे ठेवले तरी फोटो नेहमी लिस्टमध्ये दिसेल</span>
+            <span class="text-[10px] font-semibold text-amber-800">रिकामे ठेवले तरी फोटो सामान्य यादीत नेहमी दिसेल</span>
           </div>
 
-          <!-- Row 1: Weekdays (1 click toggle) -->
-          <div class="space-y-1">
-            <span class="text-[11px] font-bold text-slate-700">१) दर आठवड्याला (वार निवडा):</span>
+          <!-- 3A: Weekdays (Daily / Selected Days) -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-slate-800">अ) दररोज / वार निवडा:</span>
+              <button id="btnWpToggleAllWeekdays" type="button" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-extrabold cursor-pointer">
+                सर्व वार निवडा (दररोज)
+              </button>
+            </div>
             <div id="wpModalWeekdayChips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- Row 2: Searchable Festival / Jayanti Picker from Calendar Data -->
-          <div class="space-y-1.5 relative">
-            <span class="text-[11px] font-bold text-slate-700">२) सण / महापुरुष जयंती / विशेष दिवस शोधा:</span>
-            <input type="text" id="wpModalEventSearchInput" autocomplete="off" placeholder="उदा. महापरिनिर्वाण, गांधी, दिवाळी, एकादशी..." class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-amber-600">
-            <div id="wpModalEventSuggestions" class="hidden absolute left-0 right-0 z-20 mt-1 max-h-48 overflow-y-auto bg-white border border-amber-200 rounded-xl shadow-lg divide-y divide-slate-100"></div>
-            <div id="wpModalSelectedEventChips" class="flex flex-wrap gap-1.5"></div>
+          <!-- 3B: Specific Date + Every Year checkbox -->
+          <div class="space-y-2 pt-2.5 border-t border-amber-200/70">
+            <span class="block text-[11px] font-extrabold text-slate-800">ब) खास तारीख (निश्चित दिवसासाठी):</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input type="date" id="wpModalFixedDatePicker" class="bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-amber-600">
+              <label class="inline-flex items-center gap-1.5 bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="wpModalDateRepeatYearlyChk" checked class="w-4 h-4 accent-purple-700 rounded">
+                <span class="text-[11px] font-extrabold text-purple-900">दरवर्षी (Every Year)</span>
+              </label>
+              <button id="btnWpAddFixedDate" type="button" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold cursor-pointer">+ तारीख जोडा</button>
+            </div>
+            <div id="wpModalFixedDateChips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- Row 3: Optional Date Picker (for annual special days) -->
-          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-amber-200/70">
-            <span class="text-[11px] font-bold text-slate-700">३) खास तारीख (कॅलेंडरमध्ये नसल्यास):</span>
-            <input type="date" id="wpModalFixedDatePicker" class="bg-white border border-amber-200 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-800">
-            <button id="btnWpAddFixedDate" type="button" class="px-3 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-bold cursor-pointer">+ तारीख जोडा</button>
-            <div id="wpModalFixedDateChips" class="flex flex-wrap gap-1.5"></div>
+          <!-- 3C: Calendar Event Picker (Always matches that festival every year, even if date changes!) -->
+          <div class="space-y-2 pt-2.5 border-t border-amber-200/70">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-[11px] font-extrabold text-slate-800">क) कॅलेंडर Event / सण निवडा:</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">
+                🔁 दरवर्षी त्या सणावर आपोआप दिसेल
+              </span>
+            </div>
+            <p class="text-[10px] text-amber-900 font-semibold">
+              उदा. होळी / होलिका दहन दरवर्षी वेगळ्या तारखेला येते — एकदा निवडले की App मध्ये समानार्थी शब्दांनुसार दरवर्षी अचूक त्याच दिवशी दिसेल!
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="wpModalEventSearchInput" autocomplete="off" placeholder="सण शोधा (उदा. होळी, दिवाळी, एकादशी, गुढीपाडवा...)" class="flex-1 min-w-[180px] bg-white border border-amber-300 rounded-xl px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:border-amber-600">
+              <button id="btnWpAddCustomEvent" type="button" class="px-3 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold cursor-pointer whitespace-nowrap">+ कस्टम नाव</button>
+            </div>
+            <div id="wpModalEventBrowseList" class="max-h-40 overflow-y-auto bg-white border border-amber-200 rounded-xl p-2 flex flex-wrap gap-1.5 custom-scrollbar">
+              <span class="text-[11px] text-slate-500 p-1">कॅलेंडर इव्हेंट्स लोड होत आहेत...</span>
+            </div>
+            <div id="wpModalSelectedEventChips" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -2438,6 +2466,27 @@
         <button id="btnCancelWpPhotoModal" type="button" data-i18n="btn_cancel" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">रद्द करा</button>
         <button id="btnSaveWpPhotoAndNext" type="button" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold rounded-xl shadow cursor-pointer">✓ जतन करा + पुढील फोटो</button>
         <button id="btnSaveWpPhotoModal" type="button" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold rounded-xl shadow cursor-pointer">✓ फोटो जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Add Category Mini Dialog (opens above wpPhotoModal, auto-selects on save) -->
+  <div id="wpQuickCatDialog" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] z-[65] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-indigo-100">
+      <div class="bg-gradient-to-r from-indigo-700 to-blue-700 text-white px-4 py-3 flex items-center justify-between">
+        <h4 class="text-sm font-extrabold">➕ नवीन Category जोडा</h4>
+        <button id="btnCloseWpQuickCatDialog" type="button" class="text-white/80 hover:text-white text-xl font-bold leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label for="wpQuickCatDialogInput" class="block font-bold text-slate-700 mb-1">Category चे नाव*</label>
+          <input type="text" id="wpQuickCatDialogInput" placeholder="उदा. होळी, सुप्रभात, वाढदिवस..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-800 focus:outline-none focus:border-indigo-600">
+        </div>
+        <p id="wpQuickCatDialogMsg" class="hidden text-[11px] font-bold rounded-lg px-2.5 py-1.5"></p>
+      </div>
+      <div class="bg-slate-50 border-t border-slate-200 px-4 py-2.5 flex items-center justify-end gap-2">
+        <button id="btnCancelWpQuickCatDialog" type="button" class="px-3.5 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">रद्द करा</button>
+        <button id="btnSaveWpQuickCatDialog" type="button" class="px-4 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold rounded-xl shadow cursor-pointer">✓ Add & Select</button>
       </div>
     </div>
   </div>
