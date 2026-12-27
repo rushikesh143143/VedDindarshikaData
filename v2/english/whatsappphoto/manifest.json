@@ -1,11 +1,23 @@
 {
-  "version": 2,
-  "last_updated": "2026-12-24",
+  "version": 3,
+  "last_updated": "2026-12-27",
   "categories": [
     {
       "id": "cat_1798111188639",
       "name": "Christmas",
       "order": 1,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798339007792",
+      "name": "Motivational Quotes",
+      "order": 2,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798339093397",
+      "name": "Sunday ☺️",
+      "order": 3,
       "enabled": true
     }
   ],
@@ -19,10 +31,7 @@
       "height": 800,
       "size_kb": 102,
       "enabled": true,
-      "updated_at": "2026-12-24",
-      "event_tags": [
-        "Christmas"
-      ]
+      "updated_at": "2026-12-24"
     },
     {
       "id": "wp_1798111348031",
@@ -33,10 +42,7 @@
       "height": 800,
       "size_kb": 85,
       "enabled": true,
-      "updated_at": "2026-12-24",
-      "event_tags": [
-        "Christmas"
-      ]
+      "updated_at": "2026-12-24"
     },
     {
       "id": "wp_1798111381891",
@@ -47,9 +53,96 @@
       "height": 800,
       "size_kb": 109,
       "enabled": true,
-      "updated_at": "2026-12-24",
-      "event_tags": [
-        "Christmas"
+      "updated_at": "2026-12-24"
+    },
+    {
+      "id": "wp_1798339154014",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday 🌞",
+      "file_name": "wp_1798339154014.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 52,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339173256",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday 🌞",
+      "file_name": "wp_1798339173256.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 61,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339186775",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday 🌞",
+      "file_name": "wp_1798339186775.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 60,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339206499",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday 🌞",
+      "file_name": "wp_1798339206499.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 77,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "weekdays": [
+        1
+      ]
+    },
+    {
+      "id": "wp_1798339239128",
+      "category_id": "cat_1798339093397",
+      "title": "Happy Sunday 🌞",
+      "file_name": "wp_1798339239128.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 56,
+      "enabled": true,
+      "updated_at": "2026-12-27",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 310,
+      "weekdays": [
+        1
       ]
     }
   ]
