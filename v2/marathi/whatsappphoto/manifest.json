@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "last_updated": "2026-12-27",
   "categories": [
     {
@@ -355,7 +355,11 @@
       "height": 800,
       "size_kb": 127,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798260187647",
@@ -366,7 +370,11 @@
       "height": 800,
       "size_kb": 120,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798260202442",
@@ -377,7 +385,11 @@
       "height": 800,
       "size_kb": 107,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798260221342",
@@ -388,7 +400,11 @@
       "height": 800,
       "size_kb": 61,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        7
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798305812255",
@@ -454,7 +470,11 @@
       "height": 800,
       "size_kb": 75,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798337072270",
@@ -465,7 +485,11 @@
       "height": 800,
       "size_kb": 77,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798337089778",
@@ -476,7 +500,11 @@
       "height": 800,
       "size_kb": 93,
       "enabled": true,
-      "updated_at": "2026-12-27"
+      "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true
     },
     {
       "id": "wp_1798340380261",
@@ -488,13 +516,14 @@
       "size_kb": 76,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 139,
-      "weekdays": [
-        2
-      ]
+      "crop_pan_y": 139
     },
     {
       "id": "wp_1798340407173",
@@ -506,13 +535,14 @@
       "size_kb": 88,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 58,
-      "weekdays": [
-        2
-      ]
+      "crop_pan_y": 58
     },
     {
       "id": "wp_1798340431174",
@@ -524,13 +554,14 @@
       "size_kb": 87,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 39,
-      "weekdays": [
-        2
-      ]
+      "crop_pan_y": 39
     },
     {
       "id": "wp_1798340447595",
@@ -542,13 +573,14 @@
       "size_kb": 76,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 43,
-      "weekdays": [
-        2
-      ]
+      "crop_pan_y": 43
     },
     {
       "id": "wp_1798340465874",
@@ -560,13 +592,14 @@
       "size_kb": 72,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 35,
-      "weekdays": [
-        2
-      ]
+      "crop_pan_y": 35
     },
     {
       "id": "wp_1798340486653",
@@ -578,13 +611,14 @@
       "size_kb": 49,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        2
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 130,
-      "weekdays": [
-        2
-      ]
+      "crop_pan_y": 130
     }
   ]
 }
