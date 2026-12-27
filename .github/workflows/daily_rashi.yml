@@ -2,9 +2,18 @@ name: Daily Rashibhavishya Auto Update
 
 on:
   schedule:
-    # 23:30 UTC = 05:00 AM IST every day
-    - cron: '30 23 * * *'
+    # Off-peak odd minutes avoid GitHub Actions :00/:30 queue drops
+    # 23:17 UTC = 04:47 AM IST (primary)
+    - cron: '17 23 * * *'
+    # 00:43 UTC = 06:13 AM IST (backup; auto-skips if primary already updated today)
+    - cron: '43 0 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force regenerate even if today is already updated'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -29,7 +38,13 @@ jobs:
       - name: Generate and encrypt daily Rashibhavishya
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -u tools/update_daily_rashi.py --repo-root .
+          FORCE_REGEN: ${{ inputs.force || 'false' }}
+        run: |
+          if [ "$FORCE_REGEN" = "true" ]; then
+            python -u tools/update_daily_rashi.py --repo-root . --force
+          else
+            python -u tools/update_daily_rashi.py --repo-root .
+          fi
 
       - name: Commit and push updated Rashi files
         run: |

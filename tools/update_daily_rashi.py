@@ -345,6 +345,7 @@ def main() -> int:
     parser.add_argument("--repo-root", default=".", help="Path to VedDindarshikaData root")
     parser.add_argument("--date", default=default_date, help="Target IST date (YYYY-MM-DD)")
     parser.add_argument("--dry-run", action="store_true", help="Read calendar & print Gochar without calling Gemini or writing")
+    parser.add_argument("--force", action="store_true", help="Regenerate even if target date is already present")
     args = parser.parse_args()
 
     repo_root = os.path.abspath(args.repo_root)
@@ -352,14 +353,7 @@ def main() -> int:
     target_year = int(target_date.split("-")[0])
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
-    if not args.dry_run and not api_key:
-        print("ERROR: GEMINI_API_KEY environment variable is required. Add it under Repo Settings -> Secrets and variables -> Actions -> New repository secret.", file=sys.stderr)
-        return 1
-
-    models = discover_flash_models(api_key) if not args.dry_run else []
-    if models:
-        print("Gemini candidate models:", ", ".join(models), flush=True)
-
+    models: list[str] | None = None
     updated_any = False
     for lang_cfg in LANG_CONFIGS:
         prefix = lang_cfg["prefix"]
@@ -375,16 +369,6 @@ def main() -> int:
             print(f"[{lang_cfg['code']}] Skipping: date {target_date} not in {cal_rel}.", flush=True)
             continue
 
-        moon_idx = resolve_moon_rashi_index(day_entry)
-        moon_name = RASHI_ORDER[moon_idx][lang_cfg["key_index"]]
-        print(f"[{lang_cfg['code']}] {target_date}: Tithi='{day_entry.get('tithi','')}', Moon='{moon_name}' (idx={moon_idx})", flush=True)
-
-        if args.dry_run:
-            continue
-
-        prompt = build_prompt(lang_cfg, target_date, day_entry, moon_idx)
-        daily_map = call_gemini(api_key, prompt, models, lang_cfg=lang_cfg)
-
         rashi_rel = f"{prefix}rashi_bhavishya_{target_year}.enc"
         existing_rashi_path = find_existing_path(repo_root, rashi_rel)
         if existing_rashi_path:
@@ -394,6 +378,33 @@ def main() -> int:
         else:
             rashi_obj = {"year": target_year, "rashis": []}
 
+        if (
+            not args.force
+            and rashi_obj.get("daily_date") == target_date
+            and isinstance(rashi_obj.get("daily"), dict)
+            and len(rashi_obj["daily"]) >= 12
+        ):
+            print(f"[{lang_cfg['code']}] Already updated for {target_date}; skipping.", flush=True)
+            continue
+
+        moon_idx = resolve_moon_rashi_index(day_entry)
+        moon_name = RASHI_ORDER[moon_idx][lang_cfg["key_index"]]
+        print(f"[{lang_cfg['code']}] {target_date}: Tithi='{day_entry.get('tithi','')}', Moon='{moon_name}' (idx={moon_idx})", flush=True)
+
+        if args.dry_run:
+            continue
+
+        if not api_key:
+            print("ERROR: GEMINI_API_KEY environment variable is required. Add it under Repo Settings -> Secrets and variables -> Actions -> New repository secret.", file=sys.stderr, flush=True)
+            return 1
+
+        if models is None:
+            models = discover_flash_models(api_key)
+            print("Gemini candidate models:", ", ".join(models), flush=True)
+
+        prompt = build_prompt(lang_cfg, target_date, day_entry, moon_idx)
+        daily_map = call_gemini(api_key, prompt, models, lang_cfg=lang_cfg)
+
         rashi_obj["year"] = target_year
         rashi_obj["daily_date"] = target_date
         rashi_obj["moon_rashi"] = moon_name
@@ -402,7 +413,7 @@ def main() -> int:
         out_json = json.dumps(rashi_obj, ensure_ascii=False, separators=(",", ":"))
         for dst_path in get_target_mirrors(repo_root, rashi_rel):
             encrypt_enc_file(dst_path, out_json)
-            print(f"[{lang_cfg['code']}] Wrote {os.path.relpath(dst_path, repo_root)}")
+            print(f"[{lang_cfg['code']}] Wrote {os.path.relpath(dst_path, repo_root)}", flush=True)
 
         # Keep legacy root Marathi mirror in data/ & dashboard/data/ synced as well
         if lang_cfg["code"] == "mr":
@@ -415,7 +426,9 @@ def main() -> int:
 
     if updated_any and not args.dry_run:
         update_version_files(repo_root, target_date, target_year)
-        print(f"Updated rashi_version in version.json for {target_date}")
+        print(f"Updated rashi_version in version.json for {target_date}", flush=True)
+    elif not updated_any and not args.dry_run:
+        print(f"All languages already up-to-date for {target_date}; no changes written.", flush=True)
 
     return 0
 
