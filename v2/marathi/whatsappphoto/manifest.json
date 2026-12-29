@@ -1,5 +1,5 @@
 {
-  "version": 24,
+  "version": 25,
   "last_updated": "2026-12-29",
   "categories": [
     {
@@ -718,14 +718,14 @@
       "size_kb": 119,
       "enabled": true,
       "updated_at": "2026-12-29",
-      "fit_mode": "cover",
-      "crop_zoom": 1.02,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
       "weekdays": [
         5
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1.02,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798548313756",
@@ -737,14 +737,14 @@
       "size_kb": 84,
       "enabled": true,
       "updated_at": "2026-12-29",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": -111,
       "weekdays": [
         5
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -111
     },
     {
       "id": "wp_1798548333206",
@@ -756,14 +756,14 @@
       "size_kb": 103,
       "enabled": true,
       "updated_at": "2026-12-29",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 53,
       "weekdays": [
         5
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 53
     },
     {
       "id": "wp_1798548483192",
@@ -822,6 +822,111 @@
       "updated_at": "2026-12-29",
       "fit_mode": "cover",
       "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798550351486",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550351486.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 42,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798550376452",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550376452.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 23,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1.1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 19
+    },
+    {
+      "id": "wp_1798550389805",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550389805.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 26,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798550409672",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550409672.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 46,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1.34,
+      "crop_pan_x": -104,
+      "crop_pan_y": 136
+    },
+    {
+      "id": "wp_1798550424984",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550424984.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 65,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -7
+    },
+    {
+      "id": "wp_1798550441409",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550441409.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 62,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 32
+    },
+    {
+      "id": "wp_1798550464319",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798550464319.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 64,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1.06,
       "crop_pan_x": 0,
       "crop_pan_y": 0
     }
