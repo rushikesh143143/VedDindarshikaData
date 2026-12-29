@@ -1,6 +1,6 @@
 {
-  "version": 23,
-  "last_updated": "2026-12-27",
+  "version": 24,
+  "last_updated": "2026-12-29",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -699,14 +699,131 @@
       "size_kb": 116,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1.16,
-      "crop_pan_x": -3,
-      "crop_pan_y": 374,
       "weekdays": [
         4
       ],
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1.16,
+      "crop_pan_x": -3,
+      "crop_pan_y": 374
+    },
+    {
+      "id": "wp_1798548184553",
+      "category_id": "cat_1798041340165",
+      "title": "शुभ गुरुवार",
+      "file_name": "wp_1798548184553.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 119,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1.02,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "weekdays": [
+        5
+      ],
       "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798548313756",
+      "category_id": "cat_1798041340165",
+      "title": "शुभ गुरुवार",
+      "file_name": "wp_1798548313756.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 84,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -111,
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798548333206",
+      "category_id": "cat_1798041340165",
+      "title": "शुभ गुरुवार",
+      "file_name": "wp_1798548333206.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 103,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 53,
+      "weekdays": [
+        5
+      ],
+      "weekdays_repeat": true
+    },
+    {
+      "id": "wp_1798548483192",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी शुभ",
+      "file_name": "wp_1798548483192.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 70,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -26
+    },
+    {
+      "id": "wp_1798548570410",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798548570410.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 71,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798548608009",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798548608009.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 85,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -107
+    },
+    {
+      "id": "wp_1798548644667",
+      "category_id": "cat_1798305866071",
+      "title": "मराठी स्टेटस",
+      "file_name": "wp_1798548644667.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 24,
+      "enabled": true,
+      "updated_at": "2026-12-29",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
     }
   ]
 }
