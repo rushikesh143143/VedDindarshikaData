@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "last_updated": "2026-12-28",
+  "version": 5,
+  "last_updated": "2026-12-31",
   "categories": [
     {
       "id": "cat_1798111188639",
@@ -53,6 +53,12 @@
     {
       "id": "cat_1798395930146",
       "name": "Saturday",
+      "order": 10,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798735213638",
+      "name": "New Year",
       "order": 10,
       "enabled": true
     }
@@ -1306,14 +1312,14 @@
       "size_kb": 42,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 9,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 9
     },
     {
       "id": "wp_1798397087160",
@@ -1325,14 +1331,14 @@
       "size_kb": 56,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 8,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 8
     },
     {
       "id": "wp_1798397116071",
@@ -1344,14 +1350,14 @@
       "size_kb": 62,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 86,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 86
     },
     {
       "id": "wp_1798397147902",
@@ -1363,14 +1369,14 @@
       "size_kb": 59,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 191,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 191
     },
     {
       "id": "wp_1798397176859",
@@ -1382,14 +1388,14 @@
       "size_kb": 57,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 64,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 64
     },
     {
       "id": "wp_1798397212458",
@@ -1401,14 +1407,14 @@
       "size_kb": 45,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 47,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 47
     },
     {
       "id": "wp_1798397235682",
@@ -1420,14 +1426,14 @@
       "size_kb": 72,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 125,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 125
     },
     {
       "id": "wp_1798397263263",
@@ -1439,14 +1445,194 @@
       "size_kb": 76,
       "enabled": true,
       "updated_at": "2026-12-27",
-      "fit_mode": "cover",
-      "crop_zoom": 1.34,
-      "crop_pan_x": 90,
-      "crop_pan_y": 129,
       "weekdays": [
         2
       ],
-      "weekdays_repeat": true
+      "weekdays_repeat": true,
+      "fit_mode": "cover",
+      "crop_zoom": 1.34,
+      "crop_pan_x": 90,
+      "crop_pan_y": 129
+    },
+    {
+      "id": "wp_1798735289860",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735289860.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 103,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735303480",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735303480.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 110,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735314532",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735530684.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 114,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 161,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735330772",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735330772.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 85,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": -14,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735382120",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735382120.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 101,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 200,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735394393",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735550558.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 108,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 44,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735424150",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735424150.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 84,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 0.98,
+      "crop_pan_x": -5,
+      "crop_pan_y": -20,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735446014",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735446014.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 93,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 129,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735487673",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735487673.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 130,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 0.98,
+      "crop_pan_x": -8,
+      "crop_pan_y": 14,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798735505200",
+      "category_id": "cat_1798735213638",
+      "title": "Happy New Year 2027",
+      "file_name": "wp_1798735505200.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 83,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 147,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
     }
   ]
 }
