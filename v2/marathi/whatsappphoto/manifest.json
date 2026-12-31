@@ -1,5 +1,5 @@
 {
-  "version": 30,
+  "version": 31,
   "last_updated": "2026-12-31",
   "categories": [
     {
@@ -935,6 +935,24 @@
       "crop_zoom": 1.06,
       "crop_pan_x": 0,
       "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798735558960",
+      "category_id": "cat_1798734574809",
+      "title": "नवीन वर्षाच्या शुभेच्छा",
+      "file_name": "wp_1798735558960.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 136,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "event_tags": [
+        "नूतन वर्षाभिनंदन"
+      ]
     }
   ]
 }
