@@ -1,5 +1,5 @@
 {
-  "version": 29,
+  "version": 30,
   "last_updated": "2026-12-31",
   "categories": [
     {
@@ -935,101 +935,6 @@
       "crop_zoom": 1.06,
       "crop_pan_x": 0,
       "crop_pan_y": 0
-    },
-    {
-      "id": "wp_1798734638105",
-      "category_id": "cat_1798734574809",
-      "title": "नवीन वर्षाच्या शुभेच्छा",
-      "file_name": "wp_1798734638105.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 136,
-      "enabled": true,
-      "updated_at": "2026-12-31",
-      "event_tags": [
-        "नूतन वर्षाभिनंदन",
-        "ख्रिस्ताब्द २०२७ प्रारंभ"
-      ],
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0
-    },
-    {
-      "id": "wp_1798734662216",
-      "category_id": "cat_1798734574809",
-      "title": "नवीन वर्षाच्या शुभेच्छा",
-      "file_name": "wp_1798734662216.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 90,
-      "enabled": true,
-      "updated_at": "2026-12-31",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 58,
-      "event_tags": [
-        "नूतन वर्षाभिनंदन",
-        "ख्रिस्ताब्द २०२७ प्रारंभ"
-      ]
-    },
-    {
-      "id": "wp_1798734682520",
-      "category_id": "cat_1798734574809",
-      "title": "नवीन वर्षाच्या शुभेच्छा",
-      "file_name": "wp_1798734682520.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 129,
-      "enabled": true,
-      "updated_at": "2026-12-31",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "event_tags": [
-        "नूतन वर्षाभिनंदन",
-        "ख्रिस्ताब्द २०२७ प्रारंभ"
-      ]
-    },
-    {
-      "id": "wp_1798734694100",
-      "category_id": "cat_1798734574809",
-      "title": "नवीन वर्षाच्या शुभेच्छा",
-      "file_name": "wp_1798734694100.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 130,
-      "enabled": true,
-      "updated_at": "2026-12-31",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "event_tags": [
-        "नूतन वर्षाभिनंदन",
-        "ख्रिस्ताब्द २०२७ प्रारंभ"
-      ]
-    },
-    {
-      "id": "wp_1798734706779",
-      "category_id": "cat_1798734574809",
-      "title": "नवीन वर्षाच्या शुभेच्छा",
-      "file_name": "wp_1798734706779.webp",
-      "width": 800,
-      "height": 800,
-      "size_kb": 86,
-      "enabled": true,
-      "updated_at": "2026-12-31",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "event_tags": [
-        "नूतन वर्षाभिनंदन",
-        "ख्रिस्ताब्द २०२७ प्रारंभ"
-      ]
     }
   ]
 }
