@@ -1,5 +1,5 @@
 {
-  "version": 27,
+  "version": 28,
   "last_updated": "2026-12-31",
   "categories": [
     {
@@ -946,13 +946,14 @@
       "size_kb": 136,
       "enabled": true,
       "updated_at": "2026-12-31",
-      "fixed_dates": [
-        "2027-01-01"
-      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0
+      "crop_pan_y": 0,
+      "event_tags": [
+        "नूतन वर्षाभिनंदन",
+        "ख्रिस्ताब्द २०२७ प्रारंभ"
+      ]
     },
     {
       "id": "wp_1798734662216",
