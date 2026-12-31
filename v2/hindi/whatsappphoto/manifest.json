@@ -1,11 +1,17 @@
 {
-  "version": 2,
-  "last_updated": "2026-12-27",
+  "version": 3,
+  "last_updated": "2026-12-31",
   "categories": [
     {
       "id": "cat_1798339709820",
       "name": "रविवार",
       "order": 1,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798734735816",
+      "name": "नया साल २०२७",
+      "order": 2,
       "enabled": true
     }
   ],
@@ -20,13 +26,14 @@
       "size_kb": 41,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1.02,
       "crop_pan_x": -5,
-      "crop_pan_y": -143,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": -143
     },
     {
       "id": "wp_1798339790311",
@@ -38,13 +45,14 @@
       "size_kb": 72,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 100,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 100
     },
     {
       "id": "wp_1798339812765",
@@ -56,13 +64,14 @@
       "size_kb": 82,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 88,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 88
     },
     {
       "id": "wp_1798339839279",
@@ -74,13 +83,14 @@
       "size_kb": 84,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 177,
-      "weekdays": [
-        1
-      ]
+      "crop_pan_y": 177
     },
     {
       "id": "wp_1798339874960",
@@ -92,12 +102,31 @@
       "size_kb": 98,
       "enabled": true,
       "updated_at": "2026-12-27",
+      "weekdays": [
+        1
+      ],
+      "weekdays_repeat": true,
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 274,
-      "weekdays": [
-        1
+      "crop_pan_y": 274
+    },
+    {
+      "id": "wp_1798734779641",
+      "category_id": "cat_1798734735816",
+      "title": "नये साल की शुभकामनाये",
+      "file_name": "wp_1798734779641.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 99,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
       ]
     }
   ]
