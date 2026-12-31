@@ -1,5 +1,5 @@
 {
-  "version": 28,
+  "version": 29,
   "last_updated": "2026-12-31",
   "categories": [
     {
@@ -946,14 +946,14 @@
       "size_kb": 136,
       "enabled": true,
       "updated_at": "2026-12-31",
-      "fit_mode": "cover",
-      "crop_zoom": 1,
-      "crop_pan_x": 0,
-      "crop_pan_y": 0,
       "event_tags": [
         "नूतन वर्षाभिनंदन",
         "ख्रिस्ताब्द २०२७ प्रारंभ"
-      ]
+      ],
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798734662216",
@@ -965,13 +965,14 @@
       "size_kb": 90,
       "enabled": true,
       "updated_at": "2026-12-31",
-      "fixed_dates": [
-        "2027-01-01"
-      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 58
+      "crop_pan_y": 58,
+      "event_tags": [
+        "नूतन वर्षाभिनंदन",
+        "ख्रिस्ताब्द २०२७ प्रारंभ"
+      ]
     },
     {
       "id": "wp_1798734682520",
@@ -983,13 +984,14 @@
       "size_kb": 129,
       "enabled": true,
       "updated_at": "2026-12-31",
-      "fixed_dates": [
-        "2027-01-01"
-      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0
+      "crop_pan_y": 0,
+      "event_tags": [
+        "नूतन वर्षाभिनंदन",
+        "ख्रिस्ताब्द २०२७ प्रारंभ"
+      ]
     },
     {
       "id": "wp_1798734694100",
@@ -1001,13 +1003,14 @@
       "size_kb": 130,
       "enabled": true,
       "updated_at": "2026-12-31",
-      "fixed_dates": [
-        "2027-01-01"
-      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0
+      "crop_pan_y": 0,
+      "event_tags": [
+        "नूतन वर्षाभिनंदन",
+        "ख्रिस्ताब्द २०२७ प्रारंभ"
+      ]
     },
     {
       "id": "wp_1798734706779",
@@ -1019,13 +1022,14 @@
       "size_kb": 86,
       "enabled": true,
       "updated_at": "2026-12-31",
-      "fixed_dates": [
-        "2027-01-01"
-      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0
+      "crop_pan_y": 0,
+      "event_tags": [
+        "नूतन वर्षाभिनंदन",
+        "ख्रिस्ताब्द २०२७ प्रारंभ"
+      ]
     }
   ]
 }
