@@ -11066,15 +11066,22 @@ function renderWhatsappPhotosSection() {
       });
     }
     if (Array.isArray(it.fixed_dates)) {
+      const todayIsoForBadge = getWpLocalIsoDate();
       it.fixed_dates.slice(0, 2).forEach(md => {
-        const isYearly = String(md || "").trim().length === 5;
-        const badgeCls = isYearly
-          ? "bg-purple-50 text-purple-800 border-purple-200"
-          : "bg-slate-100 text-slate-700 border-slate-300";
-        const icon = isYearly ? "🗓️" : "📌";
-        pills.push(`<span class="text-[9px] font-bold ${badgeCls} border px-1.5 py-0.5 rounded-full">${icon} ${escapeHtml(formatWpMonthDayLabel(md))}</span>`);
+        const cleanMd = String(md || "").trim();
+        const isYearly = cleanMd.length === 5;
+        const isPastOneTime = !isYearly && cleanMd.length === 10 && cleanMd < todayIsoForBadge;
+        const badgeCls = isPastOneTime
+          ? "bg-red-50 text-red-700 border-red-200"
+          : isYearly
+            ? "bg-purple-50 text-purple-800 border-purple-200"
+            : "bg-slate-100 text-slate-700 border-slate-300";
+        const icon = isPastOneTime ? "⚠️" : isYearly ? "🗓️" : "📌";
+        const extra = isPastOneTime ? ` • ${uiStr("जुनी तारीख", "Past", "पुरानी")}` : "";
+        pills.push(`<span class="text-[9px] font-bold ${badgeCls} border px-1.5 py-0.5 rounded-full">${icon} ${escapeHtml(formatWpMonthDayLabel(cleanMd))}${extra}</span>`);
       });
     }
+    const appPreviewBadge = buildWpAppPreviewBadgeHtml(it, catName);
     const tagsHtml = pills.length > 0 ? `<div class="flex flex-wrap gap-1 mt-1.5">${pills.join("")}</div>` : "";
     return `
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
@@ -11082,6 +11089,7 @@ function renderWhatsappPhotosSection() {
           <img src="${imgUrl}" alt="${escapeHtml(it.title || "")}" class="w-full h-full object-cover">
           <span class="absolute top-2 left-2 text-[10px] font-extrabold bg-black/70 text-white px-2.5 py-1 rounded-full backdrop-blur-xs">${escapeHtml(catName)}</span>
           <span class="absolute top-2 right-2">${statusBadge}</span>
+          ${appPreviewBadge}
         </div>
         <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
           <div>
@@ -11602,6 +11610,128 @@ function getWpLocalIsoDate(dateObj = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+function buildWpUpcoming7DayEventsCache(lang = activeLang) {
+  const allDays = [];
+  const now = new Date();
+  const years = Array.from(new Set([now.getFullYear(), now.getFullYear() + 1]));
+  if (typeof calendarDataCache === "object" && calendarDataCache) {
+    years.forEach(yr => {
+      if (Array.isArray(calendarDataCache[yr])) allDays.push(...calendarDataCache[yr]);
+    });
+  }
+  const indexList = wpCalendarEventsIndexByLang[lang] || [];
+  const map = new Map(); // offset -> array of labels
+  for (let offset = 0; offset <= 7; offset++) {
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const iso = getWpLocalIsoDate(dt);
+    const mmdd = iso.slice(5, 10);
+    const labels = [];
+    const exactDay = allDays.find(d => d && d.date === iso);
+    if (exactDay) {
+      if (exactDay.isEkadashi) labels.push(uiStr("एकादशी", "Ekadashi", "एकादशी"));
+      if (exactDay.isSankashti) labels.push(uiStr("संकष्टी चतुर्थी", "Sankashti Chaturthi", "संकष्टी चतुर्थी"));
+      if (exactDay.isPurnima || exactDay.isPournima) labels.push(uiStr("पौर्णिमा", "Purnima", "पूर्णिमा"));
+      if (exactDay.isAmavasya) labels.push(uiStr("अमावास्या", "Amavasya", "अमावस्या"));
+      for (let i = 1; i <= 8; i++) {
+        if (exactDay[`festival ${i}`]) labels.push(cleanWpEventDisplayLabel(exactDay[`festival ${i}`]));
+      }
+      if (Array.isArray(exactDay.shareableFestivals)) {
+        exactDay.shareableFestivals.forEach(v => { if (v) labels.push(cleanWpEventDisplayLabel(v)); });
+      }
+    } else if (indexList.length > 0) {
+      indexList.forEach(ev => {
+        if (ev.mmdd === mmdd || ev.date === iso) labels.push(ev.label);
+      });
+    }
+    map.set(offset, labels);
+  }
+  return map;
+}
+
+function buildWpAppPreviewBadgeHtml(item, catName) {
+  const norm = s => String(s || "").toLowerCase().replace(/[\s\-_.,•✦!?'\"()]+/g, "").replace(/(च्या|ची|चा|चे|की|का|के)$/, "");
+  const now = new Date();
+  const todayDow = now.getDay() + 1; // 1=Sun..7=Sat
+  const wdLabels = getWpWeekdayShortLabels();
+  const fixedDates = Array.isArray(item.fixed_dates) ? item.fixed_dates.map(d => String(d || "").trim()).filter(Boolean) : [];
+  const eventTags = Array.isArray(item.event_tags) ? item.event_tags.map(t => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean) : [];
+  const weekdays = Array.isArray(item.weekdays) ? Array.from(new Set(item.weekdays.map(Number).filter(w => w >= 1 && w <= 7))) : [];
+
+  let best = null; // { tier: 0=TODAY_EV, 1=TODAY_WD, 2=UPCOMING_EV, 3=UPCOMING_WD, days, dow }
+
+  // 1) Fixed dates (MM-DD yearly or YYYY-MM-DD exact)
+  if (fixedDates.length > 0) {
+    for (let offset = 0; offset <= 7; offset++) {
+      const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      const iso = getWpLocalIsoDate(dt);
+      const mmdd = iso.slice(5, 10);
+      const matched = fixedDates.some(fd => (fd.length === 5 && fd === mmdd) || (fd.length === 10 && fd === iso));
+      if (matched) {
+        best = { tier: offset === 0 ? 0 : 2, days: offset };
+        break;
+      }
+    }
+  }
+
+  // 2) Events (honor explicit tags; only check title/cat if both tags and dates are empty)
+  const shouldCheckEvents = eventTags.length > 0 || fixedDates.length === 0;
+  if ((!best || best.tier !== 0) && shouldCheckEvents) {
+    const eventsByOffset = buildWpUpcoming7DayEventsCache(activeLang);
+    const excludeNewYearEve = s => /newyears?eve|yearseve|yearsend|yearend|वर्षअखेर|सालकाअंत|नववर्षकीसंध्या/.test(s);
+    const newYearSyn = ["नववर्ष", "नूतनवर्ष", "नवीनवर्ष", "नयासाल", "नयेसाल", "नएसाल", "नयावर्ष", "newyear", "happynewyear"];
+    const tagNorms = eventTags.map(norm).filter(t => t.length >= 2);
+    const fallbackNorm = norm(`${item.title || ""} ${catName || ""}`);
+    const matchText = (evNorm) => {
+      if (evNorm.length < 3) return false;
+      const isEvNewYear = !excludeNewYearEve(evNorm) && newYearSyn.some(k => evNorm.includes(k));
+      if (eventTags.length > 0) {
+        return tagNorms.some(tn => {
+          if (tn === evNorm || (evNorm.length >= 4 && (tn.includes(evNorm) || evNorm.includes(tn)))) return true;
+          if (isEvNewYear && !excludeNewYearEve(tn) && newYearSyn.some(k => tn.includes(k))) return true;
+          return false;
+        });
+      }
+      if (fallbackNorm.length >= 4 && fallbackNorm.includes(evNorm)) return true;
+      if (isEvNewYear && !excludeNewYearEve(fallbackNorm) && newYearSyn.some(k => fallbackNorm.includes(k))) return true;
+      return false;
+    };
+    for (let offset = 0; offset <= 7; offset++) {
+      if (best && offset >= best.days) break;
+      const evLabels = eventsByOffset.get(offset) || [];
+      if (evLabels.some(lbl => matchText(norm(lbl)))) {
+        best = { tier: offset === 0 ? 0 : 2, days: offset };
+        break;
+      }
+    }
+  }
+
+  // 3) Weekdays (0 = today, 1..6 = upcoming)
+  if ((!best || best.tier !== 0) && weekdays.length > 0) {
+    const nextWd = weekdays.map(w => ({ w, diff: (w - todayDow + 7) % 7 })).sort((a, b) => a.diff - b.diff)[0];
+    if (nextWd) {
+      if (nextWd.diff === 0) best = { tier: 1, days: 0, dow: nextWd.w };
+      else if (!best && nextWd.diff <= 6) best = { tier: 3, days: nextWd.diff, dow: nextWd.w };
+    }
+  }
+
+  if (!best) {
+    return `<span class="absolute bottom-2 left-2 text-[9.5px] font-bold bg-slate-900/75 text-slate-100 px-2 py-0.5 rounded-md backdrop-blur-xs">App: ${uiStr("७ दिवसांनंतर (Shuffle)", "After 7d (Shuffle)", "7 दिन बाद (Shuffle)")}</span>`;
+  }
+  if (best.tier === 0) {
+    return `<span class="absolute bottom-2 left-2 text-[10px] font-extrabold bg-rose-700 text-white px-2 py-0.5 rounded-md shadow">App: ${uiStr("आज", "Today", "आज")}</span>`;
+  }
+  if (best.tier === 1) {
+    return `<span class="absolute bottom-2 left-2 text-[10px] font-extrabold bg-blue-700 text-white px-2 py-0.5 rounded-md shadow">App: ${uiStr("आज", "Today", "आज")} ${escapeHtml(wdLabels[best.dow - 1])}</span>`;
+  }
+  const whenLbl = best.days === 1
+    ? uiStr("उद्या", "Tomorrow", "कल")
+    : uiStr(`${toMarathiDigits(best.days)} दिवसांत`, `in ${best.days}d`, `${best.days} दिन में`);
+  if (best.tier === 3) {
+    return `<span class="absolute bottom-2 left-2 text-[10px] font-extrabold bg-sky-700 text-white px-2 py-0.5 rounded-md shadow">App: ${escapeHtml(wdLabels[best.dow - 1])} • ${whenLbl}</span>`;
+  }
+  return `<span class="absolute bottom-2 left-2 text-[10px] font-extrabold bg-amber-600 text-white px-2 py-0.5 rounded-md shadow">App: ${whenLbl}</span>`;
+}
+
 const WP_WEEKDAY_LABELS = {
   mr: ["रवि", "सोम", "मंगळ", "बुध", "गुरु", "शुक्र", "शनि"],
   en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -11718,10 +11848,15 @@ async function renderWpUpcomingChecklist() {
   const wrap = document.getElementById("wpUpcomingChecklistWrap");
   const box = document.getElementById("wpUpcomingChecklist");
   if (!wrap || !box) return;
-  const allEvents = await ensureWpCalendarEventsIndex(activeLang);
+  const loadLang = activeLang;
+  const hadIndex = !!(wpCalendarEventsIndexByLang[loadLang] && wpCalendarEventsIndexByLang[loadLang].length > 0);
+  const allEvents = await ensureWpCalendarEventsIndex(loadLang);
   if (!allEvents.length) {
     wrap.classList.add("hidden");
     return;
+  }
+  if (!hadIndex && loadLang === activeLang) {
+    renderWhatsappPhotosSection();
   }
   const todayMmDd = getWpLocalIsoDate().slice(5, 10);
   const upcoming = allEvents
@@ -11818,14 +11953,22 @@ function renderWpModalScheduleUI() {
     ).join("");
   }
 
-  // Fixed Date Chips (MM-DD = Every Year, YYYY-MM-DD = One-time exact date)
+  // Fixed Date Chips (MM-DD = Every Year, YYYY-MM-DD = One-time exact date + past date warning)
   const dtWrap = document.getElementById("wpModalFixedDateChips");
   if (dtWrap) {
+    const todayIso = getWpLocalIsoDate();
     dtWrap.innerHTML = wpModalSelectedFixedDates.map((md, i) => {
-      const isYearly = String(md || "").trim().length === 5;
-      const chipCls = isYearly ? "bg-purple-700 text-white" : "bg-slate-700 text-white";
-      const icon = isYearly ? "🗓️" : "📌";
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${chipCls}">${icon} ${escapeHtml(formatWpMonthDayLabel(md))} <button type="button" onclick="removeWpModalFixedDate(${i})" class="hover:text-amber-200 font-extrabold cursor-pointer">×</button></span>`;
+      const cleanMd = String(md || "").trim();
+      const isYearly = cleanMd.length === 5;
+      const isPastOneTime = !isYearly && cleanMd.length === 10 && cleanMd < todayIso;
+      const chipCls = isPastOneTime
+        ? "bg-red-700 text-white"
+        : isYearly
+          ? "bg-purple-700 text-white"
+          : "bg-slate-700 text-white";
+      const icon = isPastOneTime ? "⚠️" : isYearly ? "🗓️" : "📌";
+      const warnTxt = isPastOneTime ? ` • ${uiStr("जुनी तारीख", "Past", "पुरानी")}` : "";
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${chipCls}">${icon} ${escapeHtml(formatWpMonthDayLabel(cleanMd))}${warnTxt} <button type="button" onclick="removeWpModalFixedDate(${i})" class="hover:text-amber-200 font-extrabold cursor-pointer">×</button></span>`;
     }).join("");
   }
 }
@@ -12036,7 +12179,7 @@ window.openWpPhotoModalForEdit = async function(photoId) {
   wpModalProcessedMeta = { width: item.width || WP_TARGET_SIZE, height: item.height || WP_TARGET_SIZE, size_kb: item.size_kb || 0, ext: "webp" };
   syncWpModalCropControlsUI();
   wpModalSelectedEvents = Array.isArray(item.event_tags)
-    ? Array.from(new Set(item.event_tags.map(t => String(t || "").trim()).filter(Boolean)))
+    ? Array.from(new Set(item.event_tags.map(t => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean)))
     : [];
   wpModalSelectedWeekdays = Array.isArray(item.weekdays)
     ? Array.from(new Set(item.weekdays.map(Number).filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b)
@@ -12144,7 +12287,7 @@ function saveWpPhotoFromModal(keepOpenForNext = false) {
   const catId = document.getElementById("wpModalCategorySelect")?.value || "";
   const title = (document.getElementById("wpModalTitleInput")?.value || "").trim();
   const fitMode = document.getElementById("wpModalFitMode")?.value === "contain" ? "contain" : "cover";
-  const eventTags = Array.from(new Set(wpModalSelectedEvents.map(t => String(t || "").trim()).filter(Boolean)));
+  const eventTags = Array.from(new Set(wpModalSelectedEvents.map(t => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean)));
   const weekdays = Array.from(new Set(wpModalSelectedWeekdays.filter(w => w >= 1 && w <= 7))).sort((a, b) => a - b);
   const weekdaysRepeat = document.getElementById("wpModalWeekdayRepeatChk") ? !!document.getElementById("wpModalWeekdayRepeatChk").checked : true;
   const fixedDates = Array.from(new Set(wpModalSelectedFixedDates.map(d => String(d || "").trim()).filter(Boolean))).sort();
