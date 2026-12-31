@@ -1,6 +1,6 @@
 {
-  "version": 25,
-  "last_updated": "2026-12-29",
+  "version": 26,
+  "last_updated": "2026-12-31",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -90,6 +90,12 @@
       "id": "cat_1798390061116",
       "name": "बुधवार",
       "order": 15,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798734574809",
+      "name": "नवीन वर्ष २०२७",
+      "order": 16,
       "enabled": true
     }
   ],
@@ -929,6 +935,96 @@
       "crop_zoom": 1.06,
       "crop_pan_x": 0,
       "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798734638105",
+      "category_id": "cat_1798734574809",
+      "title": "नवीन वर्षाच्या शुभेच्छा",
+      "file_name": "wp_1798734638105.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 136,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798734662216",
+      "category_id": "cat_1798734574809",
+      "title": "नवीन वर्षाच्या शुभेच्छा",
+      "file_name": "wp_1798734662216.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 90,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 58,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798734682520",
+      "category_id": "cat_1798734574809",
+      "title": "नवीन वर्षाच्या शुभेच्छा",
+      "file_name": "wp_1798734682520.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 129,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798734694100",
+      "category_id": "cat_1798734574809",
+      "title": "नवीन वर्षाच्या शुभेच्छा",
+      "file_name": "wp_1798734694100.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 130,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
+    },
+    {
+      "id": "wp_1798734706779",
+      "category_id": "cat_1798734574809",
+      "title": "नवीन वर्षाच्या शुभेच्छा",
+      "file_name": "wp_1798734706779.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 86,
+      "enabled": true,
+      "updated_at": "2026-12-31",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "fixed_dates": [
+        "2027-01-01"
+      ]
     }
   ]
 }
