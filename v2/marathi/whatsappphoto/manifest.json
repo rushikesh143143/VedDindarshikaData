@@ -1,5 +1,5 @@
 {
-  "version": 26,
+  "version": 27,
   "last_updated": "2026-12-31",
   "categories": [
     {
@@ -946,13 +946,13 @@
       "size_kb": 136,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798734662216",
@@ -964,13 +964,13 @@
       "size_kb": 90,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 58,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 58
     },
     {
       "id": "wp_1798734682520",
@@ -982,13 +982,13 @@
       "size_kb": 129,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798734694100",
@@ -1000,13 +1000,13 @@
       "size_kb": 130,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798734706779",
@@ -1018,13 +1018,13 @@
       "size_kb": 86,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     }
   ]
 }
