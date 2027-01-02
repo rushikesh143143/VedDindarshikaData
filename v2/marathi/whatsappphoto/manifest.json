@@ -1,6 +1,6 @@
 {
-  "version": 34,
-  "last_updated": "2026-12-31",
+  "version": 35,
+  "last_updated": "2027-01-02",
   "categories": [
     {
       "id": "cat_1797949634406",
@@ -96,6 +96,12 @@
       "id": "cat_1798734574809",
       "name": "नवीन वर्ष २०२७",
       "order": 16,
+      "enabled": true
+    },
+    {
+      "id": "cat_1798867430313",
+      "name": "सावित्रीबाई फुले जयंती",
+      "order": 17,
       "enabled": true
     }
   ],
@@ -1037,13 +1043,13 @@
       "size_kb": 116,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798741062499",
@@ -1055,13 +1061,13 @@
       "size_kb": 70,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 311,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 311
     },
     {
       "id": "wp_1798741074588",
@@ -1073,13 +1079,13 @@
       "size_kb": 120,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798741088074",
@@ -1091,13 +1097,13 @@
       "size_kb": 114,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798741126793",
@@ -1109,13 +1115,13 @@
       "size_kb": 118,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798741172994",
@@ -1127,13 +1133,13 @@
       "size_kb": 115,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
-      "crop_pan_y": 0,
-      "fixed_dates": [
-        "2027-01-01"
-      ]
+      "crop_pan_y": 0
     },
     {
       "id": "wp_1798741199605",
@@ -1145,12 +1151,138 @@
       "size_kb": 113,
       "enabled": true,
       "updated_at": "2026-12-31",
+      "fixed_dates": [
+        "2027-01-01"
+      ],
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0
+    },
+    {
+      "id": "wp_1798867462113",
+      "category_id": "cat_1798867430313",
+      "title": "सावित्रीबाई फुले जयंती",
+      "file_name": "wp_1798867462113.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 121,
+      "enabled": true,
+      "updated_at": "2027-01-02",
       "fit_mode": "cover",
       "crop_zoom": 1,
       "crop_pan_x": 0,
       "crop_pan_y": 0,
+      "event_tags": [
+        "ज्ञानज्योती सावित्रीबाई फुले जयंती"
+      ],
       "fixed_dates": [
-        "2027-01-01"
+        "2027-01-03"
+      ]
+    },
+    {
+      "id": "wp_1798867477790",
+      "category_id": "cat_1798867430313",
+      "title": "सावित्रीबाई फुले जयंती",
+      "file_name": "wp_1798867477790.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 122,
+      "enabled": true,
+      "updated_at": "2027-01-02",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "event_tags": [
+        "ज्ञानज्योती सावित्रीबाई फुले जयंती"
+      ],
+      "fixed_dates": [
+        "2027-01-03"
+      ]
+    },
+    {
+      "id": "wp_1798867487903",
+      "category_id": "cat_1798867430313",
+      "title": "सावित्रीबाई फुले जयंती",
+      "file_name": "wp_1798867487903.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 109,
+      "enabled": true,
+      "updated_at": "2027-01-02",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "event_tags": [
+        "ज्ञानज्योती सावित्रीबाई फुले जयंती"
+      ],
+      "fixed_dates": [
+        "2027-01-03"
+      ]
+    },
+    {
+      "id": "wp_1798867517792",
+      "category_id": "cat_1798867430313",
+      "title": "सावित्रीबाई फुले जयंती",
+      "file_name": "wp_1798867517792.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 43,
+      "enabled": true,
+      "updated_at": "2027-01-02",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "event_tags": [
+        "ज्ञानज्योती सावित्रीबाई फुले जयंती"
+      ],
+      "fixed_dates": [
+        "2027-01-03"
+      ]
+    },
+    {
+      "id": "wp_1798867530961",
+      "category_id": "cat_1798867430313",
+      "title": "सावित्रीबाई फुले जयंती",
+      "file_name": "wp_1798867530961.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 40,
+      "enabled": true,
+      "updated_at": "2027-01-02",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "event_tags": [
+        "ज्ञानज्योती सावित्रीबाई फुले जयंती"
+      ],
+      "fixed_dates": [
+        "2027-01-03"
+      ]
+    },
+    {
+      "id": "wp_1798867543521",
+      "category_id": "cat_1798867430313",
+      "title": "सावित्रीबाई फुले जयंती",
+      "file_name": "wp_1798867543521.webp",
+      "width": 800,
+      "height": 800,
+      "size_kb": 39,
+      "enabled": true,
+      "updated_at": "2027-01-02",
+      "fit_mode": "cover",
+      "crop_zoom": 1,
+      "crop_pan_x": 0,
+      "crop_pan_y": 0,
+      "event_tags": [
+        "ज्ञानज्योती सावित्रीबाई फुले जयंती"
+      ],
+      "fixed_dates": [
+        "2027-01-03"
       ]
     }
   ]
